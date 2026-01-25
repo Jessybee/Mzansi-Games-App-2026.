@@ -928,15 +928,13 @@ export default function FlappyHadeda() {
                     <div className="flex gap-2">
                       <Button
                         onClick={() => {
-                          if (playerName.trim()) {
-                            submitScoreMutation.mutate({ 
-                              playerName: playerName.trim(), 
-                              score, 
-                              level 
-                            });
-                          }
+                          submitScoreMutation.mutate({ 
+                          playerName: playerName.trim() || "Anonymous", 
+                          score, 
+                          level 
+                        });
                         }}
-                        disabled={!playerName.trim() || submitScoreMutation.isPending}
+                        disabled={submitScoreMutation.isPending}
                         className="flex-1 bg-yellow-500"
                         data-testid="button-submit-score"
                       >
