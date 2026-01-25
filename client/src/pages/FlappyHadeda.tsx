@@ -312,15 +312,25 @@ export default function FlappyHadeda() {
     wallCountRef.current = 0;
     wallsNeededRef.current = 2 + Math.floor(Math.random() * 4);
     
-    if (Math.random() < 0.4) {
-      const decorType = Math.random() < 0.7 ? 'fynbos' : 'spaza';
-      const decorWidth = decorType === 'fynbos' ? 200 : 180;
-      const decorHeight = decorType === 'fynbos' ? 80 : 140;
+    if (Math.random() < 0.8) {
+      const fynbosWidth = 200;
+      const fynbosHeight = 60;
       floorDecorRef.current.push({
         x: CANVAS_WIDTH + width + 100 + Math.random() * 200,
-        type: decorType,
-        width: decorWidth,
-        height: decorHeight,
+        type: 'fynbos',
+        width: fynbosWidth,
+        height: fynbosHeight,
+      });
+    }
+    
+    if (Math.random() < 0.5) {
+      const spazaWidth = 180;
+      const spazaHeight = 140;
+      floorDecorRef.current.push({
+        x: CANVAS_WIDTH + width + 400 + Math.random() * 300,
+        type: 'spaza',
+        width: spazaWidth,
+        height: spazaHeight,
       });
     }
   }, []);
@@ -413,6 +423,18 @@ export default function FlappyHadeda() {
         if (birdRight > obs.x + landmarkPadding && birdLeft < obs.x + obs.width - landmarkPadding) {
           if (birdBottom > obsTop + landmarkPadding) {
             return `LANDMARK ${obs.type} at x=${obs.x.toFixed(0)}: birdBottom=${birdBottom.toFixed(1)} > obsTop+pad=${obsTop + landmarkPadding}`;
+          }
+        }
+      }
+    }
+    
+    for (const decor of floorDecorRef.current) {
+      if (decor.type === 'spaza') {
+        const spazaTop = CANVAS_HEIGHT - 20 - decor.height;
+        const spazaPadding = 10;
+        if (birdRight > decor.x + spazaPadding && birdLeft < decor.x + decor.width - spazaPadding) {
+          if (birdBottom > spazaTop + spazaPadding) {
+            return `SPAZA at x=${decor.x.toFixed(0)}: birdBottom=${birdBottom.toFixed(1)} > spazaTop+pad=${spazaTop + spazaPadding}`;
           }
         }
       }
