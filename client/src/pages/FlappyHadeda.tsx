@@ -711,16 +711,6 @@ export default function FlappyHadeda() {
         } else if (obs.type === 'tablemountain' && tablemountainImgRef.current) {
           ctx.drawImage(tablemountainImgRef.current, obs.x, obsY, obs.width, obs.height);
           
-          const polygon = getTableMountainPolygon(obs.x, obs.width, obs.height);
-          ctx.strokeStyle = "rgba(255, 0, 0, 0.5)";
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(polygon[0].x, polygon[0].y);
-          for (let i = 1; i < polygon.length; i++) {
-            ctx.lineTo(polygon[i].x, polygon[i].y);
-          }
-          ctx.closePath();
-          ctx.stroke();
         } else {
           ctx.fillStyle = obs.type === 'soweto' ? "#FFD700" : "#4A6741";
           ctx.fillRect(obs.x, obsY, obs.width, obs.height);
