@@ -31,6 +31,7 @@ export default function FlappyHadeda() {
   const animationRef = useRef<number>(0);
   const hadedaImgRef = useRef<HTMLImageElement | null>(null);
   const wallImgRef = useRef<HTMLImageElement | null>(null);
+  const screamAudioRef = useRef<HTMLAudioElement | null>(null);
   const lastWallTimeRef = useRef(0);
 
   const GRAVITY = 0.5;
@@ -43,9 +44,10 @@ export default function FlappyHadeda() {
   const CANVAS_HEIGHT = 640;
 
   useEffect(() => {
-    const loadImages = async () => {
+    const loadAssets = async () => {
       const hadedaImg = new Image();
       const wallImg = new Image();
+      const screamAudio = new Audio("/games/flappy-hadeda/scream.mp3");
       
       hadedaImg.src = "/games/flappy-hadeda/hadeda.png";
       wallImg.src = "/games/flappy-hadeda/wall.png";
@@ -59,6 +61,10 @@ export default function FlappyHadeda() {
           wallImg.onload = resolve;
           wallImg.onerror = resolve;
         }),
+        new Promise((resolve) => {
+          screamAudio.oncanplaythrough = resolve;
+          screamAudio.onerror = resolve;
+        }),
       ]);
       
       if (hadedaImg.complete && hadedaImg.naturalWidth > 0) {
@@ -67,11 +73,12 @@ export default function FlappyHadeda() {
       if (wallImg.complete && wallImg.naturalWidth > 0) {
         wallImgRef.current = wallImg;
       }
+      screamAudioRef.current = screamAudio;
       
       setLoading(false);
     };
     
-    loadImages();
+    loadAssets();
   }, []);
 
   const resetGame = useCallback(() => {
@@ -206,6 +213,10 @@ export default function FlappyHadeda() {
 
       if (checkCollision(bird, walls)) {
         setGameOver(true);
+        if (screamAudioRef.current) {
+          screamAudioRef.current.currentTime = 0;
+          screamAudioRef.current.play().catch(() => {});
+        }
         return;
       }
 
