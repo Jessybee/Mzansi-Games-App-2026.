@@ -197,7 +197,10 @@ export default function FlappyHadeda() {
     const isSoweto = Math.random() < 0.5;
     const type = isSoweto ? 'soweto' : 'tablemountain';
     const height = isSoweto ? SOWETO_HEIGHT : TABLEMOUNTAIN_HEIGHT;
-    const width = isSoweto ? 140 : 320;
+    const width = isSoweto ? 140 : 450;
+    
+    const clearanceZone = width + 150;
+    wallsRef.current = wallsRef.current.filter(wall => wall.x < CANVAS_WIDTH - clearanceZone);
     
     obstaclesRef.current.push({
       x: CANVAS_WIDTH,
@@ -206,6 +209,8 @@ export default function FlappyHadeda() {
       height,
       scored: false,
     });
+    
+    lastWallTimeRef.current = Date.now() + 2000;
   }, []);
 
   const checkCollision = useCallback((bird: Bird, walls: Wall[], obstacles: Obstacle[]): boolean => {
