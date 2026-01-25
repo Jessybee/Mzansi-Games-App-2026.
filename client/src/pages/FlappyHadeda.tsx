@@ -26,12 +26,12 @@ export default function FlappyHadeda() {
   const [score, setScore] = useState(0);
   const [gameOver, setGameOver] = useState(false);
   
-  const birdRef = useRef<Bird>({ x: 80, y: 320, velocity: 0, width: 50, height: 35 });
+  const birdRef = useRef<Bird>({ x: 80, y: 320, velocity: 0, width: 64, height: 45 });
   const wallsRef = useRef<Wall[]>([]);
   const animationRef = useRef<number>(0);
   const hadedaImgRef = useRef<HTMLImageElement | null>(null);
   const wallImgRef = useRef<HTMLImageElement | null>(null);
-  const mountainImgRef = useRef<HTMLImageElement | null>(null);
+  const grasslandImgRef = useRef<HTMLImageElement | null>(null);
   const screamAudioRef = useRef<HTMLAudioElement | null>(null);
   const lastWallTimeRef = useRef(0);
   const groundOffsetRef = useRef(0);
@@ -49,12 +49,12 @@ export default function FlappyHadeda() {
     const loadAssets = async () => {
       const hadedaImg = new Image();
       const wallImg = new Image();
-      const mountainImg = new Image();
+      const grasslandImg = new Image();
       const screamAudio = new Audio("/games/flappy-hadeda/scream.mp3");
       
       hadedaImg.src = "/games/flappy-hadeda/hadeda.png";
       wallImg.src = "/games/flappy-hadeda/wall.png";
-      mountainImg.src = "/games/flappy-hadeda/mountain.png";
+      grasslandImg.src = "/games/flappy-hadeda/grassland.png";
       
       await Promise.all([
         new Promise((resolve) => {
@@ -66,8 +66,8 @@ export default function FlappyHadeda() {
           wallImg.onerror = resolve;
         }),
         new Promise((resolve) => {
-          mountainImg.onload = resolve;
-          mountainImg.onerror = resolve;
+          grasslandImg.onload = resolve;
+          grasslandImg.onerror = resolve;
         }),
         new Promise((resolve) => {
           screamAudio.oncanplaythrough = resolve;
@@ -81,8 +81,8 @@ export default function FlappyHadeda() {
       if (wallImg.complete && wallImg.naturalWidth > 0) {
         wallImgRef.current = wallImg;
       }
-      if (mountainImg.complete && mountainImg.naturalWidth > 0) {
-        mountainImgRef.current = mountainImg;
+      if (grasslandImg.complete && grasslandImg.naturalWidth > 0) {
+        grasslandImgRef.current = grasslandImg;
       }
       screamAudioRef.current = screamAudio;
       
@@ -93,7 +93,7 @@ export default function FlappyHadeda() {
   }, []);
 
   const resetGame = useCallback(() => {
-    birdRef.current = { x: 80, y: 320, velocity: 0, width: 50, height: 35 };
+    birdRef.current = { x: 80, y: 320, velocity: 0, width: 64, height: 45 };
     wallsRef.current = [];
     lastWallTimeRef.current = 0;
     groundOffsetRef.current = 0;
@@ -103,17 +103,17 @@ export default function FlappyHadeda() {
   }, []);
 
   const drawScrollingGround = useCallback((ctx: CanvasRenderingContext2D) => {
-    const mountainImg = mountainImgRef.current;
-    if (!mountainImg) return;
+    const grasslandImg = grasslandImgRef.current;
+    if (!grasslandImg) return;
     
-    const mountainHeight = 80;
-    const mountainWidth = 160;
-    const groundY = CANVAS_HEIGHT - 20 - mountainHeight;
+    const grassHeight = 64;
+    const grassWidth = 128;
+    const groundY = CANVAS_HEIGHT - 20 - grassHeight;
     
-    groundOffsetRef.current = (groundOffsetRef.current + WALL_SPEED) % mountainWidth;
+    groundOffsetRef.current = (groundOffsetRef.current + WALL_SPEED) % grassWidth;
     
-    for (let x = -groundOffsetRef.current; x < CANVAS_WIDTH + mountainWidth; x += mountainWidth) {
-      ctx.drawImage(mountainImg, x, groundY, mountainWidth, mountainHeight);
+    for (let x = -groundOffsetRef.current; x < CANVAS_WIDTH + grassWidth; x += grassWidth) {
+      ctx.drawImage(grasslandImg, x, groundY, grassWidth, grassHeight);
     }
   }, []);
 
