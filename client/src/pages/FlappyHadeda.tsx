@@ -214,19 +214,20 @@ export default function FlappyHadeda() {
   }, []);
 
   const checkCollision = useCallback((bird: Bird, walls: Wall[], obstacles: Obstacle[]): boolean => {
-    const hitboxPadding = 8;
-    const birdLeft = bird.x + hitboxPadding;
-    const birdRight = bird.x + bird.width - hitboxPadding;
-    const birdTop = bird.y + hitboxPadding;
-    const birdBottom = bird.y + bird.height - hitboxPadding;
+    const birdPadding = 15;
+    const obstaclePadding = 20;
+    const birdLeft = bird.x + birdPadding;
+    const birdRight = bird.x + bird.width - birdPadding;
+    const birdTop = bird.y + birdPadding;
+    const birdBottom = bird.y + bird.height - birdPadding;
     
-    if (birdTop < 20 || birdBottom > CANVAS_HEIGHT - 20) {
+    if (birdTop < 15 || birdBottom > CANVAS_HEIGHT - 15) {
       return true;
     }
     
     for (const wall of walls) {
-      if (birdRight > wall.x && birdLeft < wall.x + wall.width) {
-        if (birdTop < wall.gapY || birdBottom > wall.gapY + wall.gapHeight) {
+      if (birdRight > wall.x + obstaclePadding && birdLeft < wall.x + wall.width - obstaclePadding) {
+        if (birdTop < wall.gapY - obstaclePadding || birdBottom > wall.gapY + wall.gapHeight + obstaclePadding) {
           return true;
         }
       }
@@ -234,8 +235,8 @@ export default function FlappyHadeda() {
     
     for (const obs of obstacles) {
       const obsTop = CANVAS_HEIGHT - 20 - obs.height;
-      if (birdRight > obs.x + hitboxPadding && birdLeft < obs.x + obs.width - hitboxPadding) {
-        if (birdBottom > obsTop + hitboxPadding) {
+      if (birdRight > obs.x + obstaclePadding && birdLeft < obs.x + obs.width - obstaclePadding) {
+        if (birdBottom > obsTop + obstaclePadding) {
           return true;
         }
       }
