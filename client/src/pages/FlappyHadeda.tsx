@@ -50,11 +50,11 @@ export default function FlappyHadeda() {
   const lastObstacleTimeRef = useRef(0);
   const groundOffsetRef = useRef(0);
 
-  const GRAVITY = 0.03;
-  const JUMP_FORCE = -2;
+  const GRAVITY = 0.015;
+  const JUMP_FORCE = -1.5;
   const BASE_SPEED = 1.6;
-  const GAP_MIN = 180;
-  const GAP_MAX = 220;
+  const GAP_MIN = 240;
+  const GAP_MAX = 280;
   const WALL_SPAWN_INTERVAL = 3500;
   const OBSTACLE_SPAWN_INTERVAL = 18000;
   const CANVAS_WIDTH = 480;
