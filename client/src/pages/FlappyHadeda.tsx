@@ -38,6 +38,7 @@ export default function FlappyHadeda() {
   const [startingLevel, setStartingLevel] = useState<1 | 2 | 3 | null>(null);
   const [deathReason, setDeathReason] = useState("");
   const scoreRef = useRef(0);
+  const levelRef = useRef(1);
   const hasFlappedRef = useRef(false);
   
   const birdRef = useRef<Bird>({ x: 80, y: 320, velocity: 0, width: 64, height: 45 });
@@ -69,9 +70,9 @@ export default function FlappyHadeda() {
   
   const getSpeed = useCallback(() => {
     const basePercent = startingLevel === 1 ? 0.60 : startingLevel === 2 ? 0.70 : 0.90;
-    const speedMultiplier = basePercent + (level - (startingLevel || 1)) * 0.05;
+    const speedMultiplier = basePercent + (levelRef.current - (startingLevel || 1)) * 0.05;
     return BASE_SPEED * Math.min(speedMultiplier, 1.0);
-  }, [level, startingLevel]);
+  }, [startingLevel]);
 
   useEffect(() => {
     const loadAssets = async () => {
@@ -150,6 +151,7 @@ export default function FlappyHadeda() {
     scoreRef.current = 0;
     setScore(0);
     setLevel(startingLevel || 1);
+    levelRef.current = startingLevel || 1;
     setShowLevelUp(false);
     setDeathReason("");
     setGameOver(false);
@@ -161,6 +163,7 @@ export default function FlappyHadeda() {
     const newLevel = (startingLevel || 1) + levelsGained;
     if (newLevel > level && score > 0) {
       setLevel(newLevel);
+      levelRef.current = newLevel;
       setShowLevelUp(true);
       setTimeout(() => setShowLevelUp(false), 2000);
     }
@@ -460,8 +463,8 @@ export default function FlappyHadeda() {
       ctx.textAlign = "center";
       ctx.strokeStyle = "black";
       ctx.lineWidth = 3;
-      ctx.strokeText(score.toString(), CANVAS_WIDTH / 2, 60);
-      ctx.fillText(score.toString(), CANVAS_WIDTH / 2, 60);
+      ctx.strokeText(scoreRef.current.toString(), CANVAS_WIDTH / 2, 60);
+      ctx.fillText(scoreRef.current.toString(), CANVAS_WIDTH / 2, 60);
 
       if (showLevelUp) {
         ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
