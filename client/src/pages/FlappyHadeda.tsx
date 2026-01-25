@@ -273,7 +273,7 @@ export default function FlappyHadeda() {
   const spawnObstacle = useCallback(() => {
     const type = nextLandmarkRef.current;
     const height = type === 'soweto' ? SOWETO_HEIGHT : TABLEMOUNTAIN_HEIGHT;
-    const width = type === 'soweto' ? 140 : 300;
+    const width = type === 'soweto' ? 140 : 800;
     
     nextLandmarkRef.current = type === 'tablemountain' ? 'soweto' : 'tablemountain';
     
@@ -288,26 +288,62 @@ export default function FlappyHadeda() {
     wallCountRef.current = 0;
   }, []);
 
+  const pointInPolygon = useCallback((px: number, py: number, polygon: {x: number, y: number}[]): boolean => {
+    let inside = false;
+    for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+      const xi = polygon[i].x, yi = polygon[i].y;
+      const xj = polygon[j].x, yj = polygon[j].y;
+      if (((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi) + xi)) {
+        inside = !inside;
+      }
+    }
+    return inside;
+  }, []);
+
+  const getTableMountainPolygon = useCallback((obsX: number, obsWidth: number, obsHeight: number): {x: number, y: number}[] => {
+    const baseY = CANVAS_HEIGHT - 20;
+    const inset = 40;
+    
+    return [
+      { x: obsX + inset, y: baseY },
+      { x: obsX + obsWidth * 0.05, y: baseY - obsHeight * 0.15 },
+      { x: obsX + obsWidth * 0.10, y: baseY - obsHeight * 0.35 },
+      { x: obsX + obsWidth * 0.15, y: baseY - obsHeight * 0.55 },
+      { x: obsX + obsWidth * 0.20, y: baseY - obsHeight * 0.75 },
+      { x: obsX + obsWidth * 0.25, y: baseY - obsHeight * 0.88 },
+      { x: obsX + obsWidth * 0.30, y: baseY - obsHeight * 0.95 },
+      { x: obsX + obsWidth * 0.35, y: baseY - obsHeight * 0.98 },
+      { x: obsX + obsWidth * 0.40, y: baseY - obsHeight },
+      { x: obsX + obsWidth * 0.60, y: baseY - obsHeight },
+      { x: obsX + obsWidth * 0.65, y: baseY - obsHeight * 0.98 },
+      { x: obsX + obsWidth * 0.70, y: baseY - obsHeight * 0.95 },
+      { x: obsX + obsWidth * 0.75, y: baseY - obsHeight * 0.88 },
+      { x: obsX + obsWidth * 0.80, y: baseY - obsHeight * 0.75 },
+      { x: obsX + obsWidth * 0.85, y: baseY - obsHeight * 0.55 },
+      { x: obsX + obsWidth * 0.90, y: baseY - obsHeight * 0.35 },
+      { x: obsX + obsWidth * 0.95, y: baseY - obsHeight * 0.15 },
+      { x: obsX + obsWidth - inset, y: baseY },
+    ];
+  }, []);
+
   const checkCollision = useCallback((bird: Bird, walls: Wall[], obstacles: Obstacle[]): string | null => {
     const birdPadding = 18;
     const wallPadding = 25;
-    const landmarkPadding = 60;
     const birdLeft = bird.x + birdPadding;
     const birdRight = bird.x + bird.width - birdPadding;
     const birdTop = bird.y + birdPadding;
     const birdBottom = bird.y + bird.height - birdPadding;
+    const birdCenterX = (birdLeft + birdRight) / 2;
+    const birdCenterY = (birdTop + birdBottom) / 2;
     
-    // Ground collision (bottom of screen) - more forgiving
     if (birdBottom > CANVAS_HEIGHT - 25) {
       return `GROUND: birdBottom=${birdBottom.toFixed(1)} > ${CANVAS_HEIGHT - 25}`;
     }
     
-    // Ceiling collision - more forgiving
     if (birdTop < 5) {
       return `CEILING: birdTop=${birdTop.toFixed(1)} < 5`;
     }
     
-    // Wall collisions
     for (const wall of walls) {
       if (birdRight > wall.x + wallPadding && birdLeft < wall.x + wall.width - wallPadding) {
         if (birdTop < wall.gapY - wallPadding || birdBottom > wall.gapY + wall.gapHeight + wallPadding) {
@@ -316,18 +352,36 @@ export default function FlappyHadeda() {
       }
     }
     
-    // Landmark collisions - even more forgiving
     for (const obs of obstacles) {
-      const obsTop = CANVAS_HEIGHT - 20 - obs.height;
-      if (birdRight > obs.x + landmarkPadding && birdLeft < obs.x + obs.width - landmarkPadding) {
-        if (birdBottom > obsTop + landmarkPadding) {
-          return `LANDMARK ${obs.type} at x=${obs.x.toFixed(0)}: birdBottom=${birdBottom.toFixed(1)} > obsTop+pad=${obsTop + landmarkPadding}`;
+      if (obs.type === 'tablemountain') {
+        const polygon = getTableMountainPolygon(obs.x, obs.width, obs.height);
+        const testPoints = [
+          { x: birdLeft, y: birdTop },
+          { x: birdRight, y: birdTop },
+          { x: birdLeft, y: birdBottom },
+          { x: birdRight, y: birdBottom },
+          { x: birdCenterX, y: birdBottom },
+          { x: birdCenterX, y: birdCenterY },
+        ];
+        
+        for (const point of testPoints) {
+          if (pointInPolygon(point.x, point.y, polygon)) {
+            return `LANDMARK ${obs.type} at x=${obs.x.toFixed(0)}: point (${point.x.toFixed(0)}, ${point.y.toFixed(0)}) inside polygon`;
+          }
+        }
+      } else {
+        const obsTop = CANVAS_HEIGHT - 20 - obs.height;
+        const landmarkPadding = 30;
+        if (birdRight > obs.x + landmarkPadding && birdLeft < obs.x + obs.width - landmarkPadding) {
+          if (birdBottom > obsTop + landmarkPadding) {
+            return `LANDMARK ${obs.type} at x=${obs.x.toFixed(0)}: birdBottom=${birdBottom.toFixed(1)} > obsTop+pad=${obsTop + landmarkPadding}`;
+          }
         }
       }
     }
     
     return null;
-  }, []);
+  }, [pointInPolygon, getTableMountainPolygon]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -479,6 +533,17 @@ export default function FlappyHadeda() {
           ctx.drawImage(sowetoImgRef.current, obs.x, obsY, obs.width, obs.height);
         } else if (obs.type === 'tablemountain' && tablemountainImgRef.current) {
           ctx.drawImage(tablemountainImgRef.current, obs.x, obsY, obs.width, obs.height);
+          
+          const polygon = getTableMountainPolygon(obs.x, obs.width, obs.height);
+          ctx.strokeStyle = "rgba(255, 0, 0, 0.5)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(polygon[0].x, polygon[0].y);
+          for (let i = 1; i < polygon.length; i++) {
+            ctx.lineTo(polygon[i].x, polygon[i].y);
+          }
+          ctx.closePath();
+          ctx.stroke();
         } else {
           ctx.fillStyle = obs.type === 'soweto' ? "#FFD700" : "#4A6741";
           ctx.fillRect(obs.x, obsY, obs.width, obs.height);
