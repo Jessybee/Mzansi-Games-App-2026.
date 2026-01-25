@@ -34,8 +34,8 @@ export default function FlappyHadeda() {
   const screamAudioRef = useRef<HTMLAudioElement | null>(null);
   const lastWallTimeRef = useRef(0);
 
-  const GRAVITY = 0.5;
-  const JUMP_FORCE = -10;
+  const GRAVITY = 0.25;
+  const JUMP_FORCE = -7;
   const WALL_SPEED = 3;
   const GAP_MIN = 140;
   const GAP_MAX = 180;
