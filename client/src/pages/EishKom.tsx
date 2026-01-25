@@ -113,7 +113,7 @@ export default function EishKom() {
     if (!currentWord) return null;
     const wordUpper = currentWord.word.toUpperCase();
     return (
-      <div className="flex gap-2 justify-center flex-wrap">
+      <div className="flex gap-2 justify-center flex-wrap" data-testid="word-display">
         {wordUpper.split("").map((letter, index) => (
           <motion.div
             key={index}
@@ -146,7 +146,7 @@ export default function EishKom() {
     const basementOn = wrongGuesses < 7;
 
     return (
-      <div className="flex flex-col items-center gap-2">
+      <div className="flex flex-col items-center gap-2" data-testid="house-container">
         <motion.div
           animate={{ 
             opacity: wrongGuesses >= 8 ? 0.3 : 1,
@@ -155,7 +155,7 @@ export default function EishKom() {
           className="relative"
         >
           <div className="text-center mb-2">
-            <span className={`text-lg font-bold ${wrongGuesses >= 8 ? 'text-red-500' : 'text-yellow-400'}`}>
+            <span className={`text-lg font-bold ${wrongGuesses >= 8 ? 'text-red-500' : 'text-yellow-400'}`} data-testid="text-stage-status">
               {stageInfo.status}
             </span>
           </div>
@@ -205,9 +205,9 @@ export default function EishKom() {
             <div className={`h-3 rounded-full transition-all duration-300 ${
               wrongGuesses >= 8 ? 'bg-red-500' : 'bg-yellow-400'
             }`} style={{ width: `${stageInfo.power}px` }} />
-            <span className="text-sm text-gray-400">{stageInfo.power}%</span>
+            <span className="text-sm text-gray-400" data-testid="text-power">{stageInfo.power}%</span>
           </div>
-          <p className={`text-sm mt-1 ${wrongGuesses >= 6 ? 'text-red-400' : 'text-gray-400'}`}>
+          <p className={`text-sm mt-1 ${wrongGuesses >= 6 ? 'text-red-400' : 'text-gray-400'}`} data-testid="text-stage-message">
             {stageInfo.message}
           </p>
         </div>
@@ -216,25 +216,25 @@ export default function EishKom() {
   };
 
   const renderKeyboard = () => (
-    <div className="flex flex-wrap justify-center gap-1 sm:gap-2 max-w-md mx-auto">
+    <div className="grid grid-cols-9 gap-1 max-w-md mx-auto">
       {ALPHABET.map(letter => {
         const isGuessed = guessedLetters.has(letter);
         const isCorrect = currentWord?.word.toUpperCase().includes(letter);
+        
+        let variant: "default" | "destructive" | "outline" | "secondary" | "ghost" = "secondary";
+        if (isGuessed) {
+          variant = isCorrect ? "default" : "destructive";
+        }
         
         return (
           <Button
             key={letter}
             onClick={() => handleGuess(letter)}
             disabled={isGuessed || gameOver}
-            size="sm"
+            size="icon"
+            variant={variant}
             data-testid={`key-${letter}`}
-            className={`w-8 h-10 sm:w-10 sm:h-12 p-0 font-bold text-lg ${
-              isGuessed
-                ? isCorrect
-                  ? "bg-green-600 hover:bg-green-600 text-white"
-                  : "bg-red-600 hover:bg-red-600 text-white"
-                : "bg-gray-700 hover:bg-gray-600 text-white"
-            }`}
+            className="font-bold"
           >
             {letter}
           </Button>
@@ -245,7 +245,7 @@ export default function EishKom() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-900 flex items-center justify-center" data-testid="loading-state">
         <motion.div
           animate={{ opacity: [0.5, 1, 0.5] }}
           transition={{ duration: 1.5, repeat: Infinity }}
@@ -264,7 +264,7 @@ export default function EishKom() {
       <div className="container mx-auto px-4 py-4 max-w-2xl">
         <div className="flex items-center justify-between mb-4">
           <Link href="/">
-            <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white" data-testid="button-back">
+            <Button variant="ghost" size="sm" className="text-gray-400" data-testid="button-back">
               <ArrowLeft className="w-4 h-4 mr-2" />
               Back
             </Button>
@@ -287,11 +287,12 @@ export default function EishKom() {
           animate={{ y: 0, opacity: 1 }}
           className="text-3xl sm:text-4xl font-bold text-center mb-6 text-yellow-400"
           style={{ fontFamily: "'Fredoka', sans-serif" }}
+          data-testid="text-title"
         >
           Eish-Kom!
         </motion.h1>
 
-        <p className="text-center text-gray-400 mb-6 text-sm">
+        <p className="text-center text-gray-400 mb-6 text-sm" data-testid="text-instructions">
           Guess the SA word before the lights go out!
         </p>
 
@@ -311,22 +312,23 @@ export default function EishKom() {
                 className={`text-center p-6 rounded-lg ${
                   won ? 'bg-green-900/50 border border-green-500' : 'bg-red-900/50 border border-red-500'
                 }`}
+                data-testid="game-over-container"
               >
-                <h2 className={`text-2xl font-bold mb-2 ${won ? 'text-green-400' : 'text-red-400'}`}>
+                <h2 className={`text-2xl font-bold mb-2 ${won ? 'text-green-400' : 'text-red-400'}`} data-testid="text-game-over-title">
                   {won ? "Yebo! You kept the lights on!" : "EISH! Total Blackout!"}
                 </h2>
                 
-                <p className="text-white text-lg mb-2">
+                <p className="text-white text-lg mb-2" data-testid="text-word-reveal">
                   The word was: <span className="font-bold text-yellow-400">{currentWord?.word.toUpperCase()}</span>
                 </p>
                 
-                <p className="text-gray-300 text-sm mb-4 italic">
+                <p className="text-gray-300 text-sm mb-4 italic" data-testid="text-word-meaning">
                   {currentWord?.meaning}
                 </p>
                 
                 <Button
                   onClick={startNewGame}
-                  className="bg-yellow-500 hover:bg-yellow-600 text-black font-bold"
+                  variant="default"
                   data-testid="button-play-again"
                 >
                   <RotateCcw className="w-4 h-4 mr-2" />
@@ -344,7 +346,7 @@ export default function EishKom() {
           </AnimatePresence>
 
           <div className="text-center text-gray-500 text-xs mt-4">
-            <p>Wrong guesses: {wrongGuesses} / {MAX_WRONG}</p>
+            <p data-testid="text-wrong-guesses">Wrong guesses: {wrongGuesses} / {MAX_WRONG}</p>
             <p className="mt-1">Type letters or tap the keyboard</p>
           </div>
         </div>
