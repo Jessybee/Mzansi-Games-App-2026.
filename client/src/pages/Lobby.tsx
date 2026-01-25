@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { motion } from "framer-motion";
-import { Gamepad2, Bird, Brain, Dices, Target, Puzzle } from "lucide-react";
+import { Gamepad2, Bird, Brain, Dices, Target, Puzzle, Lightbulb } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface GameCard {
@@ -45,16 +45,16 @@ const games: GameCard[] = [
     },
   },
   {
-    id: "game-3",
-    title: "Coming Soon",
-    description: "A new South African adventure awaits...",
-    icon: <Target className="w-12 h-12" />,
-    path: "#",
-    available: false,
+    id: "eish-kom",
+    title: "Eish-Kom!",
+    description: "Guess the SA word before Eskom cuts the power! A load shedding hangman game.",
+    icon: <Lightbulb className="w-12 h-12" />,
+    path: "/eish-kom",
+    available: true,
     colors: {
-      bg: "from-red-500 to-red-700",
-      border: "border-red-400",
-      icon: "text-red-100",
+      bg: "from-yellow-500 to-orange-600",
+      border: "border-yellow-400",
+      icon: "text-yellow-100",
     },
   },
   {

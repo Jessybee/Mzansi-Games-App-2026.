@@ -7,6 +7,7 @@ import NotFound from "@/pages/not-found";
 import Lobby from "@/pages/Lobby";
 import MemoryMatch from "@/pages/MemoryMatch";
 import FlappyHadeda from "@/pages/FlappyHadeda";
+import EishKom from "@/pages/EishKom";
 
 function Router() {
   return (
@@ -14,6 +15,7 @@ function Router() {
       <Route path="/" component={Lobby} />
       <Route path="/memory-match" component={MemoryMatch} />
       <Route path="/flappy-hadeda" component={FlappyHadeda} />
+      <Route path="/eish-kom" component={EishKom} />
       <Route component={NotFound} />
     </Switch>
   );

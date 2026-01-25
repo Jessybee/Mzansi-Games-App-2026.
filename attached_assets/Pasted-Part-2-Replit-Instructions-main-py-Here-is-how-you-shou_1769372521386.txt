@@ -1,0 +1,178 @@
+Part 2: Replit Instructions (main.py)
+Here is how you should structure your Python code to use this file and implement the Load Shedding logic.
+
+Import json and random.
+
+Load the data from words.json.
+
+Create the Load Shedding Stages (Visuals).
+
+Game Logic:
+
+Stage 0: Full Power (All good).
+
+Stage 8: Total Blackout (Loss).
+
+Paste this into main.py:
+
+Python
+
+import json
+import random
+
+# 1. LOAD THE DATA
+def load_words():
+    try:
+        with open('words.json', 'r') as f:
+            data = json.load(f)
+        return data
+    except FileNotFoundError:
+        print("Error: words.json file not found!")
+        return []
+
+# 2. THE LOAD SHEDDING STAGES (Visuals)
+STAGES = [
+    # Stage 0: Full Power
+    """
+      [ LIGHTS ON ]
+       _______
+      |   |   |
+      |   |   |
+      |_______|
+       POWER: 100%
+    """,
+    # Stage 1
+    """
+      [ STAGE 1 ]
+       _______
+      |   |   |
+      |   |   |
+      |_______|
+       POWER: 85% (Flickering)
+    """,
+    # Stage 2
+    """
+      [ STAGE 2 ]
+       _______
+      |   |   |
+      |   |   |
+      |_______|
+       POWER: 70% (Geyser Off)
+    """,
+    # Stage 3
+    """
+      [ STAGE 3 ]
+       _______
+      |   |   |
+      |XXX|   |
+      |_______|
+       POWER: 60% (Bedroom Dark)
+    """,
+    # Stage 4
+    """
+      [ STAGE 4 ]
+       _______
+      |   |   |
+      |XXX|XXX|
+      |_______|
+       POWER: 50% (No WiFi)
+    """,
+    # Stage 5
+    """
+      [ STAGE 5 ]
+       _______
+      |XXX|   |
+      |XXX|XXX|
+      |_______|
+       POWER: 40% (Traffic Lights Out)
+    """,
+    # Stage 6
+    """
+      [ STAGE 6 ]
+       _______
+      |XXX|XXX|
+      |XXX|XXX|
+      |_______|
+       POWER: 20% (Substation Tripped)
+    """,
+    # Stage 7
+    """
+      [ STAGE 7 ]
+       _______
+      |XXX|XXX|
+      |XXX|XXX|
+      |XXXXXXX|
+       POWER: 10% (Battery Low)
+    """,
+    # Stage 8: TOTAL BLACKOUT
+    """
+      [ STAGE 8 ]
+       _______
+      |       |
+      |       |
+      |_______|
+       TOTAL BLACKOUT (Eish!)
+    """
+]
+
+def play_game():
+    data = load_words()
+    if not data: return
+
+    # Pick a random word object
+    selection = random.choice(data)
+    word = selection['word'].upper()
+    meaning = selection['meaning']
+    
+    word_letters = set(word) # letters in the word
+    alphabet = set('ABCDEFGHIJKLMNOPQRSTUVWXYZ')
+    used_letters = set() # what user has guessed
+    
+    current_stage = 0
+    max_stages = 8
+
+    print("Welcome to LOAD SHEDDING HANGMAN!")
+    print("Don't let us hit Stage 8, or it's lights out!")
+
+    # GAME LOOP
+    while len(word_letters) > 0 and current_stage < max_stages:
+        print(STAGES[current_stage])
+        
+        # Show letters used
+        print(f"Used letters: {' '.join(sorted(used_letters))}")
+        
+        # Show word progress (e.g. W _ R D)
+        word_list = [letter if letter in used_letters else '_' for letter in word]
+        print(f"Current word: {' '.join(word_list)}")
+        
+        user_letter = input("Guess a letter: ").upper()
+        
+        if user_letter in alphabet - used_letters:
+            used_letters.add(user_letter)
+            if user_letter in word_letters:
+                word_letters.remove(user_letter)
+                print(f"Lekker! {user_letter} is in the word.")
+            else:
+                current_stage += 1
+                print(f"Ag no man! {user_letter} is not there. Load shedding increases to Stage {current_stage}.")
+                
+        elif user_letter in used_letters:
+            print("You already used that letter. Focus!")
+        else:
+            print("Invalid character. Please type a letter.")
+        
+        print("-" * 20)
+
+    # END GAME
+    if current_stage == max_stages:
+        print(STAGES[8])
+        print("EISH! TOTAL BLACKOUT.")
+        print(f"The word was: {word}")
+        print(f"Did you know? {meaning}")
+    else:
+        print(f"Yebo! You guessed the word: {word}")
+        print("You kept the lights on!")
+        print(f"Fun Fact: {meaning}")
+
+if __name__ == '__main__':
+    play_game()
