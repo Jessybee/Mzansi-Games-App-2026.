@@ -3,15 +3,11 @@ import type { Server } from "http";
 import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { z } from "zod";
-import { seed } from "./seed";
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  
-  // Seed the database with initial scores
-  await seed();
 
   app.get(api.scores.list.path, async (req, res) => {
     const scores = await storage.getScores();
