@@ -51,7 +51,7 @@ export default function FlappyHadeda() {
   const nextLandmarkRef = useRef<'tablemountain' | 'soweto'>('tablemountain');
 
   const GRAVITY = 0.015;
-  const JUMP_FORCE = -1.5;
+  const JUMP_FORCE = -1.0;
   const BASE_SPEED = 1.6;
   const GAP_MIN = 240;
   const GAP_MAX = 280;
@@ -63,7 +63,7 @@ export default function FlappyHadeda() {
   const TABLEMOUNTAIN_HEIGHT = Math.floor(CANVAS_HEIGHT * 0.5);
   
   const getSpeed = useCallback(() => {
-    const speedMultiplier = 0.3 + (level - 1) * 0.05;
+    const speedMultiplier = 0.4 + (level - 1) * 0.05;
     return BASE_SPEED * Math.min(speedMultiplier, 1.0);
   }, [level]);
 
@@ -197,7 +197,7 @@ export default function FlappyHadeda() {
   const spawnObstacle = useCallback(() => {
     const type = nextLandmarkRef.current;
     const height = type === 'soweto' ? SOWETO_HEIGHT : TABLEMOUNTAIN_HEIGHT;
-    const width = type === 'soweto' ? 140 : 450;
+    const width = type === 'soweto' ? 140 : 550;
     
     nextLandmarkRef.current = type === 'tablemountain' ? 'soweto' : 'tablemountain';
     
@@ -481,10 +481,10 @@ export default function FlappyHadeda() {
         <div className="bg-black/30 rounded-lg p-2 mb-4 text-xs font-mono text-white/90" data-testid="metrics-display">
           <div className="grid grid-cols-2 gap-x-4">
             <span>Level: {level}</span>
-            <span>Speed: {(BASE_SPEED * Math.min(0.3 + (level - 1) * 0.05, 1.0)).toFixed(2)} px/frame</span>
+            <span>Speed: {(BASE_SPEED * Math.min(0.4 + (level - 1) * 0.05, 1.0)).toFixed(2)} px/frame</span>
             <span>Gravity: {GRAVITY} px/frame²</span>
             <span>Jump: {Math.abs(JUMP_FORCE)} px/frame</span>
-            <span>Speed %: {Math.min(30 + (level - 1) * 5, 100)}%</span>
+            <span>Speed %: {Math.min(40 + (level - 1) * 5, 100)}%</span>
             <span>Gap: {GAP_MIN}-{GAP_MAX}px</span>
           </div>
         </div>
