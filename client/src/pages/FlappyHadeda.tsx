@@ -37,6 +37,7 @@ export default function FlappyHadeda() {
   const [showLevelUp, setShowLevelUp] = useState(false);
   const [startingLevel, setStartingLevel] = useState<1 | 2 | 3 | null>(null);
   const scoreRef = useRef(0);
+  const hasFlappedRef = useRef(false);
   
   const birdRef = useRef<Bird>({ x: 80, y: 320, velocity: 0, width: 64, height: 45 });
   const wallsRef = useRef<Wall[]>([]);
@@ -51,6 +52,7 @@ export default function FlappyHadeda() {
   const groundOffsetRef = useRef(0);
   const wallCountRef = useRef(0);
   const nextLandmarkRef = useRef<'tablemountain' | 'soweto'>('tablemountain');
+  const graceFramesRef = useRef(0);
 
   const GRAVITY = 0.015;
   const JUMP_FORCE = -1.0;
@@ -142,6 +144,8 @@ export default function FlappyHadeda() {
     groundOffsetRef.current = 0;
     wallCountRef.current = 0;
     nextLandmarkRef.current = 'tablemountain';
+    graceFramesRef.current = 60;
+    hasFlappedRef.current = false;
     scoreRef.current = 0;
     setScore(0);
     setLevel(startingLevel || 1);
@@ -183,6 +187,7 @@ export default function FlappyHadeda() {
     if (!gameStarted) {
       setGameStarted(true);
     }
+    hasFlappedRef.current = true;
     birdRef.current.velocity = JUMP_FORCE;
   }, [gameOver, gameStarted, resetGame]);
 
@@ -370,7 +375,19 @@ export default function FlappyHadeda() {
         }
       }
 
-      if (checkCollision(bird, walls, obstacles)) {
+      // Clamp bird position to safe bounds
+      if (bird.y < 20) {
+        bird.y = 20;
+        bird.velocity = 0;
+      }
+      if (bird.y + bird.height > CANVAS_HEIGHT - 25) {
+        bird.y = CANVAS_HEIGHT - 25 - bird.height;
+      }
+      
+      // Only check collision after first flap and grace period
+      if (graceFramesRef.current > 0) {
+        graceFramesRef.current--;
+      } else if (hasFlappedRef.current && checkCollision(bird, walls, obstacles)) {
         setGameOver(true);
         if (screamAudioRef.current) {
           screamAudioRef.current.currentTime = 0;
