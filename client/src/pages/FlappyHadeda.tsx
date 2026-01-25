@@ -97,7 +97,9 @@ export default function FlappyHadeda() {
   const lastBeetleSpawnRef = useRef(0);
   const bouldersLeftImgRef = useRef<HTMLImageElement | null>(null);
   const bouldersRightImgRef = useRef<HTMLImageElement | null>(null);
+  const boulderObstacleImgRef = useRef<HTMLImageElement | null>(null);
   const bouldersRef = useRef<Array<{ x: number; type: 'left' | 'right'; width: number; height: number }>>([]);
+  const floatingBouldersRef = useRef<Array<{ x: number; y: number; count: number; width: number; height: number }>>([]);
   const inBouldersThemeRef = useRef(false);
   const bouldersPassedRef = useRef(0);
   const starsRef = useRef<Array<{ x: number; y: number; vx: number; vy: number; life: number; size: number }>>([]);
@@ -150,6 +152,9 @@ export default function FlappyHadeda() {
       const bouldersRightImg = new Image();
       bouldersRightImg.src = "/games/flappy-hadeda/boulders_right.png";
       
+      const boulderObstacleImg = new Image();
+      boulderObstacleImg.src = "/games/flappy-hadeda/boulders.png";
+      
       await Promise.all([
         new Promise((resolve) => {
           hadedaImg.onload = resolve;
@@ -199,6 +204,10 @@ export default function FlappyHadeda() {
           bouldersRightImg.onload = resolve;
           bouldersRightImg.onerror = resolve;
         }),
+        new Promise((resolve) => {
+          boulderObstacleImg.onload = resolve;
+          boulderObstacleImg.onerror = resolve;
+        }),
       ]);
       
       if (hadedaImg.complete && hadedaImg.naturalWidth > 0) {
@@ -235,6 +244,9 @@ export default function FlappyHadeda() {
       if (bouldersRightImg.complete && bouldersRightImg.naturalWidth > 0) {
         bouldersRightImgRef.current = bouldersRightImg;
       }
+      if (boulderObstacleImg.complete && boulderObstacleImg.naturalWidth > 0) {
+        boulderObstacleImgRef.current = boulderObstacleImg;
+      }
       
       setLoading(false);
     };
@@ -250,6 +262,7 @@ export default function FlappyHadeda() {
     beetlesRef.current = [];
     lastBeetleSpawnRef.current = 0;
     bouldersRef.current = [];
+    floatingBouldersRef.current = [];
     inBouldersThemeRef.current = false;
     bouldersPassedRef.current = 0;
     starsRef.current = [];
@@ -612,6 +625,30 @@ export default function FlappyHadeda() {
             height: 180,
           });
         }
+        
+        const floatingBoulders = floatingBouldersRef.current;
+        const lastFloatingX = floatingBoulders.length > 0 ? Math.max(...floatingBoulders.map(f => f.x + f.width)) : 0;
+        if (lastFloatingX < CANVAS_WIDTH - 200) {
+          const boulderCount = 2 + Math.floor(Math.random() * 4);
+          const singleBoulderWidth = 80;
+          const singleBoulderHeight = 50;
+          const minY = CANVAS_HEIGHT / 2;
+          const maxY = CANVAS_HEIGHT - 20 - 180 - singleBoulderHeight - 60;
+          floatingBoulders.push({
+            x: CANVAS_WIDTH + 50,
+            y: minY + Math.random() * (maxY - minY),
+            count: boulderCount,
+            width: singleBoulderWidth * boulderCount,
+            height: singleBoulderHeight,
+          });
+        }
+        
+        for (let i = floatingBoulders.length - 1; i >= 0; i--) {
+          floatingBoulders[i].x -= currentSpeed;
+          if (floatingBoulders[i].x + floatingBoulders[i].width < 0) {
+            floatingBoulders.splice(i, 1);
+          }
+        }
       }
 
       for (let i = walls.length - 1; i >= 0; i--) {
@@ -762,6 +799,24 @@ export default function FlappyHadeda() {
           }
           return;
         }
+        
+        const floatingBoulders = floatingBouldersRef.current;
+        const birdPadding = 15;
+        for (const fb of floatingBoulders) {
+          if (bird.x + bird.width - birdPadding > fb.x && 
+              bird.x + birdPadding < fb.x + fb.width &&
+              bird.y + bird.height - birdPadding > fb.y && 
+              bird.y + birdPadding < fb.y + fb.height) {
+            console.error(`GAME OVER - FLOATING BOULDER COLLISION`);
+            setGameOver(true);
+            setGameStarted(false);
+            if (screamAudioRef.current) {
+              screamAudioRef.current.currentTime = 0;
+              screamAudioRef.current.play().catch(() => {});
+            }
+            return;
+          }
+        }
       }
 
       // Clamp bird position to safe bounds
@@ -811,6 +866,18 @@ export default function FlappyHadeda() {
         const boulderImg = boulder.type === 'left' ? bouldersLeftImgRef.current : bouldersRightImgRef.current;
         if (boulderImg) {
           ctx.drawImage(boulderImg, boulder.x, boulderY, boulder.width, boulder.height);
+        }
+      }
+      
+      for (const fb of floatingBouldersRef.current) {
+        const singleWidth = fb.width / fb.count;
+        for (let i = 0; i < fb.count; i++) {
+          if (boulderObstacleImgRef.current) {
+            ctx.drawImage(boulderObstacleImgRef.current, fb.x + i * singleWidth, fb.y, singleWidth, fb.height);
+          } else {
+            ctx.fillStyle = "#8B7355";
+            ctx.fillRect(fb.x + i * singleWidth, fb.y, singleWidth - 2, fb.height);
+          }
         }
       }
 
