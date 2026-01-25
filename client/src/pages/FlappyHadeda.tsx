@@ -35,6 +35,8 @@ export default function FlappyHadeda() {
   const [gameOver, setGameOver] = useState(false);
   const [level, setLevel] = useState(1);
   const [showLevelUp, setShowLevelUp] = useState(false);
+  const [startingLevel, setStartingLevel] = useState<1 | 2 | 3 | null>(null);
+  const scoreRef = useRef(0);
   
   const birdRef = useRef<Bird>({ x: 80, y: 320, velocity: 0, width: 64, height: 45 });
   const wallsRef = useRef<Wall[]>([]);
@@ -63,9 +65,10 @@ export default function FlappyHadeda() {
   const TABLEMOUNTAIN_HEIGHT = Math.floor(CANVAS_HEIGHT * 0.5);
   
   const getSpeed = useCallback(() => {
-    const speedMultiplier = 0.45 + (level - 1) * 0.05;
+    const basePercent = startingLevel === 1 ? 0.50 : startingLevel === 2 ? 0.60 : 0.70;
+    const speedMultiplier = basePercent + (level - (startingLevel || 1)) * 0.05;
     return BASE_SPEED * Math.min(speedMultiplier, 1.0);
-  }, [level]);
+  }, [level, startingLevel]);
 
   useEffect(() => {
     const loadAssets = async () => {
@@ -139,21 +142,23 @@ export default function FlappyHadeda() {
     groundOffsetRef.current = 0;
     wallCountRef.current = 0;
     nextLandmarkRef.current = 'tablemountain';
+    scoreRef.current = 0;
     setScore(0);
-    setLevel(1);
+    setLevel(startingLevel || 1);
     setShowLevelUp(false);
     setGameOver(false);
     setGameStarted(true);
-  }, []);
+  }, [startingLevel]);
 
   useEffect(() => {
-    const newLevel = Math.floor(score / 5) + 1;
+    const levelsGained = Math.floor(score / 5);
+    const newLevel = (startingLevel || 1) + levelsGained;
     if (newLevel > level && score > 0) {
       setLevel(newLevel);
       setShowLevelUp(true);
       setTimeout(() => setShowLevelUp(false), 2000);
     }
-  }, [score, level]);
+  }, [score, level, startingLevel]);
 
   const drawScrollingGround = useCallback((ctx: CanvasRenderingContext2D, speed: number) => {
     const grasslandImg = grasslandImgRef.current;
@@ -333,7 +338,8 @@ export default function FlappyHadeda() {
         
         if (!walls[i].scored && walls[i].x + walls[i].width < bird.x) {
           walls[i].scored = true;
-          setScore((s) => s + 1);
+          scoreRef.current += 1;
+          setScore(scoreRef.current);
         }
         
         if (walls[i].x + walls[i].width < 0) {
@@ -346,7 +352,8 @@ export default function FlappyHadeda() {
         
         if (!obstacles[i].scored && obstacles[i].x + obstacles[i].width < bird.x) {
           obstacles[i].scored = true;
-          setScore((s) => s + 2);
+          scoreRef.current += 2;
+          setScore(scoreRef.current);
         }
         
         if (obstacles[i].x + obstacles[i].width < 0) {
@@ -441,7 +448,7 @@ export default function FlappyHadeda() {
     return () => {
       cancelAnimationFrame(animationRef.current);
     };
-  }, [loading, gameStarted, gameOver, score, showLevelUp, spawnWall, spawnObstacle, checkCollision, drawScrollingGround, getSpeed, level]);
+  }, [loading, gameStarted, gameOver, showLevelUp, spawnWall, spawnObstacle, checkCollision, drawScrollingGround, getSpeed, level, startingLevel]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -478,16 +485,45 @@ export default function FlappyHadeda() {
           Tap or press Space to flap! Avoid the walls!
         </p>
         
-        <div className="bg-black/30 rounded-lg p-2 mb-4 text-xs font-mono text-white/90" data-testid="metrics-display">
-          <div className="grid grid-cols-2 gap-x-4">
-            <span>Level: {level}</span>
-            <span>Speed: {(BASE_SPEED * Math.min(0.45 + (level - 1) * 0.05, 1.0)).toFixed(2)} px/frame</span>
-            <span>Gravity: {GRAVITY} px/frame²</span>
-            <span>Jump: {Math.abs(JUMP_FORCE)} px/frame</span>
-            <span>Speed %: {Math.min(45 + (level - 1) * 5, 100)}%</span>
-            <span>Gap: {GAP_MIN}-{GAP_MAX}px</span>
+        {!startingLevel ? (
+          <div className="bg-black/40 rounded-lg p-4 mb-4" data-testid="level-select">
+            <p className="text-white font-bold mb-3 text-center">Choose Starting Level:</p>
+            <div className="flex gap-3 justify-center">
+              <Button
+                onClick={() => setStartingLevel(1)}
+                className="bg-green-500 hover:bg-green-600 text-white font-bold px-6"
+                data-testid="button-level-1"
+              >
+                Level 1 (50%)
+              </Button>
+              <Button
+                onClick={() => setStartingLevel(2)}
+                className="bg-yellow-500 hover:bg-yellow-600 text-white font-bold px-6"
+                data-testid="button-level-2"
+              >
+                Level 2 (60%)
+              </Button>
+              <Button
+                onClick={() => setStartingLevel(3)}
+                className="bg-red-500 hover:bg-red-600 text-white font-bold px-6"
+                data-testid="button-level-3"
+              >
+                Level 3 (70%)
+              </Button>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="bg-black/30 rounded-lg p-2 mb-4 text-xs font-mono text-white/90" data-testid="metrics-display">
+            <div className="grid grid-cols-2 gap-x-4">
+              <span>Level: {level}</span>
+              <span>Speed: {getSpeed().toFixed(2)} px/frame</span>
+              <span>Gravity: {GRAVITY} px/frame²</span>
+              <span>Jump: {Math.abs(JUMP_FORCE)} px/frame</span>
+              <span>Speed %: {Math.min((startingLevel === 1 ? 50 : startingLevel === 2 ? 60 : 70) + (level - startingLevel) * 5, 100)}%</span>
+              <span>Gap: {GAP_MIN}-{GAP_MAX}px</span>
+            </div>
+          </div>
+        )}
 
         <div className="rounded-2xl overflow-hidden shadow-2xl border-4 border-white/20 relative">
           {loading && (
