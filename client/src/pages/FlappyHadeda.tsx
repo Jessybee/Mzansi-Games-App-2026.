@@ -632,11 +632,14 @@ export default function FlappyHadeda() {
           const boulderCount = 2 + Math.floor(Math.random() * 4);
           const singleBoulderWidth = 80;
           const singleBoulderHeight = 50;
-          const minY = CANVAS_HEIGHT / 2;
-          const maxY = CANVAS_HEIGHT - 20 - 180 - singleBoulderHeight - 60;
+          const boulderFloorTop = CANVAS_HEIGHT - 20 - 180;
+          const minY = CANVAS_HEIGHT * 0.35;
+          const maxY = boulderFloorTop - singleBoulderHeight - 40;
+          const heightOptions = [minY, minY + 60, minY + 120, maxY - 60, maxY];
+          const randomY = heightOptions[Math.floor(Math.random() * heightOptions.length)];
           floatingBoulders.push({
             x: CANVAS_WIDTH + 50,
-            y: minY + Math.random() * (maxY - minY),
+            y: randomY,
             count: boulderCount,
             width: singleBoulderWidth * boulderCount,
             height: singleBoulderHeight,
