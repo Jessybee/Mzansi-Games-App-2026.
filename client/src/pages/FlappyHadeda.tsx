@@ -46,8 +46,6 @@ export default function FlappyHadeda() {
   const sowetoImgRef = useRef<HTMLImageElement | null>(null);
   const tablemountainImgRef = useRef<HTMLImageElement | null>(null);
   const screamAudioRef = useRef<HTMLAudioElement | null>(null);
-  const lastWallTimeRef = useRef(0);
-  const lastObstacleTimeRef = useRef(0);
   const groundOffsetRef = useRef(0);
   const wallCountRef = useRef(0);
   const nextLandmarkRef = useRef<'tablemountain' | 'soweto'>('tablemountain');
@@ -57,10 +55,10 @@ export default function FlappyHadeda() {
   const BASE_SPEED = 1.6;
   const GAP_MIN = 240;
   const GAP_MAX = 280;
-  const WALL_SPAWN_INTERVAL = 3500;
-  const OBSTACLE_SPAWN_INTERVAL = 18000;
   const CANVAS_WIDTH = 480;
   const CANVAS_HEIGHT = 640;
+  const MIN_WALL_SPACING = Math.floor(CANVAS_WIDTH / 3);
+  const LANDMARK_SPACING = CANVAS_WIDTH;
   const SOWETO_HEIGHT = Math.floor(CANVAS_HEIGHT * 0.3);
   const TABLEMOUNTAIN_HEIGHT = Math.floor(CANVAS_HEIGHT * 0.5);
   
@@ -138,8 +136,6 @@ export default function FlappyHadeda() {
     birdRef.current = { x: 80, y: 320, velocity: 0, width: 64, height: 45 };
     wallsRef.current = [];
     obstaclesRef.current = [];
-    lastWallTimeRef.current = 0;
-    lastObstacleTimeRef.current = 0;
     groundOffsetRef.current = 0;
     wallCountRef.current = 0;
     nextLandmarkRef.current = 'tablemountain';
@@ -313,21 +309,25 @@ export default function FlappyHadeda() {
 
       const currentSpeed = getSpeed();
 
-      if (lastWallTimeRef.current === 0) {
-        lastWallTimeRef.current = timestamp + 1500;
-      }
+      const walls = wallsRef.current;
+      const obstacles = obstaclesRef.current;
       
-      if (timestamp - lastWallTimeRef.current > WALL_SPAWN_INTERVAL) {
+      const lastWallX = walls.length > 0 ? Math.max(...walls.map(w => w.x + w.width)) : -999;
+      const lastObstacleX = obstacles.length > 0 ? Math.max(...obstacles.map(o => o.x + o.width)) : -999;
+      const lastAnyX = Math.max(lastWallX, lastObstacleX);
+      
+      const canSpawn = lastAnyX < CANVAS_WIDTH - MIN_WALL_SPACING;
+      
+      if (canSpawn) {
         if (wallCountRef.current >= 3) {
-          spawnObstacle();
-          lastWallTimeRef.current = timestamp + 1500;
+          if (lastWallX < CANVAS_WIDTH - LANDMARK_SPACING) {
+            spawnObstacle();
+          }
         } else {
           spawnWall();
-          lastWallTimeRef.current = timestamp;
         }
       }
 
-      const walls = wallsRef.current;
       for (let i = walls.length - 1; i >= 0; i--) {
         walls[i].x -= currentSpeed;
         
@@ -341,7 +341,6 @@ export default function FlappyHadeda() {
         }
       }
 
-      const obstacles = obstaclesRef.current;
       for (let i = obstacles.length - 1; i >= 0; i--) {
         obstacles[i].x -= currentSpeed;
         
@@ -475,9 +474,20 @@ export default function FlappyHadeda() {
         <h1 className="text-4xl md:text-5xl font-display font-black text-white tracking-tight drop-shadow-lg mb-2">
           Flappy Hadeda
         </h1>
-        <p className="text-white/80 font-medium mb-4 drop-shadow">
+        <p className="text-white/80 font-medium mb-2 drop-shadow">
           Tap or press Space to flap! Avoid the walls!
         </p>
+        
+        <div className="bg-black/30 rounded-lg p-2 mb-4 text-xs font-mono text-white/90" data-testid="metrics-display">
+          <div className="grid grid-cols-2 gap-x-4">
+            <span>Level: {level}</span>
+            <span>Speed: {(BASE_SPEED * Math.min(0.3 + (level - 1) * 0.05, 1.0)).toFixed(2)} px/frame</span>
+            <span>Gravity: {GRAVITY} px/frame²</span>
+            <span>Jump: {Math.abs(JUMP_FORCE)} px/frame</span>
+            <span>Speed %: {Math.min(30 + (level - 1) * 5, 100)}%</span>
+            <span>Gap: {GAP_MIN}-{GAP_MAX}px</span>
+          </div>
+        </div>
 
         <div className="rounded-2xl overflow-hidden shadow-2xl border-4 border-white/20 relative">
           {loading && (
