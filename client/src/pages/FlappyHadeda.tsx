@@ -31,12 +31,14 @@ export default function FlappyHadeda() {
   const animationRef = useRef<number>(0);
   const hadedaImgRef = useRef<HTMLImageElement | null>(null);
   const wallImgRef = useRef<HTMLImageElement | null>(null);
+  const mountainImgRef = useRef<HTMLImageElement | null>(null);
   const screamAudioRef = useRef<HTMLAudioElement | null>(null);
   const lastWallTimeRef = useRef(0);
+  const groundOffsetRef = useRef(0);
 
-  const GRAVITY = 0.15;
-  const JUMP_FORCE = -5;
-  const WALL_SPEED = 2.5;
+  const GRAVITY = 0.12;
+  const JUMP_FORCE = -4.5;
+  const WALL_SPEED = 2;
   const GAP_MIN = 180;
   const GAP_MAX = 220;
   const WALL_SPAWN_INTERVAL = 2000;
@@ -47,10 +49,12 @@ export default function FlappyHadeda() {
     const loadAssets = async () => {
       const hadedaImg = new Image();
       const wallImg = new Image();
+      const mountainImg = new Image();
       const screamAudio = new Audio("/games/flappy-hadeda/scream.mp3");
       
       hadedaImg.src = "/games/flappy-hadeda/hadeda.png";
       wallImg.src = "/games/flappy-hadeda/wall.png";
+      mountainImg.src = "/games/flappy-hadeda/mountain.png";
       
       await Promise.all([
         new Promise((resolve) => {
@@ -60,6 +64,10 @@ export default function FlappyHadeda() {
         new Promise((resolve) => {
           wallImg.onload = resolve;
           wallImg.onerror = resolve;
+        }),
+        new Promise((resolve) => {
+          mountainImg.onload = resolve;
+          mountainImg.onerror = resolve;
         }),
         new Promise((resolve) => {
           screamAudio.oncanplaythrough = resolve;
@@ -73,6 +81,9 @@ export default function FlappyHadeda() {
       if (wallImg.complete && wallImg.naturalWidth > 0) {
         wallImgRef.current = wallImg;
       }
+      if (mountainImg.complete && mountainImg.naturalWidth > 0) {
+        mountainImgRef.current = mountainImg;
+      }
       screamAudioRef.current = screamAudio;
       
       setLoading(false);
@@ -85,9 +96,25 @@ export default function FlappyHadeda() {
     birdRef.current = { x: 80, y: 320, velocity: 0, width: 50, height: 35 };
     wallsRef.current = [];
     lastWallTimeRef.current = 0;
+    groundOffsetRef.current = 0;
     setScore(0);
     setGameOver(false);
     setGameStarted(true);
+  }, []);
+
+  const drawScrollingGround = useCallback((ctx: CanvasRenderingContext2D) => {
+    const mountainImg = mountainImgRef.current;
+    if (!mountainImg) return;
+    
+    const mountainHeight = 80;
+    const mountainWidth = 160;
+    const groundY = CANVAS_HEIGHT - 20 - mountainHeight;
+    
+    groundOffsetRef.current = (groundOffsetRef.current + WALL_SPEED) % mountainWidth;
+    
+    for (let x = -groundOffsetRef.current; x < CANVAS_WIDTH + mountainWidth; x += mountainWidth) {
+      ctx.drawImage(mountainImg, x, groundY, mountainWidth, mountainHeight);
+    }
   }, []);
 
   const jump = useCallback(() => {
@@ -233,6 +260,8 @@ export default function FlappyHadeda() {
       ctx.fillStyle = "#87CEEB";
       ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
+      drawScrollingGround(ctx);
+
       ctx.fillStyle = "#646464";
       ctx.fillRect(0, 0, CANVAS_WIDTH, 20);
       ctx.fillRect(0, CANVAS_HEIGHT - 20, CANVAS_WIDTH, 20);
@@ -277,7 +306,7 @@ export default function FlappyHadeda() {
     return () => {
       cancelAnimationFrame(animationRef.current);
     };
-  }, [loading, gameStarted, gameOver, score, spawnWall, checkCollision]);
+  }, [loading, gameStarted, gameOver, score, spawnWall, checkCollision, drawScrollingGround]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
