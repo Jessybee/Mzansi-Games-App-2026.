@@ -320,7 +320,7 @@ export default function Home() {
               card={card}
               onClick={handleCardClick}
               disabled={flippedCards.length >= 2 || !gameActive}
-              cardBackImage="/images/backgrounds/card-back.png"
+              cardBackImage="/images/backgrounds/card-back.jpg"
             />
           ))}
         </div>
