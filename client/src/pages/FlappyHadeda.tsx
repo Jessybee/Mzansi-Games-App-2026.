@@ -31,6 +31,15 @@ interface Obstacle {
   scored: boolean;
 }
 
+interface Beetle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  width: number;
+  height: number;
+}
+
 export default function FlappyHadeda() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [loading, setLoading] = useState(true);
@@ -83,6 +92,9 @@ export default function FlappyHadeda() {
   const nextLandmarkRef = useRef<'tablemountain' | 'soweto'>('tablemountain');
   const graceFramesRef = useRef(0);
   const floorDecorRef = useRef<{x: number, type: 'fynbos' | 'spaza', width: number, height: number}[]>([]);
+  const beetlesRef = useRef<Beetle[]>([]);
+  const beetleImgRef = useRef<HTMLImageElement | null>(null);
+  const lastBeetleSpawnRef = useRef(0);
 
   const GRAVITY = 0.015;
   const JUMP_FORCE = -1.0;
@@ -94,7 +106,8 @@ export default function FlappyHadeda() {
   const MIN_WALL_SPACING = Math.floor(CANVAS_WIDTH / 3);
   const LANDMARK_SPACING = CANVAS_WIDTH;
   const SOWETO_HEIGHT = Math.floor(CANVAS_HEIGHT * 0.3);
-  const TABLEMOUNTAIN_HEIGHT = Math.floor(CANVAS_HEIGHT * 0.5);
+  const TABLEMOUNTAIN_HEIGHT = Math.floor(CANVAS_HEIGHT * 0.65);
+  const TABLEMOUNTAIN_WIDTH = 1040;
   
   const getSpeed = useCallback(() => {
     const basePercent = 0.90;
@@ -122,6 +135,9 @@ export default function FlappyHadeda() {
       spazaImg.src = "/games/flappy-hadeda/Spaza.png";
       sowetoImg.src = "/games/flappy-hadeda/sowetotowers.png";
       tablemountainImg.src = "/games/flappy-hadeda/tablemountain.png";
+      
+      const beetleImg = new Image();
+      beetleImg.src = "/games/flappy-hadeda/beetle.png";
       
       await Promise.all([
         new Promise((resolve) => {
@@ -160,6 +176,10 @@ export default function FlappyHadeda() {
           screamAudio.oncanplaythrough = resolve;
           screamAudio.onerror = resolve;
         }),
+        new Promise((resolve) => {
+          beetleImg.onload = resolve;
+          beetleImg.onerror = resolve;
+        }),
       ]);
       
       if (hadedaImg.complete && hadedaImg.naturalWidth > 0) {
@@ -187,6 +207,9 @@ export default function FlappyHadeda() {
         tablemountainImgRef.current = tablemountainImg;
       }
       screamAudioRef.current = screamAudio;
+      if (beetleImg.complete && beetleImg.naturalWidth > 0) {
+        beetleImgRef.current = beetleImg;
+      }
       
       setLoading(false);
     };
@@ -199,6 +222,8 @@ export default function FlappyHadeda() {
     wallsRef.current = [];
     obstaclesRef.current = [];
     floorDecorRef.current = [];
+    beetlesRef.current = [];
+    lastBeetleSpawnRef.current = 0;
     groundOffsetRef.current = 0;
     wallCountRef.current = 0;
     wallsNeededRef.current = 2 + Math.floor(Math.random() * 4);
@@ -297,7 +322,7 @@ export default function FlappyHadeda() {
   const spawnObstacle = useCallback(() => {
     const type = nextLandmarkRef.current;
     const height = type === 'soweto' ? SOWETO_HEIGHT : TABLEMOUNTAIN_HEIGHT;
-    const width = type === 'soweto' ? 140 : 800;
+    const width = type === 'soweto' ? 140 : TABLEMOUNTAIN_WIDTH;
     
     nextLandmarkRef.current = type === 'tablemountain' ? 'soweto' : 'tablemountain';
     
@@ -550,6 +575,81 @@ export default function FlappyHadeda() {
           floorDecor.splice(i, 1);
         }
       }
+      
+      const beetles = beetlesRef.current;
+      const beetleSize = Math.floor(bird.width * 0.2);
+      
+      if (levelRef.current >= 4 && scoreRef.current - lastBeetleSpawnRef.current >= 3 && beetles.length < 5) {
+        const dir = Math.random() < 0.5 ? 1 : -1;
+        beetles.push({
+          x: CANVAS_WIDTH + 50,
+          y: 100 + Math.random() * (CANVAS_HEIGHT - 250),
+          vx: -(0.3 + Math.random() * 0.3),
+          vy: dir * (0.2 + Math.random() * 0.3),
+          width: beetleSize,
+          height: beetleSize,
+        });
+        lastBeetleSpawnRef.current = scoreRef.current;
+      }
+      
+      for (let i = beetles.length - 1; i >= 0; i--) {
+        const beetle = beetles[i];
+        beetle.x += beetle.vx - currentSpeed * 0.3;
+        beetle.y += beetle.vy;
+        
+        if (beetle.y < 30 || beetle.y + beetle.height > CANVAS_HEIGHT - 50) {
+          beetle.vy *= -1;
+        }
+        
+        for (const wall of walls) {
+          if (beetle.x + beetle.width > wall.x - 30 && beetle.x < wall.x + wall.width + 30) {
+            if (beetle.y < wall.gapY || beetle.y + beetle.height > wall.gapY + wall.gapHeight) {
+              beetle.vy *= -1;
+              beetle.y += beetle.vy * 5;
+            }
+          }
+        }
+        
+        for (const obs of obstacles) {
+          const obsTop = CANVAS_HEIGHT - 20 - obs.height;
+          if (beetle.x + beetle.width > obs.x - 30 && beetle.x < obs.x + obs.width + 30) {
+            if (beetle.y + beetle.height > obsTop - 20) {
+              beetle.vy = -Math.abs(beetle.vy);
+              beetle.y = obsTop - beetle.height - 25;
+            }
+          }
+        }
+        
+        for (const decor of floorDecor) {
+          if (decor.type === 'spaza') {
+            const decorTop = CANVAS_HEIGHT - 20 - decor.height;
+            if (beetle.x + beetle.width > decor.x - 20 && beetle.x < decor.x + decor.width + 20) {
+              if (beetle.y + beetle.height > decorTop - 15) {
+                beetle.vy = -Math.abs(beetle.vy);
+                beetle.y = decorTop - beetle.height - 20;
+              }
+            }
+          }
+        }
+        
+        const birdCenterX = bird.x + bird.width / 2;
+        const birdCenterY = bird.y + bird.height / 2;
+        const beetleCenterX = beetle.x + beetle.width / 2;
+        const beetleCenterY = beetle.y + beetle.height / 2;
+        const dist = Math.sqrt((birdCenterX - beetleCenterX) ** 2 + (birdCenterY - beetleCenterY) ** 2);
+        
+        if (dist < (bird.width + beetle.width) / 2.5) {
+          beetles.splice(i, 1);
+          scoreRef.current += 1;
+          setScore(scoreRef.current);
+          playHadedaSound(300, 0.4);
+          continue;
+        }
+        
+        if (beetle.x + beetle.width < 0) {
+          beetles.splice(i, 1);
+        }
+      }
 
       // Clamp bird position to safe bounds
       if (bird.y < 20) {
@@ -624,6 +724,15 @@ export default function FlappyHadeda() {
         } else {
           ctx.fillStyle = obs.type === 'soweto' ? "#FFD700" : "#4A6741";
           ctx.fillRect(obs.x, obsY, obs.width, obs.height);
+        }
+      }
+
+      for (const beetle of beetlesRef.current) {
+        if (beetleImgRef.current) {
+          ctx.drawImage(beetleImgRef.current, beetle.x, beetle.y, beetle.width, beetle.height);
+        } else {
+          ctx.fillStyle = "#228B22";
+          ctx.fillRect(beetle.x, beetle.y, beetle.width, beetle.height);
         }
       }
 
