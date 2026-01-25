@@ -55,8 +55,8 @@ export default function FlappyHadeda() {
   const BASE_SPEED = 1.6;
   const GAP_MIN = 180;
   const GAP_MAX = 220;
-  const WALL_SPAWN_INTERVAL = 2500;
-  const OBSTACLE_SPAWN_INTERVAL = 12000;
+  const WALL_SPAWN_INTERVAL = 3500;
+  const OBSTACLE_SPAWN_INTERVAL = 18000;
   const CANVAS_WIDTH = 480;
   const CANVAS_HEIGHT = 640;
   const SOWETO_HEIGHT = Math.floor(CANVAS_HEIGHT * 0.3);
