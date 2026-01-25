@@ -151,42 +151,49 @@ export function GameCard({ card, onClick, disabled, cardBackImage }: GameCardPro
         {/* Card Front (Content) */}
         <div className={cn(
           "absolute inset-0 w-full h-full backface-hidden rounded-lg shadow-xl rotate-y-180",
-          "bg-white border-2 flex flex-col items-center justify-center p-1 overflow-hidden",
-          card.isMatched ? "border-green-500 bg-green-50" : "border-amber-400"
+          "bg-white border-2 flex flex-col overflow-hidden",
+          card.isMatched ? "border-green-500" : "border-amber-400"
         )}>
-          {/* Try to load image, fallback to icon */}
-          <img 
-            src={imagePath} 
-            alt={card.data.name}
-            className="w-full h-1/2 object-contain"
-            onError={(e) => {
-              e.currentTarget.style.display = 'none';
-              e.currentTarget.nextElementSibling?.classList.remove('hidden');
-            }}
-          />
-          <div className="hidden">
-            {ICONS[card.data.id] || <Sparkles className="w-8 h-8 sm:w-10 sm:h-10 text-primary" />}
+          {/* Image fills most of the card */}
+          <div className="flex-1 relative overflow-hidden">
+            <img 
+              src={imagePath} 
+              alt={card.data.name}
+              className="absolute inset-0 w-full h-full object-cover"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+                e.currentTarget.nextElementSibling?.classList.remove('hidden');
+              }}
+            />
+            <div className="hidden absolute inset-0 flex items-center justify-center bg-gradient-to-br from-amber-100 to-amber-50">
+              {ICONS[card.data.id] || <Sparkles className="w-10 h-10 text-amber-500" />}
+            </div>
           </div>
           
-          <div className="text-center px-1 mt-1">
-            <span className="block text-[9px] sm:text-xs font-bold font-display uppercase tracking-wider text-foreground truncate">
+          {/* Name bar at bottom */}
+          <div className={cn(
+            "px-1 py-0.5 text-center",
+            card.isMatched ? "bg-green-500" : "bg-amber-400"
+          )}>
+            <span className="block text-[8px] sm:text-[10px] font-bold font-display uppercase tracking-wider text-white truncate">
               {card.data.name}
             </span>
-            <span className="block text-[7px] sm:text-[9px] text-muted-foreground leading-tight line-clamp-1">
-              {card.data.infoLine1}
-            </span>
-            <span className="block text-[7px] sm:text-[9px] text-muted-foreground leading-tight line-clamp-1">
-              {card.data.infoLine2}
-            </span>
           </div>
           
+          {/* Fun facts overlay - only show on match */}
           {card.isMatched && (
             <motion.div 
-              initial={{ scale: 0 }} 
-              animate={{ scale: 1 }} 
-              className="absolute top-1 right-1 text-green-500"
+              initial={{ opacity: 0, y: 20 }} 
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center p-2 text-center"
             >
-              <div className="w-2 h-2 rounded-full bg-current" />
+              <span className="text-white font-bold text-xs sm:text-sm mb-1">{card.data.name}</span>
+              <span className="text-green-300 text-[9px] sm:text-xs leading-tight">{card.data.infoLine1}</span>
+              <span className="text-green-300 text-[9px] sm:text-xs leading-tight">{card.data.infoLine2}</span>
+              <div className="mt-2 w-5 h-5 rounded-full bg-green-500 flex items-center justify-center">
+                <span className="text-white text-xs">✓</span>
+              </div>
             </motion.div>
           )}
         </div>

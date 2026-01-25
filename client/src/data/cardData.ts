@@ -104,6 +104,111 @@ export const mixedCards: CardData[] = [
     infoLine1: "Tallest land animal",
     infoLine2: "Up to 5.5m tall",
     imageFile: "giraffe.png"
+  },
+  {
+    id: "wildebeest",
+    name: "Wildebeest",
+    infoLine1: "The Great Migration",
+    infoLine2: "Also called Gnu",
+    imageFile: "wildebeest.png"
+  },
+  {
+    id: "baboon",
+    name: "Chacma Baboon",
+    infoLine1: "Cape Town's cheeky locals",
+    infoLine2: "Highly intelligent primates",
+    imageFile: "baboon.png"
+  },
+  {
+    id: "cheetah",
+    name: "Cheetah",
+    infoLine1: "Fastest land animal",
+    infoLine2: "120 km/h top speed",
+    imageFile: "cheetah.png"
+  },
+  {
+    id: "pilchards",
+    name: "Lucky Star",
+    infoLine1: "SA's iconic pilchards",
+    infoLine2: "Pantry staple since 1955",
+    imageFile: "pilchards.png"
+  },
+  {
+    id: "taxi",
+    name: "Minibus Taxi",
+    infoLine1: "The lifeblood of SA transport",
+    infoLine2: "Over 15 million trips daily!",
+    imageFile: "taxi.png"
+  },
+  {
+    id: "spaza",
+    name: "Spaza Shop",
+    infoLine1: "The corner store legend",
+    infoLine2: "Found in every neighborhood",
+    imageFile: "spaza.png"
+  },
+  {
+    id: "amapiano",
+    name: "Amapiano",
+    infoLine1: "SA's global music export",
+    infoLine2: "Log drum & jazz fusion",
+    imageFile: "amapiano.png"
+  },
+  {
+    id: "braai",
+    name: "Braai",
+    infoLine1: "More than just a BBQ",
+    infoLine2: "It's a way of life",
+    imageFile: "braai.png"
+  },
+  {
+    id: "soweto",
+    name: "Soweto Towers",
+    infoLine1: "Iconic cooling towers",
+    infoLine2: "Orlando Towers bungee jump",
+    imageFile: "soweto.png"
+  },
+  {
+    id: "dungbeetle",
+    name: "Dung Beetle",
+    infoLine1: "Nature's recycler",
+    infoLine2: "Navigates by the Milky Way",
+    imageFile: "dungbeetle.png"
+  },
+  {
+    id: "zebra",
+    name: "Zebra",
+    infoLine1: "Each stripe is unique",
+    infoLine2: "Like human fingerprints",
+    imageFile: "zebra.png"
+  },
+  {
+    id: "hippo",
+    name: "Hippo",
+    infoLine1: "Third largest land mammal",
+    infoLine2: "Most dangerous in Africa",
+    imageFile: "hippo.png"
+  },
+  {
+    id: "amagwinya",
+    name: "Amagwinya",
+    infoLine1: "Deep fried dough balls",
+    infoLine2: "Also called Vetkoek",
+    imageFile: "amagwinya.png"
+  },
+  {
+    id: "shweshwe",
+    name: "Shweshwe",
+    infoLine1: "Iconic printed fabric",
+    infoLine2: "The denim of South Africa",
+    imageFile: "shweshwe.png"
+  },
+  {
+    id: "bokaap",
+    name: "Bo-Kaap",
+    infoLine1: "Colorful Cape Town",
+    infoLine2: "Cape Malay Quarter",
+    imageFile: "bokaap.png"
   }
 ];
 

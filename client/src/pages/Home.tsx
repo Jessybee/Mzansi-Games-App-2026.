@@ -8,7 +8,7 @@ import { RotateCcw, Volume2, VolumeX, Grid3X3 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { mixedCards, type CardData } from "@/data/cardData";
 
-type GridSize = 16 | 24 | 28;
+type GridSize = 16 | 24 | 28 | 36;
 
 function shuffleCards(size: GridSize): Card[] {
   const pairsNeeded = size / 2;
@@ -46,6 +46,7 @@ function getGridCols(size: GridSize): string {
     case 16: return "grid-cols-4";
     case 24: return "grid-cols-6"; // 4 rows x 6 cols = 24
     case 28: return "grid-cols-7"; // 4 rows x 7 cols = 28
+    case 36: return "grid-cols-6"; // 6 rows x 6 cols = 36
     default: return "grid-cols-4";
   }
 }
@@ -176,7 +177,7 @@ export default function Home() {
   const gridSizes: { size: GridSize; label: string; grid: string }[] = [
     { size: 16, label: "4x4 (Easy)", grid: "16 cards" },
     { size: 24, label: "4x6 (Medium)", grid: "24 cards" },
-    { size: 28, label: "4x7 (Hard)", grid: "28 cards" },
+    { size: 36, label: "6x6 (Hard)", grid: "36 cards" },
   ];
 
   return (
