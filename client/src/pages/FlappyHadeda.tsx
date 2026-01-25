@@ -33,6 +33,8 @@ export default function FlappyHadeda() {
   const [gameStarted, setGameStarted] = useState(false);
   const [score, setScore] = useState(0);
   const [gameOver, setGameOver] = useState(false);
+  const [level, setLevel] = useState(1);
+  const [showLevelUp, setShowLevelUp] = useState(false);
   
   const birdRef = useRef<Bird>({ x: 80, y: 320, velocity: 0, width: 64, height: 45 });
   const wallsRef = useRef<Wall[]>([]);
@@ -50,15 +52,20 @@ export default function FlappyHadeda() {
 
   const GRAVITY = 0.12;
   const JUMP_FORCE = -4.5;
-  const WALL_SPEED = 1.6;
+  const BASE_SPEED = 1.6;
   const GAP_MIN = 180;
   const GAP_MAX = 220;
-  const WALL_SPAWN_INTERVAL = 2000;
-  const OBSTACLE_SPAWN_INTERVAL = 8000;
+  const WALL_SPAWN_INTERVAL = 2500;
+  const OBSTACLE_SPAWN_INTERVAL = 12000;
   const CANVAS_WIDTH = 480;
   const CANVAS_HEIGHT = 640;
   const SOWETO_HEIGHT = Math.floor(CANVAS_HEIGHT * 0.3);
-  const TABLEMOUNTAIN_HEIGHT = Math.floor(CANVAS_HEIGHT * 0.7);
+  const TABLEMOUNTAIN_HEIGHT = Math.floor(CANVAS_HEIGHT * 0.5);
+  
+  const getSpeed = useCallback(() => {
+    const speedMultiplier = 0.3 + (level - 1) * 0.1;
+    return BASE_SPEED * Math.min(speedMultiplier, 1.5);
+  }, [level]);
 
   useEffect(() => {
     const loadAssets = async () => {
@@ -133,11 +140,22 @@ export default function FlappyHadeda() {
     lastObstacleTimeRef.current = 0;
     groundOffsetRef.current = 0;
     setScore(0);
+    setLevel(1);
+    setShowLevelUp(false);
     setGameOver(false);
     setGameStarted(true);
   }, []);
 
-  const drawScrollingGround = useCallback((ctx: CanvasRenderingContext2D) => {
+  useEffect(() => {
+    const newLevel = Math.floor(score / 10) + 1;
+    if (newLevel > level && score > 0) {
+      setLevel(newLevel);
+      setShowLevelUp(true);
+      setTimeout(() => setShowLevelUp(false), 2000);
+    }
+  }, [score, level]);
+
+  const drawScrollingGround = useCallback((ctx: CanvasRenderingContext2D, speed: number) => {
     const grasslandImg = grasslandImgRef.current;
     if (!grasslandImg) return;
     
@@ -145,7 +163,7 @@ export default function FlappyHadeda() {
     const grassWidth = 128;
     const groundY = CANVAS_HEIGHT - 20 - grassHeight;
     
-    groundOffsetRef.current = (groundOffsetRef.current + WALL_SPEED) % grassWidth;
+    groundOffsetRef.current = (groundOffsetRef.current + speed) % grassWidth;
     
     for (let x = -groundOffsetRef.current; x < CANVAS_WIDTH + grassWidth; x += grassWidth) {
       ctx.drawImage(grasslandImg, x, groundY, grassWidth, grassHeight);
@@ -179,7 +197,7 @@ export default function FlappyHadeda() {
     const isSoweto = Math.random() < 0.5;
     const type = isSoweto ? 'soweto' : 'tablemountain';
     const height = isSoweto ? SOWETO_HEIGHT : TABLEMOUNTAIN_HEIGHT;
-    const width = isSoweto ? 120 : 200;
+    const width = isSoweto ? 140 : 320;
     
     obstaclesRef.current.push({
       x: CANVAS_WIDTH,
@@ -191,13 +209,19 @@ export default function FlappyHadeda() {
   }, []);
 
   const checkCollision = useCallback((bird: Bird, walls: Wall[], obstacles: Obstacle[]): boolean => {
-    if (bird.y < 20 || bird.y + bird.height > CANVAS_HEIGHT - 20) {
+    const hitboxPadding = 8;
+    const birdLeft = bird.x + hitboxPadding;
+    const birdRight = bird.x + bird.width - hitboxPadding;
+    const birdTop = bird.y + hitboxPadding;
+    const birdBottom = bird.y + bird.height - hitboxPadding;
+    
+    if (birdTop < 20 || birdBottom > CANVAS_HEIGHT - 20) {
       return true;
     }
     
     for (const wall of walls) {
-      if (bird.x + bird.width > wall.x && bird.x < wall.x + wall.width) {
-        if (bird.y < wall.gapY || bird.y + bird.height > wall.gapY + wall.gapHeight) {
+      if (birdRight > wall.x && birdLeft < wall.x + wall.width) {
+        if (birdTop < wall.gapY || birdBottom > wall.gapY + wall.gapHeight) {
           return true;
         }
       }
@@ -205,8 +229,8 @@ export default function FlappyHadeda() {
     
     for (const obs of obstacles) {
       const obsTop = CANVAS_HEIGHT - 20 - obs.height;
-      if (bird.x + bird.width > obs.x && bird.x < obs.x + obs.width) {
-        if (bird.y + bird.height > obsTop) {
+      if (birdRight > obs.x + hitboxPadding && birdLeft < obs.x + obs.width - hitboxPadding) {
+        if (birdBottom > obsTop + hitboxPadding) {
           return true;
         }
       }
@@ -278,9 +302,11 @@ export default function FlappyHadeda() {
       bird.velocity += GRAVITY;
       bird.y += bird.velocity;
 
+      const currentSpeed = getSpeed();
+
       if (lastWallTimeRef.current === 0) {
         lastWallTimeRef.current = timestamp + 1500;
-        lastObstacleTimeRef.current = timestamp + 4000;
+        lastObstacleTimeRef.current = timestamp + 6000;
       }
       
       if (timestamp - lastWallTimeRef.current > WALL_SPAWN_INTERVAL) {
@@ -295,7 +321,7 @@ export default function FlappyHadeda() {
 
       const walls = wallsRef.current;
       for (let i = walls.length - 1; i >= 0; i--) {
-        walls[i].x -= WALL_SPEED;
+        walls[i].x -= currentSpeed;
         
         if (!walls[i].scored && walls[i].x + walls[i].width < bird.x) {
           walls[i].scored = true;
@@ -309,7 +335,7 @@ export default function FlappyHadeda() {
 
       const obstacles = obstaclesRef.current;
       for (let i = obstacles.length - 1; i >= 0; i--) {
-        obstacles[i].x -= WALL_SPEED;
+        obstacles[i].x -= currentSpeed;
         
         if (!obstacles[i].scored && obstacles[i].x + obstacles[i].width < bird.x) {
           obstacles[i].scored = true;
@@ -339,7 +365,7 @@ export default function FlappyHadeda() {
       ctx.fillStyle = "#87CEEB";
       ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
-      drawScrollingGround(ctx);
+      drawScrollingGround(ctx, currentSpeed);
 
       ctx.fillStyle = "#646464";
       ctx.fillRect(0, 0, CANVAS_WIDTH, 20);
@@ -389,6 +415,17 @@ export default function FlappyHadeda() {
       ctx.strokeText(score.toString(), CANVAS_WIDTH / 2, 60);
       ctx.fillText(score.toString(), CANVAS_WIDTH / 2, 60);
 
+      if (showLevelUp) {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
+        ctx.fillRect(CANVAS_WIDTH / 2 - 140, CANVAS_HEIGHT / 2 - 50, 280, 80);
+        ctx.fillStyle = "#FFD700";
+        ctx.font = "bold 28px sans-serif";
+        ctx.fillText("Lekker!", CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 - 10);
+        ctx.fillStyle = "white";
+        ctx.font = "bold 20px sans-serif";
+        ctx.fillText("You leveled up!", CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 20);
+      }
+
       animationRef.current = requestAnimationFrame(gameLoop);
     };
 
@@ -397,7 +434,7 @@ export default function FlappyHadeda() {
     return () => {
       cancelAnimationFrame(animationRef.current);
     };
-  }, [loading, gameStarted, gameOver, score, spawnWall, spawnObstacle, checkCollision, drawScrollingGround]);
+  }, [loading, gameStarted, gameOver, score, showLevelUp, spawnWall, spawnObstacle, checkCollision, drawScrollingGround, getSpeed]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
