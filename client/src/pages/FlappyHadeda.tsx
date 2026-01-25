@@ -46,9 +46,9 @@ export default function FlappyHadeda() {
   const [gameStarted, setGameStarted] = useState(false);
   const [score, setScore] = useState(0);
   const [gameOver, setGameOver] = useState(false);
-  const [level, setLevel] = useState(3);
+  const [level, setLevel] = useState(1);
   const [showLevelUp, setShowLevelUp] = useState(false);
-  const [startingLevel] = useState<number>(3);
+  const [startingLevel] = useState<number>(1);
   const [deathReason, setDeathReason] = useState("");
   const [playerName, setPlayerName] = useState("");
   const [showLeaderboard, setShowLeaderboard] = useState(false);
@@ -298,7 +298,7 @@ export default function FlappyHadeda() {
       setShowLevelUp(true);
       setTimeout(() => setShowLevelUp(false), 2000);
       
-      if (newLevel > 10 && !inBouldersThemeRef.current) {
+      if (newLevel >= 5 && !inBouldersThemeRef.current) {
         inBouldersThemeRef.current = true;
         wallsRef.current = [];
         obstaclesRef.current = [];
