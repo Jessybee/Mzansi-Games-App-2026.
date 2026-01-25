@@ -101,6 +101,7 @@ export default function FlappyHadeda() {
   const bouldersRef = useRef<Array<{ x: number; type: 'left' | 'right'; width: number; height: number }>>([]);
   const floatingBouldersRef = useRef<Array<{ x: number; y: number; count: number; width: number; height: number }>>([]);
   const inBouldersThemeRef = useRef(false);
+  const bouldersThemeCompletedRef = useRef(false);
   const bouldersPassedRef = useRef(0);
   const starsRef = useRef<Array<{ x: number; y: number; vx: number; vy: number; life: number; size: number }>>([]);
 
@@ -264,6 +265,7 @@ export default function FlappyHadeda() {
     bouldersRef.current = [];
     floatingBouldersRef.current = [];
     inBouldersThemeRef.current = false;
+    bouldersThemeCompletedRef.current = false;
     bouldersPassedRef.current = 0;
     starsRef.current = [];
     groundOffsetRef.current = 0;
@@ -298,7 +300,7 @@ export default function FlappyHadeda() {
       setShowLevelUp(true);
       setTimeout(() => setShowLevelUp(false), 2000);
       
-      if (newLevel >= 5 && !inBouldersThemeRef.current) {
+      if (newLevel >= 5 && !inBouldersThemeRef.current && !bouldersThemeCompletedRef.current) {
         inBouldersThemeRef.current = true;
         wallsRef.current = [];
         obstaclesRef.current = [];
@@ -607,6 +609,7 @@ export default function FlappyHadeda() {
           
           if (bouldersPassedRef.current >= 8) {
             inBouldersThemeRef.current = false;
+            bouldersThemeCompletedRef.current = true;
             bouldersPassedRef.current = 0;
             bouldersRef.current = [];
             floatingBouldersRef.current = [];
