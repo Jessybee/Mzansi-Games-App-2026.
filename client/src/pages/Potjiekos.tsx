@@ -97,7 +97,7 @@ export default function Potjiekos() {
     return selectedIndices.map((i) => letters[i].letter).join("").toLowerCase();
   };
 
-  const handleLetterSelect = (index: number) => {
+  const handleLetterClick = (index: number) => {
     if (selectedIndices.includes(index)) {
       const lastIndex = selectedIndices[selectedIndices.length - 1];
       if (index === lastIndex) {
@@ -108,9 +108,11 @@ export default function Potjiekos() {
     }
   };
 
-  const handlePointerDown = (index: number) => {
-    setIsDragging(true);
-    setSelectedIndices([index]);
+  const handlePointerDown = (index: number, e: React.PointerEvent) => {
+    if (e.pointerType === 'touch') {
+      setIsDragging(true);
+      setSelectedIndices([index]);
+    }
   };
 
   const handlePointerEnter = (index: number) => {
@@ -122,7 +124,9 @@ export default function Potjiekos() {
   const handlePointerUp = () => {
     if (isDragging) {
       setIsDragging(false);
-      submitWord();
+      if (selectedIndices.length >= 3) {
+        submitWord();
+      }
     }
   };
 
@@ -391,17 +395,18 @@ export default function Potjiekos() {
                   initial={{ scale: 0 }}
                   animate={{ 
                     scale: 1,
-                    y: selectedIndices.includes(index) ? -5 : [0, -3, 0],
+                    y: selectedIndices.includes(index) ? -5 : 0,
                   }}
-                  transition={{
-                    y: { duration: 2, repeat: Infinity, delay: index * 0.2 },
-                  }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => handleLetterClick(index)}
                   onPointerDown={(e) => {
-                    e.preventDefault();
-                    handlePointerDown(index);
+                    if (e.pointerType === 'touch') {
+                      e.preventDefault();
+                    }
+                    handlePointerDown(index, e);
                   }}
                   onPointerEnter={() => handlePointerEnter(index)}
-                  className={`absolute w-12 h-12 rounded-full flex items-center justify-center text-xl font-bold cursor-pointer select-none touch-none ${
+                  className={`absolute w-12 h-12 rounded-full flex items-center justify-center text-xl font-bold cursor-pointer select-none ${
                     selectedIndices.includes(index)
                       ? "bg-yellow-400 text-amber-900 ring-4 ring-yellow-300 z-10"
                       : "bg-amber-600 text-yellow-100"
