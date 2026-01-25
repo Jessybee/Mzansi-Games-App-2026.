@@ -114,7 +114,7 @@ export function GameCard({ card, onClick, disabled, cardBackImage }: GameCardPro
     }
   };
 
-  const imagePath = `/images/cards/${card.data.theme}/${card.data.imageFile}`;
+  const imagePath = `/images/cards/mixed/${card.data.imageFile}`;
 
   return (
     <div 

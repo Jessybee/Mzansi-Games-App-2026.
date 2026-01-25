@@ -4,25 +4,24 @@ import { GameCard, type Card } from "@/components/GameCard";
 import { Leaderboard } from "@/components/Leaderboard";
 import { GameOverModal } from "@/components/GameOverModal";
 import { Button } from "@/components/ui/button";
-import { RotateCcw, Volume2, VolumeX, Grid3X3, Palette } from "lucide-react";
+import { RotateCcw, Volume2, VolumeX, Grid3X3 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { getCardsByTheme, themeInfo, type ThemeType, type CardData } from "@/data/cardData";
+import { mixedCards, type CardData } from "@/data/cardData";
 
-type GridSize = 16 | 24 | 36;
+type GridSize = 16 | 24 | 28;
 
-function shuffleCards(size: GridSize, theme: ThemeType): Card[] {
+function shuffleCards(size: GridSize): Card[] {
   const pairsNeeded = size / 2;
-  const themeCards = getCardsByTheme(theme);
   
-  // Shuffle theme cards first
-  const shuffledTheme = [...themeCards];
-  for (let i = shuffledTheme.length - 1; i > 0; i--) {
+  // Shuffle cards first
+  const shuffledCards = [...mixedCards];
+  for (let i = shuffledCards.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [shuffledTheme[i], shuffledTheme[j]] = [shuffledTheme[j], shuffledTheme[i]];
+    [shuffledCards[i], shuffledCards[j]] = [shuffledCards[j], shuffledCards[i]];
   }
   
-  // Take only what we need for pairs
-  const selectedCards = shuffledTheme.slice(0, pairsNeeded);
+  // Take only what we need for pairs (max 14 unique cards available)
+  const selectedCards = shuffledCards.slice(0, Math.min(pairsNeeded, mixedCards.length));
   
   // Create pairs
   const allCards: CardData[] = [...selectedCards, ...selectedCards];
@@ -46,7 +45,7 @@ function getGridCols(size: GridSize): string {
   switch (size) {
     case 16: return "grid-cols-4";
     case 24: return "grid-cols-6"; // 4 rows x 6 cols = 24
-    case 36: return "grid-cols-6";
+    case 28: return "grid-cols-7"; // 4 rows x 7 cols = 28
     default: return "grid-cols-4";
   }
 }
@@ -66,7 +65,6 @@ function getRandomBackground(): string {
 
 export default function Home() {
   const [gridSize, setGridSize] = useState<GridSize>(16);
-  const [theme, setTheme] = useState<ThemeType>("mixed");
   const [cards, setCards] = useState<Card[]>([]);
   const [flippedCards, setFlippedCards] = useState<number[]>([]);
   const [moves, setMoves] = useState(0);
@@ -75,7 +73,6 @@ export default function Home() {
   const [gameOver, setGameOver] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [showSizeSelector, setShowSizeSelector] = useState(false);
-  const [showThemeSelector, setShowThemeSelector] = useState(false);
   const [backgroundImage, setBackgroundImage] = useState(getRandomBackground);
 
   useEffect(() => {
@@ -100,19 +97,16 @@ export default function Home() {
     }
   }, [cards]);
 
-  const startNewGame = (newSize?: GridSize, newTheme?: ThemeType) => {
+  const startNewGame = (newSize?: GridSize) => {
     const size = newSize || gridSize;
-    const selectedTheme = newTheme || theme;
     if (newSize) setGridSize(newSize);
-    if (newTheme) setTheme(newTheme);
-    setCards(shuffleCards(size, selectedTheme));
+    setCards(shuffleCards(size));
     setFlippedCards([]);
     setMoves(0);
     setTime(0);
     setGameActive(true);
     setGameOver(false);
     setShowSizeSelector(false);
-    setShowThemeSelector(false);
     setBackgroundImage(getRandomBackground());
   };
 
@@ -182,10 +176,8 @@ export default function Home() {
   const gridSizes: { size: GridSize; label: string; grid: string }[] = [
     { size: 16, label: "4x4 (Easy)", grid: "16 cards" },
     { size: 24, label: "4x6 (Medium)", grid: "24 cards" },
-    { size: 36, label: "6x6 (Hard)", grid: "36 cards" },
+    { size: 28, label: "4x7 (Hard)", grid: "28 cards" },
   ];
-
-  const themes: ThemeType[] = ["kasi", "safari", "food", "landmarks", "mixed"];
 
   return (
     <div className="min-h-screen relative">
@@ -214,11 +206,8 @@ export default function Home() {
             <p className="text-white/80 font-medium mt-1 drop-shadow">
               Find the pairs, South African style!
             </p>
-            <div className={cn(
-              "inline-block mt-2 px-3 py-1 rounded-full text-white text-sm font-bold shadow-lg",
-              themeInfo[theme].color
-            )}>
-              {themeInfo[theme].name}
+            <div className="inline-block mt-2 px-3 py-1 rounded-full text-white text-sm font-bold shadow-lg bg-gradient-to-r from-green-600 via-amber-500 to-red-500">
+              SA Mixed
             </div>
           </div>
 
@@ -237,51 +226,13 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Theme Selector */}
-            <div className="relative">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="rounded-xl h-12 w-12 bg-white/90 hover:bg-white text-gray-700 shadow-lg"
-                onClick={() => { setShowThemeSelector(!showThemeSelector); setShowSizeSelector(false); }}
-                data-testid="button-theme"
-              >
-                <Palette className="h-5 w-5" />
-              </Button>
-              
-              {showThemeSelector && (
-                <div className="absolute top-full mt-2 right-0 bg-white rounded-xl shadow-xl border p-2 z-50 min-w-52">
-                  <p className="text-xs font-bold text-muted-foreground uppercase px-2 pb-2">Theme</p>
-                  {themes.map((t) => (
-                    <button
-                      key={t}
-                      onClick={() => startNewGame(gridSize, t)}
-                      className={cn(
-                        "w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2",
-                        theme === t 
-                          ? "bg-primary text-primary-foreground" 
-                          : "hover:bg-muted"
-                      )}
-                      data-testid={`button-theme-${t}`}
-                    >
-                      <div className={cn("w-3 h-3 rounded-full", themeInfo[t].color)} />
-                      <div>
-                        <span className="block">{themeInfo[t].name}</span>
-                        <span className="text-xs opacity-70">{themeInfo[t].description}</span>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
             {/* Grid Size Selector */}
             <div className="relative">
               <Button
                 variant="ghost"
                 size="icon"
                 className="rounded-xl h-12 w-12 bg-white/90 hover:bg-white text-gray-700 shadow-lg"
-                onClick={() => { setShowSizeSelector(!showSizeSelector); setShowThemeSelector(false); }}
+                onClick={() => setShowSizeSelector(!showSizeSelector)}
                 data-testid="button-grid-size"
               >
                 <Grid3X3 className="h-5 w-5" />
@@ -293,7 +244,7 @@ export default function Home() {
                   {gridSizes.map(({ size, label, grid }) => (
                     <button
                       key={size}
-                      onClick={() => startNewGame(size, theme)}
+                      onClick={() => startNewGame(size)}
                       className={cn(
                         "w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition-colors",
                         gridSize === size 
