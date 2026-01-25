@@ -1,0 +1,66 @@
+# Mzansi Memory Match
+
+## Overview
+
+A South African-themed memory card matching game built as a full-stack web application. Players flip cards to find matching pairs featuring South African culture, wildlife, food, and landmarks. The game tracks moves and time, with a leaderboard to record high scores. The theme celebrates SA culture with categories like "Kasi" (township culture), Safari, Food, and Landmarks.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **Routing**: Wouter for lightweight client-side routing
+- **State Management**: TanStack React Query for server state and caching
+- **Styling**: Tailwind CSS with custom South African-inspired color palette (Protea Pink, Shweshwe Blue, Sunshine Yellow)
+- **UI Components**: shadcn/ui component library built on Radix UI primitives
+- **Animations**: Framer Motion for card flip animations
+- **Effects**: canvas-confetti for celebration effects on game completion
+- **Fonts**: Fredoka (display), Nunito (body), Space Mono (scores)
+
+### Backend Architecture
+- **Runtime**: Node.js with Express
+- **Language**: TypeScript with ESM modules
+- **Build Tool**: esbuild for server bundling, Vite for client
+- **API Pattern**: Simple REST endpoints defined in shared routes file with Zod validation
+
+### Data Storage
+- **Database**: PostgreSQL via Drizzle ORM
+- **Schema**: Single `scores` table tracking player name, moves, time, and creation timestamp
+- **Migrations**: Drizzle Kit for schema management (`db:push` command)
+
+### Shared Code
+- **Location**: `/shared` directory contains schema definitions and API route contracts
+- **Validation**: Zod schemas for both database models and API input/output validation
+- **Type Safety**: Shared types between frontend and backend via drizzle-zod
+
+### Development Setup
+- **Dev Server**: Vite dev server with HMR proxied through Express
+- **Build**: Separate client (Vite) and server (esbuild) build steps
+- **Path Aliases**: `@/` for client source, `@shared/` for shared code, `@assets/` for attached assets
+
+## External Dependencies
+
+### Database
+- **PostgreSQL**: Required via `DATABASE_URL` environment variable
+- **Connection**: Uses node-postgres Pool with Drizzle ORM wrapper
+- **Session Storage**: connect-pg-simple available for session management
+
+### Third-Party UI Libraries
+- **Radix UI**: Full suite of accessible, unstyled primitives
+- **Embla Carousel**: For carousel components
+- **Vaul**: Drawer component
+- **cmdk**: Command palette component
+- **react-day-picker**: Calendar/date picker
+- **recharts**: Charting library (available but not currently used in main game)
+
+### Development Tools
+- **Replit Plugins**: vite-plugin-runtime-error-modal, cartographer, dev-banner for Replit integration
+- **PostCSS/Autoprefixer**: CSS processing pipeline
+
+### Optional Image Assets
+- Card images can be added to `/client/public/images/cards/{theme}/` directories
+- Background images can be added to `/client/public/images/backgrounds/`
+- Falls back to Lucide icons if images are not present
