@@ -64,18 +64,20 @@ export default function Potjiekos() {
       [letterArray[i], letterArray[j]] = [letterArray[j], letterArray[i]];
     }
     
-    const potRadius = 100;
-    const centerX = 120;
-    const centerY = 120;
+    const innerAreaSize = 200;
+    const letterSize = 48;
+    const centerX = innerAreaSize / 2;
+    const centerY = innerAreaSize / 2;
+    const maxRadius = (innerAreaSize - letterSize) / 2 - 10;
     
     const newLetters: LetterTile[] = letterArray.map((letter, index) => {
-      const angle = (index / letterArray.length) * Math.PI * 2;
-      const radius = potRadius * 0.5 + Math.random() * (potRadius * 0.3);
+      const angle = (index / letterArray.length) * Math.PI * 2 - Math.PI / 2;
+      const radius = maxRadius * 0.4 + Math.random() * (maxRadius * 0.35);
       return {
         letter,
         index,
-        x: centerX + Math.cos(angle) * radius - 24,
-        y: centerY + Math.sin(angle) * radius - 24,
+        x: centerX + Math.cos(angle) * radius - letterSize / 2,
+        y: centerY + Math.sin(angle) * radius - letterSize / 2,
       };
     });
     
