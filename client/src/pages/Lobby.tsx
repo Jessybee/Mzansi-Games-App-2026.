@@ -37,7 +37,7 @@ const games: GameCard[] = [
     description: "Guide the famous Hadeda ibis through obstacles. Can you handle its iconic screech?",
     icon: <Bird className="w-12 h-12" />,
     path: "/flappy-hadeda",
-    available: false,
+    available: true,
     colors: {
       bg: "from-amber-500 to-amber-700",
       border: "border-amber-400",

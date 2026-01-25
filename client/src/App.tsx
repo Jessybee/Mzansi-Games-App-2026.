@@ -6,12 +6,14 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Lobby from "@/pages/Lobby";
 import MemoryMatch from "@/pages/MemoryMatch";
+import FlappyHadeda from "@/pages/FlappyHadeda";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Lobby} />
       <Route path="/memory-match" component={MemoryMatch} />
+      <Route path="/flappy-hadeda" component={FlappyHadeda} />
       <Route component={NotFound} />
     </Switch>
   );
