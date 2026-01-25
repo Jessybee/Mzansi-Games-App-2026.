@@ -192,6 +192,10 @@ export default function FlappyHadeda() {
       bird.velocity += GRAVITY;
       bird.y += bird.velocity;
 
+      if (lastWallTimeRef.current === 0) {
+        lastWallTimeRef.current = timestamp + 1500;
+      }
+      
       if (timestamp - lastWallTimeRef.current > WALL_SPAWN_INTERVAL) {
         spawnWall();
         lastWallTimeRef.current = timestamp;
@@ -216,6 +220,12 @@ export default function FlappyHadeda() {
         if (screamAudioRef.current) {
           screamAudioRef.current.currentTime = 0;
           screamAudioRef.current.play().catch(() => {});
+          setTimeout(() => {
+            if (screamAudioRef.current) {
+              screamAudioRef.current.pause();
+              screamAudioRef.current.currentTime = 0;
+            }
+          }, 1000);
         }
         return;
       }
