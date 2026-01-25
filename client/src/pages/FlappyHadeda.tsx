@@ -67,7 +67,7 @@ export default function FlappyHadeda() {
   const TABLEMOUNTAIN_HEIGHT = Math.floor(CANVAS_HEIGHT * 0.5);
   
   const getSpeed = useCallback(() => {
-    const basePercent = startingLevel === 1 ? 0.50 : startingLevel === 2 ? 0.60 : 0.70;
+    const basePercent = startingLevel === 1 ? 0.60 : startingLevel === 2 ? 0.70 : 0.90;
     const speedMultiplier = basePercent + (level - (startingLevel || 1)) * 0.05;
     return BASE_SPEED * Math.min(speedMultiplier, 1.0);
   }, [level, startingLevel]);
@@ -520,21 +520,21 @@ export default function FlappyHadeda() {
                 className="bg-green-500 hover:bg-green-600 text-white font-bold px-6"
                 data-testid="button-level-1"
               >
-                Level 1 (50%)
+                Level 1 (60%)
               </Button>
               <Button
                 onClick={() => setStartingLevel(2)}
                 className="bg-yellow-500 hover:bg-yellow-600 text-white font-bold px-6"
                 data-testid="button-level-2"
               >
-                Level 2 (60%)
+                Level 2 (70%)
               </Button>
               <Button
                 onClick={() => setStartingLevel(3)}
                 className="bg-red-500 hover:bg-red-600 text-white font-bold px-6"
                 data-testid="button-level-3"
               >
-                Level 3 (70%)
+                Level 3 (90%)
               </Button>
             </div>
           </div>
@@ -545,7 +545,7 @@ export default function FlappyHadeda() {
               <span>Speed: {getSpeed().toFixed(2)} px/frame</span>
               <span>Gravity: {GRAVITY} px/frame²</span>
               <span>Jump: {Math.abs(JUMP_FORCE)} px/frame</span>
-              <span>Speed %: {Math.min((startingLevel === 1 ? 50 : startingLevel === 2 ? 60 : 70) + (level - startingLevel) * 5, 100)}%</span>
+              <span>Speed %: {Math.min((startingLevel === 1 ? 60 : startingLevel === 2 ? 70 : 90) + (level - startingLevel) * 5, 100)}%</span>
               <span>Gap: {GAP_MIN}-{GAP_MAX}px</span>
             </div>
           </div>
