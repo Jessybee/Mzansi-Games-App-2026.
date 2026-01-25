@@ -129,38 +129,30 @@ export function GameCard({ card, onClick, disabled, cardBackImage }: GameCardPro
         transition={{ type: "spring", stiffness: 260, damping: 20 }}
         whileHover={!card.isFlipped && !card.isMatched && !disabled ? { scale: 1.05 } : {}}
       >
-        {/* Card Back (Pattern) */}
+        {/* Card Back (SA Flag) */}
         <div className={cn(
-          "absolute inset-0 w-full h-full backface-hidden rounded-xl shadow-lg border-2 border-primary/20",
-          "bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center",
-          "overflow-hidden"
+          "absolute inset-0 w-full h-full backface-hidden rounded-lg shadow-lg",
+          "bg-gray-800 flex items-center justify-center overflow-hidden"
         )}>
           {cardBackImage ? (
             <img 
               src={cardBackImage} 
               alt="Card back" 
-              className="absolute inset-0 w-full h-full object-cover"
+              className="absolute inset-0 w-full h-full object-cover rounded-lg"
               onError={(e) => {
                 e.currentTarget.style.display = 'none';
               }}
             />
-          ) : null}
-          <div className="absolute inset-0 opacity-20" 
-            style={{ 
-              backgroundImage: 'radial-gradient(circle, #fff 2px, transparent 2.5px)', 
-              backgroundSize: '12px 12px' 
-            }} 
-          />
-          <div className="w-12 h-12 rounded-full border-4 border-white/30 flex items-center justify-center">
-            <div className="w-8 h-8 rounded-full bg-white/20" />
-          </div>
+          ) : (
+            <div className="w-full h-full bg-gradient-to-br from-green-600 via-amber-400 to-red-500" />
+          )}
         </div>
 
         {/* Card Front (Content) */}
         <div className={cn(
-          "absolute inset-0 w-full h-full backface-hidden rounded-xl shadow-xl rotate-y-180",
-          "bg-white border-4 flex flex-col items-center justify-center p-1 overflow-hidden",
-          card.isMatched ? "border-green-400 bg-green-50" : "border-secondary"
+          "absolute inset-0 w-full h-full backface-hidden rounded-lg shadow-xl rotate-y-180",
+          "bg-white border-2 flex flex-col items-center justify-center p-1 overflow-hidden",
+          card.isMatched ? "border-green-500 bg-green-50" : "border-amber-400"
         )}>
           {/* Try to load image, fallback to icon */}
           <img 

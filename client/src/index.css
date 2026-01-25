@@ -5,37 +5,44 @@
 @tailwind utilities;
 
 :root {
-  /* South African Inspired Palette:
-     Protea Pink, Sunshine Yellow, Shweshwe Blue, Green Mamba, Karoo Earth
+  /* South African Flag Palette:
+     Green, Gold/Yellow, Red, Blue, Black, White
   */
   
   --font-display: 'Fredoka', sans-serif; /* Playful, rounded */
   --font-body: 'Nunito', sans-serif;     /* Clean, readable but friendly */
   --font-mono: 'Space Mono', monospace;  /* Technical look for scores */
 
-  --background: 45 100% 96%;        /* Soft warm white/yellow tint */
-  --foreground: 220 15% 20%;        /* Deep charcoal */
+  --background: 0 0% 98%;           /* Clean white */
+  --foreground: 0 0% 10%;           /* Near black */
   
-  --primary: 330 85% 60%;           /* Protea Pink - Bold, vibrant */
+  --primary: 145 63% 32%;           /* SA Flag Green */
   --primary-foreground: 0 0% 100%;
   
-  --secondary: 198 85% 55%;         /* Shweshwe Blue - Cool, refreshing */
-  --secondary-foreground: 0 0% 100%;
+  --secondary: 45 100% 50%;         /* SA Flag Gold/Yellow */
+  --secondary-foreground: 0 0% 10%;
   
-  --muted: 35 30% 90%;
-  --muted-foreground: 220 10% 45%;
+  --muted: 0 0% 92%;
+  --muted-foreground: 0 0% 40%;
   
-  --accent: 45 100% 50%;            /* Sunshine Yellow - Energetic */
-  --accent-foreground: 220 20% 15%;
+  --accent: 5 85% 50%;              /* SA Flag Red */
+  --accent-foreground: 0 0% 100%;
   
-  --destructive: 0 84% 60%;
+  --destructive: 5 85% 50%;
   --destructive-foreground: 0 0% 98%;
 
-  --border: 220 15% 90%;
-  --input: 220 15% 90%;
-  --ring: 330 85% 60%;
+  --border: 0 0% 85%;
+  --input: 0 0% 85%;
+  --ring: 145 63% 32%;
   
-  --radius: 1rem;
+  --radius: 0.75rem;
+  
+  /* Additional SA colors */
+  --sa-green: 145 63% 32%;
+  --sa-gold: 45 100% 50%;
+  --sa-red: 5 85% 50%;
+  --sa-blue: 210 100% 35%;
+  --sa-black: 0 0% 10%;
 }
 
 @layer base {

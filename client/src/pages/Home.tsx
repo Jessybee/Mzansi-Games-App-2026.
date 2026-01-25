@@ -189,17 +189,17 @@ export default function Home() {
 
   return (
     <div className="min-h-screen relative">
-      {/* Background with dark overlay */}
+      {/* Background with heavy blur and dark overlay */}
       <div 
         className="fixed inset-0 z-0"
         style={{
           backgroundImage: `url(${backgroundImage})`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
+          filter: 'blur(8px) brightness(0.4)',
+          transform: 'scale(1.1)',
         }}
-      >
-        <div className="absolute inset-0 bg-black/40" />
-      </div>
+      />
       
       {/* Content */}
       <div className="relative z-10 p-4 md:p-8 flex flex-col lg:flex-row gap-8 items-start justify-center max-w-7xl mx-auto">
@@ -208,14 +208,14 @@ export default function Home() {
       <div className="w-full lg:flex-1 flex flex-col gap-6">
         <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-4xl md:text-5xl font-display font-black text-foreground tracking-tight">
+            <h1 className="text-4xl md:text-5xl font-display font-black text-white tracking-tight drop-shadow-lg">
               Mzansi Match
             </h1>
-            <p className="text-muted-foreground font-medium mt-1">
+            <p className="text-white/80 font-medium mt-1 drop-shadow">
               Find the pairs, South African style!
             </p>
             <div className={cn(
-              "inline-block mt-2 px-3 py-1 rounded-full text-white text-sm font-bold",
+              "inline-block mt-2 px-3 py-1 rounded-full text-white text-sm font-bold shadow-lg",
               themeInfo[theme].color
             )}>
               {themeInfo[theme].name}
@@ -223,15 +223,15 @@ export default function Home() {
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
-            <div className="flex gap-4 bg-white/50 backdrop-blur rounded-xl p-2 px-4 border shadow-sm">
+            <div className="flex gap-4 bg-white/90 backdrop-blur-md rounded-xl p-3 px-5 shadow-lg">
               <div className="text-center">
-                <span className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">Moves</span>
-                <span className="font-mono text-xl font-bold text-primary" data-testid="text-moves">{moves}</span>
+                <span className="block text-xs font-bold text-gray-500 uppercase tracking-wider">Moves</span>
+                <span className="font-mono text-2xl font-bold text-green-600" data-testid="text-moves">{moves}</span>
               </div>
-              <div className="w-px bg-border mx-1" />
+              <div className="w-px bg-gray-300 mx-1" />
               <div className="text-center">
-                <span className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">Time</span>
-                <span className="font-mono text-xl font-bold text-secondary" data-testid="text-time">
+                <span className="block text-xs font-bold text-gray-500 uppercase tracking-wider">Time</span>
+                <span className="font-mono text-2xl font-bold text-amber-500" data-testid="text-time">
                   {Math.floor(time / 60)}:{(time % 60).toString().padStart(2, '0')}
                 </span>
               </div>
@@ -240,9 +240,9 @@ export default function Home() {
             {/* Theme Selector */}
             <div className="relative">
               <Button
-                variant="outline"
+                variant="ghost"
                 size="icon"
-                className="rounded-xl h-12 w-12 border-2"
+                className="rounded-xl h-12 w-12 bg-white/90 hover:bg-white text-gray-700 shadow-lg"
                 onClick={() => { setShowThemeSelector(!showThemeSelector); setShowSizeSelector(false); }}
                 data-testid="button-theme"
               >
@@ -278,9 +278,9 @@ export default function Home() {
             {/* Grid Size Selector */}
             <div className="relative">
               <Button
-                variant="outline"
+                variant="ghost"
                 size="icon"
-                className="rounded-xl h-12 w-12 border-2"
+                className="rounded-xl h-12 w-12 bg-white/90 hover:bg-white text-gray-700 shadow-lg"
                 onClick={() => { setShowSizeSelector(!showSizeSelector); setShowThemeSelector(false); }}
                 data-testid="button-grid-size"
               >
@@ -311,9 +311,9 @@ export default function Home() {
             </div>
 
             <Button
-              variant="outline"
+              variant="ghost"
               size="icon"
-              className="rounded-xl h-12 w-12 border-2 hover:bg-secondary/10 hover:border-secondary"
+              className="rounded-xl h-12 w-12 bg-white/90 hover:bg-white text-gray-700 shadow-lg"
               onClick={() => setSoundEnabled(!soundEnabled)}
               data-testid="button-sound"
             >
@@ -322,7 +322,7 @@ export default function Home() {
             
             <Button 
               onClick={() => startNewGame()}
-              className="rounded-xl h-12 px-6 font-bold bg-foreground text-background hover:bg-foreground/90 shadow-lg hover:shadow-xl transition-all"
+              className="rounded-xl h-12 px-6 font-bold bg-green-600 text-white hover:bg-green-700 shadow-lg hover:shadow-xl transition-all"
               data-testid="button-restart"
             >
               <RotateCcw className="mr-2 h-4 w-4" /> Restart
@@ -332,7 +332,7 @@ export default function Home() {
 
         {/* The Grid */}
         <div className={cn(
-          "grid gap-2 sm:gap-3 w-full max-w-4xl mx-auto bg-white/40 p-3 sm:p-4 md:p-6 rounded-3xl border border-white/60 shadow-2xl backdrop-blur-sm",
+          "grid gap-2 sm:gap-3 w-full max-w-4xl mx-auto bg-black/30 p-3 sm:p-4 md:p-6 rounded-2xl shadow-2xl backdrop-blur-md",
           getGridCols(gridSize)
         )}>
           {cards.map((card) => (
@@ -351,13 +351,13 @@ export default function Home() {
       <div className="w-full lg:w-96 flex flex-col gap-6">
         <Leaderboard />
         
-        <div className="bg-gradient-to-br from-primary to-accent rounded-2xl p-6 text-white shadow-lg relative overflow-hidden group">
-          <div className="absolute top-0 right-0 p-8 bg-white/10 rounded-full blur-3xl transform translate-x-1/2 -translate-y-1/2 group-hover:scale-110 transition-transform duration-700" />
-          <h3 className="text-xl font-display font-bold mb-2 relative z-10">How to add images</h3>
+        <div className="bg-gradient-to-br from-green-700 to-green-900 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden group">
+          <div className="absolute top-0 right-0 w-24 h-24 bg-amber-400/20 rounded-full blur-2xl transform translate-x-1/2 -translate-y-1/2" />
+          <h3 className="text-xl font-display font-bold mb-2 relative z-10">Add Your Own Images</h3>
           <p className="text-white/90 text-sm relative z-10 font-medium leading-relaxed">
-            Add your card images to:<br/>
-            <code className="bg-white/20 px-1 rounded text-xs">public/images/cards/[theme]/</code><br/>
-            Themes: kasi, safari, food, landmarks
+            Drop your card images into:<br/>
+            <code className="bg-white/20 px-2 py-0.5 rounded text-xs">images/cards/[theme]/</code><br/>
+            <span className="text-amber-300 text-xs">kasi | safari | food | landmarks</span>
           </p>
         </div>
       </div>
