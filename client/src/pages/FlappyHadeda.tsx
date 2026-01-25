@@ -50,8 +50,8 @@ export default function FlappyHadeda() {
   const lastObstacleTimeRef = useRef(0);
   const groundOffsetRef = useRef(0);
 
-  const GRAVITY = 0.06;
-  const JUMP_FORCE = -3;
+  const GRAVITY = 0.03;
+  const JUMP_FORCE = -2;
   const BASE_SPEED = 1.6;
   const GAP_MIN = 180;
   const GAP_MAX = 220;
