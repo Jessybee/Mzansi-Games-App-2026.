@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { motion } from "framer-motion";
-import { Gamepad2, Bird, Brain, Dices, Target, Puzzle, Lightbulb } from "lucide-react";
+import { Gamepad2, Bird, Brain, Dices, Target, Puzzle, Lightbulb, ChefHat } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface GameCard {
@@ -58,16 +58,16 @@ const games: GameCard[] = [
     },
   },
   {
-    id: "game-4",
-    title: "Coming Soon",
-    description: "Another exciting game on the way...",
-    icon: <Puzzle className="w-12 h-12" />,
-    path: "#",
-    available: false,
+    id: "potjiekos",
+    title: "Potjiekos",
+    description: "Be the Braai Master! Find words hidden in the potjie pot. A South African word chef game!",
+    icon: <ChefHat className="w-12 h-12" />,
+    path: "/potjiekos",
+    available: true,
     colors: {
-      bg: "from-blue-500 to-blue-700",
-      border: "border-blue-400",
-      icon: "text-blue-100",
+      bg: "from-orange-600 to-red-700",
+      border: "border-orange-400",
+      icon: "text-orange-100",
     },
   },
   {

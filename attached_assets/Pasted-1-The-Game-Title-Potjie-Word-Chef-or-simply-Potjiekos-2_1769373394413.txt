@@ -1,0 +1,136 @@
+1. The Game Title
+"Potjie Word Chef" (or simply "Potjiekos")
+
+2. The Theme & Vibe
+Instead of baking cookies in a mixing bowl (the American version), we are making a Potjie (a traditional slow-cooked stew) on an open fire.
+
+The "Pan": A black, three-legged cast-iron pot (Potjie) sitting on a fire.
+
+The Letters: Instead of cookies, the letters are ingredients bubbling inside the pot (slices of carrot, potato, onions, or pieces of meat).
+
+The Goal: You are the "Braai Master." You need to "fish out" the tasty morsels (valid words) from the pot to serve them on the wooden board.
+
+3. The Rules
+The Master Ingredient: Each level is based on one South African word from your list (e.g., ELEPHANT).
+
+The Shuffle: The letters of that word are scrambled inside the Potjie pot.
+
+The Serving Board: Above the pot, there are empty slots indicating how many words can be found and how long they are (e.g., _ _ _, _ _ _ _).
+
+The Stir (Swipe): Connect letters with your finger (the "spoon") to form valid words.
+
+Example: If the word is ELEPHANT, you can swipe ANT, HAT, PEN, PEEL, PLAN.
+
+Valid Words:
+
+Words must be at least 3 letters long.
+
+They must be standard English words found in the dictionary (plus common SA slang if you want to code a custom dictionary).
+
+Completion: Find all the target words to "Serve the Potjie" and win the level.
+
+Bonus Words: If you find a valid word that isn't on the serving board, it goes into the "Doggy Bag" (or "Skhaftin") and earns you extra coins.
+
+4. Look & Feel (UI/UX)
+The Background:
+
+A stylized outdoor scene. Think Karoo sunset (orange/purple sky) or a Bushveld lapa with a thatch roof.
+
+In the center-bottom is the Fire. It should be animated (flickering).
+
+The Playing Area:
+
+The Pot: A top-down view of a round black pot. The letters float inside it.
+
+The Spoon: When the user touches a letter, a wooden spoon handle appears, connecting the letters as they drag.
+
+The Board: A rustic wooden chopping board at the top of the screen where the found words appear in white chalk or carved text.
+
+Visual Feedback:
+
+Correct Word: The letters fly out of the pot with a satisfying "pop" sound and land on the board. Steam rises from the pot.
+
+Already Found: "Ag, you got that one already!" (Text shake).
+
+Wrong Word: The letters turn burnt/black and fall back into the soup.
+
+Audio:
+
+Background: Crickets chirping, fire crackling.
+
+Success: A "clang" of a metal lid or a happy "Lekker!" voice line.
+
+Win Level: The sound of people eating/chewing or a "Laduma!" cheer.
+
+Hints & Power-ups:
+
+Currency: "Braai Tongs" or "Blitz" (firelighters).
+
+Shuffle: Use the Tongs to stir the pot (scramble the letters).
+
+Hint: Use Blitz to light up the first letter of a hidden word.
+
+5. Replit Implementation Strategy
+To build this in Replit, you need a different logic than Hangman. You need a way to find all permutations of the master word that result in valid English words.
+
+You need two data sets:
+
+The Master List: Your words.json (South African words).
+
+The Dictionary: A standard English dictionary file (usually words_alpha.txt or similar) to check if the sub-words (like "ANT" from "ELEPHANT") are valid.
+
+Here is a Python snippet to generate the "Solution Set" for a level:
+
+Python
+
+import json
+from itertools import permutations
+
+# 1. Load your SA Words
+with open('words.json', 'r') as f:
+    sa_words = json.load(f)
+
+# 2. Load a standard English Dictionary (You can download a txt file for this)
+# For this example, let's assume we have a set of valid english words
+with open('english_dictionary.txt', 'r') as f:
+    valid_english_words = set(word.strip().lower() for word in f)
+
+def generate_level(target_sa_word):
+    """
+    Takes a word like 'ELEPHANT' and finds all valid sub-words
+    """
+    target = target_sa_word.lower()
+    found_words = set()
+    
+    # Check all lengths from 3 up to the length of the word
+    for length in range(3, len(target) + 1):
+        # Generate all permutations of that length
+        perms = permutations(target, length)
+        for p in perms:
+            candidate = "".join(p)
+            # If it's a real english word, add it to the solution
+            if candidate in valid_english_words:
+                found_words.add(candidate)
+    
+    return list(found_words)
+
+# Example Usage:
+# level_data = generate_level("ELEPHANT")
+# print(level_data) 
+# Output: ['ant', 'net', 'ten', 'hat', 'pan', 'pen', 'peel', 'plant', 'planet', ...]
+6. Example Level Design
+Level: The "DURBAN" Potjie
+
+Letters in Pot: D, U, R, B, A, N
+
+Board Layout:
+
+3 Letters: B A D, B A N, B A R, B U D, B U N, D U B, R A N, R U B, R U N, U R N
+
+4 Letters: B A N D, B A R D, B A R N, B U R N, D R A B
+
+5 Letters: B R A N D, U R B A N
+
+6 Letters: D U R B A N
+
+Explanation at the end: "DURBAN: The warmest city with the best curry and humidity."

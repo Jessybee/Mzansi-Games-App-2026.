@@ -1,0 +1,144 @@
+{
+  "levels": [
+    {
+      "id": 1,
+      "word": "DURBAN",
+      "meaning": "The warmest city with the best curry and humidity",
+      "targetWords": ["bad", "ban", "bar", "bud", "bun", "dub", "ran", "rub", "run", "urn", "band", "bard", "barn", "burn", "drab", "brand", "urban", "durban"],
+      "difficulty": "easy"
+    },
+    {
+      "id": 2,
+      "word": "SAFARI",
+      "meaning": "A wildlife expedition through the African bush",
+      "targetWords": ["air", "far", "fir", "sir", "airs", "fair", "fairs", "afar", "safari"],
+      "difficulty": "easy"
+    },
+    {
+      "id": 3,
+      "word": "UBUNTU",
+      "meaning": "I am because we are - African philosophy of humanity",
+      "targetWords": ["bun", "but", "nub", "nut", "tub", "tun", "butt", "unbutton"],
+      "difficulty": "easy"
+    },
+    {
+      "id": 4,
+      "word": "PROTEA",
+      "meaning": "South Africa's national flower",
+      "targetWords": ["ape", "apt", "are", "art", "ate", "ear", "eat", "era", "oar", "oat", "ore", "par", "pat", "pea", "per", "pet", "pot", "pro", "rap", "rat", "rep", "roe", "rot", "tap", "tar", "tea", "toe", "top", "atop", "pare", "part", "pate", "pear", "peat", "poet", "pore", "port", "rate", "reap", "rope", "tarp", "tape", "tore", "trap", "opera", "taper", "protea"],
+      "difficulty": "medium"
+    },
+    {
+      "id": 5,
+      "word": "BILTONG",
+      "meaning": "South African dried cured meat snack",
+      "targetWords": ["bin", "bit", "bog", "got", "ion", "lit", "log", "lot", "nil", "nit", "not", "oil", "tin", "tog", "ton", "gilt", "glob", "glib", "into", "lion", "loin", "toil", "bling", "biting", "obit", "biltong"],
+      "difficulty": "medium"
+    },
+    {
+      "id": 6,
+      "word": "SOWETO",
+      "meaning": "South Western Townships - iconic Joburg area",
+      "targetWords": ["owe", "owes", "set", "sew", "sot", "sow", "stew", "stow", "toe", "toes", "too", "tow", "two", "woe", "woes", "woo", "west", "woos", "soweto"],
+      "difficulty": "medium"
+    },
+    {
+      "id": 7,
+      "word": "MADIBA",
+      "meaning": "Clan name of Nelson Mandela",
+      "targetWords": ["aim", "aid", "bad", "bid", "dam", "dab", "dim", "mad", "mid", "amid", "maid", "braid", "madiba"],
+      "difficulty": "easy"
+    },
+    {
+      "id": 8,
+      "word": "KRUGER",
+      "meaning": "Famous national park and former president",
+      "targetWords": ["erg", "rue", "rug", "rogue", "urge", "kruger"],
+      "difficulty": "easy"
+    },
+    {
+      "id": 9,
+      "word": "BRAAI",
+      "meaning": "South African barbecue tradition",
+      "targetWords": ["air", "bar", "bra", "rib", "aria", "arab", "braai"],
+      "difficulty": "easy"
+    },
+    {
+      "id": 10,
+      "word": "TOWNSHIP",
+      "meaning": "Urban residential areas developed during apartheid",
+      "targetWords": ["hip", "his", "hit", "hop", "hot", "how", "ion", "its", "nip", "nit", "not", "now", "own", "pin", "pit", "pot", "psi", "shin", "ship", "shop", "shot", "show", "sip", "sit", "snip", "snit", "son", "sow", "spin", "spit", "spot", "stop", "this", "thin", "tip", "tin", "ton", "top", "tow", "two", "win", "wit", "who", "whip", "wish", "with", "won", "hint", "hips", "hits", "hops", "host", "pint", "pith", "posh", "post", "show", "town", "twins", "twist", "point", "points", "hippo", "pinto", "posit", "towns", "township"],
+      "difficulty": "hard"
+    },
+    {
+      "id": 11,
+      "word": "SHEBEEN",
+      "meaning": "Unlicensed bar or tavern in a township",
+      "targetWords": ["bee", "been", "hen", "hens", "see", "seen", "she", "sheen", "shebeen"],
+      "difficulty": "easy"
+    },
+    {
+      "id": 12,
+      "word": "KAROO",
+      "meaning": "Semi-desert region in South Africa",
+      "targetWords": ["oar", "ark", "oak", "karoo"],
+      "difficulty": "easy"
+    },
+    {
+      "id": 13,
+      "word": "LEKKER",
+      "meaning": "Nice, good, great - SA slang for awesome",
+      "targetWords": ["eel", "elk", "ere", "keel", "leer", "leek", "reek", "reel", "lekker"],
+      "difficulty": "easy"
+    },
+    {
+      "id": 14,
+      "word": "JOBURG",
+      "meaning": "Affectionate name for Johannesburg",
+      "targetWords": ["bog", "bro", "bug", "gob", "jog", "jug", "orb", "our", "rob", "rub", "rug", "grub", "joburg"],
+      "difficulty": "easy"
+    },
+    {
+      "id": 15,
+      "word": "MZANSI",
+      "meaning": "Slang term for South Africa",
+      "targetWords": ["aim", "aims", "ism", "man", "mains", "main", "sin", "mzansi"],
+      "difficulty": "easy"
+    },
+    {
+      "id": 16,
+      "word": "HADEDA",
+      "meaning": "Loud ibis bird famous for its call",
+      "targetWords": ["add", "dad", "had", "head", "dead", "added", "headed", "hadeda"],
+      "difficulty": "easy"
+    },
+    {
+      "id": 17,
+      "word": "AMAPIANO",
+      "meaning": "Popular South African house music genre",
+      "targetWords": ["aim", "amp", "mania", "main", "man", "map", "nap", "pan", "piano", "pain", "amapiano"],
+      "difficulty": "medium"
+    },
+    {
+      "id": 18,
+      "word": "ROOIBOS",
+      "meaning": "Red bush tea unique to South Africa",
+      "targetWords": ["boo", "orb", "rob", "rib", "sir", "sob", "boos", "ribs", "robs", "roob", "rooibos"],
+      "difficulty": "easy"
+    },
+    {
+      "id": 19,
+      "word": "ESKOM",
+      "meaning": "South African electricity public utility",
+      "targetWords": ["ems", "oks", "some", "smoke", "moke", "eskom"],
+      "difficulty": "easy"
+    },
+    {
+      "id": 20,
+      "word": "ELEPHANT",
+      "meaning": "Majestic animal of the African savanna",
+      "targetWords": ["ale", "ant", "ape", "apt", "ate", "eat", "hat", "hen", "lane", "late", "lean", "leap", "lent", "neat", "pale", "pane", "pant", "peel", "pelt", "plan", "plant", "planet", "plate", "pleat", "tale", "tape", "tenth", "elephant"],
+      "difficulty": "hard"
+    }
+  ]
+}
