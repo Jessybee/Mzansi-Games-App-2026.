@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { ArrowLeft, Loader2, Trophy } from "lucide-react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import type { FlappyScore } from "@shared/schema";
 
 interface Bird {
   x: number;
@@ -37,9 +41,26 @@ export default function FlappyHadeda() {
   const [showLevelUp, setShowLevelUp] = useState(false);
   const [startingLevel, setStartingLevel] = useState<1 | 2 | 3 | null>(null);
   const [deathReason, setDeathReason] = useState("");
+  const [playerName, setPlayerName] = useState("");
+  const [showLeaderboard, setShowLeaderboard] = useState(false);
+  const [scoreSubmitted, setScoreSubmitted] = useState(false);
   const scoreRef = useRef(0);
   const levelRef = useRef(1);
   const hasFlappedRef = useRef(false);
+  
+  const { data: leaderboard = [], isLoading: leaderboardLoading } = useQuery<FlappyScore[]>({
+    queryKey: ['/api/flappy-scores'],
+  });
+  
+  const submitScoreMutation = useMutation({
+    mutationFn: async (data: { playerName: string; score: number; level: number }) => {
+      return apiRequest('POST', '/api/flappy-scores', data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/flappy-scores'] });
+      setScoreSubmitted(true);
+    },
+  });
   
   const birdRef = useRef<Bird>({ x: 80, y: 320, velocity: 0, width: 64, height: 45 });
   const wallsRef = useRef<Wall[]>([]);
@@ -154,6 +175,8 @@ export default function FlappyHadeda() {
     levelRef.current = startingLevel || 1;
     setShowLevelUp(false);
     setDeathReason("");
+    setScoreSubmitted(false);
+    setPlayerName("");
     setGameOver(false);
     setGameStarted(true);
   }, [startingLevel]);
@@ -186,7 +209,6 @@ export default function FlappyHadeda() {
 
   const jump = useCallback(() => {
     if (gameOver) {
-      resetGame();
       return;
     }
     if (!gameStarted) {
@@ -194,7 +216,7 @@ export default function FlappyHadeda() {
     }
     hasFlappedRef.current = true;
     birdRef.current.velocity = JUMP_FORCE;
-  }, [gameOver, gameStarted, resetGame]);
+  }, [gameOver, gameStarted]);
 
   const spawnWall = useCallback(() => {
     const gapHeight = GAP_MIN + Math.random() * (GAP_MAX - GAP_MIN);
@@ -304,23 +326,6 @@ export default function FlappyHadeda() {
       }
 
       if (gameOver) {
-        ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
-        ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-        
-        ctx.fillStyle = "#FF3232";
-        ctx.font = "bold 42px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("GAME OVER", CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 - 40);
-        
-        ctx.fillStyle = "white";
-        ctx.font = "bold 28px sans-serif";
-        ctx.fillText(`Score: ${score}`, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 10);
-        
-        ctx.fillStyle = "#C8C8C8";
-        ctx.font = "18px sans-serif";
-        ctx.fillText("Tap or Press Space to Restart", CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 60);
-        
-        animationRef.current = requestAnimationFrame(gameLoop);
         return;
       }
 
@@ -528,21 +533,21 @@ export default function FlappyHadeda() {
             <div className="flex gap-3 justify-center">
               <Button
                 onClick={() => setStartingLevel(1)}
-                className="bg-green-500 hover:bg-green-600 text-white font-bold px-6"
+                className="bg-green-500 text-white font-bold px-6"
                 data-testid="button-level-1"
               >
                 Level 1 (60%)
               </Button>
               <Button
                 onClick={() => setStartingLevel(2)}
-                className="bg-yellow-500 hover:bg-yellow-600 text-white font-bold px-6"
+                className="bg-yellow-500 text-white font-bold px-6"
                 data-testid="button-level-2"
               >
                 Level 2 (70%)
               </Button>
               <Button
                 onClick={() => setStartingLevel(3)}
-                className="bg-red-500 hover:bg-red-600 text-white font-bold px-6"
+                className="bg-red-500 text-white font-bold px-6"
                 data-testid="button-level-3"
               >
                 Level 3 (90%)
@@ -581,6 +586,114 @@ export default function FlappyHadeda() {
             data-testid="canvas-game"
             className="block cursor-pointer"
           />
+          
+          {gameOver && (
+            <div className="absolute inset-0 flex items-center justify-center bg-black/60 z-30">
+              <div className="bg-gray-900 rounded-lg p-6 max-w-sm w-full mx-4">
+                <h2 className="text-2xl font-bold text-white text-center mb-2">Game Over!</h2>
+                <p className="text-xl text-yellow-400 text-center mb-4">Score: {score} | Level: {level}</p>
+                
+                {!scoreSubmitted ? (
+                  <div className="space-y-3">
+                    <Input
+                      type="text"
+                      placeholder="Enter your name"
+                      value={playerName}
+                      onChange={(e) => setPlayerName(e.target.value)}
+                      className="bg-gray-800 border-gray-700 text-white"
+                      data-testid="input-player-name"
+                    />
+                    <div className="flex gap-2">
+                      <Button
+                        onClick={() => {
+                          if (playerName.trim()) {
+                            submitScoreMutation.mutate({ 
+                              playerName: playerName.trim(), 
+                              score, 
+                              level 
+                            });
+                          }
+                        }}
+                        disabled={!playerName.trim() || submitScoreMutation.isPending}
+                        className="flex-1 bg-yellow-500"
+                        data-testid="button-submit-score"
+                      >
+                        {submitScoreMutation.isPending ? "Saving..." : "Save Score"}
+                      </Button>
+                      <Button
+                        onClick={resetGame}
+                        variant="outline"
+                        className="flex-1"
+                        data-testid="button-play-again"
+                      >
+                        Play Again
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    <p className="text-green-400 text-center">Score saved!</p>
+                    <Button
+                      onClick={resetGame}
+                      className="w-full bg-green-500"
+                      data-testid="button-play-again-saved"
+                    >
+                      Play Again
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+        
+        <div className="mt-4">
+          <Button
+            onClick={() => setShowLeaderboard(!showLeaderboard)}
+            variant="outline"
+            className="gap-2 text-white border-white/30"
+            data-testid="button-toggle-leaderboard"
+          >
+            <Trophy className="w-4 h-4" />
+            {showLeaderboard ? "Hide Leaderboard" : "Show Leaderboard"}
+          </Button>
+          
+          {showLeaderboard && (
+            <div className="mt-4 bg-black/50 rounded-lg p-4" data-testid="leaderboard">
+              <h3 className="text-xl font-bold text-yellow-400 mb-3 flex items-center gap-2">
+                <Trophy className="w-5 h-5" />
+                Top Scores
+              </h3>
+              {leaderboardLoading ? (
+                <div className="flex justify-center py-4">
+                  <Loader2 className="w-6 h-6 text-white animate-spin" />
+                </div>
+              ) : leaderboard.length === 0 ? (
+                <p className="text-white/70 text-center py-4">No scores yet. Be the first!</p>
+              ) : (
+                <div className="space-y-2">
+                  {leaderboard.map((entry, index) => (
+                    <div
+                      key={entry.id}
+                      className={`flex items-center justify-between p-2 rounded ${
+                        index === 0 ? "bg-yellow-500/20" : index === 1 ? "bg-gray-400/20" : index === 2 ? "bg-orange-600/20" : "bg-white/5"
+                      }`}
+                      data-testid={`leaderboard-entry-${index}`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="text-white/50 font-mono w-6">#{index + 1}</span>
+                        <span className="text-white font-medium">{entry.playerName}</span>
+                      </div>
+                      <div className="flex items-center gap-4">
+                        <span className="text-white/70 text-sm">Lvl {entry.level}</span>
+                        <span className="text-yellow-400 font-bold">{entry.score}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>

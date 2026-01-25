@@ -10,10 +10,26 @@ export const scores = pgTable("scores", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const flappyScores = pgTable("flappy_scores", {
+  id: serial("id").primaryKey(),
+  playerName: text("player_name").notNull(),
+  score: integer("score").notNull(),
+  level: integer("level").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const insertScoreSchema = createInsertSchema(scores).omit({ 
+  id: true, 
+  createdAt: true 
+});
+
+export const insertFlappyScoreSchema = createInsertSchema(flappyScores).omit({ 
   id: true, 
   createdAt: true 
 });
 
 export type Score = typeof scores.$inferSelect;
 export type InsertScore = z.infer<typeof insertScoreSchema>;
+
+export type FlappyScore = typeof flappyScores.$inferSelect;
+export type InsertFlappyScore = z.infer<typeof insertFlappyScoreSchema>;

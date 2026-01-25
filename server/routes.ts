@@ -29,5 +29,25 @@ export async function registerRoutes(
     }
   });
 
+  app.get(api.flappyScores.list.path, async (req, res) => {
+    const scores = await storage.getFlappyScores();
+    res.json(scores);
+  });
+
+  app.post(api.flappyScores.create.path, async (req, res) => {
+    try {
+      const input = api.flappyScores.create.input.parse(req.body);
+      const score = await storage.createFlappyScore(input);
+      res.status(201).json(score);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({
+          message: err.errors[0].message,
+        });
+      }
+      throw err;
+    }
+  });
+
   return httpServer;
 }
