@@ -51,6 +51,19 @@ function getGridCols(size: GridSize): string {
   }
 }
 
+const BACKGROUNDS = [
+  "/images/backgrounds/bg-beach.webp",
+  "/images/backgrounds/bg-township.webp", 
+  "/images/backgrounds/bg-soweto.jpg",
+  "/images/backgrounds/bg-drakensberg.jpg",
+  "/images/backgrounds/bg-tablemountain.jpg",
+  "/images/backgrounds/bg-safari.jpg",
+];
+
+function getRandomBackground(): string {
+  return BACKGROUNDS[Math.floor(Math.random() * BACKGROUNDS.length)];
+}
+
 export default function Home() {
   const [gridSize, setGridSize] = useState<GridSize>(16);
   const [theme, setTheme] = useState<ThemeType>("mixed");
@@ -63,6 +76,7 @@ export default function Home() {
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [showSizeSelector, setShowSizeSelector] = useState(false);
   const [showThemeSelector, setShowThemeSelector] = useState(false);
+  const [backgroundImage, setBackgroundImage] = useState(getRandomBackground);
 
   useEffect(() => {
     startNewGame();
@@ -99,6 +113,7 @@ export default function Home() {
     setGameOver(false);
     setShowSizeSelector(false);
     setShowThemeSelector(false);
+    setBackgroundImage(getRandomBackground());
   };
 
   const handleCardClick = (clickedCard: Card) => {
@@ -173,15 +188,21 @@ export default function Home() {
   const themes: ThemeType[] = ["kasi", "safari", "food", "landmarks", "mixed"];
 
   return (
-    <div 
-      className="min-h-screen p-4 md:p-8 flex flex-col lg:flex-row gap-8 items-start justify-center max-w-7xl mx-auto"
-      style={{
-        backgroundImage: 'url(/images/backgrounds/background.jpg)',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundAttachment: 'fixed'
-      }}
-    >
+    <div className="min-h-screen relative">
+      {/* Background with dark overlay */}
+      <div 
+        className="fixed inset-0 z-0"
+        style={{
+          backgroundImage: `url(${backgroundImage})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+        }}
+      >
+        <div className="absolute inset-0 bg-black/40" />
+      </div>
+      
+      {/* Content */}
+      <div className="relative z-10 p-4 md:p-8 flex flex-col lg:flex-row gap-8 items-start justify-center max-w-7xl mx-auto">
       
       {/* Game Board Section */}
       <div className="w-full lg:flex-1 flex flex-col gap-6">
@@ -347,6 +368,7 @@ export default function Home() {
         timeSeconds={time} 
         onRestart={() => startNewGame()}
       />
+      </div>
     </div>
   );
 }
