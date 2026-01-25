@@ -99,6 +99,8 @@ export default function FlappyHadeda() {
   const bouldersRightImgRef = useRef<HTMLImageElement | null>(null);
   const bouldersRef = useRef<Array<{ x: number; type: 'left' | 'right'; width: number; height: number }>>([]);
   const inBouldersThemeRef = useRef(false);
+  const bouldersPassedRef = useRef(0);
+  const starsRef = useRef<Array<{ x: number; y: number; vx: number; vy: number; life: number; size: number }>>([]);
 
   const GRAVITY = 0.015;
   const JUMP_FORCE = -1.0;
@@ -249,6 +251,8 @@ export default function FlappyHadeda() {
     lastBeetleSpawnRef.current = 0;
     bouldersRef.current = [];
     inBouldersThemeRef.current = false;
+    bouldersPassedRef.current = 0;
+    starsRef.current = [];
     groundOffsetRef.current = 0;
     wallCountRef.current = 0;
     wallsNeededRef.current = 2 + Math.floor(Math.random() * 4);
@@ -586,6 +590,14 @@ export default function FlappyHadeda() {
         boulders[i].x -= currentSpeed;
         if (boulders[i].x + boulders[i].width < 0) {
           boulders.splice(i, 1);
+          bouldersPassedRef.current += 1;
+          
+          if (bouldersPassedRef.current >= 8) {
+            inBouldersThemeRef.current = false;
+            bouldersPassedRef.current = 0;
+            wallCountRef.current = 0;
+            wallsNeededRef.current = 2 + Math.floor(Math.random() * 4);
+          }
         }
       }
       
@@ -707,11 +719,48 @@ export default function FlappyHadeda() {
           scoreRef.current += 1;
           setScore(scoreRef.current);
           playHadedaSound(300, 0.4);
+          
+          for (let s = 0; s < 8; s++) {
+            const angle = (s / 8) * Math.PI * 2;
+            starsRef.current.push({
+              x: beetleCenterX,
+              y: beetleCenterY,
+              vx: Math.cos(angle) * 2,
+              vy: Math.sin(angle) * 2,
+              life: 30,
+              size: 4 + Math.random() * 4,
+            });
+          }
           continue;
         }
         
         if (beetle.x + beetle.width < 0) {
           beetles.splice(i, 1);
+        }
+      }
+      
+      const stars = starsRef.current;
+      for (let i = stars.length - 1; i >= 0; i--) {
+        stars[i].x += stars[i].vx;
+        stars[i].y += stars[i].vy;
+        stars[i].life -= 1;
+        if (stars[i].life <= 0) {
+          stars.splice(i, 1);
+        }
+      }
+      
+      if (inBouldersThemeRef.current) {
+        const boulderHeight = 180;
+        const boulderTop = CANVAS_HEIGHT - 20 - boulderHeight;
+        if (bird.y + bird.height > boulderTop + 20) {
+          console.error(`GAME OVER - BOULDERS COLLISION: bird bottom at ${bird.y + bird.height}, boulder top at ${boulderTop}`);
+          setGameOver(true);
+          setGameStarted(false);
+          if (screamAudioRef.current) {
+            screamAudioRef.current.currentTime = 0;
+            screamAudioRef.current.play().catch(() => {});
+          }
+          return;
         }
       }
 
@@ -797,6 +846,24 @@ export default function FlappyHadeda() {
           ctx.fillRect(beetle.x, beetle.y, beetle.width, beetle.height);
         }
       }
+      
+      for (const star of starsRef.current) {
+        ctx.save();
+        ctx.translate(star.x, star.y);
+        ctx.rotate((Date.now() / 100) % (Math.PI * 2));
+        ctx.fillStyle = `rgba(255, 215, 0, ${star.life / 30})`;
+        ctx.beginPath();
+        for (let i = 0; i < 5; i++) {
+          const angle = (i * 4 * Math.PI) / 5 - Math.PI / 2;
+          const r = i === 0 ? star.size : star.size;
+          ctx.lineTo(Math.cos(angle) * r, Math.sin(angle) * r);
+          const innerAngle = angle + Math.PI / 5;
+          ctx.lineTo(Math.cos(innerAngle) * (r * 0.4), Math.sin(innerAngle) * (r * 0.4));
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
 
       ctx.save();
       const angle = Math.min(Math.max(bird.velocity * 2, -30), 30) * Math.PI / 180;
@@ -830,7 +897,7 @@ export default function FlappyHadeda() {
         ctx.fillText("Lekker!", CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 - 10);
         ctx.fillStyle = "white";
         ctx.font = "bold 20px sans-serif";
-        ctx.fillText("You leveled up!", CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 20);
+        ctx.fillText(`Level ${levelRef.current}!`, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 20);
       }
 
       animationRef.current = requestAnimationFrame(gameLoop);
