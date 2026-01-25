@@ -72,13 +72,17 @@ export default function FlappyHadeda() {
   const hadedaFlapImgRef = useRef<HTMLImageElement | null>(null);
   const wallImgRef = useRef<HTMLImageElement | null>(null);
   const grasslandImgRef = useRef<HTMLImageElement | null>(null);
+  const fynbosImgRef = useRef<HTMLImageElement | null>(null);
+  const spazaImgRef = useRef<HTMLImageElement | null>(null);
   const sowetoImgRef = useRef<HTMLImageElement | null>(null);
   const tablemountainImgRef = useRef<HTMLImageElement | null>(null);
   const screamAudioRef = useRef<HTMLAudioElement | null>(null);
   const groundOffsetRef = useRef(0);
   const wallCountRef = useRef(0);
+  const wallsNeededRef = useRef(3);
   const nextLandmarkRef = useRef<'tablemountain' | 'soweto'>('tablemountain');
   const graceFramesRef = useRef(0);
+  const floorDecorRef = useRef<{x: number, type: 'fynbos' | 'spaza', width: number, height: number}[]>([]);
 
   const GRAVITY = 0.015;
   const JUMP_FORCE = -1.0;
@@ -104,6 +108,8 @@ export default function FlappyHadeda() {
       const hadedaFlapImg = new Image();
       const wallImg = new Image();
       const grasslandImg = new Image();
+      const fynbosImg = new Image();
+      const spazaImg = new Image();
       const sowetoImg = new Image();
       const tablemountainImg = new Image();
       const screamAudio = new Audio("/games/flappy-hadeda/scream.mp3");
@@ -112,6 +118,8 @@ export default function FlappyHadeda() {
       hadedaFlapImg.src = "/games/flappy-hadeda/hadedaflap.png";
       wallImg.src = "/games/flappy-hadeda/wall.png";
       grasslandImg.src = "/games/flappy-hadeda/grassland.png";
+      fynbosImg.src = "/games/flappy-hadeda/Fynbos.png";
+      spazaImg.src = "/games/flappy-hadeda/Spaza.png";
       sowetoImg.src = "/games/flappy-hadeda/sowetotowers.png";
       tablemountainImg.src = "/games/flappy-hadeda/tablemountain.png";
       
@@ -131,6 +139,14 @@ export default function FlappyHadeda() {
         new Promise((resolve) => {
           grasslandImg.onload = resolve;
           grasslandImg.onerror = resolve;
+        }),
+        new Promise((resolve) => {
+          fynbosImg.onload = resolve;
+          fynbosImg.onerror = resolve;
+        }),
+        new Promise((resolve) => {
+          spazaImg.onload = resolve;
+          spazaImg.onerror = resolve;
         }),
         new Promise((resolve) => {
           sowetoImg.onload = resolve;
@@ -158,6 +174,12 @@ export default function FlappyHadeda() {
       if (grasslandImg.complete && grasslandImg.naturalWidth > 0) {
         grasslandImgRef.current = grasslandImg;
       }
+      if (fynbosImg.complete && fynbosImg.naturalWidth > 0) {
+        fynbosImgRef.current = fynbosImg;
+      }
+      if (spazaImg.complete && spazaImg.naturalWidth > 0) {
+        spazaImgRef.current = spazaImg;
+      }
       if (sowetoImg.complete && sowetoImg.naturalWidth > 0) {
         sowetoImgRef.current = sowetoImg;
       }
@@ -176,8 +198,10 @@ export default function FlappyHadeda() {
     birdRef.current = { x: 80, y: 320, velocity: 0, width: 64, height: 45 };
     wallsRef.current = [];
     obstaclesRef.current = [];
+    floorDecorRef.current = [];
     groundOffsetRef.current = 0;
     wallCountRef.current = 0;
+    wallsNeededRef.current = 2 + Math.floor(Math.random() * 4);
     nextLandmarkRef.current = 'tablemountain';
     graceFramesRef.current = 60;
     hasFlappedRef.current = false;
@@ -286,6 +310,19 @@ export default function FlappyHadeda() {
     });
     
     wallCountRef.current = 0;
+    wallsNeededRef.current = 2 + Math.floor(Math.random() * 4);
+    
+    if (Math.random() < 0.4) {
+      const decorType = Math.random() < 0.7 ? 'fynbos' : 'spaza';
+      const decorWidth = decorType === 'fynbos' ? 200 : 180;
+      const decorHeight = decorType === 'fynbos' ? 80 : 140;
+      floorDecorRef.current.push({
+        x: CANVAS_WIDTH + width + 100 + Math.random() * 200,
+        type: decorType,
+        width: decorWidth,
+        height: decorHeight,
+      });
+    }
   }, []);
 
   const pointInPolygon = useCallback((px: number, py: number, polygon: {x: number, y: number}[]): boolean => {
@@ -303,25 +340,26 @@ export default function FlappyHadeda() {
   const getTableMountainPolygon = useCallback((obsX: number, obsWidth: number, obsHeight: number): {x: number, y: number}[] => {
     const baseY = CANVAS_HEIGHT - 20;
     const inset = 40;
+    const scale = 0.75;
     
     return [
       { x: obsX + inset, y: baseY },
-      { x: obsX + obsWidth * 0.05, y: baseY - obsHeight * 0.15 },
-      { x: obsX + obsWidth * 0.10, y: baseY - obsHeight * 0.35 },
-      { x: obsX + obsWidth * 0.15, y: baseY - obsHeight * 0.55 },
-      { x: obsX + obsWidth * 0.20, y: baseY - obsHeight * 0.75 },
-      { x: obsX + obsWidth * 0.25, y: baseY - obsHeight * 0.88 },
-      { x: obsX + obsWidth * 0.30, y: baseY - obsHeight * 0.95 },
-      { x: obsX + obsWidth * 0.35, y: baseY - obsHeight * 0.98 },
-      { x: obsX + obsWidth * 0.40, y: baseY - obsHeight },
-      { x: obsX + obsWidth * 0.60, y: baseY - obsHeight },
-      { x: obsX + obsWidth * 0.65, y: baseY - obsHeight * 0.98 },
-      { x: obsX + obsWidth * 0.70, y: baseY - obsHeight * 0.95 },
-      { x: obsX + obsWidth * 0.75, y: baseY - obsHeight * 0.88 },
-      { x: obsX + obsWidth * 0.80, y: baseY - obsHeight * 0.75 },
-      { x: obsX + obsWidth * 0.85, y: baseY - obsHeight * 0.55 },
-      { x: obsX + obsWidth * 0.90, y: baseY - obsHeight * 0.35 },
-      { x: obsX + obsWidth * 0.95, y: baseY - obsHeight * 0.15 },
+      { x: obsX + obsWidth * 0.05, y: baseY - obsHeight * 0.15 * scale },
+      { x: obsX + obsWidth * 0.10, y: baseY - obsHeight * 0.35 * scale },
+      { x: obsX + obsWidth * 0.15, y: baseY - obsHeight * 0.55 * scale },
+      { x: obsX + obsWidth * 0.20, y: baseY - obsHeight * 0.75 * scale },
+      { x: obsX + obsWidth * 0.25, y: baseY - obsHeight * 0.88 * scale },
+      { x: obsX + obsWidth * 0.30, y: baseY - obsHeight * 0.95 * scale },
+      { x: obsX + obsWidth * 0.35, y: baseY - obsHeight * 0.98 * scale },
+      { x: obsX + obsWidth * 0.40, y: baseY - obsHeight * scale },
+      { x: obsX + obsWidth * 0.60, y: baseY - obsHeight * scale },
+      { x: obsX + obsWidth * 0.65, y: baseY - obsHeight * 0.98 * scale },
+      { x: obsX + obsWidth * 0.70, y: baseY - obsHeight * 0.95 * scale },
+      { x: obsX + obsWidth * 0.75, y: baseY - obsHeight * 0.88 * scale },
+      { x: obsX + obsWidth * 0.80, y: baseY - obsHeight * 0.75 * scale },
+      { x: obsX + obsWidth * 0.85, y: baseY - obsHeight * 0.55 * scale },
+      { x: obsX + obsWidth * 0.90, y: baseY - obsHeight * 0.35 * scale },
+      { x: obsX + obsWidth * 0.95, y: baseY - obsHeight * 0.15 * scale },
       { x: obsX + obsWidth - inset, y: baseY },
     ];
   }, []);
@@ -444,7 +482,7 @@ export default function FlappyHadeda() {
       const canSpawn = lastAnyX < CANVAS_WIDTH - MIN_WALL_SPACING;
       
       if (canSpawn) {
-        if (wallCountRef.current >= 3) {
+        if (wallCountRef.current >= wallsNeededRef.current) {
           if (lastWallX < CANVAS_WIDTH - LANDMARK_SPACING) {
             spawnObstacle();
           }
@@ -482,6 +520,14 @@ export default function FlappyHadeda() {
           obstacles.splice(i, 1);
         }
       }
+      
+      const floorDecor = floorDecorRef.current;
+      for (let i = floorDecor.length - 1; i >= 0; i--) {
+        floorDecor[i].x -= currentSpeed;
+        if (floorDecor[i].x + floorDecor[i].width < 0) {
+          floorDecor.splice(i, 1);
+        }
+      }
 
       // Clamp bird position to safe bounds
       if (bird.y < 20) {
@@ -511,6 +557,15 @@ export default function FlappyHadeda() {
       ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
       drawScrollingGround(ctx, currentSpeed);
+      
+      for (const decor of floorDecorRef.current) {
+        const decorY = CANVAS_HEIGHT - 20 - decor.height;
+        if (decor.type === 'fynbos' && fynbosImgRef.current) {
+          ctx.drawImage(fynbosImgRef.current, decor.x, decorY, decor.width, decor.height);
+        } else if (decor.type === 'spaza' && spazaImgRef.current) {
+          ctx.drawImage(spazaImgRef.current, decor.x, decorY, decor.width, decor.height);
+        }
+      }
 
       ctx.fillStyle = "#646464";
       ctx.fillRect(0, 0, CANVAS_WIDTH, 20);
