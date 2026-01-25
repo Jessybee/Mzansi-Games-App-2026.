@@ -1058,36 +1058,34 @@ export default function FlappyHadeda() {
                   <div className="space-y-3">
                     <Input
                       type="text"
-                      placeholder="Enter your name"
+                      placeholder="Enter your name (optional)"
                       value={playerName}
                       onChange={(e) => setPlayerName(e.target.value)}
                       className="bg-gray-800 border-gray-700 text-white"
                       data-testid="input-player-name"
                     />
-                    <div className="flex gap-2">
-                      <Button
-                        onClick={() => {
-                          submitScoreMutation.mutate({ 
-                          playerName: playerName.trim() || "Anonymous", 
-                          score, 
-                          level 
-                        });
-                        }}
-                        disabled={submitScoreMutation.isPending}
-                        className="flex-1 bg-yellow-500"
-                        data-testid="button-submit-score"
-                      >
-                        {submitScoreMutation.isPending ? "Saving..." : "Save Score"}
-                      </Button>
-                      <Button
-                        onClick={resetGame}
-                        variant="outline"
-                        className="flex-1"
-                        data-testid="button-play-again"
-                      >
-                        Play Again
-                      </Button>
-                    </div>
+                    <Button
+                      onClick={() => {
+                        submitScoreMutation.mutate({ 
+                        playerName: playerName.trim() || "Anonymous", 
+                        score, 
+                        level 
+                      });
+                      }}
+                      disabled={submitScoreMutation.isPending}
+                      className="w-full bg-yellow-500"
+                      data-testid="button-submit-score"
+                    >
+                      {submitScoreMutation.isPending ? "Saving..." : "Save Score"}
+                    </Button>
+                    <Button
+                      onClick={resetGame}
+                      variant="ghost"
+                      className="w-full text-gray-400 hover:text-white"
+                      data-testid="button-skip"
+                    >
+                      Skip & Play Again
+                    </Button>
                   </div>
                 ) : (
                   <div className="space-y-3">
