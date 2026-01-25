@@ -608,6 +608,8 @@ export default function FlappyHadeda() {
           if (bouldersPassedRef.current >= 8) {
             inBouldersThemeRef.current = false;
             bouldersPassedRef.current = 0;
+            bouldersRef.current = [];
+            floatingBouldersRef.current = [];
             wallCountRef.current = 0;
             wallsNeededRef.current = 2 + Math.floor(Math.random() * 4);
           }
