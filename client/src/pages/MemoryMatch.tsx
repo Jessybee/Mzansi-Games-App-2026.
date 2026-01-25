@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
+import { Link } from "wouter";
 import confetti from "canvas-confetti";
 import { GameCard, type Card } from "@/components/GameCard";
 import { GameOverModal } from "@/components/GameOverModal";
 import { Button } from "@/components/ui/button";
-import { RotateCcw, Volume2, VolumeX, Grid3X3 } from "lucide-react";
+import { RotateCcw, Volume2, VolumeX, Grid3X3, ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { mixedCards, type CardData } from "@/data/cardData";
 
@@ -65,7 +66,7 @@ function getRandomBackground(): string {
   return BACKGROUNDS[Math.floor(Math.random() * BACKGROUNDS.length)];
 }
 
-export default function Home() {
+export default function MemoryMatch() {
   const [gridSize, setGridSize] = useState<GridSize>(16);
   const [cards, setCards] = useState<Card[]>([]);
   const [flippedCards, setFlippedCards] = useState<number[]>([]);
@@ -206,8 +207,20 @@ export default function Home() {
       <div className="w-full flex flex-col gap-4">
         <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="mb-2 text-white/80 gap-2"
+              data-testid="button-back-lobby"
+              asChild
+            >
+              <Link href="/">
+                <ArrowLeft className="w-4 h-4" />
+                Back to Games
+              </Link>
+            </Button>
             <h1 className="text-4xl md:text-5xl font-display font-black text-white tracking-tight drop-shadow-lg">
-              Mzansi Match
+              Memory Match
             </h1>
             <p className="text-white/80 font-medium mt-1 drop-shadow">
               Find the pairs, South African style!

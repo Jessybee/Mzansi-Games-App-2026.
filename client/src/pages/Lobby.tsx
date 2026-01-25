@@ -1,0 +1,199 @@
+import { Link } from "wouter";
+import { motion } from "framer-motion";
+import { Gamepad2, Bird, Brain, Dices, Target, Puzzle } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+interface GameCard {
+  id: string;
+  title: string;
+  description: string;
+  icon: React.ReactNode;
+  path: string;
+  available: boolean;
+  colors: {
+    bg: string;
+    border: string;
+    icon: string;
+  };
+}
+
+const games: GameCard[] = [
+  {
+    id: "memory-match",
+    title: "Memory Match",
+    description: "Match pairs of iconic South African images. Test your memory with wildlife, food, landmarks and more!",
+    icon: <Brain className="w-12 h-12" />,
+    path: "/memory-match",
+    available: true,
+    colors: {
+      bg: "from-green-500 to-green-700",
+      border: "border-green-400",
+      icon: "text-green-100",
+    },
+  },
+  {
+    id: "flappy-hadeda",
+    title: "Flappy Hadeda",
+    description: "Guide the famous Hadeda ibis through obstacles. Can you handle its iconic screech?",
+    icon: <Bird className="w-12 h-12" />,
+    path: "/flappy-hadeda",
+    available: false,
+    colors: {
+      bg: "from-amber-500 to-amber-700",
+      border: "border-amber-400",
+      icon: "text-amber-100",
+    },
+  },
+  {
+    id: "game-3",
+    title: "Coming Soon",
+    description: "A new South African adventure awaits...",
+    icon: <Target className="w-12 h-12" />,
+    path: "#",
+    available: false,
+    colors: {
+      bg: "from-red-500 to-red-700",
+      border: "border-red-400",
+      icon: "text-red-100",
+    },
+  },
+  {
+    id: "game-4",
+    title: "Coming Soon",
+    description: "Another exciting game on the way...",
+    icon: <Puzzle className="w-12 h-12" />,
+    path: "#",
+    available: false,
+    colors: {
+      bg: "from-blue-500 to-blue-700",
+      border: "border-blue-400",
+      icon: "text-blue-100",
+    },
+  },
+  {
+    id: "game-5",
+    title: "Coming Soon",
+    description: "More fun coming your way...",
+    icon: <Dices className="w-12 h-12" />,
+    path: "#",
+    available: false,
+    colors: {
+      bg: "from-purple-500 to-purple-700",
+      border: "border-purple-400",
+      icon: "text-purple-100",
+    },
+  },
+  {
+    id: "game-6",
+    title: "Coming Soon",
+    description: "Stay tuned for more games...",
+    icon: <Gamepad2 className="w-12 h-12" />,
+    path: "#",
+    available: false,
+    colors: {
+      bg: "from-pink-500 to-pink-700",
+      border: "border-pink-400",
+      icon: "text-pink-100",
+    },
+  },
+];
+
+export default function Lobby() {
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-green-900 via-yellow-900 to-red-900">
+      <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wNSI+PGNpcmNsZSBjeD0iMzAiIGN5PSIzMCIgcj0iMiIvPjwvZz48L2c+PC9zdmc+')] opacity-50" />
+      
+      <div className="relative z-10 container mx-auto px-4 py-8">
+        <motion.header 
+          className="text-center mb-12"
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+        >
+          <h1 className="text-5xl md:text-7xl font-display font-bold text-white mb-4 drop-shadow-lg">
+            <span className="text-green-400">Mzansi</span>
+            <span className="text-amber-400">Games</span>
+          </h1>
+          <p className="text-xl text-white/80 font-body max-w-2xl mx-auto">
+            Celebrate South African culture through fun and exciting games. 
+            From memory challenges to arcade adventures!
+          </p>
+        </motion.header>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+          {games.map((game, index) => (
+            <motion.div
+              key={game.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: index * 0.1 }}
+            >
+              {game.available ? (
+                <Link href={game.path} data-testid={`link-game-${game.id}`}>
+                  <GameCardComponent game={game} />
+                </Link>
+              ) : (
+                <GameCardComponent game={game} />
+              )}
+            </motion.div>
+          ))}
+        </div>
+
+        <footer className="text-center mt-16 text-white/60 text-sm">
+          <p>Made with love for Mzansi</p>
+        </footer>
+      </div>
+    </div>
+  );
+}
+
+function GameCardComponent({ game }: { game: GameCard }) {
+  return (
+    <div
+      className={cn(
+        "relative overflow-hidden rounded-2xl p-6 h-64 cursor-pointer transition-all duration-300",
+        "bg-gradient-to-br shadow-xl border-2",
+        game.colors.bg,
+        game.colors.border,
+        game.available 
+          ? "hover-elevate" 
+          : "opacity-60 cursor-not-allowed grayscale"
+      )}
+      data-testid={`card-game-${game.id}`}
+    >
+      <div className="absolute top-4 right-4 opacity-20">
+        <div className={cn("transform rotate-12", game.colors.icon)}>
+          {game.icon}
+        </div>
+      </div>
+      
+      <div className="relative z-10 h-full flex flex-col">
+        <div className={cn("mb-4", game.colors.icon)}>
+          {game.icon}
+        </div>
+        
+        <h2 className="text-2xl font-display font-bold text-white mb-2">
+          {game.title}
+        </h2>
+        
+        <p className="text-white/80 text-sm flex-1">
+          {game.description}
+        </p>
+        
+        {game.available ? (
+          <div className="mt-4">
+            <span className="inline-block bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full text-white font-bold text-sm">
+              Play Now
+            </span>
+          </div>
+        ) : (
+          <div className="mt-4">
+            <span className="inline-block bg-black/30 backdrop-blur-sm px-4 py-2 rounded-full text-white/70 font-bold text-sm">
+              Coming Soon
+            </span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
