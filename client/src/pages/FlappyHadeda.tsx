@@ -291,7 +291,7 @@ export default function FlappyHadeda() {
   const checkCollision = useCallback((bird: Bird, walls: Wall[], obstacles: Obstacle[]): string | null => {
     const birdPadding = 18;
     const wallPadding = 25;
-    const landmarkPadding = 30;
+    const landmarkPadding = 60;
     const birdLeft = bird.x + birdPadding;
     const birdRight = bird.x + bird.width - birdPadding;
     const birdTop = bird.y + birdPadding;
