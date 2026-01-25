@@ -1,32 +1,19 @@
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { 
-  Cat,
-  Tent,
-  Shield,
-  PawPrint,
-  Beef,
-  CarTaxiFront,
-  Sandwich,
-  Flame,
-  Bird,
-  Footprints,
-  Coffee,
-  Music,
-  Sun,
-  Mountain,
-  Fish,
-  TreePine,
-  Sparkles,
-  Gem
+  Cat, Tent, Shield, PawPrint, Beef, CarTaxiFront, Sandwich, Flame,
+  Bird, Footprints, Coffee, Music, Sun, Mountain, Fish, TreePine,
+  Sparkles, Gem, MapPin, Building, Utensils, Store, Drum, Shirt,
+  Home, Mic, Trophy, Crown, Flower2, Trees, Camera, Rabbit, Dog,
+  Waves, Wine, Cookie, Soup, Beer, GlassWater, Cake, Pizza, IceCream,
+  Landmark, Castle, Factory, Church, Flag, Globe
 } from "lucide-react";
-
-export type CardContent = string;
+import type { CardData } from "@/data/cardData";
 
 export interface Card {
   id: number;
-  content: CardContent;
-  imageUrl?: string;
+  content: string;
+  data: CardData;
   isFlipped: boolean;
   isMatched: boolean;
 }
@@ -39,45 +26,85 @@ interface GameCardProps {
 }
 
 const ICONS: Record<string, React.ReactNode> = {
-  lion: <Cat className="w-10 h-10 sm:w-12 sm:h-12 text-yellow-600" />,
-  elephant: <Tent className="w-10 h-10 sm:w-12 sm:h-12 text-slate-600" />,
-  rhino: <Shield className="w-10 h-10 sm:w-12 sm:h-12 text-stone-500" />,
-  leopard: <PawPrint className="w-10 h-10 sm:w-12 sm:h-12 text-orange-500" />,
-  buffalo: <Beef className="w-10 h-10 sm:w-12 sm:h-12 text-neutral-800" />,
-  taxi: <CarTaxiFront className="w-10 h-10 sm:w-12 sm:h-12 text-yellow-500" />,
-  kota: <Sandwich className="w-10 h-10 sm:w-12 sm:h-12 text-amber-700" />,
-  braai: <Flame className="w-10 h-10 sm:w-12 sm:h-12 text-orange-600" />,
-  hadeda: <Bird className="w-10 h-10 sm:w-12 sm:h-12 text-gray-600" />,
-  chickenfeet: <Footprints className="w-10 h-10 sm:w-12 sm:h-12 text-amber-800" />,
-  rooibos: <Coffee className="w-10 h-10 sm:w-12 sm:h-12 text-red-700" />,
-  gumboot: <Music className="w-10 h-10 sm:w-12 sm:h-12 text-purple-600" />,
-  tablerock: <Mountain className="w-10 h-10 sm:w-12 sm:h-12 text-blue-700" />,
-  biltong: <Fish className="w-10 h-10 sm:w-12 sm:h-12 text-red-800" />,
-  protea: <TreePine className="w-10 h-10 sm:w-12 sm:h-12 text-pink-600" />,
-  springbok: <Sparkles className="w-10 h-10 sm:w-12 sm:h-12 text-green-600" />,
-  krugerrand: <Gem className="w-10 h-10 sm:w-12 sm:h-12 text-yellow-500" />,
-  mieliepap: <Sun className="w-10 h-10 sm:w-12 sm:h-12 text-yellow-400" />,
-};
-
-const LABELS: Record<string, string> = {
-  lion: "Lion",
-  elephant: "Elephant",
-  rhino: "Rhino",
-  leopard: "Leopard",
-  buffalo: "Buffalo",
-  taxi: "Taxi",
-  kota: "Kota",
-  braai: "Braai",
-  hadeda: "Hadeda",
-  chickenfeet: "Chicken Feet",
-  rooibos: "Rooibos",
-  gumboot: "Gumboot",
-  tablerock: "Table Mountain",
-  biltong: "Biltong",
-  protea: "Protea",
-  springbok: "Springbok",
-  krugerrand: "Krugerrand",
-  mieliepap: "Mielie Pap",
+  // Kasi
+  taxi: <CarTaxiFront className="w-8 h-8 sm:w-10 sm:h-10 text-yellow-500" />,
+  kota: <Sandwich className="w-8 h-8 sm:w-10 sm:h-10 text-amber-700" />,
+  spaza: <Store className="w-8 h-8 sm:w-10 sm:h-10 text-blue-600" />,
+  gumboot: <Music className="w-8 h-8 sm:w-10 sm:h-10 text-purple-600" />,
+  shisa_nyama: <Flame className="w-8 h-8 sm:w-10 sm:h-10 text-red-600" />,
+  amapiano: <Drum className="w-8 h-8 sm:w-10 sm:h-10 text-pink-500" />,
+  pantsula: <Music className="w-8 h-8 sm:w-10 sm:h-10 text-indigo-500" />,
+  shweshwe: <Shirt className="w-8 h-8 sm:w-10 sm:h-10 text-blue-700" />,
+  stoep: <Home className="w-8 h-8 sm:w-10 sm:h-10 text-amber-600" />,
+  jozi: <Building className="w-8 h-8 sm:w-10 sm:h-10 text-gray-700" />,
+  madiba_shirt: <Shirt className="w-8 h-8 sm:w-10 sm:h-10 text-teal-600" />,
+  vuvuzela: <Mic className="w-8 h-8 sm:w-10 sm:h-10 text-yellow-600" />,
+  makarapa: <Trophy className="w-8 h-8 sm:w-10 sm:h-10 text-green-600" />,
+  sakkie_sakkie: <Music className="w-8 h-8 sm:w-10 sm:h-10 text-pink-600" />,
+  township: <Home className="w-8 h-8 sm:w-10 sm:h-10 text-orange-600" />,
+  chickenfeet: <Footprints className="w-8 h-8 sm:w-10 sm:h-10 text-amber-800" />,
+  mshoza: <Music className="w-8 h-8 sm:w-10 sm:h-10 text-purple-500" />,
+  boombox: <Music className="w-8 h-8 sm:w-10 sm:h-10 text-gray-800" />,
+  
+  // Safari
+  lion: <Cat className="w-8 h-8 sm:w-10 sm:h-10 text-yellow-600" />,
+  elephant: <Tent className="w-8 h-8 sm:w-10 sm:h-10 text-slate-600" />,
+  rhino: <Shield className="w-8 h-8 sm:w-10 sm:h-10 text-stone-500" />,
+  leopard: <PawPrint className="w-8 h-8 sm:w-10 sm:h-10 text-orange-500" />,
+  buffalo: <Beef className="w-8 h-8 sm:w-10 sm:h-10 text-neutral-800" />,
+  springbok: <Sparkles className="w-8 h-8 sm:w-10 sm:h-10 text-green-600" />,
+  giraffe: <Crown className="w-8 h-8 sm:w-10 sm:h-10 text-amber-500" />,
+  zebra: <PawPrint className="w-8 h-8 sm:w-10 sm:h-10 text-gray-800" />,
+  hadeda: <Bird className="w-8 h-8 sm:w-10 sm:h-10 text-gray-600" />,
+  hippo: <Beef className="w-8 h-8 sm:w-10 sm:h-10 text-gray-500" />,
+  cheetah: <Cat className="w-8 h-8 sm:w-10 sm:h-10 text-orange-400" />,
+  meerkat: <Rabbit className="w-8 h-8 sm:w-10 sm:h-10 text-amber-600" />,
+  wild_dog: <Dog className="w-8 h-8 sm:w-10 sm:h-10 text-brown-600" />,
+  protea: <Flower2 className="w-8 h-8 sm:w-10 sm:h-10 text-pink-600" />,
+  baobab: <Trees className="w-8 h-8 sm:w-10 sm:h-10 text-amber-700" />,
+  fynbos: <TreePine className="w-8 h-8 sm:w-10 sm:h-10 text-green-500" />,
+  kruger: <Camera className="w-8 h-8 sm:w-10 sm:h-10 text-green-700" />,
+  ostrich: <Bird className="w-8 h-8 sm:w-10 sm:h-10 text-gray-700" />,
+  
+  // Food
+  braai: <Flame className="w-8 h-8 sm:w-10 sm:h-10 text-orange-600" />,
+  biltong: <Fish className="w-8 h-8 sm:w-10 sm:h-10 text-red-800" />,
+  bobotie: <Utensils className="w-8 h-8 sm:w-10 sm:h-10 text-yellow-700" />,
+  bunny_chow: <Soup className="w-8 h-8 sm:w-10 sm:h-10 text-orange-700" />,
+  rooibos: <Coffee className="w-8 h-8 sm:w-10 sm:h-10 text-red-700" />,
+  koeksister: <Cookie className="w-8 h-8 sm:w-10 sm:h-10 text-amber-600" />,
+  malva: <Cake className="w-8 h-8 sm:w-10 sm:h-10 text-orange-400" />,
+  boerewors: <Pizza className="w-8 h-8 sm:w-10 sm:h-10 text-red-600" />,
+  pap: <IceCream className="w-8 h-8 sm:w-10 sm:h-10 text-yellow-200" />,
+  chakalaka: <Soup className="w-8 h-8 sm:w-10 sm:h-10 text-red-500" />,
+  vetkoek: <Cookie className="w-8 h-8 sm:w-10 sm:h-10 text-amber-500" />,
+  amarula: <Wine className="w-8 h-8 sm:w-10 sm:h-10 text-amber-600" />,
+  melktert: <Cake className="w-8 h-8 sm:w-10 sm:h-10 text-yellow-300" />,
+  gatsby: <Sandwich className="w-8 h-8 sm:w-10 sm:h-10 text-green-600" />,
+  potjie: <Soup className="w-8 h-8 sm:w-10 sm:h-10 text-brown-600" />,
+  samp: <GlassWater className="w-8 h-8 sm:w-10 sm:h-10 text-yellow-500" />,
+  droewors: <Fish className="w-8 h-8 sm:w-10 sm:h-10 text-red-700" />,
+  sosatie: <Utensils className="w-8 h-8 sm:w-10 sm:h-10 text-orange-600" />,
+  
+  // Landmarks
+  table_mountain: <Mountain className="w-8 h-8 sm:w-10 sm:h-10 text-blue-700" />,
+  robben_island: <Waves className="w-8 h-8 sm:w-10 sm:h-10 text-blue-500" />,
+  cape_point: <MapPin className="w-8 h-8 sm:w-10 sm:h-10 text-teal-600" />,
+  drakensberg: <Mountain className="w-8 h-8 sm:w-10 sm:h-10 text-purple-700" />,
+  blyde_canyon: <Mountain className="w-8 h-8 sm:w-10 sm:h-10 text-green-600" />,
+  sun_city: <Sun className="w-8 h-8 sm:w-10 sm:h-10 text-yellow-500" />,
+  apartheid_museum: <Landmark className="w-8 h-8 sm:w-10 sm:h-10 text-gray-700" />,
+  voortrekker: <Castle className="w-8 h-8 sm:w-10 sm:h-10 text-stone-600" />,
+  cradle: <Globe className="w-8 h-8 sm:w-10 sm:h-10 text-amber-700" />,
+  garden_route: <Trees className="w-8 h-8 sm:w-10 sm:h-10 text-green-500" />,
+  bo_kaap: <Home className="w-8 h-8 sm:w-10 sm:h-10 text-pink-500" />,
+  union_buildings: <Building className="w-8 h-8 sm:w-10 sm:h-10 text-amber-600" />,
+  moses_mabhida: <Flag className="w-8 h-8 sm:w-10 sm:h-10 text-green-600" />,
+  big_hole: <Factory className="w-8 h-8 sm:w-10 sm:h-10 text-gray-600" />,
+  augrabies: <Waves className="w-8 h-8 sm:w-10 sm:h-10 text-blue-600" />,
+  soweto: <Home className="w-8 h-8 sm:w-10 sm:h-10 text-orange-500" />,
+  sardine_run: <Fish className="w-8 h-8 sm:w-10 sm:h-10 text-blue-400" />,
+  johannesburg_skyline: <Building className="w-8 h-8 sm:w-10 sm:h-10 text-gray-800" />,
 };
 
 export function GameCard({ card, onClick, disabled, cardBackImage }: GameCardProps) {
@@ -86,6 +113,8 @@ export function GameCard({ card, onClick, disabled, cardBackImage }: GameCardPro
       onClick(card);
     }
   };
+
+  const imagePath = `/images/cards/${card.data.theme}/${card.data.imageFile}`;
 
   return (
     <div 
@@ -111,42 +140,53 @@ export function GameCard({ card, onClick, disabled, cardBackImage }: GameCardPro
               src={cardBackImage} 
               alt="Card back" 
               className="absolute inset-0 w-full h-full object-cover"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
             />
-          ) : (
-            <>
-              <div className="absolute inset-0 opacity-20" 
-                style={{ 
-                  backgroundImage: 'radial-gradient(circle, #fff 2px, transparent 2.5px)', 
-                  backgroundSize: '12px 12px' 
-                }} 
-              />
-              <div className="w-12 h-12 rounded-full border-4 border-white/30 flex items-center justify-center">
-                <div className="w-8 h-8 rounded-full bg-white/20" />
-              </div>
-            </>
-          )}
+          ) : null}
+          <div className="absolute inset-0 opacity-20" 
+            style={{ 
+              backgroundImage: 'radial-gradient(circle, #fff 2px, transparent 2.5px)', 
+              backgroundSize: '12px 12px' 
+            }} 
+          />
+          <div className="w-12 h-12 rounded-full border-4 border-white/30 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-full bg-white/20" />
+          </div>
         </div>
 
         {/* Card Front (Content) */}
         <div className={cn(
           "absolute inset-0 w-full h-full backface-hidden rounded-xl shadow-xl rotate-y-180",
-          "bg-white border-4 flex flex-col items-center justify-center gap-1 p-1",
+          "bg-white border-4 flex flex-col items-center justify-center p-1 overflow-hidden",
           card.isMatched ? "border-green-400 bg-green-50" : "border-secondary"
         )}>
-          {card.imageUrl ? (
-            <img 
-              src={card.imageUrl} 
-              alt={card.content} 
-              className="w-full h-full object-contain p-2"
-            />
-          ) : (
-            <>
-              {ICONS[card.content] || <Sparkles className="w-10 h-10 sm:w-12 sm:h-12 text-primary" />}
-              <span className="text-[10px] sm:text-xs font-bold font-display uppercase tracking-wider text-muted-foreground">
-                {LABELS[card.content] || card.content}
-              </span>
-            </>
-          )}
+          {/* Try to load image, fallback to icon */}
+          <img 
+            src={imagePath} 
+            alt={card.data.name}
+            className="w-full h-1/2 object-contain"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none';
+              e.currentTarget.nextElementSibling?.classList.remove('hidden');
+            }}
+          />
+          <div className="hidden">
+            {ICONS[card.data.id] || <Sparkles className="w-8 h-8 sm:w-10 sm:h-10 text-primary" />}
+          </div>
+          
+          <div className="text-center px-1 mt-1">
+            <span className="block text-[9px] sm:text-xs font-bold font-display uppercase tracking-wider text-foreground truncate">
+              {card.data.name}
+            </span>
+            <span className="block text-[7px] sm:text-[9px] text-muted-foreground leading-tight line-clamp-1">
+              {card.data.infoLine1}
+            </span>
+            <span className="block text-[7px] sm:text-[9px] text-muted-foreground leading-tight line-clamp-1">
+              {card.data.infoLine2}
+            </span>
+          </div>
           
           {card.isMatched && (
             <motion.div 

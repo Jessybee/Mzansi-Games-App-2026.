@@ -1,23 +1,19 @@
 CARD IMAGES DIRECTORY
 =====================
 
-Add your card images here. The game will use these images for the card fronts.
+Organize your card images by theme:
 
-Naming convention:
-- Name your files: 1.png, 2.png, 3.png, etc. (or .jpg, .webp)
-- For a 4x4 grid (16 cards), you need 8 unique images
-- For a 5x5 grid (25 cards), you need 12-13 unique images  
-- For a 6x6 grid (36 cards), you need 18 unique images
+/cards/kasi/       - Township/Urban culture (taxi, kota, spaza, etc.)
+/cards/safari/     - Wildlife & nature (lion, elephant, protea, etc.)
+/cards/food/       - Food & drinks (braai, biltong, bobotie, etc.)
+/cards/landmarks/  - Famous SA places (Table Mountain, Robben Island, etc.)
 
-Recommended size: 200x200 pixels or larger (square aspect ratio works best)
+Each theme folder has a README.txt listing all required filenames.
 
-Example files:
-- 1.png (Lion)
-- 2.png (Elephant)
-- 3.png (Rhino)
-- 4.png (Leopard)
-- 5.png (Buffalo)
-- 6.png (Taxi)
-- 7.png (Kota)
-- 8.png (Braai)
-- ... and so on for larger grids
+IMPORTANT:
+- Filenames must match exactly (case-sensitive)
+- Use .png format (recommended)
+- Recommended size: 200x200 pixels (square aspect ratio)
+- The game will show fallback icons if images are missing
+
+For best results, create simple, clear illustrations or photos for each card.
