@@ -180,20 +180,14 @@ export function GameCard({ card, onClick, disabled, cardBackImage }: GameCardPro
             </span>
           </div>
           
-          {/* Fun facts overlay - only show on match */}
+          {/* Matched indicator */}
           {card.isMatched && (
             <motion.div 
-              initial={{ opacity: 0, y: 20 }} 
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-              className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center p-2 text-center"
+              initial={{ scale: 0 }} 
+              animate={{ scale: 1 }}
+              className="absolute top-1 right-1 w-5 h-5 rounded-full bg-green-500 flex items-center justify-center shadow-lg"
             >
-              <span className="text-white font-bold text-xs sm:text-sm mb-1">{card.data.name}</span>
-              <span className="text-green-300 text-[9px] sm:text-xs leading-tight">{card.data.infoLine1}</span>
-              <span className="text-green-300 text-[9px] sm:text-xs leading-tight">{card.data.infoLine2}</span>
-              <div className="mt-2 w-5 h-5 rounded-full bg-green-500 flex items-center justify-center">
-                <span className="text-white text-xs">✓</span>
-              </div>
+              <span className="text-white text-xs font-bold">✓</span>
             </motion.div>
           )}
         </div>

@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useSubmitScore } from "@/hooks/use-scores";
 import { Timer, Hash, RotateCcw, PartyPopper } from "lucide-react";
+import { Leaderboard } from "./Leaderboard";
 
 interface GameOverModalProps {
   isOpen: boolean;
@@ -34,7 +35,7 @@ export function GameOverModal({ isOpen, moves, timeSeconds, onRestart }: GameOve
 
   return (
     <Dialog open={isOpen} onOpenChange={() => { /* Prevent closing by clicking outside */ }}>
-      <DialogContent className="sm:max-w-md bg-white/95 backdrop-blur-xl border-4 border-accent shadow-2xl">
+      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto bg-white/95 backdrop-blur-xl border-4 border-accent shadow-2xl">
         <DialogHeader className="text-center space-y-4">
           <div className="mx-auto w-16 h-16 bg-accent rounded-full flex items-center justify-center animate-bounce">
             <PartyPopper className="w-8 h-8 text-accent-foreground" />
@@ -87,6 +88,11 @@ export function GameOverModal({ isOpen, moves, timeSeconds, onRestart }: GameOve
             Score submitted successfully!
           </div>
         )}
+        
+        {/* Leaderboard */}
+        <div className="pt-4 border-t">
+          <Leaderboard />
+        </div>
 
         <DialogFooter className="sm:justify-center pt-2">
           <Button 

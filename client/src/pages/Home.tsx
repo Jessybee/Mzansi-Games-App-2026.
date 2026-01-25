@@ -1,14 +1,13 @@
 import { useState, useEffect } from "react";
 import confetti from "canvas-confetti";
 import { GameCard, type Card } from "@/components/GameCard";
-import { Leaderboard } from "@/components/Leaderboard";
 import { GameOverModal } from "@/components/GameOverModal";
 import { Button } from "@/components/ui/button";
 import { RotateCcw, Volume2, VolumeX, Grid3X3 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { mixedCards, type CardData } from "@/data/cardData";
 
-type GridSize = 16 | 24 | 28 | 36;
+type GridSize = 16 | 20 | 24 | 28 | 30 | 36;
 
 function shuffleCards(size: GridSize): Card[] {
   const pairsNeeded = size / 2;
@@ -43,10 +42,12 @@ function shuffleCards(size: GridSize): Card[] {
 
 function getGridCols(size: GridSize): string {
   switch (size) {
-    case 16: return "grid-cols-4";
-    case 24: return "grid-cols-6"; // 4 rows x 6 cols = 24
-    case 28: return "grid-cols-7"; // 4 rows x 7 cols = 28
-    case 36: return "grid-cols-6"; // 6 rows x 6 cols = 36
+    case 16: return "grid-cols-4"; // 4x4
+    case 20: return "grid-cols-5"; // 4x5
+    case 24: return "grid-cols-4"; // 6x4
+    case 28: return "grid-cols-4"; // 7x4
+    case 30: return "grid-cols-5"; // 6x5
+    case 36: return "grid-cols-4"; // 9x4
     default: return "grid-cols-4";
   }
 }
@@ -75,6 +76,7 @@ export default function Home() {
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [showSizeSelector, setShowSizeSelector] = useState(false);
   const [backgroundImage, setBackgroundImage] = useState(getRandomBackground);
+  const [lastMatchedCard, setLastMatchedCard] = useState<CardData | null>(null);
 
   useEffect(() => {
     startNewGame();
@@ -114,6 +116,8 @@ export default function Home() {
   const handleCardClick = (clickedCard: Card) => {
     if (!gameActive || flippedCards.length >= 2 || clickedCard.isMatched || clickedCard.isFlipped) return;
 
+    setLastMatchedCard(null);
+
     const clickedIndex = cards.findIndex(c => c.id === clickedCard.id);
     const newCards = [...cards];
     newCards[clickedIndex].isFlipped = true;
@@ -133,6 +137,7 @@ export default function Home() {
               ? { ...card, isMatched: true, isFlipped: true }
               : card
           ));
+          setLastMatchedCard(cards[firstIndex].data);
           setFlippedCards([]);
         }, 500);
       } else {
@@ -176,8 +181,8 @@ export default function Home() {
 
   const gridSizes: { size: GridSize; label: string; grid: string }[] = [
     { size: 16, label: "4x4 (Easy)", grid: "16 cards" },
-    { size: 24, label: "4x6 (Medium)", grid: "24 cards" },
-    { size: 36, label: "6x6 (Hard)", grid: "36 cards" },
+    { size: 20, label: "4x5 (Medium)", grid: "20 cards" },
+    { size: 30, label: "5x6 (Hard)", grid: "30 cards" },
   ];
 
   return (
@@ -195,10 +200,10 @@ export default function Home() {
       />
       
       {/* Content */}
-      <div className="relative z-10 p-4 md:p-8 flex flex-col lg:flex-row gap-8 items-start justify-center max-w-7xl mx-auto">
+      <div className="relative z-10 p-4 md:p-8 flex flex-col items-center justify-center max-w-3xl mx-auto">
       
       {/* Game Board Section */}
-      <div className="w-full lg:flex-1 flex flex-col gap-6">
+      <div className="w-full flex flex-col gap-4">
         <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h1 className="text-4xl md:text-5xl font-display font-black text-white tracking-tight drop-shadow-lg">
@@ -284,7 +289,7 @@ export default function Home() {
 
         {/* The Grid */}
         <div className={cn(
-          "grid gap-2 sm:gap-3 w-full max-w-4xl mx-auto bg-black/30 p-3 sm:p-4 md:p-6 rounded-2xl shadow-2xl backdrop-blur-md",
+          "grid gap-2 sm:gap-3 w-full bg-black/30 p-3 sm:p-4 rounded-2xl shadow-2xl backdrop-blur-md",
           getGridCols(gridSize)
         )}>
           {cards.map((card) => (
@@ -297,21 +302,21 @@ export default function Home() {
             />
           ))}
         </div>
-      </div>
-
-      {/* Leaderboard Section */}
-      <div className="w-full lg:w-96 flex flex-col gap-6">
-        <Leaderboard />
         
-        <div className="bg-gradient-to-br from-green-700 to-green-900 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden group">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-amber-400/20 rounded-full blur-2xl transform translate-x-1/2 -translate-y-1/2" />
-          <h3 className="text-xl font-display font-bold mb-2 relative z-10">Add Your Own Images</h3>
-          <p className="text-white/90 text-sm relative z-10 font-medium leading-relaxed">
-            Drop your card images into:<br/>
-            <code className="bg-white/20 px-2 py-0.5 rounded text-xs">images/cards/[theme]/</code><br/>
-            <span className="text-amber-300 text-xs">kasi | safari | food | landmarks</span>
-          </p>
-        </div>
+        {/* Fun Fact Display - shows when a match is made */}
+        {lastMatchedCard && (
+          <div className="w-full bg-gradient-to-r from-green-600 to-green-700 rounded-xl p-4 text-white shadow-lg animate-in fade-in slide-in-from-bottom-2 duration-300">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
+                <span className="text-xl">✓</span>
+              </div>
+              <div>
+                <span className="font-bold text-lg">{lastMatchedCard.name}</span>
+                <p className="text-green-100 text-sm">{lastMatchedCard.infoLine1} · {lastMatchedCard.infoLine2}</p>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       <GameOverModal 
