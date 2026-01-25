@@ -37,15 +37,17 @@ export default function FlappyHadeda() {
   const [gameStarted, setGameStarted] = useState(false);
   const [score, setScore] = useState(0);
   const [gameOver, setGameOver] = useState(false);
-  const [level, setLevel] = useState(1);
+  const [level, setLevel] = useState(3);
   const [showLevelUp, setShowLevelUp] = useState(false);
-  const [startingLevel, setStartingLevel] = useState<1 | 2 | 3 | null>(null);
+  const [startingLevel] = useState<number>(3);
   const [deathReason, setDeathReason] = useState("");
   const [playerName, setPlayerName] = useState("");
   const [showLeaderboard, setShowLeaderboard] = useState(false);
   const [scoreSubmitted, setScoreSubmitted] = useState(false);
   const scoreRef = useRef(0);
-  const levelRef = useRef(1);
+  const levelRef = useRef(3);
+  const isFlappingRef = useRef(false);
+  const flapTimeoutRef = useRef<number | null>(null);
   const hasFlappedRef = useRef(false);
   
   const { data: leaderboard = [], isLoading: leaderboardLoading } = useQuery<FlappyScore[]>({
@@ -67,6 +69,7 @@ export default function FlappyHadeda() {
   const obstaclesRef = useRef<Obstacle[]>([]);
   const animationRef = useRef<number>(0);
   const hadedaImgRef = useRef<HTMLImageElement | null>(null);
+  const hadedaFlapImgRef = useRef<HTMLImageElement | null>(null);
   const wallImgRef = useRef<HTMLImageElement | null>(null);
   const grasslandImgRef = useRef<HTMLImageElement | null>(null);
   const sowetoImgRef = useRef<HTMLImageElement | null>(null);
@@ -90,14 +93,15 @@ export default function FlappyHadeda() {
   const TABLEMOUNTAIN_HEIGHT = Math.floor(CANVAS_HEIGHT * 0.5);
   
   const getSpeed = useCallback(() => {
-    const basePercent = startingLevel === 1 ? 0.60 : startingLevel === 2 ? 0.70 : 0.90;
-    const speedMultiplier = basePercent + (levelRef.current - (startingLevel || 1)) * 0.05;
-    return BASE_SPEED * Math.min(speedMultiplier, 1.0);
+    const basePercent = 0.90;
+    const speedMultiplier = basePercent + (levelRef.current - startingLevel) * 0.05;
+    return BASE_SPEED * speedMultiplier;
   }, [startingLevel]);
 
   useEffect(() => {
     const loadAssets = async () => {
       const hadedaImg = new Image();
+      const hadedaFlapImg = new Image();
       const wallImg = new Image();
       const grasslandImg = new Image();
       const sowetoImg = new Image();
@@ -105,6 +109,7 @@ export default function FlappyHadeda() {
       const screamAudio = new Audio("/games/flappy-hadeda/scream.mp3");
       
       hadedaImg.src = "/games/flappy-hadeda/hadeda.png";
+      hadedaFlapImg.src = "/games/flappy-hadeda/hadedaflap.png";
       wallImg.src = "/games/flappy-hadeda/wall.png";
       grasslandImg.src = "/games/flappy-hadeda/grassland.png";
       sowetoImg.src = "/games/flappy-hadeda/sowetotowers.png";
@@ -114,6 +119,10 @@ export default function FlappyHadeda() {
         new Promise((resolve) => {
           hadedaImg.onload = resolve;
           hadedaImg.onerror = resolve;
+        }),
+        new Promise((resolve) => {
+          hadedaFlapImg.onload = resolve;
+          hadedaFlapImg.onerror = resolve;
         }),
         new Promise((resolve) => {
           wallImg.onload = resolve;
@@ -139,6 +148,9 @@ export default function FlappyHadeda() {
       
       if (hadedaImg.complete && hadedaImg.naturalWidth > 0) {
         hadedaImgRef.current = hadedaImg;
+      }
+      if (hadedaFlapImg.complete && hadedaFlapImg.naturalWidth > 0) {
+        hadedaFlapImgRef.current = hadedaFlapImg;
       }
       if (wallImg.complete && wallImg.naturalWidth > 0) {
         wallImgRef.current = wallImg;
@@ -169,10 +181,15 @@ export default function FlappyHadeda() {
     nextLandmarkRef.current = 'tablemountain';
     graceFramesRef.current = 60;
     hasFlappedRef.current = false;
+    isFlappingRef.current = false;
+    if (flapTimeoutRef.current) {
+      clearTimeout(flapTimeoutRef.current);
+      flapTimeoutRef.current = null;
+    }
     scoreRef.current = 0;
     setScore(0);
-    setLevel(startingLevel || 1);
-    levelRef.current = startingLevel || 1;
+    setLevel(startingLevel);
+    levelRef.current = startingLevel;
     setShowLevelUp(false);
     setDeathReason("");
     setScoreSubmitted(false);
@@ -183,7 +200,7 @@ export default function FlappyHadeda() {
 
   useEffect(() => {
     const levelsGained = Math.floor(score / 5);
-    const newLevel = (startingLevel || 1) + levelsGained;
+    const newLevel = startingLevel + levelsGained;
     if (newLevel > level && score > 0) {
       setLevel(newLevel);
       levelRef.current = newLevel;
@@ -207,6 +224,20 @@ export default function FlappyHadeda() {
     }
   }, []);
 
+  const playHadedaSound = useCallback((duration: number, volume: number) => {
+    const audio = screamAudioRef.current;
+    if (!audio) return;
+    
+    const soundClone = audio.cloneNode() as HTMLAudioElement;
+    soundClone.volume = Math.min(volume, 1.0);
+    soundClone.play().catch(() => {});
+    
+    setTimeout(() => {
+      soundClone.pause();
+      soundClone.currentTime = 0;
+    }, duration);
+  }, []);
+
   const jump = useCallback(() => {
     if (gameOver) {
       return;
@@ -216,6 +247,14 @@ export default function FlappyHadeda() {
     }
     hasFlappedRef.current = true;
     birdRef.current.velocity = JUMP_FORCE;
+    
+    isFlappingRef.current = true;
+    if (flapTimeoutRef.current) {
+      clearTimeout(flapTimeoutRef.current);
+    }
+    flapTimeoutRef.current = window.setTimeout(() => {
+      isFlappingRef.current = false;
+    }, 150);
   }, [gameOver, gameStarted]);
 
   const spawnWall = useCallback(() => {
@@ -309,8 +348,11 @@ export default function FlappyHadeda() {
         ctx.fillRect(0, CANVAS_HEIGHT - 20, CANVAS_WIDTH, 20);
         
         const bird = birdRef.current;
-        if (hadedaImgRef.current) {
-          ctx.drawImage(hadedaImgRef.current, bird.x, bird.y, bird.width, bird.height);
+        const birdImg = isFlappingRef.current && hadedaFlapImgRef.current 
+          ? hadedaFlapImgRef.current 
+          : hadedaImgRef.current;
+        if (birdImg) {
+          ctx.drawImage(birdImg, bird.x, bird.y, bird.width, bird.height);
         } else {
           ctx.fillStyle = "#5D4E37";
           ctx.fillRect(bird.x, bird.y, bird.width, bird.height);
@@ -364,6 +406,7 @@ export default function FlappyHadeda() {
           walls[i].scored = true;
           scoreRef.current += 1;
           setScore(scoreRef.current);
+          playHadedaSound(500, 0.3);
         }
         
         if (walls[i].x + walls[i].width < 0) {
@@ -378,6 +421,7 @@ export default function FlappyHadeda() {
           obstacles[i].scored = true;
           scoreRef.current += 2;
           setScore(scoreRef.current);
+          playHadedaSound(500, 0.3);
         }
         
         if (obstacles[i].x + obstacles[i].width < 0) {
@@ -404,16 +448,7 @@ export default function FlappyHadeda() {
           console.error(`GAME OVER - ${fullReason}`);
           setDeathReason(fullReason);
           setGameOver(true);
-          if (screamAudioRef.current) {
-            screamAudioRef.current.currentTime = 0;
-            screamAudioRef.current.play().catch(() => {});
-            setTimeout(() => {
-              if (screamAudioRef.current) {
-                screamAudioRef.current.pause();
-                screamAudioRef.current.currentTime = 0;
-              }
-            }, 1000);
-          }
+          playHadedaSound(2000, 1.0);
           return;
         }
       }
@@ -455,8 +490,11 @@ export default function FlappyHadeda() {
       ctx.translate(bird.x + bird.width / 2, bird.y + bird.height / 2);
       ctx.rotate(angle);
       
-      if (hadedaImgRef.current) {
-        ctx.drawImage(hadedaImgRef.current, -bird.width / 2, -bird.height / 2, bird.width, bird.height);
+      const activeBirdImg = isFlappingRef.current && hadedaFlapImgRef.current 
+        ? hadedaFlapImgRef.current 
+        : hadedaImgRef.current;
+      if (activeBirdImg) {
+        ctx.drawImage(activeBirdImg, -bird.width / 2, -bird.height / 2, bird.width, bird.height);
       } else {
         ctx.fillStyle = "#5D4E37";
         ctx.fillRect(-bird.width / 2, -bird.height / 2, bird.width, bird.height);
@@ -527,45 +565,16 @@ export default function FlappyHadeda() {
           Tap or press Space to flap! Avoid the walls!
         </p>
         
-        {!startingLevel ? (
-          <div className="bg-black/40 rounded-lg p-4 mb-4" data-testid="level-select">
-            <p className="text-white font-bold mb-3 text-center">Choose Starting Level:</p>
-            <div className="flex gap-3 justify-center">
-              <Button
-                onClick={() => setStartingLevel(1)}
-                className="bg-green-500 text-white font-bold px-6"
-                data-testid="button-level-1"
-              >
-                Level 1 (60%)
-              </Button>
-              <Button
-                onClick={() => setStartingLevel(2)}
-                className="bg-yellow-500 text-white font-bold px-6"
-                data-testid="button-level-2"
-              >
-                Level 2 (70%)
-              </Button>
-              <Button
-                onClick={() => setStartingLevel(3)}
-                className="bg-red-500 text-white font-bold px-6"
-                data-testid="button-level-3"
-              >
-                Level 3 (90%)
-              </Button>
-            </div>
+        <div className="bg-black/30 rounded-lg p-2 mb-4 text-xs font-mono text-white/90" data-testid="metrics-display">
+          <div className="grid grid-cols-2 gap-x-4">
+            <span>Level: {level}</span>
+            <span>Speed: {getSpeed().toFixed(2)} px/frame</span>
+            <span>Gravity: {GRAVITY} px/frame²</span>
+            <span>Jump: {Math.abs(JUMP_FORCE)} px/frame</span>
+            <span>Speed %: {90 + (level - startingLevel) * 5}%</span>
+            <span>Gap: {GAP_MIN}-{GAP_MAX}px</span>
           </div>
-        ) : (
-          <div className="bg-black/30 rounded-lg p-2 mb-4 text-xs font-mono text-white/90" data-testid="metrics-display">
-            <div className="grid grid-cols-2 gap-x-4">
-              <span>Level: {level}</span>
-              <span>Speed: {getSpeed().toFixed(2)} px/frame</span>
-              <span>Gravity: {GRAVITY} px/frame²</span>
-              <span>Jump: {Math.abs(JUMP_FORCE)} px/frame</span>
-              <span>Speed %: {Math.min((startingLevel === 1 ? 60 : startingLevel === 2 ? 70 : 90) + (level - startingLevel) * 5, 100)}%</span>
-              <span>Gap: {GAP_MIN}-{GAP_MAX}px</span>
-            </div>
-          </div>
-        )}
+        </div>
 
         <div className="rounded-2xl overflow-hidden shadow-2xl border-4 border-white/20 relative">
           {loading && (
