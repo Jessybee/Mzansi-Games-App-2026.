@@ -49,6 +49,8 @@ export default function FlappyHadeda() {
   const lastWallTimeRef = useRef(0);
   const lastObstacleTimeRef = useRef(0);
   const groundOffsetRef = useRef(0);
+  const wallCountRef = useRef(0);
+  const nextLandmarkRef = useRef<'tablemountain' | 'soweto'>('tablemountain');
 
   const GRAVITY = 0.015;
   const JUMP_FORCE = -1.5;
@@ -63,8 +65,8 @@ export default function FlappyHadeda() {
   const TABLEMOUNTAIN_HEIGHT = Math.floor(CANVAS_HEIGHT * 0.5);
   
   const getSpeed = useCallback(() => {
-    const speedMultiplier = 0.3 + (level - 1) * 0.1;
-    return BASE_SPEED * Math.min(speedMultiplier, 1.5);
+    const speedMultiplier = 0.3 + (level - 1) * 0.05;
+    return BASE_SPEED * Math.min(speedMultiplier, 1.0);
   }, [level]);
 
   useEffect(() => {
@@ -139,6 +141,8 @@ export default function FlappyHadeda() {
     lastWallTimeRef.current = 0;
     lastObstacleTimeRef.current = 0;
     groundOffsetRef.current = 0;
+    wallCountRef.current = 0;
+    nextLandmarkRef.current = 'tablemountain';
     setScore(0);
     setLevel(1);
     setShowLevelUp(false);
@@ -191,16 +195,15 @@ export default function FlappyHadeda() {
       width: 60,
       scored: false,
     });
+    wallCountRef.current += 1;
   }, []);
 
   const spawnObstacle = useCallback(() => {
-    const isSoweto = Math.random() < 0.5;
-    const type = isSoweto ? 'soweto' : 'tablemountain';
-    const height = isSoweto ? SOWETO_HEIGHT : TABLEMOUNTAIN_HEIGHT;
-    const width = isSoweto ? 140 : 450;
+    const type = nextLandmarkRef.current;
+    const height = type === 'soweto' ? SOWETO_HEIGHT : TABLEMOUNTAIN_HEIGHT;
+    const width = type === 'soweto' ? 140 : 450;
     
-    const clearanceZone = width + 150;
-    wallsRef.current = wallsRef.current.filter(wall => wall.x < CANVAS_WIDTH - clearanceZone);
+    nextLandmarkRef.current = type === 'tablemountain' ? 'soweto' : 'tablemountain';
     
     obstaclesRef.current.push({
       x: CANVAS_WIDTH,
@@ -210,7 +213,7 @@ export default function FlappyHadeda() {
       scored: false,
     });
     
-    lastWallTimeRef.current = Date.now() + 2000;
+    wallCountRef.current = 0;
   }, []);
 
   const checkCollision = useCallback((bird: Bird, walls: Wall[], obstacles: Obstacle[]): boolean => {
@@ -312,17 +315,16 @@ export default function FlappyHadeda() {
 
       if (lastWallTimeRef.current === 0) {
         lastWallTimeRef.current = timestamp + 1500;
-        lastObstacleTimeRef.current = timestamp + 6000;
       }
       
       if (timestamp - lastWallTimeRef.current > WALL_SPAWN_INTERVAL) {
-        spawnWall();
-        lastWallTimeRef.current = timestamp;
-      }
-
-      if (timestamp - lastObstacleTimeRef.current > OBSTACLE_SPAWN_INTERVAL) {
-        spawnObstacle();
-        lastObstacleTimeRef.current = timestamp;
+        if (wallCountRef.current >= 3) {
+          spawnObstacle();
+          lastWallTimeRef.current = timestamp + 1500;
+        } else {
+          spawnWall();
+          lastWallTimeRef.current = timestamp;
+        }
       }
 
       const walls = wallsRef.current;
@@ -440,7 +442,7 @@ export default function FlappyHadeda() {
     return () => {
       cancelAnimationFrame(animationRef.current);
     };
-  }, [loading, gameStarted, gameOver, score, showLevelUp, spawnWall, spawnObstacle, checkCollision, drawScrollingGround, getSpeed]);
+  }, [loading, gameStarted, gameOver, score, showLevelUp, spawnWall, spawnObstacle, checkCollision, drawScrollingGround, getSpeed, level]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
