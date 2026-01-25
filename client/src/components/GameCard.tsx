@@ -151,8 +151,8 @@ export function GameCard({ card, onClick, disabled, cardBackImage }: GameCardPro
         {/* Card Front (Content) */}
         <div className={cn(
           "absolute inset-0 w-full h-full backface-hidden rounded-lg shadow-xl rotate-y-180",
-          "bg-white border-2 flex flex-col overflow-hidden",
-          card.isMatched ? "border-green-500" : "border-amber-400"
+          "bg-white border-3 flex flex-col overflow-hidden",
+          card.isMatched ? "border-green-600" : "border-gray-800"
         )}>
           {/* Image fills most of the card */}
           <div className="flex-1 relative overflow-hidden">
@@ -170,12 +170,12 @@ export function GameCard({ card, onClick, disabled, cardBackImage }: GameCardPro
             </div>
           </div>
           
-          {/* Name bar at bottom */}
+          {/* Name bar at bottom - uses darker SA flag colors */}
           <div className={cn(
-            "px-1 py-0.5 text-center",
-            card.isMatched ? "bg-green-500" : "bg-amber-400"
+            "px-1 py-1 text-center",
+            card.isMatched ? "bg-green-600" : "bg-gray-900"
           )}>
-            <span className="block text-[8px] sm:text-[10px] font-bold font-display uppercase tracking-wider text-white truncate">
+            <span className="block text-[9px] sm:text-[11px] font-bold font-display uppercase tracking-wide text-white truncate drop-shadow">
               {card.data.name}
             </span>
           </div>
