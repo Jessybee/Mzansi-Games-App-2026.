@@ -36,6 +36,7 @@ export default function FlappyHadeda() {
   const [level, setLevel] = useState(1);
   const [showLevelUp, setShowLevelUp] = useState(false);
   const [startingLevel, setStartingLevel] = useState<1 | 2 | 3 | null>(null);
+  const [deathReason, setDeathReason] = useState("");
   const scoreRef = useRef(0);
   const hasFlappedRef = useRef(false);
   
@@ -150,6 +151,7 @@ export default function FlappyHadeda() {
     setScore(0);
     setLevel(startingLevel || 1);
     setShowLevelUp(false);
+    setDeathReason("");
     setGameOver(false);
     setGameStarted(true);
   }, [startingLevel]);
@@ -222,7 +224,7 @@ export default function FlappyHadeda() {
     wallCountRef.current = 0;
   }, []);
 
-  const checkCollision = useCallback((bird: Bird, walls: Wall[], obstacles: Obstacle[]): boolean => {
+  const checkCollision = useCallback((bird: Bird, walls: Wall[], obstacles: Obstacle[]): string | null => {
     const birdPadding = 18;
     const wallPadding = 25;
     const landmarkPadding = 30;
@@ -233,19 +235,19 @@ export default function FlappyHadeda() {
     
     // Ground collision (bottom of screen) - more forgiving
     if (birdBottom > CANVAS_HEIGHT - 25) {
-      return true;
+      return `GROUND: birdBottom=${birdBottom.toFixed(1)} > ${CANVAS_HEIGHT - 25}`;
     }
     
     // Ceiling collision - more forgiving
     if (birdTop < 5) {
-      return true;
+      return `CEILING: birdTop=${birdTop.toFixed(1)} < 5`;
     }
     
     // Wall collisions
     for (const wall of walls) {
       if (birdRight > wall.x + wallPadding && birdLeft < wall.x + wall.width - wallPadding) {
         if (birdTop < wall.gapY - wallPadding || birdBottom > wall.gapY + wall.gapHeight + wallPadding) {
-          return true;
+          return `WALL at x=${wall.x.toFixed(0)}: birdTop=${birdTop.toFixed(1)}, gapY=${wall.gapY}, gapEnd=${wall.gapY + wall.gapHeight}`;
         }
       }
     }
@@ -255,12 +257,12 @@ export default function FlappyHadeda() {
       const obsTop = CANVAS_HEIGHT - 20 - obs.height;
       if (birdRight > obs.x + landmarkPadding && birdLeft < obs.x + obs.width - landmarkPadding) {
         if (birdBottom > obsTop + landmarkPadding) {
-          return true;
+          return `LANDMARK ${obs.type} at x=${obs.x.toFixed(0)}: birdBottom=${birdBottom.toFixed(1)} > obsTop+pad=${obsTop + landmarkPadding}`;
         }
       }
     }
     
-    return false;
+    return null;
   }, []);
 
   useEffect(() => {
@@ -387,19 +389,25 @@ export default function FlappyHadeda() {
       // Only check collision after first flap and grace period
       if (graceFramesRef.current > 0) {
         graceFramesRef.current--;
-      } else if (hasFlappedRef.current && checkCollision(bird, walls, obstacles)) {
-        setGameOver(true);
-        if (screamAudioRef.current) {
-          screamAudioRef.current.currentTime = 0;
-          screamAudioRef.current.play().catch(() => {});
-          setTimeout(() => {
-            if (screamAudioRef.current) {
-              screamAudioRef.current.pause();
-              screamAudioRef.current.currentTime = 0;
-            }
-          }, 1000);
+      } else if (hasFlappedRef.current) {
+        const collisionReason = checkCollision(bird, walls, obstacles);
+        if (collisionReason) {
+          const fullReason = `${collisionReason} | Walls: ${walls.length} | Obs: ${obstacles.length}`;
+          console.error(`GAME OVER - ${fullReason}`);
+          setDeathReason(fullReason);
+          setGameOver(true);
+          if (screamAudioRef.current) {
+            screamAudioRef.current.currentTime = 0;
+            screamAudioRef.current.play().catch(() => {});
+            setTimeout(() => {
+              if (screamAudioRef.current) {
+                screamAudioRef.current.pause();
+                screamAudioRef.current.currentTime = 0;
+              }
+            }, 1000);
+          }
+          return;
         }
-        return;
       }
 
       ctx.fillStyle = "#87CEEB";
@@ -555,6 +563,11 @@ export default function FlappyHadeda() {
           {loading && (
             <div className="absolute inset-0 bg-sky-500 flex items-center justify-center z-10" style={{ width: CANVAS_WIDTH, height: CANVAS_HEIGHT }}>
               <Loader2 className="w-12 h-12 text-white animate-spin" />
+            </div>
+          )}
+          {gameOver && deathReason && (
+            <div className="absolute bottom-4 left-4 right-4 bg-black/80 text-red-400 text-xs font-mono p-2 rounded z-20" data-testid="death-reason">
+              DEBUG: {deathReason}
             </div>
           )}
           <canvas
