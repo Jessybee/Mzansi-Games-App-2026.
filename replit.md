@@ -1,8 +1,14 @@
-# Mzansi Memory Match
+# MzansiGames
 
 ## Overview
 
-A South African-themed memory card matching game built as a full-stack web application. Players flip cards to find matching pairs featuring South African culture, wildlife, food, and landmarks. The game tracks moves and time, with a leaderboard to record high scores. The theme celebrates SA culture with categories like "Kasi" (township culture), Safari, Food, and Landmarks.
+A South African-themed gaming platform featuring multiple games that celebrate SA culture. Currently includes:
+
+1. **Memory Match** - Match pairs of iconic South African images. Test your memory with wildlife, food, landmarks and more!
+
+2. **Flappy Hadeda** - Guide the famous Hadeda ibis through obstacles. Features Table Mountain, spaza shops, Soweto towers, and a special Boulders Beach theme at level 5.
+
+3. **Eish-Kom!** - A load shedding themed hangman game. Guess SA-related words before Eskom cuts the power! Features 100+ South African words with meanings.
 
 ## User Preferences
 
