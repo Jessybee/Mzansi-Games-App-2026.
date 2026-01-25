@@ -10,6 +10,8 @@ A South African-themed gaming platform featuring multiple games that celebrate S
 
 3. **Eish-Kom!** - A load shedding themed hangman game. Guess SA-related words before Eskom cuts the power! Features 100+ South African words with meanings.
 
+4. **Potjiekos** - A word puzzle game where you're the Braai Master! Find valid English words hidden in a potjie pot filled with scrambled letters from South African words. Features 20 levels with words like DURBAN, SAFARI, PROTEA and more.
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
