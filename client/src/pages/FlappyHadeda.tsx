@@ -209,7 +209,7 @@ export default function FlappyHadeda() {
   const spawnObstacle = useCallback(() => {
     const type = nextLandmarkRef.current;
     const height = type === 'soweto' ? SOWETO_HEIGHT : TABLEMOUNTAIN_HEIGHT;
-    const width = type === 'soweto' ? 140 : 800;
+    const width = type === 'soweto' ? 140 : 300;
     
     nextLandmarkRef.current = type === 'tablemountain' ? 'soweto' : 'tablemountain';
     
