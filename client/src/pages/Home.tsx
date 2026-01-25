@@ -1,26 +1,36 @@
 import { useState, useEffect } from "react";
 import confetti from "canvas-confetti";
-import { GameCard, type Card, type CardContent } from "@/components/GameCard";
+import { GameCard, type Card } from "@/components/GameCard";
 import { Leaderboard } from "@/components/Leaderboard";
 import { GameOverModal } from "@/components/GameOverModal";
 import { Button } from "@/components/ui/button";
-import { RotateCcw, Volume2, VolumeX } from "lucide-react";
+import { RotateCcw, Volume2, VolumeX, Grid3X3 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const CARD_PAIRS: CardContent[] = [
+type GridSize = 16 | 25 | 36;
+
+const ALL_CARD_CONTENTS = [
   "lion", "elephant", "rhino", "leopard", "buffalo", 
-  "taxi", "kota", "braai"
+  "taxi", "kota", "braai", "hadeda", "chickenfeet",
+  "rooibos", "gumboot", "tablerock", "biltong", 
+  "protea", "springbok", "krugerrand", "mieliepap"
 ];
 
-function shuffleCards(): Card[] {
-  const contents = [...CARD_PAIRS, ...CARD_PAIRS];
-  // Durstenfeld shuffle
-  for (let i = contents.length - 1; i > 0; i--) {
+function getCardPairsForSize(size: GridSize): string[] {
+  const pairsNeeded = size / 2;
+  return ALL_CARD_CONTENTS.slice(0, pairsNeeded);
+}
+
+function shuffleCards(size: GridSize): Card[] {
+  const contents = getCardPairsForSize(size);
+  const allCards = [...contents, ...contents];
+  
+  for (let i = allCards.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [contents[i], contents[j]] = [contents[j], contents[i]];
+    [allCards[i], allCards[j]] = [allCards[j], allCards[i]];
   }
   
-  return contents.map((content, index) => ({
+  return allCards.map((content, index) => ({
     id: index,
     content,
     isFlipped: false,
@@ -28,21 +38,30 @@ function shuffleCards(): Card[] {
   }));
 }
 
+function getGridCols(size: GridSize): string {
+  switch (size) {
+    case 16: return "grid-cols-4";
+    case 25: return "grid-cols-5";
+    case 36: return "grid-cols-6";
+    default: return "grid-cols-4";
+  }
+}
+
 export default function Home() {
+  const [gridSize, setGridSize] = useState<GridSize>(16);
   const [cards, setCards] = useState<Card[]>([]);
-  const [flippedCards, setFlippedCards] = useState<number[]>([]); // Store indices
+  const [flippedCards, setFlippedCards] = useState<number[]>([]);
   const [moves, setMoves] = useState(0);
   const [time, setTime] = useState(0);
   const [gameActive, setGameActive] = useState(false);
   const [gameOver, setGameOver] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
+  const [showSizeSelector, setShowSizeSelector] = useState(false);
 
-  // Initialize game
   useEffect(() => {
     startNewGame();
   }, []);
 
-  // Timer
   useEffect(() => {
     let interval: NodeJS.Timeout;
     if (gameActive && !gameOver) {
@@ -53,7 +72,6 @@ export default function Home() {
     return () => clearInterval(interval);
   }, [gameActive, gameOver]);
 
-  // Check for game over
   useEffect(() => {
     if (cards.length > 0 && cards.every(card => card.isMatched)) {
       setGameOver(true);
@@ -62,13 +80,16 @@ export default function Home() {
     }
   }, [cards]);
 
-  const startNewGame = () => {
-    setCards(shuffleCards());
+  const startNewGame = (newSize?: GridSize) => {
+    const size = newSize || gridSize;
+    if (newSize) setGridSize(newSize);
+    setCards(shuffleCards(size));
     setFlippedCards([]);
     setMoves(0);
     setTime(0);
     setGameActive(true);
     setGameOver(false);
+    setShowSizeSelector(false);
   };
 
   const handleCardClick = (clickedCard: Card) => {
@@ -87,7 +108,6 @@ export default function Home() {
       const [firstIndex, secondIndex] = newFlipped;
       
       if (cards[firstIndex].content === cards[secondIndex].content) {
-        // Match!
         setTimeout(() => {
           setCards(prev => prev.map(card => 
             card.id === cards[firstIndex].id || card.id === cards[secondIndex].id
@@ -97,7 +117,6 @@ export default function Home() {
           setFlippedCards([]);
         }, 500);
       } else {
-        // No match
         setTimeout(() => {
           setCards(prev => prev.map(card => 
             card.id === cards[firstIndex].id || card.id === cards[secondIndex].id
@@ -120,7 +139,7 @@ export default function Home() {
         angle: 60,
         spread: 55,
         origin: { x: 0 },
-        colors: ['#FFD700', '#FF1493', '#00BFFF'] // South African flag inspired
+        colors: ['#FFD700', '#FF1493', '#00BFFF']
       });
       confetti({
         particleCount: 5,
@@ -136,8 +155,22 @@ export default function Home() {
     }());
   };
 
+  const gridSizes: { size: GridSize; label: string; grid: string }[] = [
+    { size: 16, label: "4x4 (Easy)", grid: "16 cards" },
+    { size: 25, label: "5x5 (Medium)", grid: "25 cards" },
+    { size: 36, label: "6x6 (Hard)", grid: "36 cards" },
+  ];
+
   return (
-    <div className="min-h-screen p-4 md:p-8 flex flex-col lg:flex-row gap-8 items-start justify-center max-w-7xl mx-auto">
+    <div 
+      className="min-h-screen p-4 md:p-8 flex flex-col lg:flex-row gap-8 items-start justify-center max-w-7xl mx-auto"
+      style={{
+        backgroundImage: 'url(/images/backgrounds/background.jpg)',
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundAttachment: 'fixed'
+      }}
+    >
       
       {/* Game Board Section */}
       <div className="w-full lg:flex-1 flex flex-col gap-6">
@@ -151,19 +184,53 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 flex-wrap">
             <div className="flex gap-4 bg-white/50 backdrop-blur rounded-xl p-2 px-4 border shadow-sm">
               <div className="text-center">
                 <span className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">Moves</span>
-                <span className="font-mono text-xl font-bold text-primary">{moves}</span>
+                <span className="font-mono text-xl font-bold text-primary" data-testid="text-moves">{moves}</span>
               </div>
               <div className="w-px bg-border mx-1" />
               <div className="text-center">
                 <span className="block text-xs font-bold text-muted-foreground uppercase tracking-wider">Time</span>
-                <span className="font-mono text-xl font-bold text-secondary">
+                <span className="font-mono text-xl font-bold text-secondary" data-testid="text-time">
                   {Math.floor(time / 60)}:{(time % 60).toString().padStart(2, '0')}
                 </span>
               </div>
+            </div>
+
+            <div className="relative">
+              <Button
+                variant="outline"
+                size="icon"
+                className="rounded-xl h-12 w-12 border-2"
+                onClick={() => setShowSizeSelector(!showSizeSelector)}
+                data-testid="button-grid-size"
+              >
+                <Grid3X3 className="h-5 w-5" />
+              </Button>
+              
+              {showSizeSelector && (
+                <div className="absolute top-full mt-2 right-0 bg-white rounded-xl shadow-xl border p-2 z-50 min-w-48">
+                  <p className="text-xs font-bold text-muted-foreground uppercase px-2 pb-2">Grid Size</p>
+                  {gridSizes.map(({ size, label, grid }) => (
+                    <button
+                      key={size}
+                      onClick={() => startNewGame(size)}
+                      className={cn(
+                        "w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition-colors",
+                        gridSize === size 
+                          ? "bg-primary text-primary-foreground" 
+                          : "hover:bg-muted"
+                      )}
+                      data-testid={`button-size-${size}`}
+                    >
+                      <span className="block">{label}</span>
+                      <span className="text-xs opacity-70">{grid}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             <Button
@@ -171,13 +238,15 @@ export default function Home() {
               size="icon"
               className="rounded-xl h-12 w-12 border-2 hover:bg-secondary/10 hover:border-secondary"
               onClick={() => setSoundEnabled(!soundEnabled)}
+              data-testid="button-sound"
             >
               {soundEnabled ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
             </Button>
             
             <Button 
-              onClick={startNewGame}
+              onClick={() => startNewGame()}
               className="rounded-xl h-12 px-6 font-bold bg-foreground text-background hover:bg-foreground/90 shadow-lg hover:shadow-xl transition-all"
+              data-testid="button-restart"
             >
               <RotateCcw className="mr-2 h-4 w-4" /> Restart
             </Button>
@@ -185,16 +254,24 @@ export default function Home() {
         </header>
 
         {/* The Grid */}
-        <div className="grid grid-cols-4 gap-3 sm:gap-4 md:gap-6 w-full max-w-2xl mx-auto bg-white/40 p-4 sm:p-6 rounded-3xl border border-white/60 shadow-2xl backdrop-blur-sm">
+        <div className={cn(
+          "grid gap-2 sm:gap-3 md:gap-4 w-full max-w-3xl mx-auto bg-white/40 p-3 sm:p-4 md:p-6 rounded-3xl border border-white/60 shadow-2xl backdrop-blur-sm",
+          getGridCols(gridSize)
+        )}>
           {cards.map((card) => (
             <GameCard
               key={card.id}
               card={card}
               onClick={handleCardClick}
               disabled={flippedCards.length >= 2 || !gameActive}
+              cardBackImage="/images/backgrounds/card-back.png"
             />
           ))}
         </div>
+
+        <p className="text-center text-sm text-muted-foreground">
+          Add custom images to <code className="bg-muted px-1 rounded">public/images/cards/</code> and <code className="bg-muted px-1 rounded">public/images/backgrounds/</code>
+        </p>
       </div>
 
       {/* Leaderboard Section */}
@@ -205,7 +282,7 @@ export default function Home() {
           <div className="absolute top-0 right-0 p-8 bg-white/10 rounded-full blur-3xl transform translate-x-1/2 -translate-y-1/2 group-hover:scale-110 transition-transform duration-700" />
           <h3 className="text-xl font-display font-bold mb-2 relative z-10">Did you know?</h3>
           <p className="text-white/90 text-sm relative z-10 font-medium leading-relaxed">
-            The "Big Five" (Lion, Leopard, Rhino, Elephant, and Buffalo) were originally grouped by hunters as the five most difficult animals to hunt on foot. Now we just shoot them with cameras! 📸
+            The "Big Five" (Lion, Leopard, Rhino, Elephant, and Buffalo) were originally grouped by hunters as the five most difficult animals to hunt on foot. Now we just shoot them with cameras!
           </p>
         </div>
       </div>
@@ -214,7 +291,7 @@ export default function Home() {
         isOpen={gameOver} 
         moves={moves} 
         timeSeconds={time} 
-        onRestart={startNewGame}
+        onRestart={() => startNewGame()}
       />
     </div>
   );
