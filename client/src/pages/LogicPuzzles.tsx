@@ -3,7 +3,7 @@ import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft, Puzzle, Anchor, RotateCcw, Ship, AlertTriangle, CheckCircle, Clock, HelpCircle } from "lucide-react";
+import { ArrowLeft, Puzzle, Anchor, RotateCcw, Ship, AlertTriangle, CheckCircle, Clock, HelpCircle, Zap } from "lucide-react";
 import { riverCrossingScenarios, getScenarioById, type RiverCrossingScenario, type Character } from "@/data/riverCrossingScenarios";
 
 type GameState = "menu" | "river-menu" | "playing" | "failed" | "victory";
@@ -519,10 +519,16 @@ export default function LogicPuzzles() {
           </AnimatePresence>
 
           <div className="flex flex-col gap-4 mt-8 max-w-md mx-auto">
-            <Card className="bg-green-100 dark:bg-green-900">
+            <Card className={selectedScenario.id === 'load-shedding' 
+              ? "bg-gray-800 border-gray-700" 
+              : "bg-green-100 dark:bg-green-900"}>
               <CardContent className="p-4">
-                <h3 className="font-bold text-center mb-3 text-green-800 dark:text-green-200">
-                  Starting Bank
+                <h3 className={`font-bold text-center mb-3 ${
+                  selectedScenario.id === 'load-shedding' 
+                    ? 'text-yellow-400' 
+                    : 'text-green-800 dark:text-green-200'
+                }`}>
+                  {selectedScenario.id === 'load-shedding' ? 'Dark Side' : 'Starting Bank'}
                 </h3>
                 <div className="flex flex-wrap gap-2 justify-center min-h-[60px]">
                   {gameData.leftBank.map(id => renderCharacter(id, () => {
@@ -532,76 +538,158 @@ export default function LogicPuzzles() {
               </CardContent>
             </Card>
 
-            <div className="relative h-48 bg-gradient-to-b from-blue-300 via-blue-400 to-blue-500 dark:from-blue-600 dark:via-blue-700 dark:to-blue-800 rounded-xl overflow-hidden">
-              <div className="absolute inset-0 opacity-30">
-                {[...Array(5)].map((_, i) => (
-                  <div key={i} className="absolute w-full h-px bg-blue-200 dark:bg-blue-400" style={{ top: `${20 + i * 15}%` }} />
-                ))}
+            {selectedScenario.id === 'load-shedding' ? (
+              <div className="relative h-72 bg-gradient-to-b from-gray-900 via-gray-800 to-gray-900 rounded-xl overflow-hidden border-2 border-gray-700">
+                <div className="absolute inset-x-0 top-0 bottom-0 flex flex-col justify-between py-4">
+                  <div className="h-1 bg-amber-600/60 mx-8" />
+                  <div className="h-1 bg-amber-600/40 mx-12" />
+                  <div className="h-1 bg-amber-600/30 mx-16" />
+                  <div className="h-1 bg-amber-600/40 mx-12" />
+                  <div className="h-1 bg-amber-600/60 mx-8" />
+                </div>
+                <div className="absolute left-4 top-1/2 -translate-y-1/2 text-yellow-500 text-2xl">
+                  <Zap className="w-8 h-8 animate-pulse" />
+                </div>
+                <div className="absolute right-4 top-1/2 -translate-y-1/2 text-yellow-500 text-2xl">
+                  <Zap className="w-8 h-8 animate-pulse" />
+                </div>
+                
+                <motion.div
+                  className="absolute left-1/2 -translate-x-1/2 z-10"
+                  animate={{ y: gameData.boatLocation === 'left' ? 16 : 160 }}
+                  transition={{ type: "spring", stiffness: 80, damping: 15 }}
+                >
+                  <div className="bg-gray-700 rounded-xl p-3 shadow-xl border-2 border-yellow-600">
+                    <div className="flex items-center justify-center gap-1 mb-2">
+                      <Zap className="w-5 h-5 text-yellow-400" />
+                      <span className="text-yellow-400 text-xs font-medium">
+                        Bridge {gameData.boat.length}/{selectedScenario.boatCapacity}
+                      </span>
+                    </div>
+                    <div className="flex gap-1 justify-center">
+                      {[...Array(selectedScenario.boatCapacity)].map((_, i) => {
+                        const characterId = gameData.boat[i];
+                        return (
+                          <div
+                            key={i}
+                            className={`w-12 h-12 rounded-lg flex items-center justify-center ${
+                              characterId 
+                                ? 'bg-gray-600 cursor-pointer' 
+                                : 'bg-gray-800/50 border-2 border-dashed border-gray-500/50'
+                            }`}
+                          >
+                            {characterId ? (
+                              <motion.button
+                                className="text-2xl"
+                                onClick={() => disembark(characterId)}
+                                whileHover={{ scale: 1.1 }}
+                                data-testid={`boat-character-${characterId}`}
+                              >
+                                {getCharacter(characterId)?.emoji}
+                              </motion.button>
+                            ) : (
+                              <span className="text-gray-500/50 text-xs">Empty</span>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </motion.div>
+                
+                {getSailBlockedReason() && (
+                  <div className="absolute left-1/2 -translate-x-1/2 top-2 z-20 bg-red-500/90 text-white text-xs px-2 py-1 rounded-full whitespace-nowrap">
+                    {getSailBlockedReason()}
+                  </div>
+                )}
+                <Button
+                  className="absolute left-1/2 -translate-x-1/2 bottom-2 z-20 bg-yellow-600 hover:bg-yellow-700"
+                  size="sm"
+                  disabled={!canSail()}
+                  onClick={sail}
+                  data-testid="button-sail"
+                >
+                  Cross {gameData.boatLocation === 'left' ? '↓' : '↑'}
+                </Button>
               </div>
-              
-              <motion.div
-                className="absolute left-1/2 -translate-x-1/2 z-10"
-                animate={{ y: gameData.boatLocation === 'left' ? 8 : 140 }}
-                transition={{ type: "spring", stiffness: 80, damping: 15 }}
-              >
-                <div className="bg-amber-700 rounded-xl p-3 shadow-xl border-2 border-amber-500">
-                  <div className="flex items-center justify-center gap-1 mb-2">
-                    <Ship className="w-6 h-6 text-amber-200" />
-                    <span className="text-amber-200 text-xs font-medium">
-                      {gameData.boat.length}/{selectedScenario.boatCapacity}
-                    </span>
-                  </div>
-                  <div className="flex gap-1 justify-center">
-                    {[...Array(selectedScenario.boatCapacity)].map((_, i) => {
-                      const characterId = gameData.boat[i];
-                      return (
-                        <div
-                          key={i}
-                          className={`w-12 h-12 rounded-lg flex items-center justify-center ${
-                            characterId 
-                              ? 'bg-amber-500/80 cursor-pointer' 
-                              : 'bg-amber-900/50 border-2 border-dashed border-amber-500/50'
-                          }`}
-                        >
-                          {characterId ? (
-                            <motion.button
-                              className="text-2xl"
-                              onClick={() => disembark(characterId)}
-                              whileHover={{ scale: 1.1 }}
-                              data-testid={`boat-character-${characterId}`}
-                            >
-                              {getCharacter(characterId)?.emoji}
-                            </motion.button>
-                          ) : (
-                            <span className="text-amber-500/50 text-xs">Empty</span>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
+            ) : (
+              <div className="relative h-72 bg-gradient-to-b from-blue-300 via-blue-400 to-blue-500 dark:from-blue-600 dark:via-blue-700 dark:to-blue-800 rounded-xl overflow-hidden">
+                <div className="absolute inset-0 opacity-30">
+                  {[...Array(5)].map((_, i) => (
+                    <div key={i} className="absolute w-full h-px bg-blue-200 dark:bg-blue-400" style={{ top: `${20 + i * 15}%` }} />
+                  ))}
                 </div>
-              </motion.div>
-              
-              {getSailBlockedReason() && (
-                <div className="absolute left-1/2 -translate-x-1/2 top-2 z-20 bg-red-500/90 text-white text-xs px-2 py-1 rounded-full whitespace-nowrap">
-                  {getSailBlockedReason()}
-                </div>
-              )}
-              <Button
-                className="absolute left-1/2 -translate-x-1/2 bottom-2 z-20 bg-cyan-600 hover:bg-cyan-700"
-                size="sm"
-                disabled={!canSail()}
-                onClick={sail}
-                data-testid="button-sail"
-              >
-                Sail {gameData.boatLocation === 'left' ? '↓' : '↑'}
-              </Button>
-            </div>
+                
+                <motion.div
+                  className="absolute left-1/2 -translate-x-1/2 z-10"
+                  animate={{ y: gameData.boatLocation === 'left' ? 16 : 160 }}
+                  transition={{ type: "spring", stiffness: 80, damping: 15 }}
+                >
+                  <div className="bg-amber-700 rounded-xl p-3 shadow-xl border-2 border-amber-500">
+                    <div className="flex items-center justify-center gap-1 mb-2">
+                      <Ship className="w-6 h-6 text-amber-200" />
+                      <span className="text-amber-200 text-xs font-medium">
+                        {gameData.boat.length}/{selectedScenario.boatCapacity}
+                      </span>
+                    </div>
+                    <div className="flex gap-1 justify-center">
+                      {[...Array(selectedScenario.boatCapacity)].map((_, i) => {
+                        const characterId = gameData.boat[i];
+                        return (
+                          <div
+                            key={i}
+                            className={`w-12 h-12 rounded-lg flex items-center justify-center ${
+                              characterId 
+                                ? 'bg-amber-500/80 cursor-pointer' 
+                                : 'bg-amber-900/50 border-2 border-dashed border-amber-500/50'
+                            }`}
+                          >
+                            {characterId ? (
+                              <motion.button
+                                className="text-2xl"
+                                onClick={() => disembark(characterId)}
+                                whileHover={{ scale: 1.1 }}
+                                data-testid={`boat-character-${characterId}`}
+                              >
+                                {getCharacter(characterId)?.emoji}
+                              </motion.button>
+                            ) : (
+                              <span className="text-amber-500/50 text-xs">Empty</span>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </motion.div>
+                
+                {getSailBlockedReason() && (
+                  <div className="absolute left-1/2 -translate-x-1/2 top-2 z-20 bg-red-500/90 text-white text-xs px-2 py-1 rounded-full whitespace-nowrap">
+                    {getSailBlockedReason()}
+                  </div>
+                )}
+                <Button
+                  className="absolute left-1/2 -translate-x-1/2 bottom-2 z-20 bg-cyan-600 hover:bg-cyan-700"
+                  size="sm"
+                  disabled={!canSail()}
+                  onClick={sail}
+                  data-testid="button-sail"
+                >
+                  Sail {gameData.boatLocation === 'left' ? '↓' : '↑'}
+                </Button>
+              </div>
+            )}
 
-            <Card className="bg-yellow-100 dark:bg-yellow-900">
+            <Card className={selectedScenario.id === 'load-shedding' 
+              ? "bg-gray-800 border-gray-700" 
+              : "bg-yellow-100 dark:bg-yellow-900"}>
               <CardContent className="p-4">
-                <h3 className="font-bold text-center mb-3 text-yellow-800 dark:text-yellow-200">
-                  Destination
+                <h3 className={`font-bold text-center mb-3 ${
+                  selectedScenario.id === 'load-shedding' 
+                    ? 'text-yellow-400' 
+                    : 'text-yellow-800 dark:text-yellow-200'
+                }`}>
+                  {selectedScenario.id === 'load-shedding' ? 'Safe Side' : 'Destination'}
                 </h3>
                 <div className="flex flex-wrap gap-2 justify-center min-h-[60px]">
                   {gameData.rightBank.map(id => renderCharacter(id, () => {
