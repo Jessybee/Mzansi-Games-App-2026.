@@ -18,6 +18,17 @@ export const flappyScores = pgTable("flappy_scores", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const quizScores = pgTable("quiz_scores", {
+  id: serial("id").primaryKey(),
+  playerName: text("player_name").notNull(),
+  theme: text("theme").notNull(),
+  correctAnswers: integer("correct_answers").notNull(),
+  totalQuestions: integer("total_questions").notNull(),
+  airtime: integer("airtime").notNull(),
+  rank: text("rank").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const insertScoreSchema = createInsertSchema(scores).omit({ 
   id: true, 
   createdAt: true 
@@ -28,8 +39,16 @@ export const insertFlappyScoreSchema = createInsertSchema(flappyScores).omit({
   createdAt: true 
 });
 
+export const insertQuizScoreSchema = createInsertSchema(quizScores).omit({ 
+  id: true, 
+  createdAt: true 
+});
+
 export type Score = typeof scores.$inferSelect;
 export type InsertScore = z.infer<typeof insertScoreSchema>;
 
 export type FlappyScore = typeof flappyScores.$inferSelect;
 export type InsertFlappyScore = z.infer<typeof insertFlappyScoreSchema>;
+
+export type QuizScore = typeof quizScores.$inferSelect;
+export type InsertQuizScore = z.infer<typeof insertQuizScoreSchema>;

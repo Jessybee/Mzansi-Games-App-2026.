@@ -49,5 +49,31 @@ export async function registerRoutes(
     }
   });
 
+  app.get(api.quizScores.list.path, async (req, res) => {
+    const scores = await storage.getQuizScores();
+    res.json(scores);
+  });
+
+  app.get('/api/quiz-scores/:theme', async (req, res) => {
+    const theme = req.params.theme;
+    const scores = await storage.getQuizScoresByTheme(theme);
+    res.json(scores);
+  });
+
+  app.post(api.quizScores.create.path, async (req, res) => {
+    try {
+      const input = api.quizScores.create.input.parse(req.body);
+      const score = await storage.createOrUpdateQuizScore(input);
+      res.status(201).json(score);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({
+          message: err.errors[0].message,
+        });
+      }
+      throw err;
+    }
+  });
+
   return httpServer;
 }
