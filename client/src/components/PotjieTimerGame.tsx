@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowLeft, RotateCcw, HelpCircle, CheckCircle, XCircle, Wind, CookingPot, Beef, Flame } from "lucide-react";
 
-const TICK_RATE_MS = 1000;
+const TICK_RATE_MS = 2000;
 const COIL_DURATION = 60;
 const TARGET_TIME = 45;
 
