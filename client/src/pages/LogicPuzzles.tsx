@@ -3,13 +3,14 @@ import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft, Puzzle, Anchor, RotateCcw, Ship, AlertTriangle, CheckCircle, Clock, HelpCircle, Zap, Scale, ShoppingBag } from "lucide-react";
+import { ArrowLeft, Puzzle, Anchor, RotateCcw, Ship, AlertTriangle, CheckCircle, Clock, HelpCircle, Zap, Scale, ShoppingBag, Timer } from "lucide-react";
 import { riverCrossingScenarios, getScenarioById, type RiverCrossingScenario, type Character } from "@/data/riverCrossingScenarios";
 import { scaleLevels, getScaleLevelById, type ScaleLevel } from "@/data/scalePuzzleLevels";
 import ScaleGame from "@/components/ScaleGame";
 import SpazaShopGame from "@/components/SpazaShopGame";
+import PotjieTimerGame from "@/components/PotjieTimerGame";
 
-type GameState = "menu" | "river-menu" | "scale-menu" | "scale-playing" | "spaza-playing" | "playing" | "failed" | "victory";
+type GameState = "menu" | "river-menu" | "scale-menu" | "scale-playing" | "spaza-playing" | "potjie-playing" | "playing" | "failed" | "victory";
 
 interface GameData {
   leftBank: string[];
@@ -359,9 +360,35 @@ export default function LogicPuzzles() {
                 </CardContent>
               </Card>
             </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+            >
+              <Card 
+                className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-gray-500"
+                onClick={() => setGameState("potjie-playing")}
+                data-testid="button-potjie-timer"
+              >
+                <CardContent className="p-6 flex items-center gap-4">
+                  <div className="p-4 rounded-xl bg-gradient-to-br from-gray-700 to-gray-900 text-white shadow-lg">
+                    <Timer className="w-8 h-8" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-bold text-xl text-gray-800">The Potjie Timer</h3>
+                    <p className="text-gray-600">Measure exactly 45 minutes using two mosquito coils!</p>
+                    <span className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded-full font-medium mt-2 inline-block">
+                      Time Measurement Puzzle
+                    </span>
+                  </div>
+                  <ArrowLeft className="w-6 h-6 rotate-180 text-gray-500" />
+                </CardContent>
+              </Card>
+            </motion.div>
           </div>
 
-          <p className="text-center text-teal-300 mt-8 text-sm">More puzzle types coming soon...</p>
+          <p className="text-center text-teal-300 mt-8 text-sm">SA-themed brain teasers!</p>
         </div>
       </div>
     );
@@ -870,6 +897,14 @@ export default function LogicPuzzles() {
   if (gameState === "spaza-playing") {
     return (
       <SpazaShopGame
+        onBack={() => setGameState("menu")}
+      />
+    );
+  }
+
+  if (gameState === "potjie-playing") {
+    return (
+      <PotjieTimerGame
         onBack={() => setGameState("menu")}
       />
     );
