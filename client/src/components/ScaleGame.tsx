@@ -202,24 +202,24 @@ export default function ScaleGame({ level, onBack, onComplete }: ScaleGameProps)
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
         >
-          <Card className={`max-w-md w-full ${gameResult === 'win' ? 'border-green-500' : 'border-red-500'} border-4`}>
+          <Card className={`max-w-md w-full bg-white ${gameResult === 'win' ? 'border-green-500' : 'border-red-500'} border-4`}>
             <CardContent className="p-8 text-center">
               {gameResult === 'win' ? (
                 <>
                   <CheckCircle className="w-20 h-20 text-green-500 mx-auto mb-4" />
-                  <h2 className="text-2xl font-bold text-green-700 mb-2">Lekker!</h2>
-                  <p className="text-gray-600 mb-4">
+                  <h2 className="text-2xl font-bold text-green-600 mb-2">Lekker!</h2>
+                  <p className="text-gray-700 mb-4">
                     You found the {level.targetIsUnknown ? (targetIsHeavier ? 'heavier' : 'lighter') : ''} {level.assets.itemName}!
                   </p>
-                  <p className="text-sm text-gray-500">
+                  <p className="text-sm text-gray-600">
                     Used {level.weighingLimit - weighingsLeft} of {level.weighingLimit} weighings
                   </p>
                 </>
               ) : (
                 <>
                   <XCircle className="w-20 h-20 text-red-500 mx-auto mb-4" />
-                  <h2 className="text-2xl font-bold text-red-700 mb-2">Eish!</h2>
-                  <p className="text-gray-600 mb-4">
+                  <h2 className="text-2xl font-bold text-red-600 mb-2">Eish!</h2>
+                  <p className="text-gray-700 mb-4">
                     Wrong guess! The target was #{targetId} ({targetIsHeavier ? 'heavier' : 'lighter'})
                   </p>
                 </>

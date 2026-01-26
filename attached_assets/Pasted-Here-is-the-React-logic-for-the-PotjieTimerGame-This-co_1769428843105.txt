@@ -1,0 +1,184 @@
+Here is the React logic for the PotjieTimerGame.
+
+This code focuses on the BurnLoop—the engine that handles the time acceleration and the "1x vs 2x" burn speeds.
+
+The Logic Engine (PotjieTimerGame.js)
+You can drop this directly into your Replit project. I have added comments to explain how the math simulates the riddle.
+
+JavaScript
+
+import React, { useState, useEffect, useRef } from 'react';
+
+// Configuration
+const TICK_RATE_MS = 1000; // 1 second real time = 1 minute game time
+const COIL_DURATION = 60;  // Each coil lasts 60 minutes
+const TARGET_TIME = 45;    // The goal
+
+const PotjieTimerGame = () => {
+  // --- STATE MANAGEMENT ---
+  const [gameState, setGameState] = useState('idle'); // 'idle', 'running', 'won', 'lost'
+  const [elapsedTime, setElapsedTime] = useState(0);
+  
+  // The Coils State
+  // We track 'remaining' life and which ends are lit.
+  const [coils, setCoils] = useState([
+    { id: 0, name: "Coil A", remaining: COIL_DURATION, headLit: false, tailLit: false },
+    { id: 1, name: "Coil B", remaining: COIL_DURATION, headLit: false, tailLit: false }
+  ]);
+
+  // --- THE BURN LOOP ---
+  // This useEffect runs every second to calculate the burn logic.
+  useEffect(() => {
+    let interval = null;
+
+    if (gameState === 'running') {
+      interval = setInterval(() => {
+        setElapsedTime(prevTime => prevTime + 1);
+
+        setCoils(currentCoils => {
+          // Map through coils to calculate new state for this minute
+          return currentCoils.map(coil => {
+            // If coil is already burnt out, nothing changes
+            if (coil.remaining <= 0) return coil;
+
+            // --- THE CORE LOGIC ---
+            // 0 ends lit = 0 burn rate
+            // 1 end lit  = 1 minute per tick
+            // 2 ends lit = 2 minutes per tick (Meeting in the middle)
+            let burnRate = 0;
+            if (coil.headLit) burnRate += 1;
+            if (coil.tailLit) burnRate += 1;
+
+            // Calculate new life
+            const newRemaining = Math.max(0, coil.remaining - burnRate);
+
+            // If it just finished burning this tick, we can trigger a sound effect here
+            // if (newRemaining === 0 && coil.remaining > 0) playSizzleSound();
+
+            return { ...coil, remaining: newRemaining };
+          });
+        });
+
+      }, TICK_RATE_MS);
+    }
+
+    // Cleanup interval on unmount or pause
+    return () => clearInterval(interval);
+  }, [gameState]);
+
+  // --- PLAYER ACTIONS ---
+
+  // 1. Light a tip (Head or Tail)
+  const lightTip = (coilIndex, tip) => {
+    if (gameState !== 'running' && gameState !== 'idle') return;
+    
+    // Start the game timer on first light if not already running
+    if (gameState === 'idle') setGameState('running');
+
+    setCoils(prev => prev.map((coil, idx) => {
+      if (idx !== coilIndex) return coil; // Not this coil
+      if (coil.remaining <= 0) return coil; // Cannot light ash
+      
+      // Update the specific tip (headLit or tailLit)
+      return { ...coil, [tip]: true };
+    }));
+  };
+
+  // 2. The "Add Potatoes" Button (Win Condition)
+  const checkPotjie = () => {
+    setGameState('ended'); // Stop the timer
+    
+    // Allow a small margin of error (e.g., 44, 45, 46)
+    if (elapsedTime >= TARGET_TIME - 1 && elapsedTime <= TARGET_TIME + 1) {
+      alert(`Mooi so! You added the potatoes at ${elapsedTime} minutes. The Potjie is perfect!`);
+    } else {
+      const reason = elapsedTime < TARGET_TIME ? "Too early! The meat is tough." : "Too late! The sauce burned.";
+      alert(`Eish! You added them at ${elapsedTime} minutes. ${reason}`);
+    }
+  };
+
+  // --- HELPER FOR UI RENDERING ---
+  // Calculates the visual width of the coil for the progress bar
+  const getCoilStyle = (coil) => {
+    const percentage = (coil.remaining / COIL_DURATION) * 100;
+    
+    // Visual trick: If both ends are lit, the bar shrinks from BOTH sides.
+    // This is CSS logic usually, but here is a simple width calculator.
+    return { width: `${percentage}%` };
+  };
+
+  return (
+    <div className="p-4 bg-gray-900 text-white rounded-lg">
+      <h2 className="text-2xl font-bold text-orange-500 mb-4">🔥 The Potjie Timer</h2>
+      <div className="text-center text-4xl font-mono mb-8">{elapsedTime} min</div>
+
+      {/* RENDER COILS */}
+      {coils.map((coil, index) => (
+        <div key={coil.id} className="mb-6 bg-gray-800 p-4 rounded-lg relative">
+          <div className="flex justify-between items-center mb-2">
+            <span>{coil.name}</span>
+            <span className="text-sm text-gray-400">{coil.remaining} mins left</span>
+          </div>
+
+          {/* VISUAL REPRESENTATION (The Spiral/Bar) */}
+          <div className="h-4 w-full bg-gray-700 rounded overflow-hidden relative flex justify-center">
+            {/* The burning part */}
+            <div 
+              className="h-full bg-green-500 transition-all duration-1000 ease-linear"
+              style={getCoilStyle(coil)}
+            />
+          </div>
+
+          {/* CONTROLS (Head and Tail buttons) */}
+          <div className="flex justify-between mt-2">
+            <button 
+              onClick={() => lightTip(index, 'headLit')}
+              disabled={coil.headLit || coil.remaining === 0}
+              className={`px-3 py-1 rounded text-sm ${coil.headLit ? 'bg-orange-600 animate-pulse' : 'bg-blue-600 hover:bg-blue-500'}`}
+            >
+              {coil.headLit ? "🔥 Burning" : "⚡ Light Outer Tip"}
+            </button>
+
+            <button 
+              onClick={() => lightTip(index, 'tailLit')}
+              disabled={coil.tailLit || coil.remaining === 0}
+              className={`px-3 py-1 rounded text-sm ${coil.tailLit ? 'bg-orange-600 animate-pulse' : 'bg-blue-600 hover:bg-blue-500'}`}
+            >
+              {coil.tailLit ? "Burning 🔥" : "Light Inner Tip ⚡"}
+            </button>
+          </div>
+        </div>
+      ))}
+
+      {/* ACTION BUTTON */}
+      <button 
+        onClick={checkPotjie}
+        className="w-full py-4 mt-4 bg-orange-600 hover:bg-orange-500 font-bold text-xl rounded-lg shadow-lg"
+      >
+        🥔 ADD POTATOES
+      </button>
+
+      <div className="mt-4 text-xs text-gray-500 text-center">
+        Target: Exactly 45 minutes. <br/> Hint: Coils burn unevenly, but always 60 mins total.
+      </div>
+    </div>
+  );
+};
+
+export default PotjieTimerGame;
+A Note on the Visuals for Your Developer
+While the code above handles the logic, the visuals are key to selling the "Potjie" vibe.
+
+The Pot SVG: Instead of just a timer number, try to include a simple SVG of a three-legged pot.
+
+0-44 mins: Pot is just bubbling slightly.
+
+45 mins (Win): Use a CSS class to make it glow or show steam heart icons.
+
+47+ mins (Fail): Make the pot turn black/charred.
+
+The Coils:
+
+Standard progress bars (like in my code) are functional.
+
+Pro Move: Use an SVG path of a spiral. As coil.remaining decreases, use stroke-dashoffset to erase the line from the outside in (or inside out, depending on which button was clicked). That looks much more like a real mosquito coil burning!

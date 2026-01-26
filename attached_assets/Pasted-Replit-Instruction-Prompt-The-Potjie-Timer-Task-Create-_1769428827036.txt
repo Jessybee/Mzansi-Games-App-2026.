@@ -1,0 +1,85 @@
+Replit Instruction Prompt: The Potjie Timer
+Task: Create a component called PotjieTimerGame.
+
+1. Visual Assets & Setup
+
+Center Stage: A bubbling black Potjie pot over a fire.
+
+The Tools: Two spiral Mosquito Coils (labeled Coil A and Coil B).
+
+The Controls: Each coil has two interactive "Spark" icons:
+
+Outer Tip (Head)
+
+Inner Tip (Tail)
+
+The Action Button: A large button "ADD POTATOES NOW".
+
+2. The Logic Engine (State) We need to track the burn state of both coils.
+
+gameTime: Integer (starts at 0).
+
+coilA: { remainingLife: 60, headLit: false, tailLit: false }
+
+coilB: { remainingLife: 60, headLit: false, tailLit: false }
+
+3. The "Burn" Loop (The Heart of the Puzzle) Run a setInterval (e.g., every 1000ms represents 1 minute). In every tick:
+
+Calculate Burn Speed:
+
+If a coil is lit at one end: Burn rate = 1 min/tick.
+
+If a coil is lit at both ends: Burn rate = 2 mins/tick.
+
+(Note: We don't need to code the complex "uneven" physics; the logic puzzle relies on the average. As long as the burn rate doubles when both ends are lit, the math works).
+
+Update Life: remainingLife -= burnRate.
+
+Visual Feedback:
+
+As life decreases, the spiral SVG should "erase" or turn to ash gray.
+
+If headLit is true, animate smoke/fire at the outer tip moving in.
+
+If tailLit is true, animate smoke/fire at the inner tip moving out.
+
+Completion: When remainingLife <= 0, the coil turns to ash and stops burning.
+
+4. Win Condition
+
+The player clicks "ADD POTATOES".
+
+If gameTime is between 44 and 46 (allow a small margin of error):
+
+Result: WIN! "Lekker! The potatoes are perfect."
+
+If gameTime < 44:
+
+Result: LOSE. "Too early! The meat is still tough."
+
+If gameTime > 46:
+
+Result: LOSE. "Too late! The sauce has burned."
+
+5. The Solution Path (for testing)
+
+Player lights Coil A (Head & Tail) AND Coil B (Head).
+
+Coil A burns out in 30 ticks.
+
+When Coil A vanishes (Game Time = 30), Player immediately lights Coil B (Tail).
+
+Coil B has 30 mins life left, but now burns at double speed.
+
+Coil B burns out in 15 ticks.
+
+When Coil B vanishes, Game Time = 45. Player clicks "Add Potatoes".
+
+Visual Polish Ideas
+The "Uneven" Look: When drawing the coils, make the line width variable (thick and thin segments) to visually reinforce the clue that "it burns unevenly."
+
+Sound: A satisfying sizzle sound when a coil finishes burning.
+
+Smoke: Little CSS smoke animations rising from the lit tips adds a lot of atmosphere.
+
+Would you like me to write the React code for the BurnLoop specifically? That is the most complex part to sync with the animations.
