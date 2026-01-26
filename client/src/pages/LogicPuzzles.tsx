@@ -405,7 +405,7 @@ export default function LogicPuzzles() {
                     <Droplets className="w-8 h-8" />
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-bold text-xl text-gray-800">Fluid Measurement</h3>
+                    <h3 className="font-bold text-xl text-gray-800">Mix it Majita</h3>
                     <p className="text-gray-600">Pour and measure exact amounts with limited containers!</p>
                     <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full font-medium mt-2 inline-block">
                       {liquidLevels.length} puzzles available
@@ -498,7 +498,7 @@ export default function LogicPuzzles() {
               <ArrowLeft className="w-6 h-6" />
             </Button>
             <div>
-              <h1 className="text-3xl font-bold text-white font-display">Fluid Measurement</h1>
+              <h1 className="text-3xl font-bold text-white font-display">Mix it Majita</h1>
               <p className="text-blue-200">Pour and measure exact amounts!</p>
             </div>
           </div>
