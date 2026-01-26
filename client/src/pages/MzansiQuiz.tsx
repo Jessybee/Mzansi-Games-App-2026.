@@ -2,9 +2,12 @@ import { useState, useCallback, useEffect, useRef } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft, Wifi, Phone, BookOpen, Map, Music, Trophy, Utensils, Crown, Star, Home, Flag, Camera, RotateCcw, CheckCircle, XCircle, Zap, Signal, Sparkles, Leaf, Shuffle, MapPin, Timer } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { ArrowLeft, Wifi, Phone, BookOpen, Map, Music, Trophy, Utensils, Crown, Star, Home, Flag, Camera, RotateCcw, CheckCircle, XCircle, Zap, Signal, Sparkles, Leaf, Shuffle, MapPin, Timer, Save } from "lucide-react";
 import { quizThemes, successMessages, failMessages, getRank, type QuizQuestion, type QuizTheme } from "@/data/quizData";
 import { motion, AnimatePresence } from "framer-motion";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 
 const QUESTION_TIME_LIMIT = 15;
 
@@ -72,6 +75,18 @@ export default function MzansiQuiz() {
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [timeLeft, setTimeLeft] = useState(QUESTION_TIME_LIMIT);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const [nickname, setNickname] = useState("");
+  const [scoreSaved, setScoreSaved] = useState(false);
+  
+  const saveScoreMutation = useMutation({
+    mutationFn: async (data: { playerName: string; theme: string; correctAnswers: number; totalQuestions: number; airtime: number; rank: string }) => {
+      const response = await apiRequest("POST", "/api/quiz-scores", data);
+      return response.json();
+    },
+    onSuccess: () => {
+      setScoreSaved(true);
+    },
+  });
 
   const clearTimer = useCallback(() => {
     if (timerRef.current) {
@@ -100,6 +115,8 @@ export default function MzansiQuiz() {
     setShowExplanation(false);
     setSelectedAnswer(null);
     setTimeLeft(QUESTION_TIME_LIMIT);
+    setNickname("");
+    setScoreSaved(false);
     setGameState("playing");
   }, [clearTimer]);
 
@@ -179,7 +196,24 @@ export default function MzansiQuiz() {
     setFeedback(null);
     setShowExplanation(false);
     setSelectedAnswer(null);
+    setNickname("");
+    setScoreSaved(false);
   }, [clearTimer]);
+
+  const handleSaveScore = useCallback(() => {
+    if (!nickname.trim() || !selectedTheme) return;
+    
+    const correctAnswers = Math.floor(stats.airtime / 10);
+    
+    saveScoreMutation.mutate({
+      playerName: nickname.trim(),
+      theme: selectedTheme.id,
+      correctAnswers,
+      totalQuestions: stats.questions.length,
+      airtime: stats.airtime,
+      rank: rank,
+    });
+  }, [nickname, selectedTheme, stats.airtime, stats.questions.length, rank, saveScoreMutation]);
 
   useEffect(() => {
     if (gameState === "playing" && !feedback) {
@@ -634,6 +668,52 @@ export default function MzansiQuiz() {
                   />
                 </div>
               </div>
+
+              {!scoreSaved ? (
+                <div className="bg-black/20 rounded-lg p-4 mb-6" data-testid="score-save-form">
+                  <p className="text-white font-bold mb-3">Save Your Score!</p>
+                  <div className="flex gap-2">
+                    <Input
+                      placeholder="Enter your nickname"
+                      value={nickname}
+                      onChange={(e) => setNickname(e.target.value)}
+                      className="bg-white/10 border-white/30 text-white placeholder:text-white/50"
+                      maxLength={20}
+                      data-testid="input-nickname"
+                    />
+                    <Button
+                      onClick={handleSaveScore}
+                      disabled={!nickname.trim() || saveScoreMutation.isPending}
+                      className="bg-yellow-500 text-black font-bold"
+                      data-testid="button-save-score"
+                    >
+                      {saveScoreMutation.isPending ? (
+                        <span className="animate-spin">...</span>
+                      ) : (
+                        <>
+                          <Save className="w-4 h-4 mr-1" />
+                          Save
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                  {saveScoreMutation.isError && (
+                    <p className="text-red-400 text-sm mt-2">Failed to save score. Try again!</p>
+                  )}
+                </div>
+              ) : (
+                <motion.div 
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="bg-green-500/30 rounded-lg p-4 mb-6 border border-green-500/50"
+                  data-testid="score-saved-message"
+                >
+                  <div className="flex items-center justify-center gap-2 text-green-300">
+                    <CheckCircle className="w-5 h-5" />
+                    <span className="font-bold">Score saved to leaderboard!</span>
+                  </div>
+                </motion.div>
+              )}
               
               <div className="flex flex-col gap-3">
                 <Button
