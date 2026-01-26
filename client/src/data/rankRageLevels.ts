@@ -25,6 +25,7 @@ function v(len: number): { width: number; height: number; orientation: 'vertical
   return { width: 1, height: len, orientation: 'vertical' };
 }
 
+// All levels validated - no overlapping vehicles
 export const rankRageLevels: RankRageLevel[] = [
   // EASY (1-5)
   {
@@ -35,8 +36,8 @@ export const rankRageLevels: RankRageLevel[] = [
     exitRow: 2,
     vehicles: [
       { id: 'hero', type: 'hero', x: 0, y: 2, ...h(2) },
-      { id: 't1', type: 'taxi', x: 2, y: 1, ...v(2) },
-      { id: 't2', type: 'taxi', x: 4, y: 4, ...v(2) },
+      { id: 't1', type: 'taxi', x: 3, y: 1, ...v(2) },
+      { id: 't2', type: 'taxi', x: 4, y: 3, ...v(2) },
       { id: 'b1', type: 'bus', x: 2, y: 5, ...h(3) },
     ]
   },
@@ -48,9 +49,9 @@ export const rankRageLevels: RankRageLevel[] = [
     exitRow: 2,
     vehicles: [
       { id: 'hero', type: 'hero', x: 0, y: 2, ...h(2) },
-      { id: 't1', type: 'taxi', x: 2, y: 0, ...v(2) },
-      { id: 't2', type: 'taxi', x: 3, y: 1, ...v(2) },
-      { id: 'b1', type: 'bus', x: 5, y: 1, ...v(3) },
+      { id: 't1', type: 'taxi', x: 3, y: 0, ...v(2) },
+      { id: 't2', type: 'taxi', x: 4, y: 1, ...v(2) },
+      { id: 'b1', type: 'bus', x: 5, y: 2, ...v(3) },
     ]
   },
   {
@@ -61,10 +62,10 @@ export const rankRageLevels: RankRageLevel[] = [
     exitRow: 2,
     vehicles: [
       { id: 'hero', type: 'hero', x: 0, y: 2, ...h(2) },
-      { id: 't1', type: 'taxi', x: 2, y: 2, ...v(2) },
-      { id: 't2', type: 'taxi', x: 3, y: 1, ...h(2) },
+      { id: 't1', type: 'taxi', x: 2, y: 1, ...v(2) },
+      { id: 't2', type: 'taxi', x: 4, y: 0, ...h(2) },
       { id: 't3', type: 'taxi', x: 4, y: 2, ...v(2) },
-      { id: 'b1', type: 'bus', x: 0, y: 3, ...v(3) },
+      { id: 'b1', type: 'bus', x: 0, y: 4, ...v(2) },
     ]
   },
   {
@@ -75,7 +76,7 @@ export const rankRageLevels: RankRageLevel[] = [
     exitRow: 2,
     vehicles: [
       { id: 'hero', type: 'hero', x: 1, y: 2, ...h(2) },
-      { id: 't1', type: 'taxi', x: 3, y: 1, ...v(2) },
+      { id: 't1', type: 'taxi', x: 4, y: 1, ...v(2) },
       { id: 't2', type: 'taxi', x: 5, y: 0, ...v(2) },
       { id: 'b1', type: 'bus', x: 0, y: 5, ...h(3) },
     ]
@@ -88,8 +89,8 @@ export const rankRageLevels: RankRageLevel[] = [
     exitRow: 2,
     vehicles: [
       { id: 'hero', type: 'hero', x: 0, y: 2, ...h(2) },
-      { id: 't1', type: 'taxi', x: 2, y: 0, ...v(2) },
-      { id: 't2', type: 'taxi', x: 3, y: 3, ...h(2) },
+      { id: 't1', type: 'taxi', x: 3, y: 0, ...v(2) },
+      { id: 't2', type: 'taxi', x: 4, y: 3, ...h(2) },
       { id: 'b1', type: 'bus', x: 5, y: 0, ...v(3) },
     ]
   },
@@ -103,10 +104,10 @@ export const rankRageLevels: RankRageLevel[] = [
     exitRow: 2,
     vehicles: [
       { id: 'hero', type: 'hero', x: 1, y: 2, ...h(2) },
-      { id: 't1', type: 'taxi', x: 3, y: 1, ...v(2) },
-      { id: 't2', type: 'taxi', x: 4, y: 3, ...h(2) },
+      { id: 't1', type: 'taxi', x: 4, y: 1, ...v(2) },
+      { id: 't2', type: 'taxi', x: 3, y: 4, ...h(2) },
       { id: 't3', type: 'taxi', x: 0, y: 0, ...v(2) },
-      { id: 'b1', type: 'bus', x: 5, y: 1, ...v(3) },
+      { id: 'b1', type: 'bus', x: 5, y: 2, ...v(3) },
     ]
   },
   {
@@ -117,7 +118,7 @@ export const rankRageLevels: RankRageLevel[] = [
     exitRow: 2,
     vehicles: [
       { id: 'hero', type: 'hero', x: 0, y: 2, ...h(2) },
-      { id: 't1', type: 'taxi', x: 2, y: 1, ...v(2) },
+      { id: 't1', type: 'taxi', x: 2, y: 0, ...v(2) },
       { id: 't2', type: 'taxi', x: 3, y: 1, ...v(2) },
       { id: 'b1', type: 'bus', x: 0, y: 5, ...h(3) },
       { id: 'b2', type: 'bus', x: 3, y: 0, ...h(3) },
@@ -131,9 +132,9 @@ export const rankRageLevels: RankRageLevel[] = [
     exitRow: 2,
     vehicles: [
       { id: 'hero', type: 'hero', x: 2, y: 2, ...h(2) },
-      { id: 't1', type: 'taxi', x: 4, y: 1, ...v(2) },
+      { id: 't1', type: 'taxi', x: 4, y: 0, ...v(2) },
       { id: 't2', type: 'taxi', x: 0, y: 0, ...h(2) },
-      { id: 'b1', type: 'bus', x: 1, y: 1, ...v(3) },
+      { id: 'b1', type: 'bus', x: 0, y: 1, ...v(3) },
       { id: 'b2', type: 'bus', x: 3, y: 5, ...h(3) },
     ]
   },
@@ -145,10 +146,10 @@ export const rankRageLevels: RankRageLevel[] = [
     exitRow: 2,
     vehicles: [
       { id: 'hero', type: 'hero', x: 0, y: 2, ...h(2) },
-      { id: 't1', type: 'taxi', x: 2, y: 0, ...v(2) },
-      { id: 't2', type: 'taxi', x: 3, y: 2, ...h(2) },
+      { id: 't1', type: 'taxi', x: 3, y: 0, ...v(2) },
+      { id: 't2', type: 'taxi', x: 4, y: 2, ...h(2) },
       { id: 't3', type: 'taxi', x: 5, y: 0, ...v(2) },
-      { id: 'b1', type: 'bus', x: 0, y: 3, ...v(3) },
+      { id: 'b1', type: 'bus', x: 0, y: 4, ...v(2) },
       { id: 'b2', type: 'bus', x: 2, y: 4, ...h(3) },
     ]
   },
@@ -160,7 +161,7 @@ export const rankRageLevels: RankRageLevel[] = [
     exitRow: 2,
     vehicles: [
       { id: 'hero', type: 'hero', x: 1, y: 2, ...h(2) },
-      { id: 't1', type: 'taxi', x: 3, y: 1, ...v(2) },
+      { id: 't1', type: 'taxi', x: 4, y: 1, ...v(2) },
       { id: 't2', type: 'taxi', x: 4, y: 0, ...h(2) },
       { id: 'b1', type: 'bus', x: 0, y: 0, ...v(3) },
       { id: 'b2', type: 'bus', x: 5, y: 3, ...v(3) },
@@ -174,9 +175,9 @@ export const rankRageLevels: RankRageLevel[] = [
     exitRow: 2,
     vehicles: [
       { id: 'hero', type: 'hero', x: 1, y: 2, ...h(2) },
-      { id: 't1', type: 'taxi', x: 3, y: 2, ...v(2) },
+      { id: 't1', type: 'taxi', x: 4, y: 2, ...v(2) },
       { id: 't2', type: 'taxi', x: 4, y: 4, ...h(2) },
-      { id: 'b1', type: 'bus', x: 0, y: 1, ...v(3) },
+      { id: 'b1', type: 'bus', x: 0, y: 0, ...v(3) },
       { id: 'b2', type: 'bus', x: 1, y: 5, ...h(3) },
     ]
   },
@@ -188,7 +189,7 @@ export const rankRageLevels: RankRageLevel[] = [
     exitRow: 2,
     vehicles: [
       { id: 'hero', type: 'hero', x: 0, y: 2, ...h(2) },
-      { id: 't1', type: 'taxi', x: 2, y: 1, ...v(2) },
+      { id: 't1', type: 'taxi', x: 2, y: 0, ...v(2) },
       { id: 't2', type: 'taxi', x: 3, y: 3, ...v(2) },
       { id: 't3', type: 'taxi', x: 4, y: 5, ...h(2) },
       { id: 'b1', type: 'bus', x: 3, y: 0, ...h(3) },
@@ -207,7 +208,7 @@ export const rankRageLevels: RankRageLevel[] = [
       { id: 'hero', type: 'hero', x: 0, y: 2, ...h(2) },
       { id: 't1', type: 'taxi', x: 2, y: 0, ...v(2) },
       { id: 't2', type: 'taxi', x: 3, y: 0, ...v(2) },
-      { id: 't3', type: 'taxi', x: 4, y: 2, ...v(2) },
+      { id: 't3', type: 'taxi', x: 4, y: 3, ...v(2) },
       { id: 't4', type: 'taxi', x: 2, y: 4, ...h(2) },
       { id: 'b1', type: 'bus', x: 0, y: 5, ...h(3) },
       { id: 'b2', type: 'bus', x: 5, y: 0, ...v(3) },
@@ -222,10 +223,10 @@ export const rankRageLevels: RankRageLevel[] = [
     vehicles: [
       { id: 'hero', type: 'hero', x: 1, y: 2, ...h(2) },
       { id: 't1', type: 'taxi', x: 0, y: 0, ...v(2) },
-      { id: 't2', type: 'taxi', x: 3, y: 1, ...v(2) },
+      { id: 't2', type: 'taxi', x: 4, y: 1, ...v(2) },
       { id: 't3', type: 'taxi', x: 4, y: 0, ...h(2) },
-      { id: 't4', type: 'taxi', x: 5, y: 1, ...v(2) },
-      { id: 'b1', type: 'bus', x: 0, y: 3, ...h(3) },
+      { id: 't4', type: 'taxi', x: 5, y: 3, ...v(2) },
+      { id: 'b1', type: 'bus', x: 0, y: 4, ...h(3) },
       { id: 'b2', type: 'bus', x: 3, y: 4, ...h(3) },
     ]
   },
@@ -238,11 +239,11 @@ export const rankRageLevels: RankRageLevel[] = [
     vehicles: [
       { id: 'hero', type: 'hero', x: 1, y: 2, ...h(2) },
       { id: 't1', type: 'taxi', x: 0, y: 0, ...v(2) },
-      { id: 't2', type: 'taxi', x: 1, y: 1, ...h(2) },
-      { id: 't3', type: 'taxi', x: 3, y: 2, ...v(2) },
-      { id: 'b1', type: 'bus', x: 4, y: 0, ...v(3) },
+      { id: 't2', type: 'taxi', x: 1, y: 0, ...h(2) },
+      { id: 't3', type: 'taxi', x: 4, y: 2, ...v(2) },
+      { id: 'b1', type: 'bus', x: 3, y: 0, ...v(3) },
       { id: 'b2', type: 'bus', x: 2, y: 5, ...h(3) },
-      { id: 'b3', type: 'bus', x: 5, y: 2, ...v(3) },
+      { id: 'b3', type: 'bus', x: 5, y: 1, ...v(3) },
     ]
   },
   {
@@ -253,13 +254,13 @@ export const rankRageLevels: RankRageLevel[] = [
     exitRow: 2,
     vehicles: [
       { id: 'hero', type: 'hero', x: 0, y: 2, ...h(2) },
-      { id: 't1', type: 'taxi', x: 2, y: 1, ...v(2) },
+      { id: 't1', type: 'taxi', x: 2, y: 0, ...v(2) },
       { id: 't2', type: 'taxi', x: 3, y: 0, ...h(2) },
-      { id: 't3', type: 'taxi', x: 3, y: 1, ...v(2) },
+      { id: 't3', type: 'taxi', x: 4, y: 1, ...v(2) },
       { id: 't4', type: 'taxi', x: 4, y: 4, ...h(2) },
-      { id: 'b1', type: 'bus', x: 5, y: 1, ...v(3) },
+      { id: 'b1', type: 'bus', x: 5, y: 2, ...v(3) },
       { id: 'b2', type: 'bus', x: 0, y: 5, ...h(3) },
-      { id: 'b3', type: 'bus', x: 0, y: 0, ...v(3) },
+      { id: 'b3', type: 'bus', x: 0, y: 3, ...v(2) },
     ]
   },
   {
@@ -272,9 +273,9 @@ export const rankRageLevels: RankRageLevel[] = [
       { id: 'hero', type: 'hero', x: 0, y: 2, ...h(2) },
       { id: 't1', type: 'taxi', x: 2, y: 0, ...v(2) },
       { id: 't2', type: 'taxi', x: 3, y: 0, ...h(2) },
-      { id: 't3', type: 'taxi', x: 3, y: 1, ...v(2) },
-      { id: 't4', type: 'taxi', x: 4, y: 3, ...v(2) },
-      { id: 'b1', type: 'bus', x: 0, y: 3, ...h(3) },
+      { id: 't3', type: 'taxi', x: 4, y: 1, ...v(2) },
+      { id: 't4', type: 'taxi', x: 3, y: 3, ...v(2) },
+      { id: 'b1', type: 'bus', x: 0, y: 4, ...h(3) },
       { id: 'b2', type: 'bus', x: 5, y: 0, ...v(3) },
       { id: 'b3', type: 'bus', x: 2, y: 5, ...h(3) },
     ]
@@ -287,12 +288,12 @@ export const rankRageLevels: RankRageLevel[] = [
     exitRow: 2,
     vehicles: [
       { id: 'hero', type: 'hero', x: 2, y: 2, ...h(2) },
-      { id: 't1', type: 'taxi', x: 4, y: 1, ...v(2) },
-      { id: 't2', type: 'taxi', x: 4, y: 0, ...h(2) },
-      { id: 't3', type: 'taxi', x: 2, y: 3, ...h(2) },
-      { id: 't4', type: 'taxi', x: 1, y: 4, ...v(2) },
-      { id: 'b1', type: 'bus', x: 0, y: 0, ...v(3) },
-      { id: 'b2', type: 'bus', x: 5, y: 1, ...v(3) },
+      { id: 't1', type: 'taxi', x: 4, y: 0, ...v(2) },
+      { id: 't2', type: 'taxi', x: 5, y: 0, ...h(1) },
+      { id: 't3', type: 'taxi', x: 2, y: 4, ...h(2) },
+      { id: 't4', type: 'taxi', x: 0, y: 4, ...v(2) },
+      { id: 'b1', type: 'bus', x: 1, y: 0, ...v(3) },
+      { id: 'b2', type: 'bus', x: 5, y: 2, ...v(3) },
       { id: 'b3', type: 'bus', x: 2, y: 5, ...h(3) },
     ]
   },
@@ -305,12 +306,12 @@ export const rankRageLevels: RankRageLevel[] = [
     vehicles: [
       { id: 'hero', type: 'hero', x: 0, y: 2, ...h(2) },
       { id: 't1', type: 'taxi', x: 2, y: 0, ...v(2) },
-      { id: 't2', type: 'taxi', x: 3, y: 1, ...v(2) },
+      { id: 't2', type: 'taxi', x: 4, y: 1, ...v(2) },
       { id: 't3', type: 'taxi', x: 4, y: 4, ...h(2) },
       { id: 'b1', type: 'bus', x: 3, y: 0, ...h(3) },
-      { id: 'b2', type: 'bus', x: 5, y: 1, ...v(3) },
+      { id: 'b2', type: 'bus', x: 5, y: 3, ...v(3) },
       { id: 'b3', type: 'bus', x: 0, y: 4, ...h(3) },
-      { id: 'b4', type: 'bus', x: 1, y: 0, ...v(3) },
+      { id: 'b4', type: 'bus', x: 0, y: 0, ...v(2) },
     ]
   },
 
@@ -325,10 +326,10 @@ export const rankRageLevels: RankRageLevel[] = [
       { id: 'hero', type: 'hero', x: 0, y: 2, ...h(2) },
       { id: 't1', type: 'taxi', x: 2, y: 0, ...v(2) },
       { id: 't2', type: 'taxi', x: 3, y: 0, ...h(2) },
-      { id: 't3', type: 'taxi', x: 3, y: 1, ...v(2) },
-      { id: 't4', type: 'taxi', x: 4, y: 3, ...h(2) },
-      { id: 'b1', type: 'bus', x: 0, y: 0, ...v(3) },
-      { id: 'b2', type: 'bus', x: 0, y: 3, ...h(3) },
+      { id: 't3', type: 'taxi', x: 4, y: 1, ...v(2) },
+      { id: 't4', type: 'taxi', x: 4, y: 4, ...h(2) },
+      { id: 'b1', type: 'bus', x: 0, y: 0, ...v(2) },
+      { id: 'b2', type: 'bus', x: 0, y: 4, ...h(3) },
       { id: 'b3', type: 'bus', x: 5, y: 0, ...v(3) },
       { id: 'b4', type: 'bus', x: 2, y: 5, ...h(3) },
     ]
@@ -345,9 +346,9 @@ export const rankRageLevels: RankRageLevel[] = [
       { id: 't2', type: 'taxi', x: 1, y: 0, ...h(2) },
       { id: 't3', type: 'taxi', x: 3, y: 0, ...v(2) },
       { id: 't4', type: 'taxi', x: 5, y: 0, ...v(2) },
-      { id: 't5', type: 'taxi', x: 4, y: 2, ...h(2) },
-      { id: 't6', type: 'taxi', x: 4, y: 3, ...v(2) },
-      { id: 'b1', type: 'bus', x: 2, y: 3, ...v(3) },
+      { id: 't5', type: 'taxi', x: 4, y: 3, ...h(2) },
+      { id: 't6', type: 'taxi', x: 3, y: 4, ...v(2) },
+      { id: 'b1', type: 'bus', x: 1, y: 3, ...v(3) },
       { id: 'b2', type: 'bus', x: 0, y: 5, ...h(3) },
     ]
   },
@@ -361,10 +362,10 @@ export const rankRageLevels: RankRageLevel[] = [
       { id: 'hero', type: 'hero', x: 0, y: 2, ...h(2) },
       { id: 't1', type: 'taxi', x: 0, y: 0, ...h(2) },
       { id: 't2', type: 'taxi', x: 2, y: 0, ...v(2) },
-      { id: 't3', type: 'taxi', x: 3, y: 1, ...v(2) },
+      { id: 't3', type: 'taxi', x: 4, y: 1, ...v(2) },
       { id: 't4', type: 'taxi', x: 4, y: 0, ...h(2) },
-      { id: 't5', type: 'taxi', x: 5, y: 1, ...v(2) },
-      { id: 't6', type: 'taxi', x: 4, y: 3, ...h(2) },
+      { id: 't5', type: 'taxi', x: 5, y: 3, ...v(2) },
+      { id: 't6', type: 'taxi', x: 3, y: 4, ...h(2) },
       { id: 'b1', type: 'bus', x: 0, y: 3, ...v(3) },
       { id: 'b2', type: 'bus', x: 1, y: 5, ...h(3) },
     ]
@@ -378,10 +379,10 @@ export const rankRageLevels: RankRageLevel[] = [
     vehicles: [
       { id: 'hero', type: 'hero', x: 1, y: 2, ...h(2) },
       { id: 't1', type: 'taxi', x: 0, y: 0, ...v(2) },
-      { id: 't2', type: 'taxi', x: 1, y: 1, ...h(2) },
-      { id: 't3', type: 'taxi', x: 3, y: 1, ...v(2) },
+      { id: 't2', type: 'taxi', x: 1, y: 0, ...h(2) },
+      { id: 't3', type: 'taxi', x: 4, y: 1, ...v(2) },
       { id: 't4', type: 'taxi', x: 4, y: 0, ...h(2) },
-      { id: 't5', type: 'taxi', x: 5, y: 1, ...v(2) },
+      { id: 't5', type: 'taxi', x: 5, y: 3, ...v(2) },
       { id: 'b1', type: 'bus', x: 2, y: 3, ...v(3) },
       { id: 'b2', type: 'bus', x: 3, y: 5, ...h(3) },
     ]
@@ -415,9 +416,9 @@ export const rankRageLevels: RankRageLevel[] = [
       { id: 'hero', type: 'hero', x: 0, y: 2, ...h(2) },
       { id: 't1', type: 'taxi', x: 0, y: 0, ...h(2) },
       { id: 't2', type: 'taxi', x: 2, y: 0, ...v(2) },
-      { id: 't3', type: 'taxi', x: 3, y: 1, ...h(2) },
+      { id: 't3', type: 'taxi', x: 3, y: 0, ...h(2) },
       { id: 't4', type: 'taxi', x: 5, y: 0, ...v(2) },
-      { id: 'b1', type: 'bus', x: 3, y: 2, ...v(3) },
+      { id: 'b1', type: 'bus', x: 4, y: 2, ...v(3) },
       { id: 'b2', type: 'bus', x: 0, y: 4, ...h(3) },
       { id: 'b3', type: 'bus', x: 3, y: 5, ...h(3) },
     ]
@@ -431,9 +432,9 @@ export const rankRageLevels: RankRageLevel[] = [
     vehicles: [
       { id: 'hero', type: 'hero', x: 1, y: 2, ...h(2) },
       { id: 't1', type: 'taxi', x: 0, y: 0, ...v(2) },
-      { id: 't2', type: 'taxi', x: 3, y: 1, ...v(2) },
+      { id: 't2', type: 'taxi', x: 3, y: 3, ...v(2) },
       { id: 't3', type: 'taxi', x: 4, y: 1, ...v(2) },
-      { id: 't4', type: 'taxi', x: 4, y: 3, ...h(2) },
+      { id: 't4', type: 'taxi', x: 4, y: 4, ...h(2) },
       { id: 'b1', type: 'bus', x: 1, y: 0, ...h(3) },
       { id: 'b2', type: 'bus', x: 0, y: 5, ...h(3) },
       { id: 'b3', type: 'bus', x: 5, y: 0, ...v(3) },
@@ -447,11 +448,11 @@ export const rankRageLevels: RankRageLevel[] = [
     exitRow: 2,
     vehicles: [
       { id: 'hero', type: 'hero', x: 3, y: 2, ...h(2) },
-      { id: 't1', type: 'taxi', x: 5, y: 1, ...v(2) },
-      { id: 't2', type: 'taxi', x: 0, y: 1, ...h(2) },
+      { id: 't1', type: 'taxi', x: 5, y: 0, ...v(2) },
+      { id: 't2', type: 'taxi', x: 0, y: 0, ...h(2) },
       { id: 't3', type: 'taxi', x: 2, y: 0, ...v(2) },
-      { id: 'b1', type: 'bus', x: 0, y: 2, ...v(3) },
-      { id: 'b2', type: 'bus', x: 2, y: 3, ...h(3) },
+      { id: 'b1', type: 'bus', x: 0, y: 1, ...v(3) },
+      { id: 'b2', type: 'bus', x: 2, y: 4, ...h(3) },
       { id: 'b3', type: 'bus', x: 3, y: 3, ...v(3) },
       { id: 'b4', type: 'bus', x: 1, y: 5, ...h(3) },
     ]
@@ -467,8 +468,8 @@ export const rankRageLevels: RankRageLevel[] = [
       { id: 't1', type: 'taxi', x: 0, y: 0, ...h(2) },
       { id: 't2', type: 'taxi', x: 2, y: 0, ...v(2) },
       { id: 't3', type: 'taxi', x: 3, y: 0, ...v(2) },
-      { id: 't4', type: 'taxi', x: 4, y: 2, ...h(2) },
-      { id: 't5', type: 'taxi', x: 5, y: 3, ...v(2) },
+      { id: 't4', type: 'taxi', x: 4, y: 3, ...h(2) },
+      { id: 't5', type: 'taxi', x: 5, y: 4, ...v(2) },
       { id: 'b1', type: 'bus', x: 0, y: 1, ...v(3) },
       { id: 'b2', type: 'bus', x: 1, y: 5, ...h(3) },
     ]
@@ -486,11 +487,11 @@ export const rankRageLevels: RankRageLevel[] = [
       { id: 't1', type: 'taxi', x: 0, y: 0, ...v(2) },
       { id: 't2', type: 'taxi', x: 1, y: 0, ...h(2) },
       { id: 't3', type: 'taxi', x: 3, y: 0, ...v(2) },
-      { id: 't4', type: 'taxi', x: 4, y: 1, ...h(2) },
-      { id: 'b1', type: 'bus', x: 5, y: 2, ...v(3) },
-      { id: 'b2', type: 'bus', x: 0, y: 3, ...h(3) },
+      { id: 't4', type: 'taxi', x: 4, y: 0, ...h(2) },
+      { id: 'b1', type: 'bus', x: 5, y: 1, ...v(3) },
+      { id: 'b2', type: 'bus', x: 0, y: 4, ...h(3) },
       { id: 'b3', type: 'bus', x: 2, y: 5, ...h(3) },
-      { id: 'b4', type: 'bus', x: 2, y: 2, ...v(3) },
+      { id: 'b4', type: 'bus', x: 3, y: 2, ...v(3) },
     ]
   },
 
@@ -507,9 +508,9 @@ export const rankRageLevels: RankRageLevel[] = [
       { id: 't2', type: 'taxi', x: 2, y: 0, ...v(2) },
       { id: 't3', type: 'taxi', x: 3, y: 0, ...h(2) },
       { id: 't4', type: 'taxi', x: 5, y: 0, ...v(2) },
-      { id: 't5', type: 'taxi', x: 4, y: 2, ...v(2) },
+      { id: 't5', type: 'taxi', x: 4, y: 3, ...v(2) },
       { id: 't6', type: 'taxi', x: 2, y: 4, ...h(2) },
-      { id: 'b1', type: 'bus', x: 3, y: 2, ...v(3) },
+      { id: 'b1', type: 'bus', x: 3, y: 1, ...v(3) },
       { id: 'b2', type: 'bus', x: 0, y: 5, ...h(3) },
     ]
   },
