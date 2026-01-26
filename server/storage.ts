@@ -42,73 +42,34 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getQuizScores(): Promise<QuizScore[]> {
-    const subquery = db
-      .select({
-        playerName: quizScores.playerName,
-        theme: quizScores.theme,
-        maxAirtime: sql<number>`MAX(${quizScores.airtime})`.as('max_airtime'),
-      })
-      .from(quizScores)
-      .groupBy(quizScores.playerName, quizScores.theme)
-      .as('best_scores');
-
-    return await db
-      .select({
-        id: quizScores.id,
-        playerName: quizScores.playerName,
-        theme: quizScores.theme,
-        correctAnswers: quizScores.correctAnswers,
-        totalQuestions: quizScores.totalQuestions,
-        airtime: quizScores.airtime,
-        rank: quizScores.rank,
-        createdAt: quizScores.createdAt,
-      })
-      .from(quizScores)
-      .innerJoin(
-        subquery,
-        and(
-          eq(quizScores.playerName, subquery.playerName),
-          eq(quizScores.theme, subquery.theme),
-          eq(quizScores.airtime, subquery.maxAirtime)
-        )
-      )
-      .orderBy(desc(quizScores.airtime))
-      .limit(50);
+    const result = await db.execute(sql`
+      SELECT DISTINCT ON (player_name, theme) 
+        id, player_name as "playerName", theme, correct_answers as "correctAnswers", 
+        total_questions as "totalQuestions", airtime, rank, created_at as "createdAt"
+      FROM quiz_scores
+      ORDER BY player_name, theme, airtime DESC, id DESC
+    `);
+    
+    const rows = result.rows as QuizScore[];
+    return rows
+      .sort((a, b) => b.airtime - a.airtime)
+      .slice(0, 10);
   }
 
   async getQuizScoresByTheme(theme: string): Promise<QuizScore[]> {
-    const subquery = db
-      .select({
-        playerName: quizScores.playerName,
-        maxAirtime: sql<number>`MAX(${quizScores.airtime})`.as('max_airtime'),
-      })
-      .from(quizScores)
-      .where(eq(quizScores.theme, theme))
-      .groupBy(quizScores.playerName)
-      .as('best_scores');
-
-    return await db
-      .select({
-        id: quizScores.id,
-        playerName: quizScores.playerName,
-        theme: quizScores.theme,
-        correctAnswers: quizScores.correctAnswers,
-        totalQuestions: quizScores.totalQuestions,
-        airtime: quizScores.airtime,
-        rank: quizScores.rank,
-        createdAt: quizScores.createdAt,
-      })
-      .from(quizScores)
-      .innerJoin(
-        subquery,
-        and(
-          eq(quizScores.playerName, subquery.playerName),
-          eq(quizScores.airtime, subquery.maxAirtime)
-        )
-      )
-      .where(eq(quizScores.theme, theme))
-      .orderBy(desc(quizScores.airtime))
-      .limit(10);
+    const result = await db.execute(sql`
+      SELECT DISTINCT ON (player_name) 
+        id, player_name as "playerName", theme, correct_answers as "correctAnswers", 
+        total_questions as "totalQuestions", airtime, rank, created_at as "createdAt"
+      FROM quiz_scores
+      WHERE theme = ${theme}
+      ORDER BY player_name, airtime DESC, id DESC
+    `);
+    
+    const rows = result.rows as QuizScore[];
+    return rows
+      .sort((a, b) => b.airtime - a.airtime)
+      .slice(0, 10);
   }
 
   async createOrUpdateQuizScore(insertScore: InsertQuizScore): Promise<QuizScore> {

@@ -20,8 +20,9 @@ A South African-themed gaming platform featuring multiple games that celebrate S
 
 5. **Mzansi Quiz** - Test your knowledge of SA history, culture and nature! Features:
    - **18-Question Format**: 6 Easy → 6 Medium → 6 Hard questions per game
+   - **15-Second Timer**: Each question has a countdown timer; running out loses 50MB data
    - **Airtime System** (Score): Earn R10 for each correct answer (max R180)
-   - **Data Bundle** (Lives): Start with 250MB, lose 50MB per wrong answer
+   - **Data Bundle** (Lives): Start with 250MB, lose 50MB per wrong answer or timeout
    - **Ranking System**: From "The Tourist" (R0) to "The Grootman/Gogo" (R160+)
    - **Five Themes Available**:
      - **SA History** (90 questions): From ancient times to democracy
@@ -29,6 +30,7 @@ A South African-themed gaming platform featuring multiple games that celebrate S
      - **Culture & Slang** (98 questions): Food, music, traditions, SA slang
      - **Geography & Society** (99 questions): Provinces, cities, economy, infrastructure
      - **Mixed Masala** (357 questions): A spicy mix of all themes combined!
+   - **Leaderboard System**: Save scores with nicknames, view top 10 players per theme
    - **Animated UI**: Framer Motion animations, phase indicators, progress dots
    - **SA Slang Messages**: Success ("Sharp Sharp!", "Aweh!") and fail ("Eish...", "Haaibo!") messages
 
@@ -56,7 +58,10 @@ Preferred communication style: Simple, everyday language.
 
 ### Data Storage
 - **Database**: PostgreSQL via Drizzle ORM
-- **Schema**: Single `scores` table tracking player name, moves, time, and creation timestamp
+- **Schema**: 
+  - `scores` table: Memory Match scores (player name, moves, time)
+  - `flappy_scores` table: Flappy Hadeda scores (player name, score, level)
+  - `quiz_scores` table: Mzansi Quiz scores (player name, theme, correct answers, airtime, rank)
 - **Migrations**: Drizzle Kit for schema management (`db:push` command)
 
 ### Shared Code

@@ -7,7 +7,7 @@ import { ArrowLeft, Wifi, Phone, BookOpen, Map, Music, Trophy, Utensils, Crown, 
 import { quizThemes, successMessages, failMessages, getRank, type QuizQuestion, type QuizTheme } from "@/data/quizData";
 import { motion, AnimatePresence } from "framer-motion";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { QuizScore } from "@shared/schema";
 
 const QUESTION_TIME_LIMIT = 15;
@@ -99,6 +99,7 @@ export default function MzansiQuiz() {
     },
     onSuccess: () => {
       setScoreSaved(true);
+      queryClient.invalidateQueries({ queryKey: ['/api/quiz-scores'] });
     },
   });
 
@@ -218,6 +219,7 @@ export default function MzansiQuiz() {
     if (!nickname.trim() || !selectedTheme) return;
     
     const correctAnswers = Math.floor(stats.airtime / 10);
+    const { rank: playerRank } = getRank(stats.airtime);
     
     saveScoreMutation.mutate({
       playerName: nickname.trim(),
@@ -225,9 +227,9 @@ export default function MzansiQuiz() {
       correctAnswers,
       totalQuestions: stats.questions.length,
       airtime: stats.airtime,
-      rank: rank,
+      rank: playerRank,
     });
-  }, [nickname, selectedTheme, stats.airtime, stats.questions.length, rank, saveScoreMutation]);
+  }, [nickname, selectedTheme, stats.airtime, stats.questions.length, saveScoreMutation]);
 
   useEffect(() => {
     if (gameState === "playing" && !feedback) {
