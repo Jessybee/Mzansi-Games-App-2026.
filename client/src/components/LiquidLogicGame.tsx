@@ -204,8 +204,10 @@ export default function LiquidLogicGame({ level, onBack }: LiquidLogicGameProps)
       ? container.current === level.goal
       : container.current === level.goal.amount;
     
-    const containerHeight = Math.max(100, container.capacity * 12 + 40);
-    const containerWidth = Math.min(90, Math.max(60, container.capacity * 6 + 30));
+    const maxCapacity = Math.max(...containers.map(c => c.capacity));
+    const sizeRatio = container.capacity / maxCapacity;
+    const containerHeight = 80 + sizeRatio * 80;
+    const containerWidth = 50 + sizeRatio * 40;
     
     const getTiltAngle = () => {
       if (!isPouringSource || !pouringTo) return 0;
