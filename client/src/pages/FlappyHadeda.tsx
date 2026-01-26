@@ -25,7 +25,7 @@ interface Wall {
 
 interface Obstacle {
   x: number;
-  type: 'soweto' | 'tablemountain';
+  type: 'soweto' | 'tablemountain' | 'spaza';
   width: number;
   height: number;
   scored: boolean;
@@ -45,16 +45,23 @@ interface Stage {
   backgroundColor: string;
   duration: number;
   pointsPerObstacle: number;
-  spawnType: 'walls' | 'tablemountain' | 'boulders';
+  spawnType: 'walls' | 'township' | 'tablemountain' | 'boulders';
 }
 
 const STAGES: Stage[] = [
   {
-    name: 'Default',
+    name: 'Walls',
     backgroundColor: '#87CEEB',
-    duration: 16,
+    duration: 8,
     pointsPerObstacle: 1,
     spawnType: 'walls',
+  },
+  {
+    name: 'Township',
+    backgroundColor: '#F4A460',
+    duration: 8,
+    pointsPerObstacle: 1,
+    spawnType: 'township',
   },
   {
     name: 'Table Mountain',
@@ -90,6 +97,7 @@ export default function FlappyHadeda() {
   const isFlappingRef = useRef(false);
   const flapTimeoutRef = useRef<number | null>(null);
   const hasFlappedRef = useRef(false);
+  const gameOverRef = useRef(false);
   
   const { data: leaderboard = [], isLoading: leaderboardLoading } = useQuery<FlappyScore[]>({
     queryKey: ['/api/flappy-scores'],
@@ -327,6 +335,7 @@ export default function FlappyHadeda() {
     setDeathReason("");
     setScoreSubmitted(false);
     setPlayerName("");
+    gameOverRef.current = false;
     setGameOver(false);
     setGameStarted(true);
   }, [startingLevel]);
@@ -357,7 +366,9 @@ export default function FlappyHadeda() {
     }
   }, []);
 
-  const playHadedaSound = useCallback((duration: number, volume: number) => {
+  const playHadedaSound = useCallback((duration: number, volume: number, isDeathSound = false) => {
+    if (gameOverRef.current && !isDeathSound) return;
+    
     const audio = screamAudioRef.current;
     if (!audio) return;
     
@@ -590,7 +601,7 @@ export default function FlappyHadeda() {
         return;
       }
 
-      if (gameOver) {
+      if (gameOver || gameOverRef.current) {
         return;
       }
 
@@ -612,6 +623,15 @@ export default function FlappyHadeda() {
         if (elapsed >= TRANSITION_DURATION) {
           inTransitionRef.current = false;
           stageObstacleCountRef.current = 0;
+          
+          wallsRef.current = [];
+          obstaclesRef.current = [];
+          floorDecorRef.current = [];
+          bouldersRef.current = [];
+          floatingBouldersRef.current = [];
+          stageMountainRef.current = null;
+          wallCountRef.current = 0;
+          wallsNeededRef.current = 2 + Math.floor(Math.random() * 4);
           
           if (currentStage.spawnType === 'boulders') {
             const boulderWidth = 800;
@@ -649,6 +669,29 @@ export default function FlappyHadeda() {
               }
             } else {
               spawnWall();
+            }
+          }
+        } else if (currentStage.spawnType === 'township') {
+          const lastObstacleX = obstacles.length > 0 ? Math.max(...obstacles.map(o => o.x + o.width)) : -999;
+          const canSpawn = lastObstacleX < CANVAS_WIDTH - MIN_WALL_SPACING;
+          
+          if (canSpawn) {
+            const spazaHeight = 80 + Math.random() * 100;
+            obstacles.push({
+              x: CANVAS_WIDTH,
+              type: 'spaza',
+              width: 100,
+              height: spazaHeight,
+              scored: false,
+            });
+            
+            if (Math.random() < 0.7) {
+              floorDecorRef.current.push({
+                x: CANVAS_WIDTH + 120 + Math.random() * 100,
+                type: 'fynbos',
+                width: 200,
+                height: 60,
+              });
             }
           }
         } else if (currentStage.spawnType === 'boulders') {
@@ -778,6 +821,19 @@ export default function FlappyHadeda() {
           scoreRef.current += currentStage.pointsPerObstacle;
           setScore(scoreRef.current);
           playHadedaSound(500, 0.3);
+          
+          if (currentStage.spawnType === 'township') {
+            stageObstacleCountRef.current += 1;
+            if (stageObstacleCountRef.current >= currentStage.duration) {
+              currentStageIndexRef.current = (currentStageIndexRef.current + 1) % STAGES.length;
+              inTransitionRef.current = true;
+              transitionStartTimeRef.current = Date.now();
+              obstaclesRef.current = [];
+              floorDecorRef.current = [];
+              stageObstacleCountRef.current = 0;
+              stageMountainRef.current = null;
+            }
+          }
         }
         
         if (obstacles[i].x + obstacles[i].width < 0) {
@@ -895,12 +951,10 @@ export default function FlappyHadeda() {
         const boulderTop = CANVAS_HEIGHT - 20 - boulderHeight;
         if (bird.y + bird.height > boulderTop + 20) {
           console.error(`GAME OVER - BOULDERS COLLISION: bird bottom at ${bird.y + bird.height}, boulder top at ${boulderTop}`);
+          setDeathReason("Crashed into the boulders!");
+          gameOverRef.current = true;
           setGameOver(true);
-          setGameStarted(false);
-          if (screamAudioRef.current) {
-            screamAudioRef.current.currentTime = 0;
-            screamAudioRef.current.play().catch(() => {});
-          }
+          playHadedaSound(2000, 1.0, true);
           return;
         }
         
@@ -912,12 +966,10 @@ export default function FlappyHadeda() {
               bird.y + bird.height - birdPadding > fb.y && 
               bird.y + birdPadding < fb.y + fb.height) {
             console.error(`GAME OVER - FLOATING BOULDER COLLISION`);
+            setDeathReason("Hit a floating boulder!");
+            gameOverRef.current = true;
             setGameOver(true);
-            setGameStarted(false);
-            if (screamAudioRef.current) {
-              screamAudioRef.current.currentTime = 0;
-              screamAudioRef.current.play().catch(() => {});
-            }
+            playHadedaSound(2000, 1.0, true);
             return;
           }
         }
@@ -952,8 +1004,9 @@ export default function FlappyHadeda() {
           if (pointInPolygon(pt.x, pt.y, polygon)) {
             console.error(`GAME OVER - STAGE TABLE MOUNTAIN COLLISION`);
             setDeathReason("Hit the big Table Mountain!");
+            gameOverRef.current = true;
             setGameOver(true);
-            playHadedaSound(2000, 1.0);
+            playHadedaSound(2000, 1.0, true);
             return;
           }
         }
@@ -968,8 +1021,9 @@ export default function FlappyHadeda() {
           const fullReason = `${collisionReason} | Walls: ${walls.length} | Obs: ${obstacles.length}`;
           console.error(`GAME OVER - ${fullReason}`);
           setDeathReason(fullReason);
+          gameOverRef.current = true;
           setGameOver(true);
-          playHadedaSound(2000, 1.0);
+          playHadedaSound(2000, 1.0, true);
           return;
         }
       }
@@ -1040,8 +1094,10 @@ export default function FlappyHadeda() {
           ctx.drawImage(sowetoImgRef.current, obs.x, obsY, obs.width, obs.height);
         } else if (obs.type === 'tablemountain' && tablemountainImgRef.current) {
           ctx.drawImage(tablemountainImgRef.current, obs.x, obsY, obs.width, obs.height);
+        } else if (obs.type === 'spaza' && spazaImgRef.current) {
+          ctx.drawImage(spazaImgRef.current, obs.x, obsY, obs.width, obs.height);
         } else {
-          ctx.fillStyle = obs.type === 'soweto' ? "#FFD700" : "#4A6741";
+          ctx.fillStyle = obs.type === 'soweto' ? "#FFD700" : (obs.type === 'spaza' ? "#8B4513" : "#4A6741");
           ctx.fillRect(obs.x, obsY, obs.width, obs.height);
         }
       }
