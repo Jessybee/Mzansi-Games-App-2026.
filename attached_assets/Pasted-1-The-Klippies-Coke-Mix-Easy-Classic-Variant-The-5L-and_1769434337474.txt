@@ -1,0 +1,106 @@
+1. The "Klippies & Coke" Mix (Easy)
+Classic Variant: The 5L and 3L Jug (Goal: 4L). The SA Twist: You are the barman at a busy wedding in the Karoo. The groom asks for a "Perfect Mix" for his legendary brandy special. He is very superstitious: he needs exactly 4 tots (let's say 4 units) of Coke to mix with his Brandy.
+
+The Problem: You have run out of clean measuring cups. You only have:
+
+A large 5-Unit glass (Empty).
+
+A smaller 3-Unit glass (Empty).
+
+A tap with unlimited Coke.
+
+The Goal: Measure exactly 4 units of Coke in the large glass to save the wedding.
+
+2. The "Watering Hole" Drought (Medium)
+Classic Variant: The 9L and 4L Jug (Goal: 6L). The SA Twist: It's a drought in the Kruger Park. You are filling a water trough for a very fussy baby Elephant who refuses to drink unless the trough has exactly 6 Liters of water (don't ask why, elephants never forget).
+
+The Tools:
+
+A 9-Liter Bucket (from the borehole).
+
+A 4-Liter Bucket.
+
+The Goal: Use these two buckets to put exactly 6 Liters into the trough (or measure 6L in one of the buckets).
+
+3. The "Shisa Nyama" Marinade (Hard)
+Classic Variant: The 12L, 8L, 5L Split (Goal: 6L + 6L). The SA Twist: You are the Braai Master at a Shisa Nyama. You have mixed a massive 12-Liter drum of your secret spicy marinade. Your two head chefs, Thabo and Sipho, need to take the marinade to their stations. They need to split it exactly in half (6 Liters each) so nobody fights.
+
+The Problem: You don't have another 12L drum. You only have:
+
+The full 12-Liter Drum.
+
+An empty 8-Liter Pot.
+
+An empty 5-Liter Pot.
+
+The Goal: Pour the marinade between the three containers until both the 12L Drum and the 8L Pot hold exactly 6 Liters each.
+
+implementation in Replit
+Since "Pouring Puzzles" share the same mechanics, we can build a single LiquidLogicGame component that takes a configuration object for each level.
+
+Step 1: The Configuration Object
+Copy this structure into your logicLevels.js file.
+
+JavaScript
+
+export const liquidLevels = [
+  {
+    id: "klippies_mix",
+    name: "The Klippies Mix",
+    difficulty: "Easy",
+    description: "Measure exactly 4 units of Coke using a 5-unit and 3-unit glass.",
+    goal: 4, // Any container holding 4 wins
+    containers: [
+      { id: "A", capacity: 5, current: 0, name: "Big Glass" },
+      { id: "B", capacity: 3, current: 0, name: "Small Glass" }
+    ],
+    infiniteSource: true // Allows "Fill" action from a Tap
+  },
+  {
+    id: "shisa_nyama",
+    name: "Shisa Nyama Split",
+    difficulty: "Hard",
+    description: "Split the 12L Marinade into two equal 6L portions using 8L and 5L pots.",
+    goal: { count: 2, amount: 6 }, // Two containers must hold 6
+    containers: [
+      { id: "drum", capacity: 12, current: 12, name: "12L Drum" }, // Starts Full
+      { id: "pot8", capacity: 8, current: 0, name: "8L Pot" },
+      { id: "pot5", capacity: 5, current: 0, name: "5L Pot" }
+    ],
+    infiniteSource: false // Closed system (cannot refill from tap)
+  }
+];
+Step 2: The Logic Engine
+Here is the instruction prompt to give Replit to generate the game engine.
+
+Instruction for Replit: Create a generic LiquidGame component that accepts a levelConfig prop.
+
+1. State Management: Maintain an array of container objects: [{ id, capacity, current }].
+
+2. Actions (The Rules):
+
+Select Source: User clicks a container.
+
+Select Target: User clicks a second container.
+
+Logic:
+
+IF infiniteSource is true, allow a "Fill from Tap" button for the Source.
+
+IF infiniteSource is true, allow an "Empty to Drain" button for the Source.
+
+Pour Action: Calculate the transfer amount: amount = Math.min(source.current, target.capacity - target.current) source.current -= amount target.current += amount
+
+3. Visuals:
+
+Render the containers as divs with a border.
+
+Inside, render a colored div (Liquid) with height % equal to (current / capacity) * 100.
+
+Animate the height change using CSS transition.
+
+4. Win Check: Run this after every move.
+
+Simple Goal: Is any container.current === levelConfig.goal?
+
+Complex Goal: Do we have X containers with Y amount? (For the Shisa Nyama level).

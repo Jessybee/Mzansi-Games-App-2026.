@@ -3,14 +3,16 @@ import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft, Puzzle, Anchor, RotateCcw, Ship, AlertTriangle, CheckCircle, Clock, HelpCircle, Zap, Scale, ShoppingBag, Timer } from "lucide-react";
+import { ArrowLeft, Puzzle, Anchor, RotateCcw, Ship, AlertTriangle, CheckCircle, Clock, HelpCircle, Zap, Scale, ShoppingBag, Timer, Droplets } from "lucide-react";
 import { riverCrossingScenarios, getScenarioById, type RiverCrossingScenario, type Character } from "@/data/riverCrossingScenarios";
 import { scaleLevels, getScaleLevelById, type ScaleLevel } from "@/data/scalePuzzleLevels";
+import { liquidLevels, type LiquidLevel } from "@/data/liquidPuzzleLevels";
 import ScaleGame from "@/components/ScaleGame";
 import SpazaShopGame from "@/components/SpazaShopGame";
 import PotjieTimerGame from "@/components/PotjieTimerGame";
+import LiquidLogicGame from "@/components/LiquidLogicGame";
 
-type GameState = "menu" | "river-menu" | "scale-menu" | "scale-playing" | "spaza-playing" | "potjie-playing" | "playing" | "failed" | "victory";
+type GameState = "menu" | "river-menu" | "scale-menu" | "liquid-menu" | "scale-playing" | "spaza-playing" | "potjie-playing" | "liquid-playing" | "playing" | "failed" | "victory";
 
 interface GameData {
   leftBank: string[];
@@ -25,6 +27,7 @@ export default function LogicPuzzles() {
   const [gameState, setGameState] = useState<GameState>("menu");
   const [selectedScenario, setSelectedScenario] = useState<RiverCrossingScenario | null>(null);
   const [selectedScaleLevel, setSelectedScaleLevel] = useState<ScaleLevel | null>(null);
+  const [selectedLiquidLevel, setSelectedLiquidLevel] = useState<LiquidLevel | null>(null);
   const [gameData, setGameData] = useState<GameData>({
     leftBank: [],
     rightBank: [],
@@ -386,6 +389,32 @@ export default function LogicPuzzles() {
                 </CardContent>
               </Card>
             </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 }}
+            >
+              <Card 
+                className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-blue-400"
+                onClick={() => setGameState("liquid-menu")}
+                data-testid="button-liquid-puzzles"
+              >
+                <CardContent className="p-6 flex items-center gap-4">
+                  <div className="p-4 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-600 text-white shadow-lg">
+                    <Droplets className="w-8 h-8" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-bold text-xl text-gray-800">Fluid Measurement</h3>
+                    <p className="text-gray-600">Pour and measure exact amounts with limited containers!</p>
+                    <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full font-medium mt-2 inline-block">
+                      {liquidLevels.length} puzzles available
+                    </span>
+                  </div>
+                  <ArrowLeft className="w-6 h-6 rotate-180 text-blue-500" />
+                </CardContent>
+              </Card>
+            </motion.div>
           </div>
 
           <p className="text-center text-teal-300 mt-8 text-sm">SA-themed brain teasers!</p>
@@ -451,6 +480,83 @@ export default function LogicPuzzles() {
           </div>
         </div>
       </div>
+    );
+  }
+
+  if (gameState === "liquid-menu") {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-900 via-cyan-800 to-blue-900 p-4">
+        <div className="max-w-2xl mx-auto">
+          <div className="flex items-center gap-4 mb-8">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="text-white hover:bg-white/20"
+              onClick={() => setGameState("menu")}
+              data-testid="button-back-to-puzzles"
+            >
+              <ArrowLeft className="w-6 h-6" />
+            </Button>
+            <div>
+              <h1 className="text-3xl font-bold text-white font-display">Fluid Measurement</h1>
+              <p className="text-blue-200">Pour and measure exact amounts!</p>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            {liquidLevels.map((level, index) => (
+              <motion.div
+                key={level.id}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: index * 0.1 }}
+              >
+                <Card 
+                  className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-blue-400"
+                  onClick={() => {
+                    setSelectedLiquidLevel(level);
+                    setGameState("liquid-playing");
+                  }}
+                  data-testid={`button-liquid-${level.id}`}
+                >
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between mb-2">
+                      <h3 className="font-bold text-lg text-gray-800">{level.name}</h3>
+                      <span className={`text-xs px-2 py-1 rounded-full font-medium ${
+                        level.difficulty === 'Easy' ? 'bg-green-100 text-green-700' :
+                        level.difficulty === 'Medium' ? 'bg-yellow-100 text-yellow-700' :
+                        'bg-red-100 text-red-700'
+                      }`}>
+                        {level.difficulty}
+                      </span>
+                    </div>
+                    <p className="text-sm text-gray-600 mb-3">{level.description}</p>
+                    <div className="flex gap-2">
+                      {level.containers.map(container => (
+                        <div 
+                          key={container.id}
+                          className="text-xs px-2 py-1 rounded bg-blue-100 text-blue-700"
+                        >
+                          {container.name}
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (gameState === "liquid-playing" && selectedLiquidLevel) {
+    return (
+      <LiquidLogicGame
+        level={selectedLiquidLevel}
+        onBack={() => setGameState("liquid-menu")}
+      />
     );
   }
 
