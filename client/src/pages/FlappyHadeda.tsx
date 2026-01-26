@@ -938,7 +938,7 @@ export default function FlappyHadeda() {
       const beetles = beetlesRef.current;
       const beetleSize = Math.floor(bird.width * 0.2);
       
-      if (levelRef.current >= 4 && scoreRef.current - lastBeetleSpawnRef.current >= 3 && beetles.length < 5) {
+      if (levelRef.current >= 2 && scoreRef.current - lastBeetleSpawnRef.current >= 3 && beetles.length < 10) {
         if (!beetleMessageShownRef.current) {
           beetleMessageShownRef.current = true;
           beetleMessageTimeRef.current = Date.now();
