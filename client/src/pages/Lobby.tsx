@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { motion } from "framer-motion";
-import { Gamepad2, Bird, Brain, Dices, Target, Puzzle, Lightbulb, ChefHat } from "lucide-react";
+import { Gamepad2, Bird, Brain, Dices, Target, Puzzle, Lightbulb, ChefHat, BookOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface GameCard {
@@ -71,16 +71,16 @@ const games: GameCard[] = [
     },
   },
   {
-    id: "game-5",
-    title: "Coming Soon",
-    description: "More fun coming your way...",
-    icon: <Dices className="w-12 h-12" />,
-    path: "#",
-    available: false,
+    id: "mzansi-quiz",
+    title: "Mzansi Quiz",
+    description: "Test your knowledge of SA history, geography and culture! Earn Airtime, save your Data Bundle!",
+    icon: <BookOpen className="w-12 h-12" />,
+    path: "/mzansi-quiz",
+    available: true,
     colors: {
-      bg: "from-purple-500 to-purple-700",
-      border: "border-purple-400",
-      icon: "text-purple-100",
+      bg: "from-blue-500 to-blue-700",
+      border: "border-blue-400",
+      icon: "text-blue-100",
     },
   },
   {

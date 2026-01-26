@@ -9,6 +9,7 @@ import MemoryMatch from "@/pages/MemoryMatch";
 import FlappyHadeda from "@/pages/FlappyHadeda";
 import EishKom from "@/pages/EishKom";
 import Potjiekos from "@/pages/Potjiekos";
+import MzansiQuiz from "@/pages/MzansiQuiz";
 
 function Router() {
   return (
@@ -18,6 +19,7 @@ function Router() {
       <Route path="/flappy-hadeda" component={FlappyHadeda} />
       <Route path="/eish-kom" component={EishKom} />
       <Route path="/potjiekos" component={Potjiekos} />
+      <Route path="/mzansi-quiz" component={MzansiQuiz} />
       <Route component={NotFound} />
     </Switch>
   );

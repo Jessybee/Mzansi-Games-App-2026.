@@ -18,6 +18,13 @@ A South African-themed gaming platform featuring multiple games that celebrate S
 
 4. **Potjiekos** - A word puzzle game where you're the Braai Master! Find valid English words hidden in a potjie pot filled with scrambled letters from South African words. Features 20 levels with words like DURBAN, SAFARI, PROTEA and more.
 
+5. **Mzansi Quiz** - Test your knowledge of SA history, geography and culture! Features:
+   - **Airtime System** (Score): Earn R10 for each correct answer
+   - **Data Bundle** (Lives): Start with 250MB, lose 50MB per wrong answer
+   - **Ranking System**: From "The Tourist" to "The Grootman/Gogo"
+   - **Theme Support**: Currently has 45 History questions (Easy/Medium/Hard), with placeholders for Geography, Culture, Sports, and Food themes
+   - **SA Slang Messages**: Success ("Sharp Sharp!", "Aweh!") and fail ("Eish...", "Haaibo!") messages
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
