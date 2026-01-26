@@ -23,6 +23,15 @@ A South African-themed gaming platform featuring multiple games that celebrate S
      - **The Bushveld Trio** (Easy): Transport a leopard, baboon, and bananas across safely
      - **Sheep vs Jackals** (Medium): Black ferryman helps transport 3 sheep and 3 jackals
      - **Beat the Load Shedding** (Hard): Dark-skinned family crosses bridge before Stage 6 hits
+   - **Balance Scale Puzzles**: Find the odd item using limited weighings
+     - **The Perfect Vetkoek** (Easy): 8 items, 2 weighings, find the heavier one
+     - **The Dry Koeksister** (Medium): 9 items, 2 weighings, find the lighter one
+     - **The Fool's Gold** (Hard): 12 items, 3 weighings, unknown if heavier/lighter
+   - **The Ultimate Spaza Shop**: A balanced ternary puzzle
+     - Choose 4 bag weights that can measure ANY amount from 1-40kg
+     - Use a balance scale where weights can go on EITHER pan
+     - Left pan subtracts weight, right pan adds weight
+     - Solution: Powers of 3 (1, 3, 9, 27kg) - balanced ternary system
    - **Custom Themes**: Load shedding uses dark background with bridge instead of river/boat
    - **Ferryman System**: Characters with `staysOnBoat: true` remain on boat permanently
 
