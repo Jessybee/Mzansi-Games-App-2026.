@@ -52,7 +52,7 @@ const STAGES: Stage[] = [
   {
     name: 'Walls',
     backgroundColor: '#87CEEB',
-    duration: 8,
+    duration: 16,
     pointsPerObstacle: 1,
     spawnType: 'walls',
   },
@@ -73,7 +73,7 @@ const STAGES: Stage[] = [
   {
     name: 'Boulders Beach',
     backgroundColor: '#4A90A4',
-    duration: 8,
+    duration: 10,
     pointsPerObstacle: 1,
     spawnType: 'boulders',
   },
@@ -658,18 +658,10 @@ export default function FlappyHadeda() {
       if (!inTransitionRef.current) {
         if (currentStage.spawnType === 'walls') {
           const lastWallX = walls.length > 0 ? Math.max(...walls.map(w => w.x + w.width)) : -999;
-          const lastObstacleX = obstacles.length > 0 ? Math.max(...obstacles.map(o => o.x + o.width)) : -999;
-          const lastAnyX = Math.max(lastWallX, lastObstacleX);
-          const canSpawn = lastAnyX < CANVAS_WIDTH - MIN_WALL_SPACING;
+          const canSpawn = lastWallX < CANVAS_WIDTH - MIN_WALL_SPACING;
           
           if (canSpawn) {
-            if (wallCountRef.current >= wallsNeededRef.current) {
-              if (lastWallX < CANVAS_WIDTH - LANDMARK_SPACING) {
-                spawnObstacle();
-              }
-            } else {
-              spawnWall();
-            }
+            spawnWall();
           }
         } else if (currentStage.spawnType === 'township') {
           const lastObstacleX = obstacles.length > 0 ? Math.max(...obstacles.map(o => o.x + o.width)) : -999;
