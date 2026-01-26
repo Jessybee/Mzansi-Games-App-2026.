@@ -184,7 +184,6 @@ export default function LiquidLogicGame({ level, onBack }: LiquidLogicGameProps)
             <Button
               size="sm"
               variant="outline"
-              className="text-xs px-2 py-1 h-7"
               onClick={(e) => {
                 e.stopPropagation();
                 fillContainer(container.id);
@@ -197,7 +196,6 @@ export default function LiquidLogicGame({ level, onBack }: LiquidLogicGameProps)
             <Button
               size="sm"
               variant="outline"
-              className="text-xs px-2 py-1 h-7"
               onClick={(e) => {
                 e.stopPropagation();
                 emptyContainer(container.id);
@@ -256,7 +254,7 @@ export default function LiquidLogicGame({ level, onBack }: LiquidLogicGameProps)
             </div>
             <p className="text-sm text-muted-foreground mb-2">{level.story}</p>
             <div className="flex items-center justify-between text-sm">
-              <span className="font-medium text-primary">{getGoalText()}</span>
+              <span className="font-medium text-blue-400">{getGoalText()}</span>
               <span className="text-muted-foreground">Moves: {moveCount}</span>
             </div>
           </CardContent>
