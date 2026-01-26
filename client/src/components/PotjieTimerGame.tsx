@@ -111,53 +111,58 @@ export default function PotjieTimerGame({ onBack }: PotjieTimerGameProps) {
     const percentage = getCoilPercentage(coil);
     const isActive = isCoilBurning(coil);
     const isBurnt = coil.remaining <= 0;
+    const spiralPath = "M 50 15 C 75 15, 85 30, 85 50 C 85 70, 70 85, 50 85 C 30 85, 20 70, 20 55 C 20 40, 30 30, 45 30 C 60 30, 70 40, 70 50 C 70 60, 60 68, 50 68 C 40 68, 35 60, 35 53 C 35 46, 42 42, 48 42 C 54 42, 58 46, 58 50";
+    const totalLength = 200;
+    const burntLength = totalLength * (1 - percentage / 100);
     
     return (
       <div className="relative w-32 h-32 mx-auto" data-testid={`coil-spiral-${coil.id}`}>
         <svg viewBox="0 0 100 100" className="w-full h-full">
           <defs>
-            <linearGradient id={`coilGradient-${coil.id}`} x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor={isBurnt ? "#6b7280" : "#22c55e"} />
-              <stop offset="100%" stopColor={isBurnt ? "#4b5563" : "#16a34a"} />
+            <linearGradient id={`greenGradient-${coil.id}`} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#22c55e" />
+              <stop offset="100%" stopColor="#16a34a" />
+            </linearGradient>
+            <linearGradient id={`ashGradient-${coil.id}`} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#6b7280" />
+              <stop offset="100%" stopColor="#4b5563" />
             </linearGradient>
           </defs>
           
+          {/* Full coil background (dark outline) */}
           <path
-            d="M 50 15 
-               C 75 15, 85 30, 85 50 
-               C 85 70, 70 85, 50 85 
-               C 30 85, 20 70, 20 55 
-               C 20 40, 30 30, 45 30 
-               C 60 30, 70 40, 70 50 
-               C 70 60, 60 68, 50 68 
-               C 40 68, 35 60, 35 53 
-               C 35 46, 42 42, 48 42 
-               C 54 42, 58 46, 58 50"
+            d={spiralPath}
             fill="none"
-            stroke="#374151"
-            strokeWidth="6"
+            stroke="#1f2937"
+            strokeWidth="7"
             strokeLinecap="round"
           />
           
+          {/* Ash/burnt portion (gray) - grows from start as coil burns */}
           <path
-            d="M 50 15 
-               C 75 15, 85 30, 85 50 
-               C 85 70, 70 85, 50 85 
-               C 30 85, 20 70, 20 55 
-               C 20 40, 30 30, 45 30 
-               C 60 30, 70 40, 70 50 
-               C 70 60, 60 68, 50 68 
-               C 40 68, 35 60, 35 53 
-               C 35 46, 42 42, 48 42 
-               C 54 42, 58 46, 58 50"
+            d={spiralPath}
             fill="none"
-            stroke={`url(#coilGradient-${coil.id})`}
+            stroke={`url(#ashGradient-${coil.id})`}
             strokeWidth="5"
             strokeLinecap="round"
-            strokeDasharray="200"
-            strokeDashoffset={200 - (percentage * 2)}
+            strokeDasharray={totalLength}
+            strokeDashoffset={totalLength - burntLength}
             className="transition-all duration-1000 ease-linear"
           />
+          
+          {/* Remaining green coil - shrinks as it burns */}
+          {!isBurnt && (
+            <path
+              d={spiralPath}
+              fill="none"
+              stroke={`url(#greenGradient-${coil.id})`}
+              strokeWidth="5"
+              strokeLinecap="round"
+              strokeDasharray={totalLength}
+              strokeDashoffset={burntLength}
+              className="transition-all duration-1000 ease-linear"
+            />
+          )}
         </svg>
         
         {coil.headLit && coil.remaining > 0 && (
@@ -332,16 +337,11 @@ export default function PotjieTimerGame({ onBack }: PotjieTimerGameProps) {
           <CardContent className="p-6">
             <div className="text-center mb-6">
               <CookingPot className="w-16 h-16 text-orange-500 mx-auto mb-2" />
-              <motion.div
-                className="text-5xl font-mono text-orange-400 font-bold"
-                animate={gameState === 'running' ? { scale: [1, 1.02, 1] } : {}}
-                transition={{ duration: 1, repeat: Infinity }}
-                data-testid="text-elapsed-time"
-              >
-                {elapsedTime} min
-              </motion.div>
-              <p className="text-gray-400 text-sm mt-2" data-testid="text-game-status">
-                {gameState === 'idle' ? 'Light a coil to start!' : 'Potjie is cooking...'}
+              <p className="text-gray-300 text-lg font-medium" data-testid="text-game-status">
+                {gameState === 'idle' ? 'Light a coil to start timing!' : 'Potjie is cooking... when should you add the potatoes?'}
+              </p>
+              <p className="text-gray-500 text-sm mt-1">
+                No clock available - use the coils to measure time!
               </p>
             </div>
 
@@ -355,7 +355,7 @@ export default function PotjieTimerGame({ onBack }: PotjieTimerGameProps) {
                         coil.remaining === 0 ? 'bg-gray-600 text-gray-300' :
                         isCoilBurning(coil) ? 'bg-orange-600 text-white' : 'bg-gray-700 text-gray-300'
                       }`} data-testid={`text-coil-status-${index}`}>
-                        {coil.remaining === 0 ? 'Burnt Out' : `${coil.remaining} mins left`}
+                        {coil.remaining === 0 ? 'Burnt Out' : isCoilBurning(coil) ? 'Burning...' : 'Ready'}
                       </span>
                     </div>
 
