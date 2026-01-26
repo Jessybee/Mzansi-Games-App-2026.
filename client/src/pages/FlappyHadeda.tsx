@@ -40,6 +40,14 @@ interface Beetle {
   height: number;
 }
 
+interface Kota {
+  x: number;
+  y: number;
+  vy: number;
+  width: number;
+  height: number;
+}
+
 interface Stage {
   name: string;
   backgroundColor: string;
@@ -134,12 +142,18 @@ export default function FlappyHadeda() {
   const wallsNeededRef = useRef(3);
   const nextLandmarkRef = useRef<'tablemountain' | 'soweto'>('tablemountain');
   const graceFramesRef = useRef(0);
-  const floorDecorRef = useRef<{x: number, type: 'fynbos' | 'spaza', width: number, height: number}[]>([]);
+  const floorDecorRef = useRef<{x: number, type: 'fynbos' | 'spaza' | 'kota', width: number, height: number}[]>([]);
   const beetlesRef = useRef<Beetle[]>([]);
   const beetleImgRef = useRef<HTMLImageElement | null>(null);
   const lastBeetleSpawnRef = useRef(0);
   const beetleMessageShownRef = useRef(false);
   const beetleMessageTimeRef = useRef(0);
+  const kotasRef = useRef<Kota[]>([]);
+  const kotaImgRef = useRef<HTMLImageElement | null>(null);
+  const kotaShopImgRef = useRef<HTMLImageElement | null>(null);
+  const kotaMessageShownRef = useRef(false);
+  const kotaMessageTimeRef = useRef(0);
+  const lastKotaSpawnRef = useRef(0);
   const boulderFloorImgRef = useRef<HTMLImageElement | null>(null);
   const boulderObstacleImgRef = useRef<HTMLImageElement | null>(null);
   const penguinImgRef = useRef<HTMLImageElement | null>(null);
@@ -200,6 +214,12 @@ export default function FlappyHadeda() {
       const beetleImg = new Image();
       beetleImg.src = "/games/flappy-hadeda/beetle.png";
       
+      const kotaImg = new Image();
+      kotaImg.src = "/games/flappy-hadeda/kota.png";
+      
+      const kotaShopImg = new Image();
+      kotaShopImg.src = "/games/flappy-hadeda/kota-shop.png";
+      
       const boulderFloorImg = new Image();
       boulderFloorImg.src = "/games/flappy-hadeda/boulder-floor.png";
       
@@ -251,6 +271,14 @@ export default function FlappyHadeda() {
           beetleImg.onerror = resolve;
         }),
         new Promise((resolve) => {
+          kotaImg.onload = resolve;
+          kotaImg.onerror = resolve;
+        }),
+        new Promise((resolve) => {
+          kotaShopImg.onload = resolve;
+          kotaShopImg.onerror = resolve;
+        }),
+        new Promise((resolve) => {
           boulderFloorImg.onload = resolve;
           boulderFloorImg.onerror = resolve;
         }),
@@ -292,6 +320,12 @@ export default function FlappyHadeda() {
       if (beetleImg.complete && beetleImg.naturalWidth > 0) {
         beetleImgRef.current = beetleImg;
       }
+      if (kotaImg.complete && kotaImg.naturalWidth > 0) {
+        kotaImgRef.current = kotaImg;
+      }
+      if (kotaShopImg.complete && kotaShopImg.naturalWidth > 0) {
+        kotaShopImgRef.current = kotaShopImg;
+      }
       if (boulderFloorImg.complete && boulderFloorImg.naturalWidth > 0) {
         boulderFloorImgRef.current = boulderFloorImg;
       }
@@ -317,6 +351,10 @@ export default function FlappyHadeda() {
     lastBeetleSpawnRef.current = 0;
     beetleMessageShownRef.current = false;
     beetleMessageTimeRef.current = 0;
+    kotasRef.current = [];
+    lastKotaSpawnRef.current = 0;
+    kotaMessageShownRef.current = false;
+    kotaMessageTimeRef.current = 0;
     bouldersRef.current = [];
     floatingBouldersRef.current = [];
     starsRef.current = [];
@@ -689,13 +727,41 @@ export default function FlappyHadeda() {
               scored: false,
             });
             
-            if (Math.random() < 0.7) {
+            if (Math.random() < 0.5) {
               floorDecorRef.current.push({
                 x: CANVAS_WIDTH + 120 + Math.random() * 100,
                 type: 'fynbos',
                 width: 200,
                 height: 60,
               });
+            } else {
+              floorDecorRef.current.push({
+                x: CANVAS_WIDTH + 120 + Math.random() * 100,
+                type: 'kota',
+                width: 120,
+                height: 80,
+              });
+            }
+          }
+          
+          const kotas = kotasRef.current;
+          const kotaShops = floorDecorRef.current.filter(d => d.type === 'kota');
+          if (kotaShops.length > 0 && Date.now() - lastKotaSpawnRef.current > 2000 && kotas.length < 3) {
+            const shop = kotaShops[Math.floor(Math.random() * kotaShops.length)];
+            if (shop.x > 100 && shop.x < CANVAS_WIDTH - 50) {
+              if (!kotaMessageShownRef.current) {
+                kotaMessageShownRef.current = true;
+                kotaMessageTimeRef.current = Date.now();
+              }
+              const kotaSize = Math.floor(bird.width / 3);
+              kotas.push({
+                x: shop.x + shop.width / 2 - kotaSize / 2,
+                y: CANVAS_HEIGHT - 20 - shop.height - kotaSize,
+                vy: -1.5 - Math.random() * 0.5,
+                width: kotaSize,
+                height: kotaSize,
+              });
+              lastKotaSpawnRef.current = Date.now();
             }
           }
         } else if (currentStage.spawnType === 'boulders') {
@@ -955,6 +1021,43 @@ export default function FlappyHadeda() {
         }
       }
       
+      const kotas = kotasRef.current;
+      for (let i = kotas.length - 1; i >= 0; i--) {
+        const kota = kotas[i];
+        kota.x -= currentSpeed;
+        kota.y += kota.vy;
+        kota.vy += 0.02;
+        
+        if (kota.y > CANVAS_HEIGHT || kota.x + kota.width < 0) {
+          kotas.splice(i, 1);
+          continue;
+        }
+        
+        const birdCenterX = bird.x + bird.width / 2;
+        const birdCenterY = bird.y + bird.height / 2;
+        const kotaCenterX = kota.x + kota.width / 2;
+        const kotaCenterY = kota.y + kota.height / 2;
+        const dist = Math.sqrt((birdCenterX - kotaCenterX) ** 2 + (birdCenterY - kotaCenterY) ** 2);
+        
+        if (dist < (bird.width + kota.width) / 2.5) {
+          kotas.splice(i, 1);
+          scoreRef.current += 2;
+          setScore(scoreRef.current);
+          playHadedaSound(350, 0.4);
+          
+          for (let j = 0; j < 5; j++) {
+            starsRef.current.push({
+              x: kotaCenterX,
+              y: kotaCenterY,
+              vx: (Math.random() - 0.5) * 4,
+              vy: (Math.random() - 0.5) * 4,
+              life: 20,
+              size: 3 + Math.random() * 3,
+            });
+          }
+        }
+      }
+      
       const stars = starsRef.current;
       for (let i = stars.length - 1; i >= 0; i--) {
         stars[i].x += stars[i].vx;
@@ -1092,6 +1195,16 @@ export default function FlappyHadeda() {
         ctx.strokeText("Eat the christmas bugs!", CANVAS_WIDTH / 2, 80);
         ctx.fillText("Eat the christmas bugs!", CANVAS_WIDTH / 2, 80);
       }
+      
+      if (kotaMessageShownRef.current && Date.now() - kotaMessageTimeRef.current < 3000) {
+        ctx.font = "bold 20px Fredoka";
+        ctx.fillStyle = "#FF6B35";
+        ctx.textAlign = "center";
+        ctx.strokeStyle = "#333";
+        ctx.lineWidth = 3;
+        ctx.strokeText("Eat the kotas!", CANVAS_WIDTH / 2, 110);
+        ctx.fillText("Eat the kotas!", CANVAS_WIDTH / 2, 110);
+      }
 
       drawScrollingGround(ctx, currentSpeed);
       
@@ -1101,6 +1214,17 @@ export default function FlappyHadeda() {
           ctx.drawImage(fynbosImgRef.current, decor.x, decorY, decor.width, decor.height);
         } else if (decor.type === 'spaza' && spazaImgRef.current) {
           ctx.drawImage(spazaImgRef.current, decor.x, decorY, decor.width, decor.height);
+        } else if (decor.type === 'kota' && kotaShopImgRef.current) {
+          ctx.drawImage(kotaShopImgRef.current, decor.x, decorY, decor.width, decor.height);
+        }
+      }
+      
+      for (const kota of kotasRef.current) {
+        if (kotaImgRef.current) {
+          ctx.drawImage(kotaImgRef.current, kota.x, kota.y, kota.width, kota.height);
+        } else {
+          ctx.fillStyle = "#D2691E";
+          ctx.fillRect(kota.x, kota.y, kota.width, kota.height);
         }
       }
 
