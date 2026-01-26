@@ -113,7 +113,7 @@ export default function PotjieTimerGame({ onBack }: PotjieTimerGameProps) {
     const isBurnt = coil.remaining <= 0;
     const spiralPath = "M 50 15 C 75 15, 85 30, 85 50 C 85 70, 70 85, 50 85 C 30 85, 20 70, 20 55 C 20 40, 30 30, 45 30 C 60 30, 70 40, 70 50 C 70 60, 60 68, 50 68 C 40 68, 35 60, 35 53 C 35 46, 42 42, 48 42 C 54 42, 58 46, 58 50";
     const totalLength = 200;
-    const burntLength = totalLength * (1 - percentage / 100);
+    const burntPortion = (1 - percentage / 100) * totalLength;
     
     return (
       <div className="relative w-32 h-32 mx-auto" data-testid={`coil-spiral-${coil.id}`}>
@@ -124,8 +124,8 @@ export default function PotjieTimerGame({ onBack }: PotjieTimerGameProps) {
               <stop offset="100%" stopColor="#16a34a" />
             </linearGradient>
             <linearGradient id={`ashGradient-${coil.id}`} x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#6b7280" />
-              <stop offset="100%" stopColor="#4b5563" />
+              <stop offset="0%" stopColor="#9ca3af" />
+              <stop offset="100%" stopColor="#6b7280" />
             </linearGradient>
           </defs>
           
@@ -138,28 +138,24 @@ export default function PotjieTimerGame({ onBack }: PotjieTimerGameProps) {
             strokeLinecap="round"
           />
           
-          {/* Ash/burnt portion (gray) - grows from start as coil burns */}
+          {/* Base layer: Full green coil (always visible underneath) */}
           <path
             d={spiralPath}
             fill="none"
-            stroke={`url(#ashGradient-${coil.id})`}
+            stroke={`url(#greenGradient-${coil.id})`}
             strokeWidth="5"
             strokeLinecap="round"
-            strokeDasharray={totalLength}
-            strokeDashoffset={totalLength - burntLength}
-            className="transition-all duration-1000 ease-linear"
           />
           
-          {/* Remaining green coil - shrinks as it burns */}
-          {!isBurnt && (
+          {/* Overlay: Ash/burnt portion (grows from outer tip as coil burns) */}
+          {burntPortion > 0 && (
             <path
               d={spiralPath}
               fill="none"
-              stroke={`url(#greenGradient-${coil.id})`}
+              stroke={`url(#ashGradient-${coil.id})`}
               strokeWidth="5"
               strokeLinecap="round"
-              strokeDasharray={totalLength}
-              strokeDashoffset={burntLength}
+              strokeDasharray={`${burntPortion} ${totalLength}`}
               className="transition-all duration-1000 ease-linear"
             />
           )}
@@ -343,14 +339,20 @@ export default function PotjieTimerGame({ onBack }: PotjieTimerGameProps) {
               <p className="text-gray-500 text-sm mt-1">
                 No clock available - use the coils to measure time!
               </p>
+              <p className="text-orange-400/80 text-xs mt-2 font-medium">
+                Each coil burns for exactly 1 HOUR (60 minutes) total
+              </p>
             </div>
 
             <div className="grid md:grid-cols-2 gap-6 mb-6">
               {coils.map((coil, index) => (
                 <Card key={coil.id} className="bg-gray-900/50 border-gray-600" data-testid={`card-coil-${index}`}>
                   <CardContent className="p-4">
-                    <div className="flex justify-between items-center mb-3">
-                      <span className="text-white font-bold" data-testid={`text-coil-name-${index}`}>{coil.name}</span>
+                    <div className="flex justify-between items-center mb-2">
+                      <div>
+                        <span className="text-white font-bold" data-testid={`text-coil-name-${index}`}>{coil.name}</span>
+                        <span className="text-gray-500 text-xs ml-2">(1 hour total)</span>
+                      </div>
                       <span className={`text-sm px-2 py-1 rounded ${
                         coil.remaining === 0 ? 'bg-gray-600 text-gray-300' :
                         isCoilBurning(coil) ? 'bg-orange-600 text-white' : 'bg-gray-700 text-gray-300'
