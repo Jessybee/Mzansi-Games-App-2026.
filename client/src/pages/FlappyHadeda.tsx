@@ -141,8 +141,10 @@ export default function FlappyHadeda() {
   const bouldersLeftImgRef = useRef<HTMLImageElement | null>(null);
   const bouldersRightImgRef = useRef<HTMLImageElement | null>(null);
   const boulderObstacleImgRef = useRef<HTMLImageElement | null>(null);
+  const penguinImgRef = useRef<HTMLImageElement | null>(null);
   const bouldersRef = useRef<Array<{ x: number; type: 'left' | 'right'; width: number; height: number }>>([]);
   const floatingBouldersRef = useRef<Array<{ x: number; y: number; count: number; width: number; height: number }>>([]);
+  const penguinsRef = useRef<Array<{ baseX: number; baseY: number; offsetY: number; jumpPhase: number; width: number; height: number }>>([]);
   const starsRef = useRef<Array<{ x: number; y: number; vx: number; vy: number; life: number; size: number }>>([]);
   
   const currentStageIndexRef = useRef(0);
@@ -205,6 +207,9 @@ export default function FlappyHadeda() {
       const boulderObstacleImg = new Image();
       boulderObstacleImg.src = "/games/flappy-hadeda/boulders.png";
       
+      const penguinImg = new Image();
+      penguinImg.src = "/games/flappy-hadeda/penguin.png";
+      
       await Promise.all([
         new Promise((resolve) => {
           hadedaImg.onload = resolve;
@@ -258,6 +263,10 @@ export default function FlappyHadeda() {
           boulderObstacleImg.onload = resolve;
           boulderObstacleImg.onerror = resolve;
         }),
+        new Promise((resolve) => {
+          penguinImg.onload = resolve;
+          penguinImg.onerror = resolve;
+        }),
       ]);
       
       if (hadedaImg.complete && hadedaImg.naturalWidth > 0) {
@@ -296,6 +305,9 @@ export default function FlappyHadeda() {
       }
       if (boulderObstacleImg.complete && boulderObstacleImg.naturalWidth > 0) {
         boulderObstacleImgRef.current = boulderObstacleImg;
+      }
+      if (penguinImg.complete && penguinImg.naturalWidth > 0) {
+        penguinImgRef.current = penguinImg;
       }
       
       setLoading(false);
@@ -633,6 +645,7 @@ export default function FlappyHadeda() {
           floorDecorRef.current = [];
           bouldersRef.current = [];
           floatingBouldersRef.current = [];
+          penguinsRef.current = [];
           stageMountainRef.current = null;
           wallCountRef.current = 0;
           wallsNeededRef.current = 2 + Math.floor(Math.random() * 4);
@@ -641,15 +654,19 @@ export default function FlappyHadeda() {
           if (currentStage.spawnType === 'boulders') {
             const boulderWidth = 800;
             const boulderHeight = 180;
-            for (let i = 0; i < 2; i++) {
-              bouldersRef.current.push({
-                x: CANVAS_WIDTH + i * boulderWidth,
-                type: i % 2 === 0 ? 'left' : 'right',
-                width: boulderWidth,
-                height: boulderHeight,
-              });
-              bouldersSpawnedRef.current += 1;
-            }
+            bouldersRef.current.push({
+              x: CANVAS_WIDTH,
+              type: 'left',
+              width: boulderWidth,
+              height: boulderHeight,
+            });
+            bouldersRef.current.push({
+              x: CANVAS_WIDTH + boulderWidth,
+              type: 'right',
+              width: boulderWidth,
+              height: boulderHeight,
+            });
+            bouldersSpawnedRef.current = 2;
           } else if (currentStage.spawnType === 'tablemountain') {
             stageMountainRef.current = {
               x: CANVAS_WIDTH,
@@ -696,10 +713,10 @@ export default function FlappyHadeda() {
           const boulders = bouldersRef.current;
           const lastBoulderX = boulders.length > 0 ? Math.max(...boulders.map(b => b.x + b.width)) : 0;
           if (lastBoulderX < CANVAS_WIDTH && bouldersSpawnedRef.current < currentStage.duration) {
-            const nextType = boulders.length % 2 === 0 ? 'left' : 'right';
+            const nextType = bouldersSpawnedRef.current % 2 === 0 ? 'left' : 'right';
             boulders.push({
               x: lastBoulderX,
-              type: nextType as 'left' | 'right',
+              type: nextType,
               width: 800,
               height: 180,
             });
@@ -717,12 +734,24 @@ export default function FlappyHadeda() {
             const maxY = boulderFloorTop - singleBoulderHeight - 40;
             const heightOptions = [minY, minY + 60, minY + 120, maxY - 60, maxY];
             const randomY = heightOptions[Math.floor(Math.random() * heightOptions.length)];
+            const floatingX = CANVAS_WIDTH + 50;
             floatingBoulders.push({
-              x: CANVAS_WIDTH + 50,
+              x: floatingX,
               y: randomY,
               count: boulderCount,
               width: singleBoulderWidth * boulderCount,
               height: singleBoulderHeight,
+            });
+            
+            const penguinWidth = Math.floor(64 * 0.85);
+            const penguinHeight = Math.floor(45 * 0.85);
+            penguinsRef.current.push({
+              baseX: floatingX + (singleBoulderWidth * boulderCount) / 2 - penguinWidth / 2,
+              baseY: randomY - penguinHeight,
+              offsetY: 0,
+              jumpPhase: Math.random() * Math.PI * 2,
+              width: penguinWidth,
+              height: penguinHeight,
             });
           }
         }
@@ -754,10 +783,19 @@ export default function FlappyHadeda() {
       }
       
       const floatingBoulders = floatingBouldersRef.current;
+      const penguins = penguinsRef.current;
       for (let i = floatingBoulders.length - 1; i >= 0; i--) {
         floatingBoulders[i].x -= currentSpeed;
+        if (penguins[i]) {
+          penguins[i].baseX -= currentSpeed;
+          penguins[i].jumpPhase += 0.08;
+          penguins[i].offsetY = Math.sin(penguins[i].jumpPhase) * 25;
+        }
         if (floatingBoulders[i].x + floatingBoulders[i].width < 0) {
           floatingBoulders.splice(i, 1);
+          if (penguins[i]) {
+            penguins.splice(i, 1);
+          }
         }
       }
       
@@ -978,6 +1016,21 @@ export default function FlappyHadeda() {
             return;
           }
         }
+        
+        for (const penguin of penguinsRef.current) {
+          const penguinY = penguin.baseY + penguin.offsetY;
+          if (bird.x + bird.width - birdPadding > penguin.baseX && 
+              bird.x + birdPadding < penguin.baseX + penguin.width &&
+              bird.y + bird.height - birdPadding > penguinY && 
+              bird.y + birdPadding < penguinY + penguin.height) {
+            console.error(`GAME OVER - PENGUIN COLLISION`);
+            setDeathReason("Hit a penguin!");
+            gameOverRef.current = true;
+            setGameOver(true);
+            playHadedaSound(2000, 1.0, true);
+            return;
+          }
+        }
       }
 
       // Clamp bird position to safe bounds
@@ -1044,7 +1097,8 @@ export default function FlappyHadeda() {
         ctx.textAlign = "center";
         ctx.fillText(`${STAGES[currentStageIndexRef.current].name}`, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 - 20);
         ctx.font = "16px Nunito";
-        ctx.fillText("Get Ready...", CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 10);
+        const stageHint = STAGES[currentStageIndexRef.current].spawnType === 'boulders' ? "Avoid the penguins!" : "Get Ready...";
+        ctx.fillText(stageHint, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 10);
       }
 
       drawScrollingGround(ctx, currentSpeed);
@@ -1079,6 +1133,16 @@ export default function FlappyHadeda() {
             ctx.fillStyle = "#8B7355";
             ctx.fillRect(fb.x + i * singleWidth, fb.y, singleWidth - 2, fb.height);
           }
+        }
+      }
+      
+      for (const penguin of penguinsRef.current) {
+        const penguinY = penguin.baseY + penguin.offsetY;
+        if (penguinImgRef.current) {
+          ctx.drawImage(penguinImgRef.current, penguin.baseX, penguinY, penguin.width, penguin.height);
+        } else {
+          ctx.fillStyle = "#1a1a2e";
+          ctx.fillRect(penguin.baseX, penguinY, penguin.width, penguin.height);
         }
       }
 
