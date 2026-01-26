@@ -207,6 +207,13 @@ export default function LiquidLogicGame({ level, onBack }: LiquidLogicGameProps)
     const containerHeight = Math.max(100, container.capacity * 12 + 40);
     const containerWidth = Math.min(90, Math.max(60, container.capacity * 6 + 30));
     
+    const getTiltAngle = () => {
+      if (!isPouringSource || !pouringTo) return 0;
+      const sourceIdx = getContainerIndex(pouringFrom!);
+      const targetIdx = getContainerIndex(pouringTo);
+      return targetIdx > sourceIdx ? 15 : -15;
+    };
+    
     return (
       <motion.div
         key={container.id}
@@ -216,7 +223,7 @@ export default function LiquidLogicGame({ level, onBack }: LiquidLogicGameProps)
           opacity: 1, 
           y: 0, 
           scale: isPouringSource ? 0.95 : isPouringTarget ? 1.05 : 1,
-          rotate: isPouringSource ? -15 : 0
+          rotate: getTiltAngle()
         }}
         transition={{ 
           type: "spring", 
