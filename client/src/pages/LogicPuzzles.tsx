@@ -91,6 +91,23 @@ export default function LogicPuzzles() {
     return true;
   }, [selectedScenario, gameData.boat, getCharacter]);
 
+  const getSailBlockedReason = useCallback((): string | null => {
+    if (!selectedScenario) return null;
+    if (gameData.boat.length === 0) return "Board someone first";
+    
+    if (selectedScenario.requiresRower) {
+      const hasRower = gameData.boat.some(id => {
+        const char = getCharacter(id);
+        return char?.canRow;
+      });
+      if (!hasRower) {
+        const rowers = selectedScenario.characters.filter(c => c.canRow).map(c => c.name);
+        return `Needs ${rowers.join(' or ')} to row!`;
+      }
+    }
+    return null;
+  }, [selectedScenario, gameData.boat, getCharacter]);
+
   const checkFailConditions = useCallback((newLeftBank: string[], newRightBank: string[], newBoat: string[], newBoatLocation: 'left' | 'right'): string | null => {
     if (!selectedScenario) return null;
     
@@ -501,11 +518,13 @@ export default function LogicPuzzles() {
             )}
           </AnimatePresence>
 
-          <div className="grid grid-cols-[1fr_auto_1fr] gap-4 mt-8">
-            <Card className="bg-green-100 dark:bg-green-900 min-h-[300px]">
+          <div className="flex flex-col gap-4 mt-8 max-w-md mx-auto">
+            <Card className="bg-green-100 dark:bg-green-900">
               <CardContent className="p-4">
-                <h3 className="font-bold text-center mb-4 text-green-800 dark:text-green-200">Left Bank</h3>
-                <div className="flex flex-wrap gap-2 justify-center">
+                <h3 className="font-bold text-center mb-3 text-green-800 dark:text-green-200">
+                  Starting Bank
+                </h3>
+                <div className="flex flex-wrap gap-2 justify-center min-h-[60px]">
                   {gameData.leftBank.map(id => renderCharacter(id, () => {
                     if (gameData.boatLocation === 'left') boardBoat(id);
                   }))}
@@ -513,48 +532,78 @@ export default function LogicPuzzles() {
               </CardContent>
             </Card>
 
-            <div className="flex flex-col items-center justify-center">
-              <div className="bg-blue-400 dark:bg-blue-600 w-24 h-full min-h-[300px] rounded-lg flex flex-col items-center justify-center relative overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-b from-blue-300/50 to-blue-500/50" />
-                <motion.div
-                  className="relative z-10 w-20"
-                  animate={{ y: gameData.boatLocation === 'left' ? -80 : 80 }}
-                  transition={{ type: "spring", stiffness: 100, damping: 15 }}
-                >
-                  <div className="bg-amber-600 rounded-lg p-2 shadow-lg">
-                    <Ship className="w-8 h-8 text-amber-100 mx-auto mb-1" />
-                    <div className="flex flex-wrap gap-1 justify-center min-h-[40px]">
-                      {gameData.boat.map(id => (
-                        <motion.button
-                          key={id}
-                          className="text-2xl cursor-pointer"
-                          onClick={() => disembark(id)}
-                          whileHover={{ scale: 1.1 }}
-                          data-testid={`boat-character-${id}`}
-                        >
-                          {getCharacter(id)?.emoji}
-                        </motion.button>
-                      ))}
-                    </div>
-                  </div>
-                </motion.div>
-                
-                <Button
-                  className={`absolute ${gameData.boatLocation === 'left' ? 'bottom-4' : 'top-4'} z-20`}
-                  size="sm"
-                  disabled={!canSail()}
-                  onClick={sail}
-                  data-testid="button-sail"
-                >
-                  Sail {gameData.boatLocation === 'left' ? '→' : '←'}
-                </Button>
+            <div className="relative h-48 bg-gradient-to-b from-blue-300 via-blue-400 to-blue-500 dark:from-blue-600 dark:via-blue-700 dark:to-blue-800 rounded-xl overflow-hidden">
+              <div className="absolute inset-0 opacity-30">
+                {[...Array(5)].map((_, i) => (
+                  <div key={i} className="absolute w-full h-px bg-blue-200 dark:bg-blue-400" style={{ top: `${20 + i * 15}%` }} />
+                ))}
               </div>
+              
+              <motion.div
+                className="absolute left-1/2 -translate-x-1/2 z-10"
+                animate={{ y: gameData.boatLocation === 'left' ? 8 : 140 }}
+                transition={{ type: "spring", stiffness: 80, damping: 15 }}
+              >
+                <div className="bg-amber-700 rounded-xl p-3 shadow-xl border-2 border-amber-500">
+                  <div className="flex items-center justify-center gap-1 mb-2">
+                    <Ship className="w-6 h-6 text-amber-200" />
+                    <span className="text-amber-200 text-xs font-medium">
+                      {gameData.boat.length}/{selectedScenario.boatCapacity}
+                    </span>
+                  </div>
+                  <div className="flex gap-1 justify-center">
+                    {[...Array(selectedScenario.boatCapacity)].map((_, i) => {
+                      const characterId = gameData.boat[i];
+                      return (
+                        <div
+                          key={i}
+                          className={`w-12 h-12 rounded-lg flex items-center justify-center ${
+                            characterId 
+                              ? 'bg-amber-500/80 cursor-pointer' 
+                              : 'bg-amber-900/50 border-2 border-dashed border-amber-500/50'
+                          }`}
+                        >
+                          {characterId ? (
+                            <motion.button
+                              className="text-2xl"
+                              onClick={() => disembark(characterId)}
+                              whileHover={{ scale: 1.1 }}
+                              data-testid={`boat-character-${characterId}`}
+                            >
+                              {getCharacter(characterId)?.emoji}
+                            </motion.button>
+                          ) : (
+                            <span className="text-amber-500/50 text-xs">Empty</span>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </motion.div>
+              
+              {getSailBlockedReason() && (
+                <div className="absolute left-1/2 -translate-x-1/2 top-2 z-20 bg-red-500/90 text-white text-xs px-2 py-1 rounded-full whitespace-nowrap">
+                  {getSailBlockedReason()}
+                </div>
+              )}
+              <Button
+                className="absolute left-1/2 -translate-x-1/2 bottom-2 z-20 bg-cyan-600 hover:bg-cyan-700"
+                size="sm"
+                disabled={!canSail()}
+                onClick={sail}
+                data-testid="button-sail"
+              >
+                Sail {gameData.boatLocation === 'left' ? '↓' : '↑'}
+              </Button>
             </div>
 
-            <Card className="bg-yellow-100 dark:bg-yellow-900 min-h-[300px]">
+            <Card className="bg-yellow-100 dark:bg-yellow-900">
               <CardContent className="p-4">
-                <h3 className="font-bold text-center mb-4 text-yellow-800 dark:text-yellow-200">Right Bank</h3>
-                <div className="flex flex-wrap gap-2 justify-center">
+                <h3 className="font-bold text-center mb-3 text-yellow-800 dark:text-yellow-200">
+                  Destination
+                </h3>
+                <div className="flex flex-wrap gap-2 justify-center min-h-[60px]">
                   {gameData.rightBank.map(id => renderCharacter(id, () => {
                     if (gameData.boatLocation === 'right') boardBoat(id);
                   }))}
@@ -564,7 +613,7 @@ export default function LogicPuzzles() {
           </div>
 
           <div className="mt-4 text-center text-teal-200 text-sm">
-            Click characters to board/disembark the boat
+            Tap characters to board/disembark the boat
           </div>
         </div>
       </div>

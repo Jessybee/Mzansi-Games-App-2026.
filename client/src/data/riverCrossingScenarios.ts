@@ -53,25 +53,29 @@ export const riverCrossingScenarios: RiverCrossingScenario[] = [
     failConditions: [
       {
         check: (leftBank, rightBank, boat, boatLocation) => {
-          const checkBank = (bank: string[]) => {
+          const rangerInBoat = boat.includes("ranger");
+          const checkBank = (bank: string[], isBoatHere: boolean) => {
             const hasLeopard = bank.includes("leopard");
             const hasBoerboel = bank.includes("boerboel");
             const hasRanger = bank.includes("ranger");
-            return hasLeopard && hasBoerboel && !hasRanger;
+            const rangerSupervising = hasRanger || (isBoatHere && rangerInBoat);
+            return hasLeopard && hasBoerboel && !rangerSupervising;
           };
-          return checkBank(leftBank) || checkBank(rightBank);
+          return checkBank(leftBank, boatLocation === 'left') || checkBank(rightBank, boatLocation === 'right');
         },
         message: "Eish! The leopard attacked the boerboel! 🐆💥🐕"
       },
       {
         check: (leftBank, rightBank, boat, boatLocation) => {
-          const checkBank = (bank: string[]) => {
+          const rangerInBoat = boat.includes("ranger");
+          const checkBank = (bank: string[], isBoatHere: boolean) => {
             const hasBoerboel = bank.includes("boerboel");
             const hasBiltong = bank.includes("biltong");
             const hasRanger = bank.includes("ranger");
-            return hasBoerboel && hasBiltong && !hasRanger;
+            const rangerSupervising = hasRanger || (isBoatHere && rangerInBoat);
+            return hasBoerboel && hasBiltong && !rangerSupervising;
           };
-          return checkBank(leftBank) || checkBank(rightBank);
+          return checkBank(leftBank, boatLocation === 'left') || checkBank(rightBank, boatLocation === 'right');
         },
         message: "Haibo! The boerboel ate all the biltong! 🐕💥🥩"
       }
