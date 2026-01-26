@@ -147,7 +147,7 @@ export const rankRageLevels: RankRageLevel[] = [
     vehicles: [
       { id: 'hero', type: 'hero', x: 0, y: 2, ...h(2) },
       { id: 't1', type: 'taxi', x: 3, y: 0, ...v(2) },
-      { id: 't2', type: 'taxi', x: 4, y: 2, ...h(2) },
+      { id: 't2', type: 'taxi', x: 4, y: 3, ...v(2) },
       { id: 't3', type: 'taxi', x: 5, y: 0, ...v(2) },
       { id: 'b1', type: 'bus', x: 0, y: 4, ...v(2) },
       { id: 'b2', type: 'bus', x: 2, y: 4, ...h(3) },

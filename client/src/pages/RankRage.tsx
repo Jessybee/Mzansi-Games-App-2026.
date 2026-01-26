@@ -39,9 +39,8 @@ export default function RankRage() {
     }
   };
 
-  const isLevelUnlocked = (levelId: number) => {
-    if (levelId === 1) return true;
-    return completedLevels.includes(levelId - 1);
+  const isLevelUnlocked = (_levelId: number) => {
+    return true; // All levels unlocked
   };
 
   const checkWin = useCallback((vehicleList: Vehicle[]) => {
