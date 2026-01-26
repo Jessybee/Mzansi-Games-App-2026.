@@ -1,0 +1,71 @@
+Here is the plan for "Rank Rage".
+
+The Concept: "Rank Rage" 🚕😤
+The Goal: You are a small Citi Golf (the "Red Block") trapped in a chaotic taxi rank. You need to slide the white Minibus Taxis and Metro Buses out of the way to reach the exit gate.
+
+The Pieces:
+
+Your Car: 2x1 block (Horizontal). Moves Left/Right.
+
+Taxis: 2x1 blocks (Vertical or Horizontal). Move along their axis.
+
+Buses: 3x1 blocks (Vertical or Horizontal). Harder to move.
+
+Obstacles: Potholes or Hawkers (Fixed blocks that cannot move at all).
+
+Levels:
+
+Level 1 (Easy): "Sunday Morning" – Just two taxis blocking you.
+
+Level 2 (Medium): "School Run" – Taxis and a big bus.
+
+Level 3 (Hard): "Pay Day" – The grid is packed.
+
+📋 Replit Instructions: "Rank Rage"
+Project: Mzansi Games - Sliding Puzzle Module Tech: HTML, CSS, JavaScript (Canvas or DOM manipulation)
+
+1. Overview Create a 6x6 grid-based sliding block puzzle game similar to "Unblock Me" or "Rush Hour".
+
+Theme: South African Taxi Rank.
+
+Player: A red car (Citi Golf) trying to reach the exit on the right side of the grid.
+
+Blockers: White Minibus Taxis (2-grid length) and Blue Buses (3-grid length).
+
+Movement: Vehicles can only slide forwards/backwards in their orientation (Vertical ones move Up/Down, Horizontal ones move Left/Right).
+
+2. Visuals
+
+Background: Asphalt texture with white parking lines.
+
+The "Red" Block: Styled as a red hatchback car.
+
+The "Blockers":
+
+2x1 blocks = White Minibus Taxis.
+
+3x1 blocks = Blue Metro Buses.
+
+Exit: A gap in the wall on the right side of the 3rd row.
+
+3. Logic & Controls
+
+Input: Touch/Mouse drag. The user grabs a car and slides it.
+
+Collision: Cars cannot move through each other or walls.
+
+Snap-to-Grid: When the user lets go, the car snaps to the nearest grid cell.
+
+Win Condition: If the Red Car has a clear path to the Exit, animate it driving out and display "Escape Successful! +100 Airtime".
+
+4. Level Data Structure (JSON) Store levels in a simple array so we can add more later.
+
+Example format: [ { "id": 1, "width": 2, "height": 1, "x": 0, "y": 2, "type": "hero" }, ... ]
+
+5. Sound Effects (Optional placeholders)
+
+On Drag: Engine revving sound.
+
+On Block: A "Hoot" or "Hey Wena!" shout if you try to crash into another car.
+
+On Win: Taxi whistling sound.
