@@ -375,6 +375,366 @@ export const historyQuestions: QuizQuestion[] = [
     options: ["The Great Hunger", "The Crushing/Scattering", "The New Dawn", "The Long March"],
     answer: "The Crushing/Scattering",
     explanation: "It refers to the displacement and warfare among African ethnic groups, often linked to the rise of the Zulu Kingdom."
+  },
+  {
+    id: 46,
+    level: "Easy",
+    question: "What is the South African currency, the 'Rand', named after?",
+    options: ["A politician", "The Witwatersrand (Ridge of White Waters)", "A type of fish", "The Reserve Bank"],
+    answer: "The Witwatersrand (Ridge of White Waters)",
+    explanation: "It's named after the gold-rich ridge in Gauteng where the money literally came from."
+  },
+  {
+    id: 47,
+    level: "Easy",
+    question: "Which tragic event is remembered on June 16th (Youth Day)?",
+    options: ["The Soweto Uprising", "The Battle of Blood River", "The end of WWII", "The Rugby World Cup"],
+    answer: "The Soweto Uprising",
+    explanation: "We honor the students of 1976 who stood up against the Apartheid education system."
+  },
+  {
+    id: 48,
+    level: "Easy",
+    question: "Which city is the judicial capital of South Africa (where the highest courts are)?",
+    options: ["Pretoria", "Cape Town", "Bloemfontein", "Durban"],
+    answer: "Bloemfontein",
+    explanation: "SA has three capitals. Pretoria (Administrative), Cape Town (Legislative), and Bloemfontein (Judicial). Confusing, but cool."
+  },
+  {
+    id: 49,
+    level: "Easy",
+    question: "What does the acronym 'ANC' stand for?",
+    options: ["African National Congress", "All Nations Council", "African Native Club", "Alliance of National Change"],
+    answer: "African National Congress",
+    explanation: "Founded in 1912, it is the party that has governed South Africa since the first democratic election."
+  },
+  {
+    id: 50,
+    level: "Easy",
+    question: "The 'Union Buildings' in Pretoria are famous for being the workplace of whom?",
+    options: ["The King", "The President", "The Chief Justice", "The Army General"],
+    answer: "The President",
+    explanation: "Sir Herbert Baker designed them. It's where the President sits (when he isn't in Cape Town)."
+  },
+  {
+    id: 51,
+    level: "Easy",
+    question: "Which famous photograph from 1976 showed Mbuyisa Makhubu carrying a dying student?",
+    options: ["Steve Biko", "Hector Pieterson", "Chris Hani", "Ashley Kriel"],
+    answer: "Hector Pieterson",
+    explanation: "Sam Nzima's photo of Hector Pieterson became the global symbol of the brutality of Apartheid."
+  },
+  {
+    id: 52,
+    level: "Easy",
+    question: "In 1995, South Africa won the Rugby World Cup. Who presented the trophy to Francois Pienaar?",
+    options: ["Thabo Mbeki", "Nelson Mandela", "F.W. de Klerk", "Queen Elizabeth"],
+    answer: "Nelson Mandela",
+    explanation: "Madiba wearing the No. 6 Springbok jersey is one of the most iconic moments in sports history."
+  },
+  {
+    id: 53,
+    level: "Easy",
+    question: "What was the name of the forced removal area in Cape Town where 60,000 people were evicted in the 60s?",
+    options: ["District Six", "Sophiatown", "Cato Manor", "Bo-Kaap"],
+    answer: "District Six",
+    explanation: "It was a vibrant, multicultural community until the bulldozers moved in. It remained a scar of bare land for decades."
+  },
+  {
+    id: 54,
+    level: "Easy",
+    question: "Who was the founder of the Zulu Kingdom?",
+    options: ["Shaka Zulu", "Mangosuthu Buthelezi", "King Zwelithini", "Jacob Zuma"],
+    answer: "Shaka Zulu",
+    explanation: "Shaka kaSenzangakhona founded the empire. He was a military genius, though not the easiest boss to work for."
+  },
+  {
+    id: 55,
+    level: "Easy",
+    question: "Which European language is Afrikaans most closely related to?",
+    options: ["German", "Dutch", "French", "Portuguese"],
+    answer: "Dutch",
+    explanation: "It evolved from 17th-century Dutch vernacular, mixed with Malay, Portuguese, and Khoi words."
+  },
+  {
+    id: 56,
+    level: "Easy",
+    question: "On the South African flag, the 'Y' shape symbolizes what?",
+    options: ["The split of the country", "Convergence and Unity", "A road intersection", "A river"],
+    answer: "Convergence and Unity",
+    explanation: "It symbolizes the coming together of diverse elements in South African society."
+  },
+  {
+    id: 57,
+    level: "Easy",
+    question: "What is the 'Blue Train' famous for?",
+    options: ["Being a fast commuter train", "Luxury travel between Pretoria and Cape Town", "Carrying goods", "Being a ghost train"],
+    answer: "Luxury travel between Pretoria and Cape Town",
+    explanation: "It's a hotel on wheels. If you have the money, it's the fanciest way to see the Karoo."
+  },
+  {
+    id: 58,
+    level: "Easy",
+    question: "Which historic battle took place on 16 December 1838?",
+    options: ["Battle of Blood River", "Battle of Isandlwana", "Battle of Majuba", "Battle of Paardeberg"],
+    answer: "Battle of Blood River",
+    explanation: "Fought between the Voortrekkers and the Zulus. It was historically commemorated as the Day of the Vow."
+  },
+  {
+    id: 59,
+    level: "Easy",
+    question: "The 'Huguenots' who arrived in 1688 brought which industry to the Cape?",
+    options: ["Wine making", "Gold mining", "Ship building", "Tea growing"],
+    answer: "Wine making",
+    explanation: "These French refugees settled in Franschhoek and dramatically improved the quality of Cape wine."
+  },
+  {
+    id: 60,
+    level: "Easy",
+    question: "Who is the 'Father of the Nation' in South Africa?",
+    options: ["Nelson Mandela", "Jan Smuts", "Oliver Tambo", "Paul Kruger"],
+    answer: "Nelson Mandela",
+    explanation: "Tata Madiba. The man who united the country when it was on the brink of civil war."
+  },
+  {
+    id: 61,
+    level: "Medium",
+    question: "Who was the leader of the South African Communist Party (SACP) assassinated in 1993?",
+    options: ["Joe Slovo", "Chris Hani", "Ruth First", "Bram Fischer"],
+    answer: "Chris Hani",
+    explanation: "His assassination nearly derailed the peace process, but Mandela appealed for calm on national TV."
+  },
+  {
+    id: 62,
+    level: "Medium",
+    question: "What was the 'Truth and Reconciliation Commission' (TRC) designed to do?",
+    options: ["Prosecute everyone", "Reveal the truth about past abuses in exchange for amnesty", "Rewrite history books", "Distribute land"],
+    answer: "Reveal the truth about past abuses in exchange for amnesty",
+    explanation: "Chaired by Desmond Tutu, it was a painful but necessary process to air the crimes of Apartheid."
+  },
+  {
+    id: 63,
+    level: "Medium",
+    question: "The '1820 Settlers' were a large group of immigrants from which country?",
+    options: ["Britain", "France", "Germany", "Netherlands"],
+    answer: "Britain",
+    explanation: "The British government sent them to the Eastern Cape to act as a buffer against the Xhosa. It... didn't go smoothly."
+  },
+  {
+    id: 64,
+    level: "Medium",
+    question: "Which woman famously led the 1956 march of 20,000 women to the Union Buildings?",
+    options: ["Winnie Mandela", "Lilian Ngoyi", "Albertina Sisulu", "Miriam Makeba"],
+    answer: "Lilian Ngoyi",
+    explanation: "Along with Helen Joseph, Rahima Moosa, and Sophia Williams-De Bruyn. 'Wathint' abafazi, wathint' imbokodo' (You strike a woman, you strike a rock)."
+  },
+  {
+    id: 65,
+    level: "Medium",
+    question: "The 'Battle of Rorke's Drift' in 1879 is famous because...",
+    options: ["The British lost", "A tiny British garrison held off 4,000 Zulu warriors", "Shaka Zulu was killed there", "It lasted 10 days"],
+    answer: "A tiny British garrison held off 4,000 Zulu warriors",
+    explanation: "11 Victoria Crosses were awarded. It happened immediately after the British disaster at Isandlwana."
+  },
+  {
+    id: 66,
+    level: "Medium",
+    question: "Who was the founder of the Pan Africanist Congress (PAC) in 1959?",
+    options: ["Robert Sobukwe", "Steve Biko", "Chris Hani", "Julius Malema"],
+    answer: "Robert Sobukwe",
+    explanation: "He broke away from the ANC to form the PAC. He was a brilliant academic kept in solitary confinement for years."
+  },
+  {
+    id: 67,
+    level: "Medium",
+    question: "Which famous Boer General and statesman served as Prime Minister from 1919 to 1924 and 1939 to 1948?",
+    options: ["Jan Smuts", "Louis Botha", "J.B.M. Hertzog", "D.F. Malan"],
+    answer: "Jan Smuts",
+    explanation: "Smuts was a philosopher-soldier who helped write the preamble to the United Nations Charter."
+  },
+  {
+    id: 68,
+    level: "Medium",
+    question: "The 'Natives Land Act' of 1913 was devastating because it...",
+    options: ["Banned native languages", "Restricted black land ownership to only 7% of the country", "Forced people to move to cities", "Stopped farming"],
+    answer: "Restricted black land ownership to only 7% of the country",
+    explanation: "Sol Plaatje wrote that the native South African woke up 'a pariah in the land of his birth'. It was the cornerstone of segregation."
+  },
+  {
+    id: 69,
+    level: "Medium",
+    question: "Who was the 'Black Pimpernel'?",
+    options: ["Nelson Mandela", "Walter Sisulu", "Oliver Tambo", "Govan Mbeki"],
+    answer: "Nelson Mandela",
+    explanation: "Before his capture, Mandela evaded police for ages, often wearing disguises (like a chauffeur or gardener)."
+  },
+  {
+    id: 70,
+    level: "Medium",
+    question: "What happened to the SS Mendi in 1917?",
+    options: ["It was torpedoed by a U-boat", "It collided with another ship in fog and sank", "It arrived safely in Cape Town", "It was captured by pirates"],
+    answer: "It collided with another ship in fog and sank",
+    explanation: "Over 600 men of the South African Native Labour Corps died in the English Channel. It is a major tragedy of WWI."
+  },
+  {
+    id: 71,
+    level: "Medium",
+    question: "The 'Slachter's Nek Rebellion' of 1815 was a key event that fueled...",
+    options: ["Boer resentment of British rule", "The Anglo-Zulu war", "The discovery of gold", "The end of slavery"],
+    answer: "Boer resentment of British rule",
+    explanation: "The British hanged five Boer rebels. The ropes broke on the first attempt, but they hanged them anyway. It caused lasting bitterness."
+  },
+  {
+    id: 72,
+    level: "Medium",
+    question: "What was the 'UDF' formed in 1983?",
+    options: ["United Democratic Front", "Union of Defence Forces", "Underground Democratic Faction", "United Doctors Foundation"],
+    answer: "United Democratic Front",
+    explanation: "It was a massive internal anti-apartheid coalition that mobilized 'The People' while the ANC was banned."
+  },
+  {
+    id: 73,
+    level: "Medium",
+    question: "Saartjie Baartman was tragically exhibited in Europe under what name?",
+    options: ["The Hottentot Venus", "The African Queen", "The Cape Lady", "The Mystery Woman"],
+    answer: "The Hottentot Venus",
+    explanation: "She was paraded as a freak show attraction. Her remains were finally returned to SA in 2002."
+  },
+  {
+    id: 74,
+    level: "Medium",
+    question: "Who won the Nobel Peace Prize in 1960, the first South African to do so?",
+    options: ["Nelson Mandela", "Albert Luthuli", "Desmond Tutu", "F.W. de Klerk"],
+    answer: "Albert Luthuli",
+    explanation: "He was the President of the ANC and a chief. He advocated for non-violent resistance."
+  },
+  {
+    id: 75,
+    level: "Medium",
+    question: "The 'Purple Rain' protest of 1989 involved...",
+    options: ["Police spraying protesters with purple dye", "A Prince concert", "A thunderstorm", "New currency"],
+    answer: "Police spraying protesters with purple dye",
+    explanation: "Police used a water cannon with dye to mark protesters for arrest. Instead, the protesters graffitied 'The Purple Shall Govern'."
+  },
+  {
+    id: 76,
+    level: "Hard",
+    question: "The 'Battle of Majuba Hill' in 1881 was a decisive victory for whom?",
+    options: ["The British", "The Boers (Transvaal Republic)", "The Zulus", "The Pedi"],
+    answer: "The Boers (Transvaal Republic)",
+    explanation: "It ended the First Anglo-Boer War. The British were humiliated by the Boers' superior marksmanship."
+  },
+  {
+    id: 77,
+    level: "Hard",
+    question: "What was the name of the secret society of Afrikaner nationalists formed in 1918?",
+    options: ["The Broederbond", "The Ossewabrandwag", "The Freemasons", "The Vryheidsfront"],
+    answer: "The Broederbond",
+    explanation: "For decades, this 'Band of Brothers' secretly pulled the strings of South African politics and business."
+  },
+  {
+    id: 78,
+    level: "Hard",
+    question: "Who was the 'Groot Krokodil'?",
+    options: ["P.W. Botha", "John Vorster", "Magnus Malan", "Pik Botha"],
+    answer: "P.W. Botha",
+    explanation: "The fearsome Prime Minister (and later President) known for his wagging finger and refusal to negotiate."
+  },
+  {
+    id: 79,
+    level: "Hard",
+    question: "The golden rhino, a symbol of leadership, was found at which archaeological site?",
+    options: ["Great Zimbabwe", "Mapungubwe", "Thulamela", "Sterkfontein"],
+    answer: "Mapungubwe",
+    explanation: "It dates back to the 13th century. It was hidden by the University of Pretoria for decades to avoid contradicting the narrative that civilization was brought by settlers."
+  },
+  {
+    id: 80,
+    level: "Hard",
+    question: "What is the significance of 'Vlakplaas'?",
+    options: ["It was a holiday farm", "It was the base for a police death squad", "It was a famous vineyard", "It was Mandela's birthplace"],
+    answer: "It was the base for a police death squad",
+    explanation: "Commanded by Eugene de Kock ('Prime Evil'), it was where anti-apartheid activists were tortured and killed."
+  },
+  {
+    id: 81,
+    level: "Hard",
+    question: "The 'Delville Wood' battle in 1916 saw the South African Brigade almost wiped out in which country?",
+    options: ["France", "Germany", "Italy", "Turkey"],
+    answer: "France",
+    explanation: "They were ordered to hold the wood 'at all costs'. Of the 3,000 men who went in, only 768 walked out."
+  },
+  {
+    id: 82,
+    level: "Hard",
+    question: "Who was the first Secretary-General of the ANC and a famous writer?",
+    options: ["Sol Plaatje", "John Dube", "Pixley ka Isaka Seme", "Walter Rubusana"],
+    answer: "Sol Plaatje",
+    explanation: "He was a brilliant intellectual who spoke multiple languages and translated Shakespeare into Tswana."
+  },
+  {
+    id: 83,
+    level: "Hard",
+    question: "What were the 'Uitlanders'?",
+    options: ["Foreign workers (mostly British) on the gold mines", "Farmers", "Dutch settlers", "Soldiers"],
+    answer: "Foreign workers (mostly British) on the gold mines",
+    explanation: "Paul Kruger refused to give them voting rights because they outnumbered the Boers. This tension led to the Boer War."
+  },
+  {
+    id: 84,
+    level: "Hard",
+    question: "The 'Immorality Act' of 1927 (and later amended) prohibited what?",
+    options: ["Gambling", "Alcohol on Sundays", "Sexual relations between different races", "Dancing"],
+    answer: "Sexual relations between different races",
+    explanation: "Police would go to extreme lengths, shining torches into cars and bedrooms, to enforce this invasive law."
+  },
+  {
+    id: 85,
+    level: "Hard",
+    question: "Who founded the ANC Youth League in 1944?",
+    options: ["Anton Lembede, Mandela, Tambo, and Sisulu", "Chris Hani and Joe Slovo", "Steve Biko", "Luthuli and Kotane"],
+    answer: "Anton Lembede, Mandela, Tambo, and Sisulu",
+    explanation: "They felt the older ANC leadership was too polite and passive. They introduced the 'Programme of Action'."
+  },
+  {
+    id: 86,
+    level: "Hard",
+    question: "The 'Soweto Uprising' was sparked by the imposition of Afrikaans, but which specific subject was the tipping point?",
+    options: ["Mathematics", "History", "Physical Science", "Geography"],
+    answer: "Mathematics",
+    explanation: "The decree stated that Maths and Social Studies had to be taught in Afrikaans. Students argued they couldn't learn complex subjects in a language they didn't speak."
+  },
+  {
+    id: 87,
+    level: "Hard",
+    question: "What happened on 'Black Wednesday' (19 Oct 1977)?",
+    options: ["The stock market crashed", "The Apartheid government banned multiple newspapers and black consciousness organizations", "A massacre occurred", "Electricity failed"],
+    answer: "The Apartheid government banned multiple newspapers and black consciousness organizations",
+    explanation: "The World and The Weekend World newspapers were shut down, and editors like Percy Qoboza were detained."
+  },
+  {
+    id: 88,
+    level: "Hard",
+    question: "Who was the famous 'Flying Ace' of World War II known as 'Sailor'?",
+    options: ["Sailor Malan", "Lucky Dube", "Koos de la Rey", "Jan Smuts"],
+    answer: "Sailor Malan",
+    explanation: "Adolph 'Sailor' Malan was a Battle of Britain hero who later returned to SA to fight against Apartheid (The Torch Commando)."
+  },
+  {
+    id: 89,
+    level: "Hard",
+    question: "The 'Alexandra Bus Boycotts' of 1957 were caused by...",
+    options: ["A 1-penny fare increase", "Segregated buses", "Bad drivers", "No buses arriving"],
+    answer: "A 1-penny fare increase",
+    explanation: "Thousands of people walked 30km a day from Alex to Joburg for months until the fare increase was cancelled. 'Azikhwelwa!' (We will not ride!)."
+  },
+  {
+    id: 90,
+    level: "Hard",
+    question: "Which ancient hominid fossil was discovered by Ron Clarke in the Sterkfontein Caves?",
+    options: ["Mrs Ples", "Little Foot", "Taung Child", "Lucy"],
+    answer: "Little Foot",
+    explanation: "It is an almost complete Australopithecus skeleton, 3.67 million years old. It took 20 years just to excavate it from the rock."
   }
 ];
 
