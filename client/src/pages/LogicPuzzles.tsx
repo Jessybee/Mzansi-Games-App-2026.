@@ -1,0 +1,575 @@
+import { useState, useCallback, useEffect } from "react";
+import { Link } from "wouter";
+import { motion, AnimatePresence } from "framer-motion";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { ArrowLeft, Puzzle, Anchor, RotateCcw, Ship, AlertTriangle, CheckCircle, Clock, HelpCircle } from "lucide-react";
+import { riverCrossingScenarios, getScenarioById, type RiverCrossingScenario, type Character } from "@/data/riverCrossingScenarios";
+
+type GameState = "menu" | "river-menu" | "playing" | "failed" | "victory";
+
+interface GameData {
+  leftBank: string[];
+  rightBank: string[];
+  boat: string[];
+  boatLocation: 'left' | 'right';
+  moveCount: number;
+  timeElapsed: number;
+}
+
+export default function LogicPuzzles() {
+  const [gameState, setGameState] = useState<GameState>("menu");
+  const [selectedScenario, setSelectedScenario] = useState<RiverCrossingScenario | null>(null);
+  const [gameData, setGameData] = useState<GameData>({
+    leftBank: [],
+    rightBank: [],
+    boat: [],
+    boatLocation: 'left',
+    moveCount: 0,
+    timeElapsed: 0
+  });
+  const [failMessage, setFailMessage] = useState("");
+  const [showInstructions, setShowInstructions] = useState(false);
+
+  const startScenario = useCallback((scenarioId: string) => {
+    const scenario = getScenarioById(scenarioId);
+    if (!scenario) return;
+    
+    setSelectedScenario(scenario);
+    setGameData({
+      leftBank: scenario.characters.map(c => c.id),
+      rightBank: [],
+      boat: [],
+      boatLocation: 'left',
+      moveCount: 0,
+      timeElapsed: 0
+    });
+    setFailMessage("");
+    setGameState("playing");
+  }, []);
+
+  const resetGame = useCallback(() => {
+    if (!selectedScenario) return;
+    setGameData({
+      leftBank: selectedScenario.characters.map(c => c.id),
+      rightBank: [],
+      boat: [],
+      boatLocation: 'left',
+      moveCount: 0,
+      timeElapsed: 0
+    });
+    setFailMessage("");
+    setGameState("playing");
+  }, [selectedScenario]);
+
+  const getCharacter = useCallback((id: string): Character | undefined => {
+    return selectedScenario?.characters.find(c => c.id === id);
+  }, [selectedScenario]);
+
+  const canBoardBoat = useCallback((characterId: string): boolean => {
+    if (!selectedScenario) return false;
+    if (gameData.boat.length >= selectedScenario.boatCapacity) return false;
+    
+    const currentBank = gameData.boatLocation === 'left' ? gameData.leftBank : gameData.rightBank;
+    return currentBank.includes(characterId);
+  }, [selectedScenario, gameData]);
+
+  const canDisembark = useCallback((characterId: string): boolean => {
+    return gameData.boat.includes(characterId);
+  }, [gameData.boat]);
+
+  const canSail = useCallback((): boolean => {
+    if (!selectedScenario) return false;
+    if (gameData.boat.length === 0) return false;
+    
+    if (selectedScenario.requiresRower) {
+      return gameData.boat.some(id => {
+        const char = getCharacter(id);
+        return char?.canRow;
+      });
+    }
+    return true;
+  }, [selectedScenario, gameData.boat, getCharacter]);
+
+  const checkFailConditions = useCallback((newLeftBank: string[], newRightBank: string[], newBoat: string[], newBoatLocation: 'left' | 'right'): string | null => {
+    if (!selectedScenario) return null;
+    
+    for (const condition of selectedScenario.failConditions) {
+      if (condition.check(newLeftBank, newRightBank, newBoat, newBoatLocation)) {
+        return condition.message;
+      }
+    }
+    return null;
+  }, [selectedScenario]);
+
+  const boardBoat = useCallback((characterId: string) => {
+    if (!canBoardBoat(characterId)) return;
+    
+    setGameData(prev => {
+      const newLeftBank = prev.boatLocation === 'left' 
+        ? prev.leftBank.filter(id => id !== characterId)
+        : prev.leftBank;
+      const newRightBank = prev.boatLocation === 'right'
+        ? prev.rightBank.filter(id => id !== characterId)
+        : prev.rightBank;
+      const newBoat = [...prev.boat, characterId];
+      
+      const failMsg = checkFailConditions(newLeftBank, newRightBank, newBoat, prev.boatLocation);
+      if (failMsg) {
+        setTimeout(() => {
+          setFailMessage(failMsg);
+          setGameState("failed");
+        }, 300);
+      }
+      
+      return {
+        ...prev,
+        leftBank: newLeftBank,
+        rightBank: newRightBank,
+        boat: newBoat
+      };
+    });
+  }, [canBoardBoat, checkFailConditions]);
+
+  const disembark = useCallback((characterId: string) => {
+    if (!canDisembark(characterId)) return;
+    
+    setGameData(prev => {
+      const newBoat = prev.boat.filter(id => id !== characterId);
+      const newLeftBank = prev.boatLocation === 'left'
+        ? [...prev.leftBank, characterId]
+        : prev.leftBank;
+      const newRightBank = prev.boatLocation === 'right'
+        ? [...prev.rightBank, characterId]
+        : prev.rightBank;
+      
+      const failMsg = checkFailConditions(newLeftBank, newRightBank, newBoat, prev.boatLocation);
+      if (failMsg) {
+        setTimeout(() => {
+          setFailMessage(failMsg);
+          setGameState("failed");
+        }, 300);
+      }
+      
+      return {
+        ...prev,
+        leftBank: newLeftBank,
+        rightBank: newRightBank,
+        boat: newBoat
+      };
+    });
+  }, [canDisembark, checkFailConditions]);
+
+  const sail = useCallback(() => {
+    if (!canSail() || !selectedScenario) return;
+    
+    const crossingTime = selectedScenario.isTimeBased
+      ? Math.max(...gameData.boat.map(id => getCharacter(id)?.crossingTime || 0))
+      : 0;
+    
+    setGameData(prev => {
+      const newBoatLocation = prev.boatLocation === 'left' ? 'right' : 'left';
+      const newTimeElapsed = prev.timeElapsed + crossingTime;
+      
+      if (selectedScenario.isTimeBased && selectedScenario.timeLimit && newTimeElapsed > selectedScenario.timeLimit) {
+        setTimeout(() => {
+          setFailMessage(`Eish! Stage 6 load shedding hit! You took ${newTimeElapsed} minutes but only had ${selectedScenario.timeLimit}! 💡❌`);
+          setGameState("failed");
+        }, 500);
+        return {
+          ...prev,
+          boatLocation: newBoatLocation as 'left' | 'right',
+          moveCount: prev.moveCount + 1,
+          timeElapsed: newTimeElapsed
+        };
+      }
+      
+      const failMsg = checkFailConditions(prev.leftBank, prev.rightBank, prev.boat, newBoatLocation as 'left' | 'right');
+      if (failMsg) {
+        setTimeout(() => {
+          setFailMessage(failMsg);
+          setGameState("failed");
+        }, 500);
+      }
+      
+      return {
+        ...prev,
+        boatLocation: newBoatLocation as 'left' | 'right',
+        moveCount: prev.moveCount + 1,
+        timeElapsed: newTimeElapsed
+      };
+    });
+  }, [canSail, selectedScenario, gameData.boat, getCharacter, checkFailConditions]);
+
+  useEffect(() => {
+    if (!selectedScenario || gameState !== "playing") return;
+    
+    if (selectedScenario.victoryCondition(gameData.leftBank, gameData.rightBank, gameData.boat)) {
+      if (!selectedScenario.isTimeBased || (selectedScenario.timeLimit && gameData.timeElapsed <= selectedScenario.timeLimit)) {
+        setGameState("victory");
+      }
+    }
+  }, [gameData, selectedScenario, gameState]);
+
+  const renderCharacter = (id: string, onClick: () => void, isInBoat: boolean = false) => {
+    const char = getCharacter(id);
+    if (!char) return null;
+    
+    return (
+      <motion.button
+        key={id}
+        className={`flex flex-col items-center p-2 rounded-lg transition-all ${
+          isInBoat ? "bg-blue-200 dark:bg-blue-800" : "bg-white/80 dark:bg-gray-700"
+        } hover-elevate`}
+        onClick={onClick}
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.95 }}
+        data-testid={`character-${id}`}
+      >
+        <span className="text-3xl">{char.emoji}</span>
+        <span className="text-xs font-medium mt-1 text-gray-700 dark:text-gray-200">{char.name}</span>
+        {char.crossingTime && (
+          <span className="text-xs text-gray-500">{char.crossingTime}m</span>
+        )}
+      </motion.button>
+    );
+  };
+
+  if (gameState === "menu") {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-teal-900 via-cyan-800 to-teal-900 p-4">
+        <div className="max-w-2xl mx-auto">
+          <div className="flex items-center gap-4 mb-8">
+            <Link href="/">
+              <Button variant="ghost" size="icon" className="text-white hover:bg-white/20" data-testid="button-back-home">
+                <ArrowLeft className="w-6 h-6" />
+              </Button>
+            </Link>
+            <div>
+              <h1 className="text-3xl font-bold text-white font-display">Logic Puzzles</h1>
+              <p className="text-teal-200">Challenge your brain with SA-themed puzzles!</p>
+            </div>
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
+            <Card 
+              className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-cyan-400"
+              onClick={() => setGameState("river-menu")}
+              data-testid="button-river-crossings"
+            >
+              <CardContent className="p-6 flex items-center gap-4">
+                <div className="p-4 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 text-white shadow-lg">
+                  <Anchor className="w-8 h-8" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-bold text-xl text-gray-800">River Crossings</h3>
+                  <p className="text-gray-600">Classic logic puzzles with a South African twist!</p>
+                  <span className="text-xs bg-cyan-100 text-cyan-700 px-2 py-1 rounded-full font-medium mt-2 inline-block">
+                    {riverCrossingScenarios.length} puzzles available
+                  </span>
+                </div>
+                <ArrowLeft className="w-6 h-6 rotate-180 text-cyan-500" />
+              </CardContent>
+            </Card>
+          </motion.div>
+
+          <p className="text-center text-teal-300 mt-8 text-sm">More puzzle types coming soon...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (gameState === "river-menu") {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-teal-900 via-cyan-800 to-teal-900 p-4">
+        <div className="max-w-2xl mx-auto">
+          <div className="flex items-center gap-4 mb-8">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="text-white hover:bg-white/20"
+              onClick={() => setGameState("menu")}
+              data-testid="button-back-to-puzzles"
+            >
+              <ArrowLeft className="w-6 h-6" />
+            </Button>
+            <div>
+              <h1 className="text-3xl font-bold text-white font-display">River Crossings</h1>
+              <p className="text-teal-200">Get everyone across safely!</p>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            {riverCrossingScenarios.map((scenario, index) => (
+              <motion.div
+                key={scenario.id}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: index * 0.1 }}
+              >
+                <Card 
+                  className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-cyan-400"
+                  onClick={() => startScenario(scenario.id)}
+                  data-testid={`button-scenario-${scenario.id}`}
+                >
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between mb-2">
+                      <h3 className="font-bold text-lg text-gray-800">{scenario.title}</h3>
+                      <span className={`text-xs px-2 py-1 rounded-full font-medium ${
+                        scenario.difficulty === 'Easy' ? 'bg-green-100 text-green-700' :
+                        scenario.difficulty === 'Medium' ? 'bg-yellow-100 text-yellow-700' :
+                        'bg-red-100 text-red-700'
+                      }`}>
+                        {scenario.difficulty}
+                      </span>
+                    </div>
+                    <p className="text-sm text-gray-600 mb-3">{scenario.description}</p>
+                    <div className="flex gap-2">
+                      {scenario.characters.map(char => (
+                        <span key={char.id} className="text-2xl" title={char.name}>{char.emoji}</span>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (gameState === "failed" && selectedScenario) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-red-900 via-red-800 to-orange-900 p-4 flex items-center justify-center">
+        <motion.div
+          initial={{ scale: 0.8, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          className="max-w-md w-full"
+        >
+          <Card className="bg-white/95">
+            <CardContent className="p-8 text-center">
+              <AlertTriangle className="w-16 h-16 text-red-500 mx-auto mb-4" />
+              <h2 className="text-2xl font-bold text-gray-800 mb-4">Game Over!</h2>
+              <p className="text-gray-600 mb-6 text-lg">{failMessage}</p>
+              <div className="space-y-3">
+                <Button 
+                  className="w-full" 
+                  onClick={resetGame}
+                  data-testid="button-try-again"
+                >
+                  <RotateCcw className="w-4 h-4 mr-2" />
+                  Try Again
+                </Button>
+                <Button 
+                  variant="outline" 
+                  className="w-full"
+                  onClick={() => setGameState("river-menu")}
+                  data-testid="button-back-to-scenarios"
+                >
+                  Back to Puzzles
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
+      </div>
+    );
+  }
+
+  if (gameState === "victory" && selectedScenario) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-green-800 via-teal-700 to-cyan-800 p-4 flex items-center justify-center">
+        <motion.div
+          initial={{ scale: 0.8, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          className="max-w-md w-full"
+        >
+          <Card className="bg-white/95">
+            <CardContent className="p-8 text-center">
+              <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
+              <h2 className="text-2xl font-bold text-gray-800 mb-2">{selectedScenario.successMessage}</h2>
+              <p className="text-gray-600 mb-2">Completed in {gameData.moveCount} moves</p>
+              {selectedScenario.isTimeBased && (
+                <p className="text-gray-600 mb-4">Time: {gameData.timeElapsed} / {selectedScenario.timeLimit} minutes</p>
+              )}
+              <div className="flex justify-center gap-2 mb-6">
+                {selectedScenario.characters.map(char => (
+                  <span key={char.id} className="text-3xl">{char.emoji}</span>
+                ))}
+              </div>
+              <div className="space-y-3">
+                <Button 
+                  className="w-full"
+                  onClick={() => setGameState("river-menu")}
+                  data-testid="button-next-puzzle"
+                >
+                  Next Puzzle
+                </Button>
+                <Button 
+                  variant="outline" 
+                  className="w-full"
+                  onClick={resetGame}
+                  data-testid="button-play-again"
+                >
+                  Play Again
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
+      </div>
+    );
+  }
+
+  if (gameState === "playing" && selectedScenario) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-teal-900 via-cyan-800 to-teal-900 p-4">
+        <div className="max-w-4xl mx-auto">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-4">
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="text-white hover:bg-white/20"
+                onClick={() => setGameState("river-menu")}
+                data-testid="button-exit-game"
+              >
+                <ArrowLeft className="w-6 h-6" />
+              </Button>
+              <div>
+                <h1 className="text-xl font-bold text-white">{selectedScenario.title}</h1>
+                <p className="text-teal-200 text-sm">{selectedScenario.subtitle}</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-4">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="text-white hover:bg-white/20"
+                onClick={() => setShowInstructions(!showInstructions)}
+                data-testid="button-help"
+              >
+                <HelpCircle className="w-6 h-6" />
+              </Button>
+              <div className="text-white text-right">
+                <div className="text-sm opacity-75">Moves: {gameData.moveCount}</div>
+                {selectedScenario.isTimeBased && (
+                  <div className="text-sm flex items-center gap-1">
+                    <Clock className="w-4 h-4" />
+                    {gameData.timeElapsed} / {selectedScenario.timeLimit}m
+                  </div>
+                )}
+              </div>
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="text-white hover:bg-white/20"
+                onClick={resetGame}
+                data-testid="button-reset"
+              >
+                <RotateCcw className="w-6 h-6" />
+              </Button>
+            </div>
+          </div>
+
+          <AnimatePresence>
+            {showInstructions && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                className="mb-4"
+              >
+                <Card className="bg-white/90">
+                  <CardContent className="p-4">
+                    <h3 className="font-bold mb-2">Instructions:</h3>
+                    <ul className="text-sm space-y-1">
+                      {selectedScenario.instructions.map((inst, i) => (
+                        <li key={i} className="flex items-start gap-2">
+                          <span className="text-cyan-600">•</span>
+                          {inst}
+                        </li>
+                      ))}
+                    </ul>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          <div className="grid grid-cols-[1fr_auto_1fr] gap-4 mt-8">
+            <Card className="bg-green-100 dark:bg-green-900 min-h-[300px]">
+              <CardContent className="p-4">
+                <h3 className="font-bold text-center mb-4 text-green-800 dark:text-green-200">Left Bank</h3>
+                <div className="flex flex-wrap gap-2 justify-center">
+                  {gameData.leftBank.map(id => renderCharacter(id, () => {
+                    if (gameData.boatLocation === 'left') boardBoat(id);
+                  }))}
+                </div>
+              </CardContent>
+            </Card>
+
+            <div className="flex flex-col items-center justify-center">
+              <div className="bg-blue-400 dark:bg-blue-600 w-24 h-full min-h-[300px] rounded-lg flex flex-col items-center justify-center relative overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-b from-blue-300/50 to-blue-500/50" />
+                <motion.div
+                  className="relative z-10 w-20"
+                  animate={{ y: gameData.boatLocation === 'left' ? -80 : 80 }}
+                  transition={{ type: "spring", stiffness: 100, damping: 15 }}
+                >
+                  <div className="bg-amber-600 rounded-lg p-2 shadow-lg">
+                    <Ship className="w-8 h-8 text-amber-100 mx-auto mb-1" />
+                    <div className="flex flex-wrap gap-1 justify-center min-h-[40px]">
+                      {gameData.boat.map(id => (
+                        <motion.button
+                          key={id}
+                          className="text-2xl cursor-pointer"
+                          onClick={() => disembark(id)}
+                          whileHover={{ scale: 1.1 }}
+                          data-testid={`boat-character-${id}`}
+                        >
+                          {getCharacter(id)?.emoji}
+                        </motion.button>
+                      ))}
+                    </div>
+                  </div>
+                </motion.div>
+                
+                <Button
+                  className={`absolute ${gameData.boatLocation === 'left' ? 'bottom-4' : 'top-4'} z-20`}
+                  size="sm"
+                  disabled={!canSail()}
+                  onClick={sail}
+                  data-testid="button-sail"
+                >
+                  Sail {gameData.boatLocation === 'left' ? '→' : '←'}
+                </Button>
+              </div>
+            </div>
+
+            <Card className="bg-yellow-100 dark:bg-yellow-900 min-h-[300px]">
+              <CardContent className="p-4">
+                <h3 className="font-bold text-center mb-4 text-yellow-800 dark:text-yellow-200">Right Bank</h3>
+                <div className="flex flex-wrap gap-2 justify-center">
+                  {gameData.rightBank.map(id => renderCharacter(id, () => {
+                    if (gameData.boatLocation === 'right') boardBoat(id);
+                  }))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="mt-4 text-center text-teal-200 text-sm">
+            Click characters to board/disembark the boat
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return null;
+}

@@ -10,6 +10,7 @@ import FlappyHadeda from "@/pages/FlappyHadeda";
 import EishKom from "@/pages/EishKom";
 import Potjiekos from "@/pages/Potjiekos";
 import MzansiQuiz from "@/pages/MzansiQuiz";
+import LogicPuzzles from "@/pages/LogicPuzzles";
 
 function Router() {
   return (
@@ -20,6 +21,7 @@ function Router() {
       <Route path="/eish-kom" component={EishKom} />
       <Route path="/potjiekos" component={Potjiekos} />
       <Route path="/mzansi-quiz" component={MzansiQuiz} />
+      <Route path="/logic-puzzles" component={LogicPuzzles} />
       <Route component={NotFound} />
     </Switch>
   );

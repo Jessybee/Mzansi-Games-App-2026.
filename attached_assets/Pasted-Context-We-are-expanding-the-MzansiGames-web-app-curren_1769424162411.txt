@@ -1,0 +1,95 @@
+Context: We are expanding the "MzansiGames" web app (currently containing Memory Match, Quizzes, etc.) to include a new category called Logic Puzzles. The first sub-section under this category will be River Crossings.
+
+Task Overview:
+
+Create a scalable structure for "Logic Puzzles" to allow for future puzzle types (e.g., Sudoku, Grid puzzles).
+
+Implement a generic "River Crossing Game Engine" that can handle different rulesets.
+
+Implement three specific South African variants of classic river crossing riddles.
+
+1. Data Structure & Hierarchy
+Please organize the code to support this navigation flow:
+
+Home Page: Add a new card labeled "Logic Puzzles" (Color: Teal/Cyan).
+
+Logic Puzzles Menu: A generic landing page for this category. Currently, it should just list "River Crossings" as an option.
+
+River Crossings Menu: A list of the available scenarios (levels).
+
+Game Area: The actual interactive puzzle interface.
+
+2. The "River Crossing" Engine
+Instead of hardcoding three separate games, create a reusable component RiverCrossingGame.js that accepts a scenarioConfig prop.
+
+The State needs to track:
+
+leftBank: Array of items currently on the left.
+
+rightBank: Array of items currently on the right.
+
+boat: Array of items currently in the boat.
+
+boatLocation: 'left' or 'right'.
+
+moveCount or timeElapsed: For scoring.
+
+The Engine needs to handle:
+
+Move Validation: Can this item enter the boat? (Capacity limits).
+
+Travel Validation: Can the boat move? (Is it empty? Who is rowing?).
+
+Game Over Checks: Run a validation function after every move to see if a rule was broken (e.g., something got eaten).
+
+3. The Three Scenarios (Config Objects)
+Please create a configuration file riverCrossingScenarios.js with these three SA variants:
+
+Scenario A: The Bushveld Trio (Difficulty: Easy)
+
+Classic Logic: Wolf, Goat, Cabbage.
+
+SA Theme: Ranger, Leopard, Boerboel (Dog), Biltong.
+
+Constraint: Boat holds Ranger + 1 item.
+
+Fail Conditions:
+
+Leopard + Boerboel alone = Leopard eats Boerboel.
+
+Boerboel + Biltong alone = Boerboel eats Biltong.
+
+Scenario B: Sheep vs. Jackals (Difficulty: Medium)
+
+Classic Logic: Missionaries and Cannibals.
+
+SA Theme: 3 Merino Sheep, 3 Black-backed Jackals.
+
+Constraint: Boat holds max 2 animals.
+
+Fail Condition: If Jackals outnumber Sheep on either bank (and sheep > 0), the Jackals attack.
+
+Scenario C: Beat the Load Shedding (Difficulty: Hard)
+
+Classic Logic: Bridge and Torch.
+
+SA Theme: Ayanda (1m), Dad (2m), Mom (5m), Gogo (10m) crossing a suspension bridge.
+
+Constraint:
+
+Bridge holds max 2 people.
+
+Must have the Torch to cross.
+
+Group moves at the speed of the slowest person.
+
+Fail Condition: Total time > 17 minutes (Stage 6 Load Shedding hits).
+
+4. UI/UX Requirements
+Visuals: Use emojis or simple SVG icons for the characters (e.g., 🐆 for Leopard, 🥩 for Biltong).
+
+The River: Visually separate the two "Bank" containers with a blue "River" div in the center.
+
+Feedback: If the player fails, show a specific modal explaining why (e.g., "Eish! The Jackals outnumbered the Sheep!").
+
+Victory: Show a "Mooi so!" or "Lekker!" message upon completion with a button to return to the menu.
