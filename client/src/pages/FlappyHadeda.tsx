@@ -948,13 +948,19 @@ export default function FlappyHadeda() {
       if (currentStage.spawnType === 'boulders' && !inTransitionRef.current) {
         const boulderHeight = 180;
         const boulderTop = CANVAS_HEIGHT - 20 - boulderHeight;
-        if (bird.y + bird.height > boulderTop + 20) {
-          console.error(`GAME OVER - BOULDERS COLLISION: bird bottom at ${bird.y + bird.height}, boulder top at ${boulderTop}`);
-          setDeathReason("Crashed into the boulders!");
-          gameOverRef.current = true;
-          setGameOver(true);
-          playHadedaSound(2000, 1.0, true);
-          return;
+        const boulderPadding = 15;
+        
+        for (const boulder of bouldersRef.current) {
+          if (bird.x + bird.width - boulderPadding > boulder.x && 
+              bird.x + boulderPadding < boulder.x + boulder.width &&
+              bird.y + bird.height > boulderTop + 20) {
+            console.error(`GAME OVER - BOULDERS COLLISION: bird at x=${bird.x}, boulder at x=${boulder.x}`);
+            setDeathReason("Crashed into the boulders!");
+            gameOverRef.current = true;
+            setGameOver(true);
+            playHadedaSound(2000, 1.0, true);
+            return;
+          }
         }
         
         const floatingBoulders = floatingBouldersRef.current;
