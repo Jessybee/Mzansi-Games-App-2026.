@@ -21,6 +21,13 @@ interface GameStats {
   questions: QuizQuestion[];
 }
 
+interface PersonalBest {
+  airtime: number;
+  rank: string;
+}
+
+type PersonalBests = Record<string, PersonalBest>;
+
 const shuffleArray = <T,>(array: T[]): T[] => {
   const shuffled = [...array];
   for (let i = shuffled.length - 1; i > 0; i--) {
@@ -79,6 +86,30 @@ export default function MzansiQuiz() {
   const [nickname, setNickname] = useState("");
   const [scoreSaved, setScoreSaved] = useState(false);
   const [leaderboardTheme, setLeaderboardTheme] = useState<string>("all");
+  const [personalBests, setPersonalBests] = useState<PersonalBests>({});
+  
+  useEffect(() => {
+    const saved = localStorage.getItem("mzansiQuizPersonalBests");
+    if (saved) {
+      try {
+        setPersonalBests(JSON.parse(saved));
+      } catch (e) {
+        console.error("Failed to parse personal bests", e);
+      }
+    }
+  }, []);
+  
+  const updatePersonalBest = useCallback((themeId: string, airtime: number, rank: string) => {
+    setPersonalBests(prev => {
+      const current = prev[themeId];
+      if (!current || airtime > current.airtime) {
+        const updated = { ...prev, [themeId]: { airtime, rank } };
+        localStorage.setItem("mzansiQuizPersonalBests", JSON.stringify(updated));
+        return updated;
+      }
+      return prev;
+    });
+  }, []);
   
   const leaderboardQuery = useQuery<QuizScore[]>({
     queryKey: ['/api/quiz-scores', leaderboardTheme],
@@ -160,13 +191,17 @@ export default function MzansiQuiz() {
       });
       
       if (newData <= 0) {
+        if (selectedTheme) {
+          const playerRank = getRank(stats.airtime);
+          updatePersonalBest(selectedTheme.id, stats.airtime, playerRank.rank);
+        }
         setTimeout(() => setGameState("gameover"), 1500);
         return;
       }
     }
     
     setShowExplanation(true);
-  }, [feedback, stats, clearTimer]);
+  }, [feedback, stats, clearTimer, selectedTheme, updatePersonalBest]);
 
   const handleTimeout = useCallback(() => {
     if (feedback) return;
@@ -181,18 +216,26 @@ export default function MzansiQuiz() {
     setSelectedAnswer(null);
     
     if (newData <= 0) {
+      if (selectedTheme) {
+        const playerRank = getRank(stats.airtime);
+        updatePersonalBest(selectedTheme.id, stats.airtime, playerRank.rank);
+      }
       setTimeout(() => setGameState("gameover"), 1500);
       return;
     }
     
     setShowExplanation(true);
-  }, [feedback, stats, clearTimer]);
+  }, [feedback, stats, clearTimer, selectedTheme, updatePersonalBest]);
 
   const nextQuestion = useCallback(() => {
     const nextQ = stats.currentQuestion + 1;
     
     if (nextQ >= stats.questions.length) {
       clearTimer();
+      if (selectedTheme) {
+        const playerRank = getRank(stats.airtime);
+        updatePersonalBest(selectedTheme.id, stats.airtime, playerRank.rank);
+      }
       setGameState("victory");
       return;
     }
@@ -202,7 +245,7 @@ export default function MzansiQuiz() {
     setShowExplanation(false);
     setSelectedAnswer(null);
     setTimeLeft(QUESTION_TIME_LIMIT);
-  }, [stats.currentQuestion, stats.questions.length, clearTimer]);
+  }, [stats.currentQuestion, stats.questions.length, stats.airtime, clearTimer, selectedTheme, updatePersonalBest]);
 
   const resetGame = useCallback(() => {
     clearTimer();
@@ -346,10 +389,19 @@ export default function MzansiQuiz() {
                         <h3 className="font-bold text-lg text-gray-800">{theme.name}</h3>
                         <p className="text-sm text-gray-600">{theme.description}</p>
                         {theme.questions.length > 0 && (
-                          <div className="flex items-center gap-2 mt-2">
+                          <div className="flex items-center gap-2 mt-2 flex-wrap">
                             <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full font-medium">
                               {theme.questions.length} questions available
                             </span>
+                            {personalBests[theme.id] && (
+                              <span 
+                                className="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full font-medium flex items-center gap-1"
+                                data-testid={`personal-best-${theme.id}`}
+                              >
+                                <Trophy className="w-3 h-3" />
+                                {personalBests[theme.id].rank} - R{personalBests[theme.id].airtime}
+                              </span>
+                            )}
                           </div>
                         )}
                       </div>
