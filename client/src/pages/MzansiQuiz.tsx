@@ -3,15 +3,16 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, Wifi, Phone, BookOpen, Map, Music, Trophy, Utensils, Crown, Star, Home, Flag, Camera, RotateCcw, CheckCircle, XCircle, Zap, Signal, Sparkles, Leaf, Shuffle, MapPin, Timer, Save } from "lucide-react";
+import { ArrowLeft, Wifi, Phone, BookOpen, Map, Music, Trophy, Utensils, Crown, Star, Home, Flag, Camera, RotateCcw, CheckCircle, XCircle, Zap, Signal, Sparkles, Leaf, Shuffle, MapPin, Timer, Save, Medal, Users } from "lucide-react";
 import { quizThemes, successMessages, failMessages, getRank, type QuizQuestion, type QuizTheme } from "@/data/quizData";
 import { motion, AnimatePresence } from "framer-motion";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import type { QuizScore } from "@shared/schema";
 
 const QUESTION_TIME_LIMIT = 15;
 
-type GameState = "menu" | "playing" | "gameover" | "victory";
+type GameState = "menu" | "playing" | "gameover" | "victory" | "leaderboard";
 
 interface GameStats {
   airtime: number;
@@ -77,6 +78,19 @@ export default function MzansiQuiz() {
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const [nickname, setNickname] = useState("");
   const [scoreSaved, setScoreSaved] = useState(false);
+  const [leaderboardTheme, setLeaderboardTheme] = useState<string>("all");
+  
+  const leaderboardQuery = useQuery<QuizScore[]>({
+    queryKey: ['/api/quiz-scores', leaderboardTheme],
+    queryFn: async () => {
+      const endpoint = leaderboardTheme === "all" 
+        ? '/api/quiz-scores' 
+        : `/api/quiz-scores/${leaderboardTheme}`;
+      const response = await fetch(endpoint);
+      return response.json();
+    },
+    enabled: gameState === "leaderboard",
+  });
   
   const saveScoreMutation = useMutation({
     mutationFn: async (data: { playerName: string; theme: string; correctAnswers: number; totalQuestions: number; airtime: number; rank: string }) => {
@@ -349,6 +363,23 @@ export default function MzansiQuiz() {
                 </motion.div>
               ))}
             </div>
+            
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.5 }}
+              className="mt-6"
+            >
+              <Button
+                onClick={() => setGameState("leaderboard")}
+                variant="outline"
+                className="w-full border-yellow-500/50 text-yellow-300 bg-yellow-500/10"
+                data-testid="button-view-leaderboard"
+              >
+                <Trophy className="w-5 h-5 mr-2" />
+                View Leaderboard
+              </Button>
+            </motion.div>
           </div>
         )}
 
@@ -743,6 +774,120 @@ export default function MzansiQuiz() {
                 </Link>
               </div>
             </div>
+          </div>
+        )}
+
+        {gameState === "leaderboard" && (
+          <div className="space-y-6" data-testid="quiz-leaderboard">
+            <motion.div
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="text-center mb-4"
+            >
+              <div className="inline-flex items-center gap-2 bg-yellow-500/20 px-4 py-2 rounded-full border border-yellow-500/30 mb-4">
+                <Trophy className="w-5 h-5 text-yellow-400" />
+                <span className="text-yellow-300 font-bold">Top Players</span>
+              </div>
+              <h2 className="text-2xl text-white font-bold">Leaderboard</h2>
+            </motion.div>
+
+            <div className="flex flex-wrap gap-2 justify-center">
+              <Button
+                size="sm"
+                variant={leaderboardTheme === "all" ? "default" : "outline"}
+                onClick={() => setLeaderboardTheme("all")}
+                className={leaderboardTheme === "all" ? "bg-yellow-500 text-black" : "border-white/30 text-white"}
+                data-testid="button-leaderboard-all"
+              >
+                All Themes
+              </Button>
+              {quizThemes.filter(t => t.questions.length > 0).map(theme => (
+                <Button
+                  key={theme.id}
+                  size="sm"
+                  variant={leaderboardTheme === theme.id ? "default" : "outline"}
+                  onClick={() => setLeaderboardTheme(theme.id)}
+                  className={leaderboardTheme === theme.id ? "bg-yellow-500 text-black" : "border-white/30 text-white"}
+                  data-testid={`button-leaderboard-${theme.id}`}
+                >
+                  {theme.name}
+                </Button>
+              ))}
+            </div>
+
+            <Card className="bg-gradient-to-b from-black/60 to-black/40 border-yellow-500/30">
+              <CardContent className="p-4">
+                {leaderboardQuery.isLoading ? (
+                  <div className="text-center py-8">
+                    <div className="animate-spin w-8 h-8 border-4 border-yellow-500 border-t-transparent rounded-full mx-auto"></div>
+                    <p className="text-white/70 mt-3">Loading scores...</p>
+                  </div>
+                ) : leaderboardQuery.isError ? (
+                  <div className="text-center py-8">
+                    <p className="text-red-400">Failed to load leaderboard</p>
+                  </div>
+                ) : leaderboardQuery.data && leaderboardQuery.data.length > 0 ? (
+                  <div className="space-y-2">
+                    {leaderboardQuery.data.slice(0, 10).map((score, index) => (
+                      <motion.div
+                        key={score.id}
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: index * 0.05 }}
+                        className={`flex items-center gap-3 p-3 rounded-lg ${
+                          index === 0 ? "bg-yellow-500/20 border border-yellow-500/30" :
+                          index === 1 ? "bg-gray-400/20 border border-gray-400/30" :
+                          index === 2 ? "bg-orange-600/20 border border-orange-600/30" :
+                          "bg-white/5"
+                        }`}
+                        data-testid={`leaderboard-entry-${index}`}
+                      >
+                        <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm ${
+                          index === 0 ? "bg-yellow-500 text-black" :
+                          index === 1 ? "bg-gray-400 text-black" :
+                          index === 2 ? "bg-orange-600 text-white" :
+                          "bg-white/20 text-white"
+                        }`}>
+                          {index === 0 ? <Medal className="w-4 h-4" /> : index + 1}
+                        </div>
+                        <div className="flex-1">
+                          <p className="font-bold text-white" data-testid={`leaderboard-name-${index}`}>{score.playerName}</p>
+                          <div className="flex items-center gap-2 text-xs text-white/60">
+                            <span>{score.rank}</span>
+                            {leaderboardTheme === "all" && (
+                              <>
+                                <span>•</span>
+                                <span className="capitalize">{score.theme}</span>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <p className="font-mono font-bold text-green-400" data-testid={`leaderboard-score-${index}`}>R{score.airtime}</p>
+                          <p className="text-xs text-white/60">{score.correctAnswers}/{score.totalQuestions}</p>
+                        </div>
+                      </motion.div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    <Users className="w-12 h-12 text-white/30 mx-auto mb-3" />
+                    <p className="text-white/70">No scores yet!</p>
+                    <p className="text-white/50 text-sm">Be the first to play and set a record.</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            <Button
+              onClick={resetGame}
+              variant="outline"
+              className="w-full border-white/50 text-white"
+              data-testid="button-back-from-leaderboard"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back to Topics
+            </Button>
           </div>
         )}
       </div>
