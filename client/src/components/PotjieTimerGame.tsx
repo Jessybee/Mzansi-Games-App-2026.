@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft, Flame, RotateCcw, HelpCircle, CheckCircle, XCircle } from "lucide-react";
+import { ArrowLeft, Flame, RotateCcw, HelpCircle, CheckCircle, XCircle, Wind, CookingPot, Beef } from "lucide-react";
 
 const TICK_RATE_MS = 1000;
 const COIL_DURATION = 60;
@@ -31,14 +31,24 @@ export default function PotjieTimerGame({ onBack }: PotjieTimerGameProps) {
     { id: 1, name: "Coil B", remaining: COIL_DURATION, headLit: false, tailLit: false }
   ]);
 
+  const isAnyCoilBurning = useCallback((coilsToCheck: Coil[]) => {
+    return coilsToCheck.some(coil => 
+      coil.remaining > 0 && (coil.headLit || coil.tailLit)
+    );
+  }, []);
+
   useEffect(() => {
     let interval: NodeJS.Timeout | null = null;
 
     if (gameState === 'running') {
       interval = setInterval(() => {
-        setElapsedTime(prev => prev + 1);
-
         setCoils(currentCoils => {
+          const anyBurning = isAnyCoilBurning(currentCoils);
+          
+          if (anyBurning) {
+            setElapsedTime(prev => prev + 1);
+          }
+          
           return currentCoils.map(coil => {
             if (coil.remaining <= 0) return coil;
 
@@ -57,7 +67,7 @@ export default function PotjieTimerGame({ onBack }: PotjieTimerGameProps) {
     return () => {
       if (interval) clearInterval(interval);
     };
-  }, [gameState]);
+  }, [gameState, isAnyCoilBurning]);
 
   const lightTip = useCallback((coilIndex: number, tip: 'headLit' | 'tailLit') => {
     if (gameState !== 'running' && gameState !== 'idle') return;
@@ -103,7 +113,7 @@ export default function PotjieTimerGame({ onBack }: PotjieTimerGameProps) {
     const isBurnt = coil.remaining <= 0;
     
     return (
-      <div className="relative w-32 h-32 mx-auto">
+      <div className="relative w-32 h-32 mx-auto" data-testid={`coil-spiral-${coil.id}`}>
         <svg viewBox="0 0 100 100" className="w-full h-full">
           <defs>
             <linearGradient id={`coilGradient-${coil.id}`} x1="0%" y1="0%" x2="100%" y2="100%">
@@ -177,13 +187,13 @@ export default function PotjieTimerGame({ onBack }: PotjieTimerGameProps) {
             animate={{ opacity: [0, 0.5, 0], y: -20 }}
             transition={{ duration: 2, repeat: Infinity }}
           >
-            <span className="text-2xl">💨</span>
+            <Wind className="w-5 h-5 text-gray-400" />
           </motion.div>
         )}
         
         {isBurnt && (
           <div className="absolute inset-0 flex items-center justify-center">
-            <span className="text-gray-400 text-sm font-bold bg-gray-800/80 px-2 py-1 rounded">ASH</span>
+            <span className="text-gray-400 text-sm font-bold bg-gray-800/80 px-2 py-1 rounded" data-testid={`coil-ash-${coil.id}`}>ASH</span>
           </div>
         )}
       </div>
@@ -201,10 +211,10 @@ export default function PotjieTimerGame({ onBack }: PotjieTimerGameProps) {
             <CardContent className="p-8 text-center">
               {gameState === 'won' ? (
                 <>
-                  <div className="text-6xl mb-4">🍲</div>
+                  <CookingPot className="w-16 h-16 text-orange-600 mx-auto mb-4" />
                   <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
-                  <h2 className="text-2xl font-bold text-green-600 mb-2">Mooi so!</h2>
-                  <p className="text-gray-700 mb-4">
+                  <h2 className="text-2xl font-bold text-green-600 mb-2" data-testid="text-result-title">Mooi so!</h2>
+                  <p className="text-gray-700 mb-4" data-testid="text-result-message">
                     You added the potatoes at {elapsedTime} minutes. The Potjie is perfect!
                   </p>
                   <p className="text-sm text-gray-500 mb-4">
@@ -213,10 +223,14 @@ export default function PotjieTimerGame({ onBack }: PotjieTimerGameProps) {
                 </>
               ) : (
                 <>
-                  <div className="text-6xl mb-4">{elapsedTime < TARGET_TIME ? '🥩' : '🔥'}</div>
+                  {elapsedTime < TARGET_TIME ? (
+                    <Beef className="w-16 h-16 text-red-400 mx-auto mb-4" />
+                  ) : (
+                    <Flame className="w-16 h-16 text-red-500 mx-auto mb-4" />
+                  )}
                   <XCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
-                  <h2 className="text-2xl font-bold text-red-600 mb-2">Eish!</h2>
-                  <p className="text-gray-700 mb-4">
+                  <h2 className="text-2xl font-bold text-red-600 mb-2" data-testid="text-result-title">Eish!</h2>
+                  <p className="text-gray-700 mb-4" data-testid="text-result-message">
                     You added potatoes at {elapsedTime} minutes.
                     {elapsedTime < TARGET_TIME 
                       ? " Too early! The meat is still tough."
@@ -232,7 +246,7 @@ export default function PotjieTimerGame({ onBack }: PotjieTimerGameProps) {
                   <RotateCcw className="w-4 h-4 mr-2" />
                   Try Again
                 </Button>
-                <Button onClick={onBack} className="bg-green-600 hover:bg-green-700" data-testid="button-back-to-menu">
+                <Button onClick={onBack} data-testid="button-back-to-menu">
                   Back to Menu
                 </Button>
               </div>
@@ -281,10 +295,10 @@ export default function PotjieTimerGame({ onBack }: PotjieTimerGameProps) {
 
         <div className="text-center mb-6">
           <h1 className="text-3xl font-bold text-white mb-2 font-fredoka flex items-center justify-center gap-3">
-            <span className="text-4xl">🔥</span>
+            <Flame className="w-8 h-8 text-orange-500" />
             The Potjie Timer
           </h1>
-          <p className="text-gray-300">
+          <p className="text-gray-300" data-testid="text-game-subtitle">
             Measure exactly 45 minutes using two mosquito coils!
           </p>
         </div>
@@ -298,7 +312,7 @@ export default function PotjieTimerGame({ onBack }: PotjieTimerGameProps) {
               className="mb-6"
             >
               <Card className="bg-gray-800/50 border-gray-700">
-                <CardContent className="p-4 text-gray-100 text-sm space-y-2">
+                <CardContent className="p-4 text-gray-100 text-sm space-y-2" data-testid="text-instructions">
                   <p><strong>The Scenario:</strong> Your potjie needs exactly 45 minutes more cooking.</p>
                   <p><strong>The Tools:</strong> You have two mosquito coils. Each burns for exactly 60 minutes total.</p>
                   <p><strong>The Catch:</strong> The coils burn unevenly! You can't measure time by looking at how much is left.</p>
@@ -317,29 +331,30 @@ export default function PotjieTimerGame({ onBack }: PotjieTimerGameProps) {
         <Card className="mb-6 bg-gray-800/80 border-gray-700">
           <CardContent className="p-6">
             <div className="text-center mb-6">
-              <div className="text-6xl mb-2">🍲</div>
+              <CookingPot className="w-16 h-16 text-orange-500 mx-auto mb-2" />
               <motion.div
                 className="text-5xl font-mono text-orange-400 font-bold"
                 animate={gameState === 'running' ? { scale: [1, 1.02, 1] } : {}}
                 transition={{ duration: 1, repeat: Infinity }}
+                data-testid="text-elapsed-time"
               >
                 {elapsedTime} min
               </motion.div>
-              <p className="text-gray-400 text-sm mt-2">
+              <p className="text-gray-400 text-sm mt-2" data-testid="text-game-status">
                 {gameState === 'idle' ? 'Light a coil to start!' : 'Potjie is cooking...'}
               </p>
             </div>
 
             <div className="grid md:grid-cols-2 gap-6 mb-6">
               {coils.map((coil, index) => (
-                <Card key={coil.id} className="bg-gray-900/50 border-gray-600">
+                <Card key={coil.id} className="bg-gray-900/50 border-gray-600" data-testid={`card-coil-${index}`}>
                   <CardContent className="p-4">
                     <div className="flex justify-between items-center mb-3">
-                      <span className="text-white font-bold">{coil.name}</span>
+                      <span className="text-white font-bold" data-testid={`text-coil-name-${index}`}>{coil.name}</span>
                       <span className={`text-sm px-2 py-1 rounded ${
                         coil.remaining === 0 ? 'bg-gray-600 text-gray-300' :
                         isCoilBurning(coil) ? 'bg-orange-600 text-white' : 'bg-gray-700 text-gray-300'
-                      }`}>
+                      }`} data-testid={`text-coil-status-${index}`}>
                         {coil.remaining === 0 ? 'Burnt Out' : `${coil.remaining} mins left`}
                       </span>
                     </div>
@@ -350,9 +365,8 @@ export default function PotjieTimerGame({ onBack }: PotjieTimerGameProps) {
                       <Button
                         onClick={() => lightTip(index, 'headLit')}
                         disabled={coil.headLit || coil.remaining === 0}
-                        className={`flex-1 ${coil.headLit 
-                          ? 'bg-orange-600 animate-pulse' 
-                          : 'bg-blue-600 hover:bg-blue-500'}`}
+                        variant={coil.headLit ? "destructive" : "default"}
+                        className={`flex-1 ${coil.headLit ? 'animate-pulse' : ''}`}
                         size="sm"
                         data-testid={`btn-head-${index}`}
                       >
@@ -366,9 +380,8 @@ export default function PotjieTimerGame({ onBack }: PotjieTimerGameProps) {
                       <Button
                         onClick={() => lightTip(index, 'tailLit')}
                         disabled={coil.tailLit || coil.remaining === 0}
-                        className={`flex-1 ${coil.tailLit 
-                          ? 'bg-orange-600 animate-pulse' 
-                          : 'bg-blue-600 hover:bg-blue-500'}`}
+                        variant={coil.tailLit ? "destructive" : "default"}
+                        className={`flex-1 ${coil.tailLit ? 'animate-pulse' : ''}`}
                         size="sm"
                         data-testid={`btn-tail-${index}`}
                       >
@@ -381,7 +394,7 @@ export default function PotjieTimerGame({ onBack }: PotjieTimerGameProps) {
                     </div>
 
                     {coil.headLit && coil.tailLit && coil.remaining > 0 && (
-                      <p className="text-orange-400 text-xs text-center mt-2">
+                      <p className="text-orange-400 text-xs text-center mt-2" data-testid={`text-double-burn-${index}`}>
                         Burning from both ends! (2x speed)
                       </p>
                     )}
@@ -393,13 +406,15 @@ export default function PotjieTimerGame({ onBack }: PotjieTimerGameProps) {
             <Button
               onClick={checkPotjie}
               disabled={gameState === 'idle'}
-              className="w-full py-6 bg-orange-600 hover:bg-orange-500 text-xl font-bold"
+              variant="destructive"
+              className="w-full py-6 text-xl font-bold"
               data-testid="button-add-potatoes"
             >
-              🥔 ADD POTATOES NOW!
+              <CookingPot className="w-6 h-6 mr-2" />
+              ADD POTATOES NOW!
             </Button>
 
-            <p className="text-center text-gray-500 text-xs mt-4">
+            <p className="text-center text-gray-500 text-xs mt-4" data-testid="text-target-hint">
               Target: Exactly 45 minutes. The potatoes need to go in at the perfect moment!
             </p>
           </CardContent>

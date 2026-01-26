@@ -32,6 +32,12 @@ A South African-themed gaming platform featuring multiple games that celebrate S
      - Use a balance scale where weights can go on EITHER pan
      - Left pan subtracts weight, right pan adds weight
      - Solution: Powers of 3 (1, 3, 9, 27kg) - balanced ternary system
+   - **The Potjie Timer**: A time measurement puzzle using mosquito coils
+     - Two coils that each burn for exactly 60 minutes (but unevenly)
+     - Each coil can be lit from either end (outer tip or inner tip)
+     - One end lit = normal speed, both ends lit = 2x speed (burns in 30 mins)
+     - Goal: Measure exactly 45 minutes to add potatoes to the potjie
+     - Solution: Light Coil A at both ends + Coil B at one end. When A burns out (30 mins), light Coil B's other end. B finishes in 15 more mins = 45 total
    - **Custom Themes**: Load shedding uses dark background with bridge instead of river/boat
    - **Ferryman System**: Characters with `staysOnBoat: true` remain on boat permanently
 
