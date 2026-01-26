@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, Loader2, Trophy } from "lucide-react";
+import { ArrowLeft, Loader2, Trophy, Volume2, VolumeX } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { FlappyScore } from "@shared/schema";
@@ -92,12 +92,15 @@ export default function FlappyHadeda() {
   const [playerName, setPlayerName] = useState("");
   const [showLeaderboard, setShowLeaderboard] = useState(false);
   const [scoreSubmitted, setScoreSubmitted] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const soundEnabledRef = useRef(true);
   const scoreRef = useRef(0);
   const levelRef = useRef(3);
   const isFlappingRef = useRef(false);
   const flapTimeoutRef = useRef<number | null>(null);
   const hasFlappedRef = useRef(false);
   const gameOverRef = useRef(false);
+  const bouldersSpawnedRef = useRef(0);
   
   const { data: leaderboard = [], isLoading: leaderboardLoading } = useQuery<FlappyScore[]>({
     queryKey: ['/api/flappy-scores'],
@@ -367,6 +370,7 @@ export default function FlappyHadeda() {
   }, []);
 
   const playHadedaSound = useCallback((duration: number, volume: number, isDeathSound = false) => {
+    if (!soundEnabledRef.current) return;
     if (gameOverRef.current && !isDeathSound) return;
     
     const audio = screamAudioRef.current;
@@ -632,6 +636,7 @@ export default function FlappyHadeda() {
           stageMountainRef.current = null;
           wallCountRef.current = 0;
           wallsNeededRef.current = 2 + Math.floor(Math.random() * 4);
+          bouldersSpawnedRef.current = 0;
           
           if (currentStage.spawnType === 'boulders') {
             const boulderWidth = 800;
@@ -643,6 +648,7 @@ export default function FlappyHadeda() {
                 width: boulderWidth,
                 height: boulderHeight,
               });
+              bouldersSpawnedRef.current += 1;
             }
           } else if (currentStage.spawnType === 'tablemountain') {
             stageMountainRef.current = {
@@ -689,7 +695,7 @@ export default function FlappyHadeda() {
         } else if (currentStage.spawnType === 'boulders') {
           const boulders = bouldersRef.current;
           const lastBoulderX = boulders.length > 0 ? Math.max(...boulders.map(b => b.x + b.width)) : 0;
-          if (lastBoulderX < CANVAS_WIDTH) {
+          if (lastBoulderX < CANVAS_WIDTH && bouldersSpawnedRef.current < currentStage.duration) {
             const nextType = boulders.length % 2 === 0 ? 'left' : 'right';
             boulders.push({
               x: lastBoulderX,
@@ -697,11 +703,12 @@ export default function FlappyHadeda() {
               width: 800,
               height: 180,
             });
+            bouldersSpawnedRef.current += 1;
           }
           
           const floatingBoulders = floatingBouldersRef.current;
           const lastFloatingX = floatingBoulders.length > 0 ? Math.max(...floatingBoulders.map(f => f.x + f.width)) : 0;
-          if (lastFloatingX < CANVAS_WIDTH - 200) {
+          if (lastFloatingX < CANVAS_WIDTH - 200 && bouldersSpawnedRef.current <= currentStage.duration) {
             const boulderCount = 2 + Math.floor(Math.random() * 4);
             const singleBoulderWidth = 80;
             const singleBoulderHeight = 50;
@@ -1187,18 +1194,33 @@ export default function FlappyHadeda() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-sky-400 via-sky-500 to-sky-600 flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-lg">
-        <Button
-          variant="ghost"
-          size="sm"
-          className="mb-4 text-white/80 gap-2"
-          data-testid="button-back-lobby"
-          asChild
-        >
-          <Link href="/">
-            <ArrowLeft className="w-4 h-4" />
-            Back to Games
-          </Link>
-        </Button>
+        <div className="flex items-center justify-between mb-4">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-white/80 gap-2"
+            data-testid="button-back-lobby"
+            asChild
+          >
+            <Link href="/">
+              <ArrowLeft className="w-4 h-4" />
+              Back to Games
+            </Link>
+          </Button>
+          
+          <Button
+            variant="ghost"
+            size="icon"
+            className="text-white/80"
+            data-testid="button-sound-toggle"
+            onClick={() => {
+              setSoundEnabled(!soundEnabled);
+              soundEnabledRef.current = !soundEnabled;
+            }}
+          >
+            {soundEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
+          </Button>
+        </div>
 
         <h1 className="text-4xl md:text-5xl font-display font-black text-white tracking-tight drop-shadow-lg mb-2">
           Flappy Hadeda
