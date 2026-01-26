@@ -443,9 +443,9 @@ export const failMessages = [
 ];
 
 export const getRank = (airtime: number): { rank: string; emoji: string } => {
-  if (airtime >= 910) return { rank: "The Grootman / Gogo", emoji: "crown" };
-  if (airtime >= 610) return { rank: "The Top Laanie", emoji: "star" };
-  if (airtime >= 310) return { rank: "The Local", emoji: "home" };
-  if (airtime >= 110) return { rank: "The Born Free", emoji: "flag" };
+  if (airtime >= 160) return { rank: "The Grootman / Gogo", emoji: "crown" };
+  if (airtime >= 120) return { rank: "The Top Laanie", emoji: "star" };
+  if (airtime >= 80) return { rank: "The Local", emoji: "home" };
+  if (airtime >= 40) return { rank: "The Born Free", emoji: "flag" };
   return { rank: "The Tourist", emoji: "camera" };
 };

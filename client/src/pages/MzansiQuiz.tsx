@@ -2,8 +2,9 @@ import { useState, useCallback, useEffect } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft, Wifi, Phone, BookOpen, Map, Music, Trophy, Utensils, Crown, Star, Home, Flag, Camera, RotateCcw, CheckCircle, XCircle } from "lucide-react";
+import { ArrowLeft, Wifi, Phone, BookOpen, Map, Music, Trophy, Utensils, Crown, Star, Home, Flag, Camera, RotateCcw, CheckCircle, XCircle, Zap, Signal, Sparkles } from "lucide-react";
 import { quizThemes, successMessages, failMessages, getRank, type QuizQuestion, type QuizTheme } from "@/data/quizData";
+import { motion, AnimatePresence } from "framer-motion";
 
 type GameState = "menu" | "playing" | "gameover" | "victory";
 
@@ -21,6 +22,13 @@ const shuffleArray = <T,>(array: T[]): T[] => {
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
   return shuffled;
+};
+
+const selectQuestionsByDifficulty = (questions: QuizQuestion[]): QuizQuestion[] => {
+  const easy = shuffleArray(questions.filter(q => q.level === "Easy")).slice(0, 6);
+  const medium = shuffleArray(questions.filter(q => q.level === "Medium")).slice(0, 6);
+  const hard = shuffleArray(questions.filter(q => q.level === "Hard")).slice(0, 6);
+  return [...easy, ...medium, ...hard];
 };
 
 const ThemeIcon = ({ icon }: { icon: string }) => {
@@ -61,7 +69,7 @@ export default function MzansiQuiz() {
   const startGame = useCallback((theme: QuizTheme) => {
     if (theme.questions.length === 0) return;
     
-    const shuffledQuestions = shuffleArray(theme.questions).map(q => ({
+    const selectedQuestions = selectQuestionsByDifficulty(theme.questions).map(q => ({
       ...q,
       options: shuffleArray(q.options)
     }));
@@ -71,7 +79,7 @@ export default function MzansiQuiz() {
       airtime: 0,
       data: 250,
       currentQuestion: 0,
-      questions: shuffledQuestions
+      questions: selectedQuestions
     });
     setFeedback(null);
     setShowExplanation(false);
@@ -165,47 +173,80 @@ export default function MzansiQuiz() {
 
         {gameState === "menu" && (
           <div className="space-y-6" data-testid="quiz-menu">
-            <div className="text-center mb-8">
-              <h2 className="text-xl text-yellow-400 font-bold mb-2">Choose Your Topic</h2>
-              <p className="text-white/70">Test your knowledge of Mzansi!</p>
-            </div>
+            <motion.div 
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="text-center mb-8"
+            >
+              <div className="inline-flex items-center gap-2 bg-yellow-500/20 px-4 py-2 rounded-full border border-yellow-500/30 mb-4">
+                <Sparkles className="w-5 h-5 text-yellow-400" />
+                <span className="text-yellow-300 font-bold">18 Questions Challenge</span>
+              </div>
+              <h2 className="text-2xl text-white font-bold mb-2">Choose Your Topic</h2>
+              <p className="text-white/70">6 Easy → 6 Medium → 6 Hard</p>
+              <div className="flex justify-center gap-4 mt-4 text-sm">
+                <div className="flex items-center gap-2 text-green-400">
+                  <Phone className="w-4 h-4" />
+                  <span>Earn R10/correct</span>
+                </div>
+                <div className="flex items-center gap-2 text-blue-400">
+                  <Wifi className="w-4 h-4" />
+                  <span>250MB Data</span>
+                </div>
+              </div>
+            </motion.div>
             
             <div className="grid gap-4">
-              {quizThemes.map((theme) => (
-                <Card 
+              {quizThemes.map((theme, index) => (
+                <motion.div
                   key={theme.id}
-                  className={`cursor-pointer transition-all ${
-                    theme.questions.length > 0 
-                      ? "hover:scale-[1.02] hover:shadow-lg bg-white/95" 
-                      : "opacity-50 cursor-not-allowed bg-white/50"
-                  }`}
-                  onClick={() => theme.questions.length > 0 && startGame(theme)}
-                  data-testid={`button-theme-${theme.id}`}
+                  initial={{ opacity: 0, x: -30 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: index * 0.1 }}
                 >
-                  <CardContent className="p-4 flex items-center gap-4">
-                    <div className={`p-3 rounded-lg ${
-                      theme.id === "history" ? "bg-yellow-500 text-black" :
-                      theme.id === "geography" ? "bg-green-600 text-white" :
-                      theme.id === "culture" ? "bg-blue-600 text-white" :
-                      theme.id === "sports" ? "bg-red-600 text-white" :
-                      "bg-orange-500 text-white"
-                    }`}>
-                      <ThemeIcon icon={theme.icon} />
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="font-bold text-lg">{theme.name}</h3>
-                      <p className="text-sm text-gray-600">{theme.description}</p>
+                  <Card 
+                    className={`cursor-pointer transition-all overflow-hidden ${
+                      theme.questions.length > 0 
+                        ? "hover-elevate bg-white/95 border-2 border-transparent hover:border-yellow-400" 
+                        : "opacity-50 cursor-not-allowed bg-white/50"
+                    }`}
+                    onClick={() => theme.questions.length > 0 && startGame(theme)}
+                    data-testid={`button-theme-${theme.id}`}
+                  >
+                    <CardContent className="p-4 flex items-center gap-4 relative">
                       {theme.questions.length > 0 && (
-                        <span className="text-xs text-green-600 font-medium">
-                          {theme.questions.length} questions
-                        </span>
+                        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-green-500 via-yellow-500 to-red-500" />
                       )}
-                    </div>
-                    {theme.questions.length === 0 && (
-                      <span className="text-xs bg-gray-200 px-2 py-1 rounded">Coming Soon</span>
-                    )}
-                  </CardContent>
-                </Card>
+                      <div className={`p-4 rounded-xl shadow-lg ${
+                        theme.id === "history" ? "bg-gradient-to-br from-yellow-400 to-yellow-600 text-black" :
+                        theme.id === "geography" ? "bg-gradient-to-br from-green-500 to-green-700 text-white" :
+                        theme.id === "culture" ? "bg-gradient-to-br from-blue-500 to-blue-700 text-white" :
+                        theme.id === "sports" ? "bg-gradient-to-br from-red-500 to-red-700 text-white" :
+                        "bg-gradient-to-br from-orange-400 to-orange-600 text-white"
+                      }`}>
+                        <ThemeIcon icon={theme.icon} />
+                      </div>
+                      <div className="flex-1">
+                        <h3 className="font-bold text-lg text-gray-800">{theme.name}</h3>
+                        <p className="text-sm text-gray-600">{theme.description}</p>
+                        {theme.questions.length > 0 && (
+                          <div className="flex items-center gap-2 mt-2">
+                            <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full font-medium">
+                              {theme.questions.length} questions available
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                      {theme.questions.length === 0 ? (
+                        <span className="text-xs bg-gray-200 px-3 py-1 rounded-full font-medium">Coming Soon</span>
+                      ) : (
+                        <div className="text-yellow-500">
+                          <ArrowLeft className="w-6 h-6 rotate-180" />
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                </motion.div>
               ))}
             </div>
           </div>
@@ -213,37 +254,93 @@ export default function MzansiQuiz() {
 
         {gameState === "playing" && currentQuestion && (
           <div className="space-y-4" data-testid="quiz-playing">
-            <div className="flex justify-between items-center bg-black/50 rounded-lg p-3 backdrop-blur">
-              <div className="flex items-center gap-2 text-green-400">
-                <Phone className="w-5 h-5" />
-                <span className="font-mono font-bold" data-testid="text-airtime">R{stats.airtime}</span>
-                <span className="text-xs text-white/50">Airtime</span>
+            <div className="bg-gradient-to-r from-green-800/80 via-black/80 to-blue-800/80 rounded-xl p-4 backdrop-blur-sm border border-white/10 shadow-lg">
+              <div className="flex justify-between items-center">
+                <motion.div 
+                  className="flex flex-col items-center gap-1"
+                  animate={{ scale: feedback?.isCorrect ? [1, 1.2, 1] : 1 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  <div className="flex items-center gap-2 text-green-400">
+                    <div className="p-2 bg-green-500/20 rounded-full">
+                      <Phone className="w-5 h-5" />
+                    </div>
+                    <span className="font-mono font-bold text-xl" data-testid="text-airtime">R{stats.airtime}</span>
+                  </div>
+                  <span className="text-xs text-green-300/70">Airtime</span>
+                </motion.div>
+                
+                <div className="flex flex-col items-center">
+                  <div className="text-white font-bold text-lg" data-testid="text-progress">
+                    {stats.currentQuestion + 1} / {stats.questions.length}
+                  </div>
+                  <div className="flex gap-1 mt-1">
+                    {Array.from({ length: stats.questions.length }).map((_, i) => (
+                      <div 
+                        key={i} 
+                        className={`w-2 h-2 rounded-full transition-all ${
+                          i < stats.currentQuestion ? "bg-green-400" :
+                          i === stats.currentQuestion ? "bg-yellow-400 scale-125" :
+                          "bg-white/20"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
+                
+                <motion.div 
+                  className="flex flex-col items-center gap-1"
+                  animate={{ scale: feedback && !feedback.isCorrect ? [1, 0.8, 1] : 1 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  <div className="flex items-center gap-2 text-blue-400">
+                    <span className="font-mono font-bold text-xl" data-testid="text-data">{stats.data}MB</span>
+                    <div className="p-2 bg-blue-500/20 rounded-full">
+                      <Signal className="w-5 h-5" />
+                    </div>
+                  </div>
+                  <span className="text-xs text-blue-300/70">Data Bundle</span>
+                </motion.div>
               </div>
-              <div className="text-white/70 text-sm" data-testid="text-progress">
-                {stats.currentQuestion + 1} / {stats.questions.length}
-              </div>
-              <div className="flex items-center gap-2 text-blue-400">
-                <Wifi className="w-5 h-5" />
-                <span className="font-mono font-bold" data-testid="text-data">{stats.data}MB</span>
-                <span className="text-xs text-white/50">Data</span>
+              
+              <div className="mt-3 flex justify-center items-center gap-2">
+                <div className={`flex items-center gap-1 px-3 py-1 rounded-full text-sm font-bold ${
+                  currentQuestion.level === "Easy" ? "bg-green-500/30 text-green-300 border border-green-500/50" :
+                  currentQuestion.level === "Medium" ? "bg-yellow-500/30 text-yellow-300 border border-yellow-500/50" :
+                  "bg-red-500/30 text-red-300 border border-red-500/50"
+                }`} data-testid="text-difficulty">
+                  <Zap className="w-3 h-3" />
+                  {currentQuestion.level}
+                </div>
+                <span className="text-white/50 text-xs">
+                  {stats.currentQuestion < 6 ? "Phase 1" : stats.currentQuestion < 12 ? "Phase 2" : "Final Phase"}
+                </span>
               </div>
             </div>
 
-            <div className={`text-xs px-2 py-1 rounded inline-block ${
-              currentQuestion.level === "Easy" ? "bg-green-500 text-white" :
-              currentQuestion.level === "Medium" ? "bg-yellow-500 text-black" :
-              "bg-red-500 text-white"
-            }`} data-testid="text-difficulty">
-              {currentQuestion.level}
-            </div>
-
-            <Card className="bg-white">
-              <CardContent className="p-6">
-                <p className="text-lg font-medium leading-relaxed" data-testid="text-question">
-                  {currentQuestion.question}
-                </p>
-              </CardContent>
-            </Card>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={stats.currentQuestion}
+                initial={{ opacity: 0, x: 50 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -50 }}
+                transition={{ duration: 0.3 }}
+              >
+                <Card className="bg-gradient-to-br from-white to-gray-50 border-2 border-yellow-500/30 shadow-xl overflow-hidden">
+                  <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-green-500 via-yellow-500 to-red-500" />
+                  <CardContent className="p-6">
+                    <div className="flex items-start gap-3">
+                      <div className="flex-shrink-0 w-10 h-10 rounded-full bg-gradient-to-br from-yellow-400 to-yellow-600 flex items-center justify-center text-black font-bold text-lg shadow-md">
+                        ?
+                      </div>
+                      <p className="text-lg font-medium leading-relaxed text-gray-800" data-testid="text-question">
+                        {currentQuestion.question}
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            </AnimatePresence>
 
             <div className="grid gap-3">
               {currentQuestion.options.map((option, index) => {
@@ -251,61 +348,136 @@ export default function MzansiQuiz() {
                 const isCorrectAnswer = option === currentQuestion.answer;
                 const showResult = showExplanation;
                 
-                let buttonStyle = "bg-white text-black border-2 border-gray-200";
+                let buttonStyle = "bg-white text-gray-800 border-2 border-gray-200 shadow-sm";
+                let optionBg = "bg-gray-100";
                 
                 if (showResult) {
                   if (isCorrectAnswer) {
-                    buttonStyle = "bg-green-500 text-white border-2 border-green-600";
+                    buttonStyle = "bg-gradient-to-r from-green-500 to-green-600 text-white border-2 border-green-400 shadow-lg shadow-green-500/30";
+                    optionBg = "bg-green-600";
                   } else if (isSelected && !isCorrectAnswer) {
-                    buttonStyle = "bg-red-500 text-white border-2 border-red-600";
+                    buttonStyle = "bg-gradient-to-r from-red-500 to-red-600 text-white border-2 border-red-400 shadow-lg shadow-red-500/30";
+                    optionBg = "bg-red-600";
                   } else {
-                    buttonStyle = "bg-gray-100 text-gray-500 border-2 border-gray-200";
+                    buttonStyle = "bg-gray-100 text-gray-400 border-2 border-gray-200 opacity-60";
+                    optionBg = "bg-gray-300";
                   }
                 }
                 
                 return (
-                  <Button
+                  <motion.div
                     key={index}
-                    variant="outline"
-                    className={`w-full p-4 h-auto text-left justify-start text-base ${buttonStyle} ${
-                      !showResult ? "hover-elevate" : ""
-                    }`}
-                    onClick={() => handleAnswer(option)}
-                    disabled={showExplanation}
-                    data-testid={`button-option-${index}`}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3, delay: index * 0.1 }}
                   >
-                    <span className="font-bold mr-3 opacity-50">{String.fromCharCode(65 + index)}.</span>
-                    {option}
-                    {showResult && isCorrectAnswer && (
-                      <CheckCircle className="w-5 h-5 ml-auto text-white" />
-                    )}
-                    {showResult && isSelected && !isCorrectAnswer && (
-                      <XCircle className="w-5 h-5 ml-auto text-white" />
-                    )}
-                  </Button>
+                    <Button
+                      variant="outline"
+                      className={`w-full p-4 h-auto text-left justify-start text-base rounded-xl transition-all ${buttonStyle} ${
+                        !showResult ? "hover-elevate" : ""
+                      }`}
+                      onClick={() => handleAnswer(option)}
+                      disabled={showExplanation}
+                      data-testid={`button-option-${index}`}
+                    >
+                      <span className={`font-bold mr-3 px-2 py-1 rounded ${optionBg} ${showResult && (isCorrectAnswer || isSelected) ? 'text-white' : 'text-gray-600'}`}>
+                        {String.fromCharCode(65 + index)}
+                      </span>
+                      <span className="flex-1">{option}</span>
+                      {showResult && isCorrectAnswer && (
+                        <motion.div
+                          initial={{ scale: 0 }}
+                          animate={{ scale: 1 }}
+                          transition={{ type: "spring", stiffness: 500, damping: 25 }}
+                        >
+                          <CheckCircle className="w-6 h-6 text-white" />
+                        </motion.div>
+                      )}
+                      {showResult && isSelected && !isCorrectAnswer && (
+                        <motion.div
+                          initial={{ scale: 0 }}
+                          animate={{ scale: 1 }}
+                          transition={{ type: "spring", stiffness: 500, damping: 25 }}
+                        >
+                          <XCircle className="w-6 h-6 text-white" />
+                        </motion.div>
+                      )}
+                    </Button>
+                  </motion.div>
                 );
               })}
             </div>
 
-            {feedback && (
-              <div className={`p-4 rounded-lg text-center ${
-                feedback.isCorrect ? "bg-green-500/90" : "bg-red-500/90"
-              }`} data-testid="feedback-message">
-                <p className="text-2xl font-bold text-white mb-2">{feedback.message}</p>
-                {showExplanation && (
-                  <p className="text-white/90 text-sm mb-4" data-testid="text-explanation">
-                    {currentQuestion.explanation}
-                  </p>
-                )}
-                <Button
-                  onClick={nextQuestion}
-                  className="bg-white text-black"
-                  data-testid="button-next"
+            <AnimatePresence>
+              {feedback && (
+                <motion.div 
+                  initial={{ opacity: 0, y: 20, scale: 0.95 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -20 }}
+                  className={`p-6 rounded-xl text-center backdrop-blur-sm border ${
+                    feedback.isCorrect 
+                      ? "bg-gradient-to-br from-green-500/95 to-green-700/95 border-green-400/50 shadow-lg shadow-green-500/30" 
+                      : "bg-gradient-to-br from-red-500/95 to-red-700/95 border-red-400/50 shadow-lg shadow-red-500/30"
+                  }`} 
+                  data-testid="feedback-message"
                 >
-                  {stats.currentQuestion + 1 >= stats.questions.length ? "See Results" : "Next Question"}
-                </Button>
-              </div>
-            )}
+                  <motion.div
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: "spring", stiffness: 500, damping: 25 }}
+                    className="mb-3"
+                  >
+                    {feedback.isCorrect ? (
+                      <div className="inline-flex items-center gap-2">
+                        <Sparkles className="w-8 h-8 text-yellow-300" />
+                        <span className="text-3xl font-bold text-white">{feedback.message}</span>
+                        <Sparkles className="w-8 h-8 text-yellow-300" />
+                      </div>
+                    ) : (
+                      <span className="text-3xl font-bold text-white">{feedback.message}</span>
+                    )}
+                  </motion.div>
+                  
+                  {feedback.isCorrect && (
+                    <motion.div 
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      className="text-green-200 text-sm mb-2"
+                    >
+                      +R10 Airtime earned!
+                    </motion.div>
+                  )}
+                  {!feedback.isCorrect && (
+                    <motion.div 
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      className="text-red-200 text-sm mb-2"
+                    >
+                      -50MB Data lost!
+                    </motion.div>
+                  )}
+                  
+                  {showExplanation && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      className="bg-black/20 rounded-lg p-3 mb-4"
+                    >
+                      <p className="text-white/95 text-sm" data-testid="text-explanation">
+                        {currentQuestion.explanation}
+                      </p>
+                    </motion.div>
+                  )}
+                  <Button
+                    onClick={nextQuestion}
+                    className="bg-white text-gray-800 font-bold shadow-lg"
+                    data-testid="button-next"
+                  >
+                    {stats.currentQuestion + 1 >= stats.questions.length ? "See Results" : "Next Question"}
+                  </Button>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         )}
 
