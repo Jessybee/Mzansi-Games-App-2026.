@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mzansi-games-v1';
+const CACHE_NAME = 'mzansi-games-v2';
 
 const STATIC_ASSETS = [
   '/',
@@ -6,7 +6,65 @@ const STATIC_ASSETS = [
   '/manifest.json',
   '/icon-512.png',
   '/icon-192.png',
-  '/favicon.png'
+  '/favicon.png',
+  '/games/eish-kom/words.json',
+  '/games/potjiekos/levels.json',
+  '/games/flappy-hadeda/beetle.png',
+  '/games/flappy-hadeda/boulder-floor.png',
+  '/games/flappy-hadeda/boulders_left.png',
+  '/games/flappy-hadeda/boulders.png',
+  '/games/flappy-hadeda/boulders_right.png',
+  '/games/flappy-hadeda/Fynbos.png',
+  '/games/flappy-hadeda/grassland.png',
+  '/games/flappy-hadeda/hadedaflap.png',
+  '/games/flappy-hadeda/hadeda.png',
+  '/games/flappy-hadeda/hadeda.svg',
+  '/games/flappy-hadeda/kota.png',
+  '/games/flappy-hadeda/kota-shop.png',
+  '/games/flappy-hadeda/mountain.png',
+  '/games/flappy-hadeda/penguin.png',
+  '/games/flappy-hadeda/scream.mp3',
+  '/games/flappy-hadeda/sowetotowers.png',
+  '/games/flappy-hadeda/Spaza.png',
+  '/games/flappy-hadeda/tablemountain.png',
+  '/games/flappy-hadeda/wall.png',
+  '/games/flappy-hadeda/wall.svg',
+  '/images/backgrounds/bg-beach.webp',
+  '/images/backgrounds/bg-drakensberg.jpg',
+  '/images/backgrounds/bg-safari.jpg',
+  '/images/backgrounds/bg-soweto.jpg',
+  '/images/backgrounds/bg-tablemountain.jpg',
+  '/images/backgrounds/bg-township.webp',
+  '/images/backgrounds/card-back.jpg',
+  '/images/cards/mixed/amagwinya.png',
+  '/images/cards/mixed/amapiano.png',
+  '/images/cards/mixed/baboon.png',
+  '/images/cards/mixed/bokaap.png',
+  '/images/cards/mixed/boulders_beach.png',
+  '/images/cards/mixed/braai.png',
+  '/images/cards/mixed/cape_point.png',
+  '/images/cards/mixed/cederberg.png',
+  '/images/cards/mixed/chakalaka.png',
+  '/images/cards/mixed/cheetah.png',
+  '/images/cards/mixed/drakensberg.png',
+  '/images/cards/mixed/dungbeetle.png',
+  '/images/cards/mixed/giraffe.png',
+  '/images/cards/mixed/hadeda.png',
+  '/images/cards/mixed/hippo.png',
+  '/images/cards/mixed/karoo.png',
+  '/images/cards/mixed/koo_beans.png',
+  '/images/cards/mixed/lion.png',
+  '/images/cards/mixed/pilchards.png',
+  '/images/cards/mixed/puff_adder.png',
+  '/images/cards/mixed/sanipass.png',
+  '/images/cards/mixed/shweshwe.png',
+  '/images/cards/mixed/soweto.png',
+  '/images/cards/mixed/spaza.png',
+  '/images/cards/mixed/sunlight.png',
+  '/images/cards/mixed/table_mountain.png',
+  '/images/cards/mixed/taxi.png',
+  '/images/cards/mixed/wildebeest.png',
+  '/images/cards/mixed/zebra.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -24,7 +82,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames
-          .filter((name) => name !== CACHE_NAME)
+          .filter((name) => name.startsWith('mzansi-games-') && name !== CACHE_NAME)
           .map((name) => caches.delete(name))
       );
     }).then(() => {
