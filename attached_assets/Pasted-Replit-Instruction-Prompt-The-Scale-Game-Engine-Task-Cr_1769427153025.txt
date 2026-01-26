@@ -1,0 +1,69 @@
+Replit Instruction Prompt: The Scale Game Engine
+Task: Create a ScaleGame component for the "Logic Puzzles" section.
+
+1. Visual Setup:
+
+Two Pans: A "Left Pan" and a "Right Pan" (drop zones).
+
+The Table: A holding area with the items (e.g., Vetkoeks or Coins).
+
+The Scale: A visual representation of a balance scale in the center.
+
+Feedback: A digital display showing "Weighings Left: X".
+
+2. Game Logic (State Machine):
+
+items: Array of objects { id: 1, weight: 10 } (Standard items have weight 10, target has 11 or 9).
+
+panLeft: Array of items currently on the left.
+
+panRight: Array of items currently on the right.
+
+history: Array of results (e.g., "Round 1: Left was Heavier").
+
+3. The "Weigh" Function: When the user clicks "WEIGH":
+
+Decrement weighingsLeft.
+
+Calculate sum(left) vs sum(right).
+
+Animation: CSS transform to rotate the scale beam (Left down, Right down, or Level).
+
+Result Log: Push the result to the screen so the user can reference it (e.g., "3 items vs 3 items -> Balanced").
+
+Win Condition: The user must click a specific button "Identify Target" and then click the item they suspect.
+
+4. Configuration Object (JSON): Please structure the levels like this so we can easily add the "Vetkoek" and "Krugerrand" levels:
+
+JavaScript
+
+export const scaleLevels = [
+  {
+    id: "vetkoek_bakeoff",
+    name: "The Perfect Vetkoek",
+    difficulty: "Easy",
+    story: "Find the one vetkoek with extra mince (Heavier). You have 2 weighings.",
+    itemCount: 8,
+    weighingLimit: 2,
+    targetDiff: 1, // Target is +1 unit heavier
+    targetIsUnknown: false, // We know it is heavier
+    assets: {
+      itemIcon: "🥯",
+      scaleIcon: "⚖️"
+    }
+  },
+  {
+    id: "krugerrand_heist",
+    name: "The Fool's Gold",
+    difficulty: "Hard",
+    story: "Find the fake Krugerrand. It could be lighter OR heavier. You have 3 weighings.",
+    itemCount: 12,
+    weighingLimit: 3,
+    targetDiff: "random", // Logic must randomize if it is +1 or -1
+    targetIsUnknown: true, // User must also guess 'Heavier' or 'Lighter'
+    assets: {
+      itemIcon: "🪙",
+      scaleIcon: "⚖️"
+    }
+  }
+];
