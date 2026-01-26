@@ -1,7 +1,7 @@
 {
   "name": "MzansiGames",
   "short_name": "MzansiGames",
-  "description": "South African-themed gaming platform featuring Memory Match, Flappy Hadeda, Eish-Kom!, Potjiekos, Logic Puzzles, and Mzansi Quiz",
+  "description": "South African-themed gaming platform featuring Memory Match, Flappy Hadeda, Eish-Kom!, Potjiekos, Logic Puzzles, Mzansi Quiz, and Rank Rage",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#1a1a2e",
