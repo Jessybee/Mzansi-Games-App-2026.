@@ -138,6 +138,8 @@ export default function FlappyHadeda() {
   const beetlesRef = useRef<Beetle[]>([]);
   const beetleImgRef = useRef<HTMLImageElement | null>(null);
   const lastBeetleSpawnRef = useRef(0);
+  const beetleMessageShownRef = useRef(false);
+  const beetleMessageTimeRef = useRef(0);
   const boulderFloorImgRef = useRef<HTMLImageElement | null>(null);
   const boulderObstacleImgRef = useRef<HTMLImageElement | null>(null);
   const penguinImgRef = useRef<HTMLImageElement | null>(null);
@@ -313,6 +315,8 @@ export default function FlappyHadeda() {
     floorDecorRef.current = [];
     beetlesRef.current = [];
     lastBeetleSpawnRef.current = 0;
+    beetleMessageShownRef.current = false;
+    beetleMessageTimeRef.current = 0;
     bouldersRef.current = [];
     floatingBouldersRef.current = [];
     starsRef.current = [];
@@ -642,8 +646,8 @@ export default function FlappyHadeda() {
           bouldersSpawnedRef.current = 0;
           
           if (currentStage.spawnType === 'boulders') {
-            const boulderWidth = 160;
-            const boulderHeight = 120;
+            const boulderWidth = 480;
+            const boulderHeight = 140;
             for (let i = 0; i < 10; i++) {
               bouldersRef.current.push({
                 x: CANVAS_WIDTH + i * boulderWidth,
@@ -864,6 +868,10 @@ export default function FlappyHadeda() {
       const beetleSize = Math.floor(bird.width * 0.2);
       
       if (levelRef.current >= 4 && scoreRef.current - lastBeetleSpawnRef.current >= 3 && beetles.length < 5) {
+        if (!beetleMessageShownRef.current) {
+          beetleMessageShownRef.current = true;
+          beetleMessageTimeRef.current = Date.now();
+        }
         const dir = Math.random() < 0.5 ? 1 : -1;
         beetles.push({
           x: CANVAS_WIDTH + 50,
@@ -1073,6 +1081,16 @@ export default function FlappyHadeda() {
         ctx.font = "16px Nunito";
         const stageHint = STAGES[currentStageIndexRef.current].spawnType === 'boulders' ? "Avoid the penguins!" : "Get Ready...";
         ctx.fillText(stageHint, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 10);
+      }
+      
+      if (beetleMessageShownRef.current && Date.now() - beetleMessageTimeRef.current < 3000) {
+        ctx.font = "bold 20px Fredoka";
+        ctx.fillStyle = "#FFD700";
+        ctx.textAlign = "center";
+        ctx.strokeStyle = "#333";
+        ctx.lineWidth = 3;
+        ctx.strokeText("Eat the christmas bugs!", CANVAS_WIDTH / 2, 80);
+        ctx.fillText("Eat the christmas bugs!", CANVAS_WIDTH / 2, 80);
       }
 
       drawScrollingGround(ctx, currentSpeed);
