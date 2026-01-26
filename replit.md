@@ -23,11 +23,12 @@ A South African-themed gaming platform featuring multiple games that celebrate S
    - **Airtime System** (Score): Earn R10 for each correct answer (max R180)
    - **Data Bundle** (Lives): Start with 250MB, lose 50MB per wrong answer
    - **Ranking System**: From "The Tourist" (R0) to "The Grootman/Gogo" (R160+)
-   - **Four Themes Available**:
+   - **Five Themes Available**:
      - **SA History** (45 questions): From ancient times to democracy
      - **Nature & Wildlife** (70 questions): Big Five, Fynbos, geography, marine life
      - **Culture & Slang** (98 questions): Food, music, traditions, SA slang
-     - **Mixed Masala** (213 questions): A spicy mix of all themes combined!
+     - **Geography & Society** (99 questions): Provinces, cities, economy, infrastructure
+     - **Mixed Masala** (312 questions): A spicy mix of all themes combined!
    - **Animated UI**: Framer Motion animations, phase indicators, progress dots
    - **SA Slang Messages**: Success ("Sharp Sharp!", "Aweh!") and fail ("Eish...", "Haaibo!") messages
 

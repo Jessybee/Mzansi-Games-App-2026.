@@ -2,7 +2,7 @@ import { useState, useCallback, useEffect } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft, Wifi, Phone, BookOpen, Map, Music, Trophy, Utensils, Crown, Star, Home, Flag, Camera, RotateCcw, CheckCircle, XCircle, Zap, Signal, Sparkles, Leaf, Shuffle } from "lucide-react";
+import { ArrowLeft, Wifi, Phone, BookOpen, Map, Music, Trophy, Utensils, Crown, Star, Home, Flag, Camera, RotateCcw, CheckCircle, XCircle, Zap, Signal, Sparkles, Leaf, Shuffle, MapPin } from "lucide-react";
 import { quizThemes, successMessages, failMessages, getRank, type QuizQuestion, type QuizTheme } from "@/data/quizData";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -40,6 +40,7 @@ const ThemeIcon = ({ icon }: { icon: string }) => {
     case "Utensils": return <Utensils className="w-8 h-8" />;
     case "Leaf": return <Leaf className="w-8 h-8" />;
     case "Shuffle": return <Shuffle className="w-8 h-8" />;
+    case "MapPin": return <MapPin className="w-8 h-8" />;
     default: return <BookOpen className="w-8 h-8" />;
   }
 };
@@ -223,6 +224,7 @@ export default function MzansiQuiz() {
                         theme.id === "history" ? "bg-gradient-to-br from-yellow-400 to-yellow-600 text-black" :
                         theme.id === "nature" ? "bg-gradient-to-br from-green-500 to-green-700 text-white" :
                         theme.id === "culture" ? "bg-gradient-to-br from-blue-500 to-blue-700 text-white" :
+                        theme.id === "geography" ? "bg-gradient-to-br from-orange-500 to-red-600 text-white" :
                         theme.id === "mixed" ? "bg-gradient-to-br from-purple-500 to-pink-600 text-white" :
                         "bg-gradient-to-br from-orange-400 to-orange-600 text-white"
                       }`}>

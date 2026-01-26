@@ -1,0 +1,794 @@
+[
+  {
+    "id": 300,
+    "level": "Easy",
+    "question": "How many provinces does South Africa have?",
+    "options": ["4", "9", "11", "7"],
+    "answer": "9",
+    "explanation": "We used to have 4 huge ones, but now we have 9. The Northern Cape is the biggest but has the fewest people."
+  },
+  {
+    "id": 301,
+    "level": "Easy",
+    "question": "Which city is known as 'Egoli'?",
+    "options": ["Cape Town", "Durban", "Johannesburg", "Soweto"],
+    "answer": "Johannesburg",
+    "explanation": "It means 'Place of Gold' in Zulu. It is the economic heartbeat of the continent."
+  },
+  {
+    "id": 302,
+    "level": "Easy",
+    "question": "Which ocean lies to the east of South Africa?",
+    "options": ["Atlantic Ocean", "Indian Ocean", "Pacific Ocean", "Arctic Ocean"],
+    "answer": "Indian Ocean",
+    "explanation": "It's the warm one. The Atlantic on the west is the one that freezes your toes off."
+  },
+  {
+    "id": 303,
+    "level": "Easy",
+    "question": "What is the name of the national electricity utility that keeps us on our toes?",
+    "options": ["Telkom", "Eskom", "Transnet", "Sasol"],
+    "answer": "Eskom",
+    "explanation": "They are the sponsors of romantic candlelight dinners (whether you planned them or not)."
+  },
+  {
+    "id": 304,
+    "level": "Easy",
+    "question": "The 'Garden Route' stretches primarily between which two provinces?",
+    "options": ["Western Cape and Eastern Cape", "Gauteng and Limpopo", "KZN and Mpumalanga", "Free State and North West"],
+    "answer": "Western Cape and Eastern Cape",
+    "explanation": "A stunning stretch of coast from Mossel Bay to Storms River. A road tripper's dream."
+  },
+  {
+    "id": 305,
+    "level": "Easy",
+    "question": "What is a 'Spaza Shop'?",
+    "options": ["A large mall", "A small informal convenience store", "A car dealership", "A pharmacy"],
+    "answer": "A small informal convenience store",
+    "explanation": "Usually run from home, selling bread, milk, airtime, and chappies. The backbone of the township economy."
+  },
+  {
+    "id": 306,
+    "level": "Easy",
+    "question": "Which province is home to the Constitutional Court?",
+    "options": ["Western Cape", "Gauteng", "Free State", "KwaZulu-Natal"],
+    "answer": "Gauteng",
+    "explanation": "It sits on Constitution Hill in Johannesburg, built on the site of an old prison."
+  },
+  {
+    "id": 307,
+    "level": "Easy",
+    "question": "South Africa completely surrounds which independent kingdom?",
+    "options": ["Swaziland (Eswatini)", "Lesotho", "Mozambique", "Botswana"],
+    "answer": "Lesotho",
+    "explanation": "Lesotho is an enclave. It's the 'Kingdom in the Sky' because the whole country is high above sea level."
+  },
+  {
+    "id": 308,
+    "level": "Easy",
+    "question": "What is the busiest airport in Africa?",
+    "options": ["Cape Town International", "OR Tambo International", "King Shaka", "Lanseria"],
+    "answer": "OR Tambo International",
+    "explanation": "Located in Kempton Park, JHB. It handles millions of passengers who are usually rushing to buy tax-free perfume."
+  },
+  {
+    "id": 309,
+    "level": "Easy",
+    "question": "The 'JSE' stands for...",
+    "options": ["Johannesburg Stock Exchange", "Joburg Social Event", "Just Selling Everything", "Johannesburg Society of Engineers"],
+    "answer": "Johannesburg Stock Exchange",
+    "explanation": "It's located in Sandton and is the largest stock exchange in Africa."
+  },
+  {
+    "id": 310,
+    "level": "Easy",
+    "question": "Which fruit is South Africa NOT famous for exporting?",
+    "options": ["Grapes/Wine", "Citrus", "Apples", "Coconuts"],
+    "answer": "Coconuts",
+    "explanation": "We grow amazing oranges and grapes, but coconuts are more of a tropical island vibe."
+  },
+  {
+    "id": 311,
+    "level": "Easy",
+    "question": "What is a 'Stokvel'?",
+    "options": ["A type of dance", "A rotating savings club", "A farming tool", "A political party"],
+    "answer": "A rotating savings club",
+    "explanation": "A group of people contribute money to a central pot, and members take turns receiving the lump sum. It's built on trust."
+  },
+  {
+    "id": 312,
+    "level": "Easy",
+    "question": "Soweto is an acronym for...",
+    "options": ["South West Township", "South Western Town", "So Where To", "Southern West Total"],
+    "answer": "South West Township",
+    "explanation": "It was created in the 1930s. Today it's a massive, vibrant city within a city."
+  },
+  {
+    "id": 313,
+    "level": "Easy",
+    "question": "Which river forms the border between South Africa and Zimbabwe?",
+    "options": ["The Orange", "The Vaal", "The Limpopo", "The Tugela"],
+    "answer": "The Limpopo",
+    "explanation": "Rudyard Kipling called it the 'great grey-green, greasy Limpopo River'."
+  },
+  {
+    "id": 314,
+    "level": "Easy",
+    "question": "What is the main function of 'SARS'?",
+    "options": ["Treating diseases", "Collecting Taxes", "Building roads", " arresting criminals"],
+    "answer": "Collecting Taxes",
+    "explanation": "The South African Revenue Service. The only people you really don't want to receive an SMS from."
+  },
+  {
+    "id": 315,
+    "level": "Easy",
+    "question": "The 'Gautrain' is a high-speed rail link connecting which areas?",
+    "options": ["Johannesburg, Pretoria, and the Airport", "Cape Town and Stellenbosch", "Durban and Pietermaritzburg", "Bloemfontein and Kimberley"],
+    "answer": "Johannesburg, Pretoria, and the Airport",
+    "explanation": "It's clean, fast, and surprisingly punctual. A rare gem in public transport."
+  },
+  {
+    "id": 316,
+    "level": "Easy",
+    "question": "Which city has the largest harbour in South Africa?",
+    "options": ["Cape Town", "Durban", "Port Elizabeth (Gqeberha)", "East London"],
+    "answer": "Durban",
+    "explanation": "It is the busiest port in sub-Saharan Africa. If you buy a car, it probably arrived here."
+  },
+  {
+    "id": 317,
+    "level": "Easy",
+    "question": "What precious stone was discovered in Kimberley?",
+    "options": ["Rubies", "Diamonds", "Emeralds", "Sapphires"],
+    "answer": "Diamonds",
+    "explanation": "The 'Diamond Rush' created the Big Hole and made Cecil John Rhodes very rich."
+  },
+  {
+    "id": 318,
+    "level": "Easy",
+    "question": "Which province is known for its sugar cane fields?",
+    "options": ["Gauteng", "KwaZulu-Natal", "Western Cape", "Free State"],
+    "answer": "KwaZulu-Natal",
+    "explanation": "Drive north or south of Durban and you will see endless green hills of cane."
+  },
+  {
+    "id": 319,
+    "level": "Easy",
+    "question": "What is an 'RDP House'?",
+    "options": ["A luxury villa", "Government-subsidized housing", "A hotel", "A houseboat"],
+    "answer": "Government-subsidized housing",
+    "explanation": "Reconstruction and Development Programme. Millions have been built since 1994."
+  },
+  {
+    "id": 320,
+    "level": "Easy",
+    "question": "Which South African company famously created fuel from coal?",
+    "options": ["Sasol", "Engen", "Shell", "BP"],
+    "answer": "Sasol",
+    "explanation": "Founded in the 1950s because SA had no oil but lots of coal. Secunda is basically a petrol factory."
+  },
+  {
+    "id": 321,
+    "level": "Easy",
+    "question": "The 'N1' highway connects which two major cities?",
+    "options": ["Cape Town and Johannesburg (and up to Zimbabwe)", "Durban and Joburg", "Cape Town and Port Elizabeth", "Upington and Bloemfontein"],
+    "answer": "Cape Town and Johannesburg (and up to Zimbabwe)",
+    "explanation": "It's the spine of the country. A long, long drive through the Karoo."
+  },
+  {
+    "id": 322,
+    "level": "Easy",
+    "question": "What is the 'Golden Mile'?",
+    "options": ["A stretch of beach front in Durban", "A gold mine", "A fancy street in Sandton", "An athletic race"],
+    "answer": "A stretch of beach front in Durban",
+    "explanation": "Hotels, piers, rickshaws, and warm water. It's a classic holiday spot."
+  },
+  {
+    "id": 323,
+    "level": "Easy",
+    "question": "Which demographic group makes up the majority of South Africa's population?",
+    "options": ["Black African", "White", "Coloured", "Indian/Asian"],
+    "answer": "Black African",
+    "explanation": "Roughly 81% of the population."
+  },
+  {
+    "id": 324,
+    "level": "Easy",
+    "question": "The 'V&A Waterfront' is a massive tourist hub in which city?",
+    "options": ["Cape Town", "Durban", "Knysna", "Port Elizabeth"],
+    "answer": "Cape Town",
+    "explanation": "Victoria & Alfred. It has expensive shops, seals, and expensive seagulls."
+  },
+  {
+    "id": 325,
+    "level": "Easy",
+    "question": "What is the 'Karoo' best known for farming?",
+    "options": ["Sheep (Lamb)", "Sugar Cane", "Bananas", "Pineapples"],
+    "answer": "Sheep (Lamb)",
+    "explanation": "Karoo Lamb is world-famous because the sheep eat aromatic bushes."
+  },
+  {
+    "id": 326,
+    "level": "Easy",
+    "question": "Which tech billionaire was born in Pretoria?",
+    "options": ["Mark Zuckerberg", "Elon Musk", "Jeff Bezos", "Bill Gates"],
+    "answer": "Elon Musk",
+    "explanation": "He went to Pretoria Boys High before heading off to build rockets and buy Twitter."
+  },
+  {
+    "id": 327,
+    "level": "Easy",
+    "question": "The 'Mother City' refers to...",
+    "options": ["Johannesburg", "Cape Town", "Bloemfontein", "Pretoria"],
+    "answer": "Cape Town",
+    "explanation": "Because it was the first city established by colonial settlers (and because it takes 9 months to get anything done there - joke!)."
+  },
+  {
+    "id": 328,
+    "level": "Easy",
+    "question": "Which bank uses the slogan 'Simpler. Better. Faster.'?",
+    "options": ["FNB", "Capitec", "Standard Bank", "Absa"],
+    "answer": "Capitec",
+    "explanation": "They disrupted the banking market with paperless banking and huge queues."
+  },
+  {
+    "id": 329,
+    "level": "Easy",
+    "question": "What is a 'Blue Flag' beach?",
+    "options": ["A beach with cold water", "A beach that meets high standards of safety and cleanliness", "A beach owned by the DA", "A beach for surfing"],
+    "answer": "A beach that meets high standards of safety and cleanliness",
+    "explanation": "It's an international award. SA has many of them."
+  },
+  {
+    "id": 330,
+    "level": "Easy",
+    "question": "Which mountains surrounds the winelands of Stellenbosch?",
+    "options": ["The Drakensberg", "The Hottentots Holland / Boland Mountains", "The Magaliesberg", "The Cederberg"],
+    "answer": "The Hottentots Holland / Boland Mountains",
+    "explanation": "Spectacular views best enjoyed with a glass of Pinotage."
+  },
+  {
+    "id": 331,
+    "level": "Easy",
+    "question": "What does 'SABC' stand for?",
+    "options": ["South African Broadcasting Corporation", "South African Beer Company", "South African Braai Committee", "South African Bus Company"],
+    "answer": "South African Broadcasting Corporation",
+    "explanation": "The state broadcaster. TV licenses are optional... just kidding, please pay your TV license."
+  },
+  {
+    "id": 332,
+    "level": "Easy",
+    "question": "Which major car manufacturer has a massive plant in Uitenhage (Kariega)?",
+    "options": ["Volkswagen (VW)", "Toyota", "BMW", "Ford"],
+    "answer": "Volkswagen (VW)",
+    "explanation": "VW Polos are practically the national car of South Africa."
+  },
+  {
+    "id": 333,
+    "level": "Medium",
+    "question": "Which province has the largest population?",
+    "options": ["KwaZulu-Natal", "Gauteng", "Western Cape", "Eastern Cape"],
+    "answer": "Gauteng",
+    "explanation": "Despite being the smallest province by land area, everyone moves there for the money."
+  },
+  {
+    "id": 334,
+    "level": "Medium",
+    "question": "What is the 'Gini Coefficient' and why is SA famous for it?",
+    "options": ["A measure of rainfall", "A measure of inequality (SA is the most unequal)", "A measure of gold purity", "A measure of cricket batting averages"],
+    "answer": "A measure of inequality (SA is the most unequal)",
+    "explanation": "Sadly, South Africa consistently ranks as the most unequal society in the world."
+  },
+  {
+    "id": 335,
+    "level": "Medium",
+    "question": "The 'Vaal Dam' primarily supplies water to which province?",
+    "options": ["Free State", "Gauteng", "North West", "Limpopo"],
+    "answer": "Gauteng",
+    "explanation": "It's the lifeblood of the industrial hub. When levels drop, Joburg panics."
+  },
+  {
+    "id": 336,
+    "level": "Medium",
+    "question": "Which town is known as the 'Ostrich Capital of the World'?",
+    "options": ["Oudtshoorn", "Graaff-Reinet", "Beaufort West", "Paarl"],
+    "answer": "Oudtshoorn",
+    "explanation": "In the late 1800s, ostrich feathers were worth more than their weight in gold."
+  },
+  {
+    "id": 337,
+    "level": "Medium",
+    "question": "Which sector is the largest employer in South Africa?",
+    "options": ["Mining", "Agriculture", "Government / Community Services", "Manufacturing"],
+    "answer": "Government / Community Services",
+    "explanation": "The state is the biggest boss."
+  },
+  {
+    "id": 338,
+    "level": "Medium",
+    "question": "What is 'Load Reduction' vs 'Load Shedding'?",
+    "options": ["They are the same thing", "Reduction is for rich areas, Shedding for poor", "Reduction prevents transformer explosions in specific areas, Shedding is national grid saving", "Reduction is voluntary"],
+    "answer": "Reduction prevents transformer explosions in specific areas, Shedding is national grid saving",
+    "explanation": "It's a subtle distinction, but the result is the same: You are sitting in the dark."
+  },
+  {
+    "id": 339,
+    "level": "Medium",
+    "question": "The 'Wild Coast' is in which province?",
+    "options": ["Western Cape", "Eastern Cape", "KwaZulu-Natal", "Northern Cape"],
+    "answer": "Eastern Cape",
+    "explanation": "It was formerly the Transkei. It's rugged, rural, and incredibly beautiful."
+  },
+  {
+    "id": 340,
+    "level": "Medium",
+    "question": "Which platinum-rich belt is found in the North West province?",
+    "options": ["The Bushveld Igneous Complex", "The Karoo Supergroup", "The Barberton Greenstone", "The Witwatersrand Basin"],
+    "answer": "The Bushveld Igneous Complex",
+    "explanation": "Rustenburg is the center of the world's platinum production."
+  },
+  {
+    "id": 341,
+    "level": "Medium",
+    "question": "What is the 'Square Kilometre Array' (SKA) in the Karoo?",
+    "options": ["A massive solar farm", "The world's largest radio telescope", "A missile testing site", "A giant art installation"],
+    "answer": "The world's largest radio telescope",
+    "explanation": "Scientists listen to the universe from Carnarvon because it's so quiet there (no radio interference)."
+  },
+  {
+    "id": 342,
+    "level": "Medium",
+    "question": "The 'N3' highway connects Johannesburg to...",
+    "options": ["Cape Town", "Durban", "Bloemfontein", "Polokwane"],
+    "answer": "Durban",
+    "explanation": "The holiday highway. Beware of trucks and Van Reenen's Pass."
+  },
+  {
+    "id": 343,
+    "level": "Medium",
+    "question": "Which city is colloquially known as 'Slaapstad'?",
+    "options": ["Pretoria", "Cape Town", "Durban", "Port Elizabeth"],
+    "answer": "Cape Town",
+    "explanation": "A play on 'Kaapstad' and 'Sleep'. It implies Capetonians are laid back (or lazy, depending on who you ask)."
+  },
+  {
+    "id": 344,
+    "level": "Medium",
+    "question": "What is the 'Black Tax'?",
+    "options": ["A tax on coal", "Financial support provided by black professionals to extended family", "A government levy", "A toll road fee"],
+    "answer": "Financial support provided by black professionals to extended family",
+    "explanation": "It's a social phenomenon where first-generation earners support parents and siblings, affecting their own wealth building."
+  },
+  {
+    "id": 345,
+    "level": "Medium",
+    "question": "Which town hosts the 'National Arts Festival' every year?",
+    "options": ["Grahamstown (Makhanda)", "Stellenbosch", "Clarens", "Hilton"],
+    "answer": "Grahamstown (Makhanda)",
+    "explanation": "It's the biggest arts fest in Africa. The whole town becomes a stage."
+  },
+  {
+    "id": 346,
+    "level": "Medium",
+    "question": "The 'Coega' IDZ (Industrial Development Zone) is located near...",
+    "options": ["Cape Town", "Port Elizabeth (Gqeberha)", "Richards Bay", "Saldanha"],
+    "answer": "Port Elizabeth (Gqeberha)",
+    "explanation": "It's a massive deepwater port and industrial complex."
+  },
+  {
+    "id": 347,
+    "level": "Medium",
+    "question": "Which language is the most widely spoken *home language* in South Africa?",
+    "options": ["English", "Zulu (isiZulu)", "Xhosa (isiXhosa)", "Afrikaans"],
+    "answer": "Zulu (isiZulu)",
+    "explanation": "English is the business language, but Zulu is the most common mother tongue (about 23%)."
+  },
+  {
+    "id": 348,
+    "level": "Medium",
+    "question": "What is 'Naspers' primarily famous for?",
+    "options": ["Mining", "Media and Technology investing", "Farming", "Construction"],
+    "answer": "Media and Technology investing",
+    "explanation": "They made a very, very lucky bet on Tencent (China) and became Africa's most valuable company."
+  },
+  {
+    "id": 349,
+    "level": "Medium",
+    "question": "Where is the legislative capital (Parliament) located?",
+    "options": ["Pretoria", "Cape Town", "Bloemfontein", "Midrand"],
+    "answer": "Cape Town",
+    "explanation": "MPs fly down to Cape Town to argue in the House."
+  },
+  {
+    "id": 350,
+    "level": "Medium",
+    "question": "The 'Drakensberg' acts as a watershed. Rivers flowing WEST go to the Atlantic, rivers flowing EAST go to...",
+    "options": ["The Indian Ocean", "The Mediterranean", "The Red Sea", "Nowhere"],
+    "answer": "The Indian Ocean",
+    "explanation": "The Tugela flows east (short and fast). The Orange flows west (long and slow)."
+  },
+  {
+    "id": 351,
+    "level": "Medium",
+    "question": "Which university is located in the Eastern Cape and produced leaders like Mandela and Mugabe?",
+    "options": ["UCT", "Fort Hare", "Wits", "Stellenbosch"],
+    "answer": "Fort Hare",
+    "explanation": "It was the intellectual hub of black leadership during the colonial/apartheid era."
+  },
+  {
+    "id": 352,
+    "level": "Medium",
+    "question": "What is the 'Cradle of Humankind' classified as?",
+    "options": ["A National Park", "A UNESCO World Heritage Site", "A Theme Park", "A Mine"],
+    "answer": "A UNESCO World Heritage Site",
+    "explanation": "It contains the richest evidence of human evolution."
+  },
+  {
+    "id": 353,
+    "level": "Medium",
+    "question": "Which industry created the town of Secunda?",
+    "options": ["Gold", "Diamonds", "Synthetic Fuel (Coal-to-Liquid)", "Cars"],
+    "answer": "Synthetic Fuel (Coal-to-Liquid)",
+    "explanation": "Built by Sasol. The chimneys are some of the tallest structures in the southern hemisphere."
+  },
+  {
+    "id": 354,
+    "level": "Medium",
+    "question": "The 'Swartland' region is famous for...",
+    "options": ["Wheat fields and vineyards", "Coal mines", "Forests", "Deserts"],
+    "answer": "Wheat fields and vineyards",
+    "explanation": "It's the breadbasket of the Cape. In summer, it's golden; in winter, green."
+  },
+  {
+    "id": 355,
+    "level": "Medium",
+    "question": "What is 'Discovery' famous for inventing in the insurance world?",
+    "options": ["Vitality (Behavioral Insurance)", "Car insurance", "Life cover", "Medical Aid"],
+    "answer": "Vitality (Behavioral Insurance)",
+    "explanation": "The idea of rewarding people for going to the gym and buying healthy food went global."
+  },
+  {
+    "id": 356,
+    "level": "Medium",
+    "question": "Which South African city has the largest Indian population outside of India?",
+    "options": ["Cape Town", "Johannesburg", "Durban", "Pretoria"],
+    "answer": "Durban",
+    "explanation": "Indentured labourers arrived in 1860. Their influence on the city's food and culture is massive."
+  },
+  {
+    "id": 357,
+    "level": "Medium",
+    "question": "What is 'Checkers Sixty60'?",
+    "options": ["A retirement plan", "A grocery delivery app", "A dance", "A lottery"],
+    "answer": "A grocery delivery app",
+    "explanation": "Those teal motorbikes took over the roads. It revolutionized shopping in SA."
+  },
+  {
+    "id": 358,
+    "level": "Medium",
+    "question": "The 'Maputo Corridor' connects Gauteng to...",
+    "options": ["Mozambique's port", "Zimbabwe", "Botswana", "Namibia"],
+    "answer": "Mozambique's port",
+    "explanation": "It's a vital trade route for exporting minerals."
+  },
+  {
+    "id": 359,
+    "level": "Medium",
+    "question": "Which town is famous for cherries and snow in winter?",
+    "options": ["Ficksburg", "Clarens", "Harrismith", "Bethlehem"],
+    "answer": "Ficksburg",
+    "explanation": "The Cherry Capital of the World (or at least SA). The Cherry Festival is huge."
+  },
+  {
+    "id": 360,
+    "level": "Medium",
+    "question": "What is the 'taxi industry's' famous hand signal for 'Fourways'?",
+    "options": ["Four fingers up", "Pointing down", "A fist", "Waving"],
+    "answer": "Four fingers up",
+    "explanation": "If you point down, you are going local. Four fingers gets you to Fourways. It's a complex sign language."
+  },
+  {
+    "id": 361,
+    "level": "Medium",
+    "question": "Where is the 'Silicon Valley' of South Africa considered to be?",
+    "options": ["Stellenbosch / Cape Town", "Durban", "Soweto", "Polokwane"],
+    "answer": "Stellenbosch / Cape Town",
+    "explanation": "Home to many tech startups, Amazon's dev center, and expensive coffee."
+  },
+  {
+    "id": 362,
+    "level": "Medium",
+    "question": "Which dam is the largest by volume in South Africa?",
+    "options": ["Vaal Dam", "Gariep Dam", "Sterkfontein Dam", "Pongolapoort Dam"],
+    "answer": "Gariep Dam",
+    "explanation": "It's a massive concrete wall on the Orange River."
+  },
+  {
+    "id": 363,
+    "level": "Medium",
+    "question": "What is 'tenderpreneurship'?",
+    "options": ["A legitimate business degree", "Businesspeople who rely exclusively on government contracts (tenders)", "Soft leadership", "Farming"],
+    "answer": "Businesspeople who rely exclusively on government contracts (tenders)",
+    "explanation": "A loaded term, often associated with inflated prices and political connections."
+  },
+  {
+    "id": 364,
+    "level": "Medium",
+    "question": "Which province is the only one with no coastline and no international borders?",
+    "options": ["Gauteng", "Free State", "North West", "Limpopo"],
+    "answer": "Gauteng",
+    "explanation": "Wait, Gauteng borders no other countries? Correct. Free State borders Lesotho. North West borders Botswana. Limpopo borders Zim/Bots/Moz."
+  },
+  {
+    "id": 365,
+    "level": "Medium",
+    "question": "The 'N2' highway runs along the coast from Cape Town to...",
+    "options": ["Ermelo (Mpumalanga)", "Johannesburg", "Bloemfontein", "Upington"],
+    "answer": "Ermelo (Mpumalanga)",
+    "explanation": "It goes all the way through the Garden Route, Wild Coast, KZN, and turns inland near Swaziland."
+  },
+  {
+    "id": 366,
+    "level": "Hard",
+    "question": "What is the 'Lesotho Highlands Water Project'?",
+    "options": ["A ski resort", "A massive system of dams and tunnels sending water to Gauteng", "A bridge", "A farming project"],
+    "answer": "A massive system of dams and tunnels sending water to Gauteng",
+    "explanation": "Gauteng drinks water that falls as snow in Lesotho. We pay royalties to Lesotho for it."
+  },
+  {
+    "id": 367,
+    "level": "Hard",
+    "question": "Which South African town is the coldest, often recording the lowest temperatures?",
+    "options": ["Sutherland", "Buffelsfontein", "Kimberley", "Upington"],
+    "answer": "Buffelsfontein",
+    "explanation": "Sutherland is famous for cold, but Buffelsfontein (near Molteno) holds the record (-20.1°C)."
+  },
+  {
+    "id": 368,
+    "level": "Hard",
+    "question": "What is the 'Sishen-Saldanha' line?",
+    "options": ["A fashion line", "A heavy-haul railway line for iron ore", "A border", "A pipeline"],
+    "answer": "A heavy-haul railway line for iron ore",
+    "explanation": "It's an 861km railway moving iron ore from the Northern Cape to the ocean. The trains are kilometers long."
+  },
+  {
+    "id": 369,
+    "level": "Hard",
+    "question": "Richards Bay Coal Terminal (RBCT) is unique because...",
+    "options": ["It is the largest single coal export terminal in the world", "It is underground", "It exports diamonds", "It is closed"],
+    "answer": "It is the largest single coal export terminal in the world",
+    "explanation": "Millions of tons of black gold leave here for Asia and Europe."
+  },
+  {
+    "id": 370,
+    "level": "Hard",
+    "question": "Which 'Bantustan' (Homeland) was technically 'independent' and had its own casinos like Sun City?",
+    "options": ["Bophuthatswana", "Transkei", "Ciskei", "Venda"],
+    "answer": "Bophuthatswana",
+    "explanation": "Sol Kerzner built Sun City there because gambling was illegal in South Africa proper."
+  },
+  {
+    "id": 371,
+    "level": "Hard",
+    "question": "What is the 'Namaqualand' famous for in Spring?",
+    "options": ["Snow", "A massive explosion of wild flowers", "Floods", "Migration of wildebeest"],
+    "answer": "A massive explosion of wild flowers",
+    "explanation": "The dry dusty earth turns into a carpet of orange and purple daisies."
+  },
+  {
+    "id": 372,
+    "level": "Hard",
+    "question": "The 'Koeberg' power station near Cape Town is unique because...",
+    "options": ["It is the only nuclear power station in Africa", "It runs on solar", "It burns trash", "It is underwater"],
+    "answer": "It is the only nuclear power station in Africa",
+    "explanation": "It provides much of the Western Cape's power."
+  },
+  {
+    "id": 373,
+    "level": "Hard",
+    "question": "Where is the geographical center of South Africa roughly located?",
+    "options": ["Near Hanover / Colesberg", "Bloemfontein", "Kimberley", "Upington"],
+    "answer": "Near Hanover / Colesberg",
+    "explanation": "If you balance the map on a pin, it would sit somewhere in the Great Karoo."
+  },
+  {
+    "id": 374,
+    "level": "Hard",
+    "question": "Which language was recently (2023) signed into law as the 12th official language?",
+    "options": ["Khoi", "San", "South African Sign Language (SASL)", "Fanagalo"],
+    "answer": "South African Sign Language (SASL)",
+    "explanation": "A massive victory for the deaf community."
+  },
+  {
+    "id": 375,
+    "level": "Hard",
+    "question": "What is the 'Richtersveld' known for culturally?",
+    "options": ["It is owned and managed by the local Nama community", "It is a Zulu kingdom", "It is a British colony", "It is uninhabited"],
+    "answer": "It is owned and managed by the local Nama community",
+    "explanation": "A UNESCO site where traditional transhumance (moving livestock with seasons) still happens."
+  },
+  {
+    "id": 376,
+    "level": "Hard",
+    "question": "Which city has the highest altitude among the major metros?",
+    "options": ["Johannesburg", "Pretoria", "Bloemfontein", "Polokwane"],
+    "answer": "Johannesburg",
+    "explanation": "Joburg is about 1,753m above sea level. That's why coastal rugby teams struggle to breathe there."
+  },
+  {
+    "id": 377,
+    "level": "Hard",
+    "question": "The 'Merensky Reef' is famous for containing the world's largest deposits of...",
+    "options": ["Platinum Group Metals (PGMs)", "Gold", "Coal", "Uranium"],
+    "answer": "Platinum Group Metals (PGMs)",
+    "explanation": "Named after geologist Hans Merensky. It's the reason the North West province has an economy."
+  },
+  {
+    "id": 378,
+    "level": "Hard",
+    "question": "Which town is the capital of the Northern Cape?",
+    "options": ["Kimberley", "Upington", "Springbok", "De Aar"],
+    "answer": "Kimberley",
+    "explanation": "The diamond city is the administrative heart of the vast province."
+  },
+  {
+    "id": 379,
+    "level": "Hard",
+    "question": "What is the 'Gauteng-KZN Corridor' responsible for?",
+    "options": ["Moving 70% of SA's imports/exports", "Moving tourists", "Moving water", "Moving cattle"],
+    "answer": "Moving 70% of SA's imports/exports",
+    "explanation": "The N3 highway is the busiest trade artery in the country."
+  },
+  {
+    "id": 380,
+    "level": "Hard",
+    "question": "What is the 'Agulhas Bank'?",
+    "options": ["A financial institution", "A broad, shallow part of the ocean shelf", "A river bank", "A mountain"],
+    "answer": "A broad, shallow part of the ocean shelf",
+    "explanation": "It is a rich fishing ground and where the Atlantic and Indian oceans mix."
+  },
+  {
+    "id": 381,
+    "level": "Hard",
+    "question": "Which South African town has the only south-facing bay in the country?",
+    "options": ["Jeffreys Bay", "Mossel Bay", "Saldanha", "Gordon's Bay"],
+    "answer": "Jeffreys Bay",
+    "explanation": "This geography creates the perfect right-hand point break waves (Supertubes)."
+  },
+  {
+    "id": 382,
+    "level": "Hard",
+    "question": "The 'Khoisan' languages are linguistically unique because of their...",
+    "options": ["Click consonants", "Singing tone", "Lack of vowels", "Use of whistling"],
+    "answer": "Click consonants",
+    "explanation": "The clicks (!, //, #) were adopted into Nguni languages like Xhosa and Zulu."
+  },
+  {
+    "id": 383,
+    "level": "Hard",
+    "question": "What is 'Pelindaba' famous for?",
+    "options": ["SA's main nuclear research center", "A dance", "A prison", "A farm"],
+    "answer": "SA's main nuclear research center",
+    "explanation": "It's where SA developed (and later dismantled) its nuclear weapons."
+  },
+  {
+    "id": 384,
+    "level": "Hard",
+    "question": "Which town was renamed 'Makhanda'?",
+    "options": ["Grahamstown", "Port Elizabeth", "King William's Town", "East London"],
+    "answer": "Grahamstown",
+    "explanation": "Renamed in honor of the Xhosa warrior and prophet Makhanda Nxele."
+  },
+  {
+    "id": 385,
+    "level": "Hard",
+    "question": "The 'Chapman's Peak Drive' is an engineering marvel carved out of...",
+    "options": ["Granite and Sandstone", "Ice", "Mud", "Coral"],
+    "answer": "Granite and Sandstone",
+    "explanation": "It connects Hout Bay to Noordhoek. It falls down occasionally, but it's pretty."
+  },
+  {
+    "id": 386,
+    "level": "Hard",
+    "question": "What is the 'Caledon River' famous for defining?",
+    "options": ["The border between Free State and Lesotho", "The border of Namibia", "The Garden Route", "The Kruger Park"],
+    "answer": "The border between Free State and Lesotho",
+    "explanation": "It flows into the Orange River."
+  },
+  {
+    "id": 387,
+    "level": "Hard",
+    "question": "Which sector contributes the most to SA's GDP?",
+    "options": ["Finance, Real Estate, and Business Services", "Mining", "Agriculture", "Manufacturing"],
+    "answer": "Finance, Real Estate, and Business Services",
+    "explanation": "SA has a very sophisticated financial sector (banks, insurance) compared to the rest of the continent."
+  },
+  {
+    "id": 388,
+    "level": "Hard",
+    "question": "What is 'Orania'?",
+    "options": ["An Afrikaner-only town in the Northern Cape", "A type of orange", "A river", "A mine"],
+    "answer": "An Afrikaner-only town in the Northern Cape",
+    "explanation": "A controversial enclave that issues its own currency (the Ora)."
+  },
+  {
+    "id": 389,
+    "level": "Hard",
+    "question": "The 'Mpumalanga Highveld' is the center of which energy production?",
+    "options": ["Coal-fired power stations", "Hydroelectric", "Wind farms", "Nuclear"],
+    "answer": "Coal-fired power stations",
+    "explanation": "It has massive coal deposits, so most of Eskom's power stations are clustered there."
+  },
+  {
+    "id": 390,
+    "level": "Hard",
+    "question": "What is the 'Tugela-Vaal Transfer Scheme'?",
+    "options": ["Pumping water over the Drakensberg from KZN to Gauteng", "A road", "A train", "A money laundering scheme"],
+    "answer": "Pumping water over the Drakensberg from KZN to Gauteng",
+    "explanation": "An engineering feat. Water is pumped UP the mountains to feed the Sterkfontein Dam."
+  },
+  {
+    "id": 391,
+    "level": "Hard",
+    "question": "Which municipality includes Pretoria?",
+    "options": ["Tshwane", "Ekurhuleni", "eThekwini", "Mangaung"],
+    "answer": "Tshwane",
+    "explanation": "City of Tshwane Metropolitan Municipality. 'Pretoria' is effectively the CBD."
+  },
+  {
+    "id": 392,
+    "level": "Hard",
+    "question": "What is the 'Maloti-Drakensberg Park'?",
+    "options": ["A Transfrontier World Heritage Site", "A shopping mall", "A zoo", "A car park"],
+    "answer": "A Transfrontier World Heritage Site",
+    "explanation": "Shared between SA and Lesotho, protecting the mountains and rock art."
+  },
+  {
+    "id": 393,
+    "level": "Hard",
+    "question": "Which river mouth forms the border between SA and Namibia?",
+    "options": ["Orange River", "Kunene River", "Limpopo River", "Fish River"],
+    "answer": "Orange River",
+    "explanation": "The border is actually on the northern bank, or the middle? It's been a dispute, but generally the Orange River."
+  },
+  {
+    "id": 394,
+    "level": "Hard",
+    "question": "The 'Hartebeesthoek Radio Astronomy Observatory' (HartRAO) is located in...",
+    "options": ["Gauteng", "Northern Cape", "Western Cape", "KZN"],
+    "answer": "Gauteng",
+    "explanation": "Located in a valley to shield it from radio noise, near Krugersdorp. It was built by NASA originally."
+  },
+  {
+    "id": 395,
+    "level": "Hard",
+    "question": "What is 'Saldanha Bay' known for besides the port?",
+    "options": ["A Naval base and steel mill", "Gold mining", "Farming", "Tourism only"],
+    "answer": "A Naval base and steel mill",
+    "explanation": "It's the deepest natural harbour in the Southern Hemisphere."
+  },
+  {
+    "id": 396,
+    "level": "Hard",
+    "question": "The 'Wild Card' is a program used for...",
+    "options": ["Accessing National Parks (SANParks)", "Gambling", "Voting", "Banking"],
+    "answer": "Accessing National Parks (SANParks)",
+    "explanation": "It gives locals cheaper access to parks like Kruger and Addo."
+  },
+  {
+    "id": 397,
+    "level": "Hard",
+    "question": "Which small town is known as the 'Star of the Karoo'?",
+    "options": ["Graaff-Reinet", "Cradock", "Middelburg", "Hanover"],
+    "answer": "Graaff-Reinet",
+    "explanation": "It has over 200 national monuments and is surrounded by the Camdeboo National Park."
+  },
+  {
+    "id": 398,
+    "level": "Hard",
+    "question": "What is the 'B-BBEE' policy?",
+    "options": ["Broad-Based Black Economic Empowerment", "Big Business Banking Entry", "Black Building Better Economics", "Bureau of Business"],
+    "answer": "Broad-Based Black Economic Empowerment",
+    "explanation": "A policy to redress the inequalities of Apartheid by bringing black people into the economy."
+  }
+]
