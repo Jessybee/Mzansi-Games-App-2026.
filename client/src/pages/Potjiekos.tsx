@@ -1,7 +1,7 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Shuffle, Lightbulb, ChefHat, Flame } from "lucide-react";
+import { ArrowLeft, Shuffle, Lightbulb, ChefHat, Flame, Delete } from "lucide-react";
 import { useLocation } from "wouter";
 import confetti from "canvas-confetti";
 
@@ -38,8 +38,6 @@ export default function Potjiekos() {
   const [levelComplete, setLevelComplete] = useState(false);
   const [hints, setHints] = useState(3);
   const [coins, setCoins] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
-  const potRef = useRef<HTMLDivElement>(null);
 
   const currentLevel = levels[currentLevelIndex];
 
@@ -109,26 +107,14 @@ export default function Potjiekos() {
     }
   };
 
-  const handlePointerDown = (index: number, e: React.PointerEvent) => {
-    if (e.pointerType === 'touch') {
-      setIsDragging(true);
-      setSelectedIndices([index]);
+  const deleteLast = () => {
+    if (selectedIndices.length > 0) {
+      setSelectedIndices(selectedIndices.slice(0, -1));
     }
   };
 
-  const handlePointerEnter = (index: number) => {
-    if (isDragging && !selectedIndices.includes(index)) {
-      setSelectedIndices([...selectedIndices, index]);
-    }
-  };
-
-  const handlePointerUp = () => {
-    if (isDragging) {
-      setIsDragging(false);
-      if (selectedIndices.length >= 3) {
-        submitWord();
-      }
-    }
+  const clearSelection = () => {
+    setSelectedIndices([]);
   };
 
   const submitWord = () => {
@@ -259,11 +245,7 @@ export default function Potjiekos() {
   }
 
   return (
-    <div 
-      className="min-h-screen bg-gradient-to-b from-orange-900 via-orange-800 to-amber-900 p-4 overflow-hidden"
-      onPointerUp={handlePointerUp}
-      onPointerLeave={handlePointerUp}
-    >
+    <div className="min-h-screen bg-gradient-to-b from-orange-900 via-orange-800 to-amber-900 p-4 overflow-hidden">
       <div className="max-w-lg mx-auto">
         <div className="flex items-center justify-between mb-4">
           <Button
@@ -375,7 +357,6 @@ export default function Potjiekos() {
           </div>
 
           <div
-            ref={potRef}
             className="relative w-60 h-60 rounded-full bg-gradient-to-b from-gray-700 via-gray-800 to-gray-900 border-8 border-gray-600 shadow-2xl"
             style={{
               boxShadow: "inset 0 10px 30px rgba(0,0,0,0.5), 0 10px 40px rgba(0,0,0,0.3)",
@@ -400,14 +381,7 @@ export default function Potjiekos() {
                   }}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => handleLetterClick(index)}
-                  onPointerDown={(e) => {
-                    if (e.pointerType === 'touch') {
-                      e.preventDefault();
-                    }
-                    handlePointerDown(index, e);
-                  }}
-                  onPointerEnter={() => handlePointerEnter(index)}
-                  className={`absolute w-12 h-12 rounded-full flex items-center justify-center text-xl font-bold cursor-pointer select-none ${
+                  className={`absolute w-12 h-12 rounded-full flex items-center justify-center text-xl font-bold cursor-pointer select-none touch-manipulation ${
                     selectedIndices.includes(index)
                       ? "bg-yellow-400 text-amber-900 ring-4 ring-yellow-300 z-10"
                       : "bg-amber-600 text-yellow-100"
@@ -434,12 +408,34 @@ export default function Potjiekos() {
           </div>
         </div>
 
-        <div className="text-center mb-4">
-          <div className="inline-block bg-amber-950/80 rounded-lg px-4 py-2 min-w-32 min-h-10" data-testid="current-word-display">
+        <div className="flex items-center justify-center gap-2 mb-4">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={clearSelection}
+            disabled={selectedIndices.length === 0}
+            className="text-amber-400"
+            data-testid="button-clear"
+          >
+            <span className="text-lg">✕</span>
+          </Button>
+          
+          <div className="bg-amber-950/80 rounded-lg px-4 py-2 min-w-32 min-h-10" data-testid="current-word-display">
             <span className="text-2xl font-bold text-yellow-400 tracking-widest">
               {getCurrentWord().toUpperCase() || "\u00A0"}
             </span>
           </div>
+          
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={deleteLast}
+            disabled={selectedIndices.length === 0}
+            className="text-amber-400"
+            data-testid="button-delete"
+          >
+            <Delete className="w-5 h-5" />
+          </Button>
         </div>
 
         <div className="flex justify-center gap-4 mb-6">
