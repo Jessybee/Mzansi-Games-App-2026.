@@ -746,7 +746,7 @@ export default function FlappyHadeda() {
           
           const kotas = kotasRef.current;
           const kotaShops = floorDecorRef.current.filter(d => d.type === 'kota');
-          if (kotaShops.length > 0 && Date.now() - lastKotaSpawnRef.current > 2000 && kotas.length < 3) {
+          if (kotaShops.length > 0 && Date.now() - lastKotaSpawnRef.current > 1000 && kotas.length < 6) {
             const shop = kotaShops[Math.floor(Math.random() * kotaShops.length)];
             if (shop.x > 100 && shop.x < CANVAS_WIDTH - 50) {
               if (!kotaMessageShownRef.current) {
@@ -757,7 +757,7 @@ export default function FlappyHadeda() {
               kotas.push({
                 x: shop.x + shop.width / 2 - kotaSize / 2,
                 y: CANVAS_HEIGHT - 20 - shop.height - kotaSize,
-                vy: -1.5 - Math.random() * 0.5,
+                vy: -4.5 - Math.random() * 1.0,
                 width: kotaSize,
                 height: kotaSize,
               });
