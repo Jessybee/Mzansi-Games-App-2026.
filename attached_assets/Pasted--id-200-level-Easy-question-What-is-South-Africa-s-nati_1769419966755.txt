@@ -1,0 +1,581 @@
+[
+  {
+    "id": 200,
+    "level": "Easy",
+    "question": "What is South Africa's national animal?",
+    "options": ["The Lion", "The Springbok", "The Elephant", "The Leopard"],
+    "answer": "The Springbok",
+    "explanation": "These antelopes love to 'pronk' (jump) when excited. They are also the emblem of our rugby team."
+  },
+  {
+    "id": 201,
+    "level": "Easy",
+    "question": "Which flightless bird famously waddles around Boulders Beach in Cape Town?",
+    "options": ["Ostrich", "African Penguin", "Flamingo", "Dodo"],
+    "answer": "African Penguin",
+    "explanation": "They are adorable, they smell a bit fishy, and they are the only penguins found on the African continent."
+  },
+  {
+    "id": 202,
+    "level": "Easy",
+    "question": "The 'Big Five' includes the Lion, Leopard, Elephant, Buffalo, and...?",
+    "options": ["Giraffe", "Cheetah", "Rhino", "Hippo"],
+    "answer": "Rhino",
+    "explanation": "The term was originally coined by hunters for the five most dangerous animals to hunt on foot."
+  },
+  {
+    "id": 203,
+    "level": "Easy",
+    "question": "Which city is known as the 'Jacaranda City' due to its thousands of purple trees?",
+    "options": ["Johannesburg", "Pretoria", "Durban", "Bloemfontein"],
+    "answer": "Pretoria",
+    "explanation": "Legend says if a blossom falls on your head during exam time, you will pass."
+  },
+  {
+    "id": 204,
+    "level": "Easy",
+    "question": "What is the name of the famous tea that only grows in the Cederberg mountains?",
+    "options": ["Earl Grey", "Rooibos", "Green Tea", "Chamomile"],
+    "answer": "Rooibos",
+    "explanation": "It's red, caffeine-free, and we drink roughly 6 billion cups of it a day."
+  },
+  {
+    "id": 205,
+    "level": "Easy",
+    "question": "Which massive park is South Africa's largest game reserve?",
+    "options": ["Addo Elephant Park", "Kruger National Park", "Pilanesberg", "Table Mountain Park"],
+    "answer": "Kruger National Park",
+    "explanation": "It's roughly the size of Israel or Wales. You can drive for days and still not see a leopard."
+  },
+  {
+    "id": 206,
+    "level": "Easy",
+    "question": "Hermanus is famous for being the best land-based spot to watch what?",
+    "options": ["Lions", "Whales", "Birds", "Ships"],
+    "answer": "Whales",
+    "explanation": "Southern Right Whales come here to calve. The town has a 'Whale Crier' who blows a kelp horn when he spots them."
+  },
+  {
+    "id": 207,
+    "level": "Easy",
+    "question": "What kind of animal is a 'Shongololo'?",
+    "options": ["A snake", "A millipede", "A spider", "A beetle"],
+    "answer": "A millipede",
+    "explanation": "The name roughly translates to 'roll up'. Don't step on them, it's bad luck (and messy)."
+  },
+  {
+    "id": 208,
+    "level": "Easy",
+    "question": "Table Mountain is famous for its flat top, but what is the 'Tablecloth'?",
+    "options": ["Snow", "A cloud cover that pours over the edge", "A picnic blanket", "A type of flower"],
+    "answer": "A cloud cover that pours over the edge",
+    "explanation": "When the south-easter wind blows, the cloud tumbles down the mountain. It's majestic."
+  },
+  {
+    "id": 209,
+    "level": "Easy",
+    "question": "Which predator is known as the fastest land animal?",
+    "options": ["Lion", "Cheetah", "Leopard", "Springbok"],
+    "answer": "Cheetah",
+    "explanation": "They can go from 0 to 100km/h in 3 seconds. Basically a spotted Ferrari."
+  },
+  {
+    "id": 210,
+    "level": "Easy",
+    "question": "What is the largest bird in the world, found commonly in the Karoo?",
+    "options": ["Emu", "Ostrich", "Albatross", "Vulture"],
+    "answer": "Ostrich",
+    "explanation": "They can't fly, but they can kick like a mule. Oudtshoorn is the ostrich capital."
+  },
+  {
+    "id": 211,
+    "level": "Easy",
+    "question": "The 'Great White' is a type of...",
+    "options": ["Mountain", "Shark", "Cloud", "Flower"],
+    "answer": "Shark",
+    "explanation": "False Bay and Gansbaai are famous for them. You do not want to high-five this fish."
+  },
+  {
+    "id": 212,
+    "level": "Easy",
+    "question": "Which iconic tree looks like it was planted upside down with its roots in the air?",
+    "options": ["Oak", "Baobab", "Pine", "Willow"],
+    "answer": "Baobab",
+    "explanation": "They can live for thousands of years and are massive water reservoirs."
+  },
+  {
+    "id": 213,
+    "level": "Easy",
+    "question": "Which animal is known as the 'Ship of the Desert' (even though we don't really use them for ships)?",
+    "options": ["Camel", "Donkey", "Horse", "Gemsbok"],
+    "answer": "Camel",
+    "explanation": "Wait, trick question! While we have camels, the 'Gem of the Desert' in SA context is the Gemsbok (Oryx). But if you picked Camel, you technically aren't wrong globally. Let's stick to the Gemsbok for SA pride."
+  },
+  {
+    "id": 214,
+    "level": "Easy",
+    "question": "Correction: Which antelope is famous for its long, straight, spear-like horns and surviving in the Kalahari?",
+    "options": ["Kudu", "Gemsbok (Oryx)", "Impala", "Eland"],
+    "answer": "Gemsbok (Oryx)",
+    "explanation": "It's the desert warrior. Its striking black and white face mask is iconic."
+  },
+  {
+    "id": 215,
+    "level": "Easy",
+    "question": "The 'Knysna Forest' is famous for which elusive giant animal?",
+    "options": ["Knysna Elephant", "Knysna Lion", "Knysna Rhino", "Knysna Bear"],
+    "answer": "Knysna Elephant",
+    "explanation": "There is believed to be only one female left, known as 'The Matriarch'. They are true ghosts of the forest."
+  },
+  {
+    "id": 216,
+    "level": "Easy",
+    "question": "What is the longest river in South Africa?",
+    "options": ["The Vaal", "The Orange (Gariep)", "The Limpopo", "The Tugela"],
+    "answer": "The Orange (Gariep)",
+    "explanation": "It starts in Lesotho and flows all the way to the Atlantic Ocean."
+  },
+  {
+    "id": 217,
+    "level": "Easy",
+    "question": "Which insect is famous for rolling balls of poop?",
+    "options": ["Dung Beetle", "Ladybug", "Cricket", "Mosquito"],
+    "answer": "Dung Beetle",
+    "explanation": "They are the cleanup crew of the bush. They navigate using the Milky Way!"
+  },
+  {
+    "id": 218,
+    "level": "Easy",
+    "question": "The 'Strelitzia' flower is also known as the...",
+    "options": ["Bird of Paradise", "Rose of Sharon", "Lily of the Valley", "Sunflower"],
+    "answer": "Bird of Paradise",
+    "explanation": "It looks exactly like the head of a crane bird. It's featured on our 50 cent coin."
+  },
+  {
+    "id": 219,
+    "level": "Easy",
+    "question": "Which cute, bushy-tailed animal is famous for eating everything in your campsite?",
+    "options": ["Vervet Monkey", "Lion", "Hyena", "Giraffe"],
+    "answer": "Vervet Monkey",
+    "explanation": "With their blue faces (and other blue parts), they are adorable thieves. Close your windows!"
+  },
+  {
+    "id": 220,
+    "level": "Easy",
+    "question": "What colour are the 'White Lions' of Timbavati?",
+    "options": ["Pure White/Blonde", "Albino transparent", "Grey", "Orange"],
+    "answer": "Pure White/Blonde",
+    "explanation": "They aren't albinos; they have a genetic rarity (leucism). They are incredibly beautiful."
+  },
+  {
+    "id": 221,
+    "level": "Easy",
+    "question": "What is the 'Hole in the Wall'?",
+    "options": ["A donut shop", "A natural rock formation in the sea", "A tunnel", "A mine"],
+    "answer": "A natural rock formation in the sea",
+    "explanation": "Located on the Wild Coast, it's a massive cliff with a hole carved by waves over millions of years."
+  },
+  {
+    "id": 222,
+    "level": "Easy",
+    "question": "Which massive mountain range forms the border between South Africa and Lesotho?",
+    "options": ["The Drakensberg", "The Magaliesberg", "The Cederberg", "The Alps"],
+    "answer": "The Drakensberg",
+    "explanation": "In Zulu, it's called uKhahlamba ('Barrier of Spears'). It's our highest range."
+  },
+  {
+    "id": 223,
+    "level": "Easy",
+    "question": "The 'Meerkat' is famous for doing what?",
+    "options": ["Swimming", "Standing upright on guard duty", "Flying", "Singing"],
+    "answer": "Standing upright on guard duty",
+    "explanation": "Made famous by Timon (Lion King) and that insurance ad. They live in the Karoo and Kalahari."
+  },
+  {
+    "id": 224,
+    "level": "Easy",
+    "question": "Which province is known as the 'Land of the Rising Sun'?",
+    "options": ["Mpumalanga", "Gauteng", "Limpopo", "Free State"],
+    "answer": "Mpumalanga",
+    "explanation": "It is home to the Blyde River Canyon and the window to the Kruger Park."
+  },
+  {
+    "id": 225,
+    "level": "Easy",
+    "question": "What is the main danger of swimming in a river in Limpopo or KZN?",
+    "options": ["Hippos and Crocodiles", "Goldfish", "Dolphins", "Seals"],
+    "answer": "Hippos and Crocodiles",
+    "explanation": "Hippos kill more people in Africa than any other large animal. Don't swim there."
+  },
+  {
+    "id": 226,
+    "level": "Easy",
+    "question": "Which plant kingdom is unique to the Western Cape?",
+    "options": ["Fynbos", "Rainforest", "Tundra", "Savannah"],
+    "answer": "Fynbos",
+    "explanation": "It's the smallest but most diverse floral kingdom in the world. Table Mountain alone has more plant species than the UK."
+  },
+  {
+    "id": 227,
+    "level": "Easy",
+    "question": "The 'Secretary Bird' is famous for hunting what?",
+    "options": ["Snakes", "Fish", "Lions", "Fruit"],
+    "answer": "Snakes",
+    "explanation": "It stomps on them with powerful legs. It looks like it's wearing black cycling shorts."
+  },
+  {
+    "id": 228,
+    "level": "Easy",
+    "question": "What is the name of the cold ocean current flowing up the West Coast?",
+    "options": ["The Benguela", "The Agulhas", "The Gulf Stream", "The Titanic"],
+    "answer": "The Benguela",
+    "explanation": "It brings nutrient-rich water (and freezing temperatures) from Antarctica."
+  },
+  {
+    "id": 229,
+    "level": "Easy",
+    "question": "Which spotted cat is often confused with a Leopard but cannot retract its claws?",
+    "options": ["Cheetah", "Lion", "Tiger", "Jaguar"],
+    "answer": "Cheetah",
+    "explanation": "Cheetahs have tear marks on their faces and are built for speed. Leopards are built for power."
+  },
+  {
+    "id": 230,
+    "level": "Easy",
+    "question": "What is a 'Dassie' (Rock Hyrax) surprisingly related to?",
+    "options": ["The Elephant", "The Rat", "The Rabbit", "The Cat"],
+    "answer": "The Elephant",
+    "explanation": "Genetically, its closest living relative is the Elephant. Don't ask how that happened."
+  },
+  {
+    "id": 231,
+    "level": "Easy",
+    "question": "The 'Kgalagadi' Transfrontier Park is largely covered by...",
+    "options": ["Red sand dunes", "Forests", "Snow", "Swamps"],
+    "answer": "Red sand dunes",
+    "explanation": "A stunning desert landscape shared with Botswana. It's famous for black-maned lions."
+  },
+  {
+    "id": 232,
+    "level": "Easy",
+    "question": "Which common garden bird builds an intricate hanging nest woven from grass?",
+    "options": ["Weaver Bird", "Sparrow", "Pigeon", "Crow"],
+    "answer": "Weaver Bird",
+    "explanation": "The males build the nests to impress the females. If she doesn't like it, she destroys it. Tough crowd."
+  },
+  {
+    "id": 233,
+    "level": "Medium",
+    "question": "What is the 'Sardine Run'?",
+    "options": ["A marathon", "The largest biomass migration on earth", "A type of dance", "A fishing competition"],
+    "answer": "The largest biomass migration on earth",
+    "explanation": "Billions of sardines move up the east coast, followed by sharks, dolphins, whales, and birds. It's the 'Greatest Shoal on Earth'."
+  },
+  {
+    "id": 234,
+    "level": "Medium",
+    "question": "The 'Pangolin' is the world's only...",
+    "options": ["Flying mammal", "Scaly mammal", "Venomous mammal", "Immortal mammal"],
+    "answer": "Scaly mammal",
+    "explanation": "Tragically, they are also the most trafficked mammal. They roll into a ball when threatened."
+  },
+  {
+    "id": 235,
+    "level": "Medium",
+    "question": "Which tree is known as the 'Fever Tree' due to its greenish-yellow bark?",
+    "options": ["Acacia xanthophloea", "Oak", "Pine", "Gum"],
+    "answer": "Acacia xanthophloea",
+    "explanation": "Early travelers thought the tree caused malaria (fever), but it just grows in swamps where mosquitoes live."
+  },
+  {
+    "id": 236,
+    "level": "Medium",
+    "question": "The 'Augrabies Falls' name is derived from the Khoi word meaning...",
+    "options": ["Place of Great Noise", "Place of Gold", "Place of Quiet", "Place of Water"],
+    "answer": "Place of Great Noise",
+    "explanation": "When the Orange River floods, the sound is deafening as it crashes down the gorge."
+  },
+  {
+    "id": 237,
+    "level": "Medium",
+    "question": "Which antelope has a distinct white circle on its rump, supposedly for followers to see in the dark?",
+    "options": ["Waterbuck", "Kudu", "Springbok", "Impala"],
+    "answer": "Waterbuck",
+    "explanation": "The joke is that they sat on a freshly painted toilet seat."
+  },
+  {
+    "id": 238,
+    "level": "Medium",
+    "question": "The 'Spekboom' (Portulacaria afra) is a miracle plant because...",
+    "options": ["It absorbs massive amounts of carbon dioxide", "It grows gold", "It glows in the dark", "It kills mosquitoes"],
+    "answer": "It absorbs massive amounts of carbon dioxide",
+    "explanation": "It's a carbon sponge and is edible (tastes like sour apple). Everyone should plant one."
+  },
+  {
+    "id": 239,
+    "level": "Medium",
+    "question": "Where is the southernmost tip of Africa?",
+    "options": ["Cape Point", "Cape Agulhas", "Durban", "Robben Island"],
+    "answer": "Cape Agulhas",
+    "explanation": "Many think it's Cape Point, but Agulhas is the true tip where the Indian and Atlantic oceans meet."
+  },
+  {
+    "id": 240,
+    "level": "Medium",
+    "question": "The 'Blyde River Canyon' is unique because it is a...",
+    "options": ["Green Canyon (lush vegetation)", "Dry Canyon", "Ice Canyon", "Underwater Canyon"],
+    "answer": "Green Canyon (lush vegetation)",
+    "explanation": "It is the third largest canyon in the world and one of the only 'green' ones."
+  },
+  {
+    "id": 241,
+    "level": "Medium",
+    "question": "Which bird is South Africa's national bird?",
+    "options": ["Blue Crane", "Secretary Bird", "Fish Eagle", "Hadeda"],
+    "answer": "Blue Crane",
+    "explanation": "A graceful, tall bird often seen in the Overberg. It is vulnerable and culturally significant."
+  },
+  {
+    "id": 242,
+    "level": "Medium",
+    "question": "The 'Quiver Tree' (Kokerboom) got its name because...",
+    "options": ["The San people used its branches to make quivers for arrows", "It shakes in the wind", "It looks like a quiver", "It grows arrows"],
+    "answer": "The San people used its branches to make quivers for arrows",
+    "explanation": "The branches are hollow and tough, perfect for holding arrows."
+  },
+  {
+    "id": 243,
+    "level": "Medium",
+    "question": "What is the 'Ugly Five'?",
+    "options": ["Warthog, Hyena, Marabou Stork, Vulture, Wildebeest", "Lion, Leopard, Buffalo, Rhino, Elephant", "Rat, Bat, Snake, Spider, Toad", "None of the above"],
+    "answer": "Warthog, Hyena, Marabou Stork, Vulture, Wildebeest",
+    "explanation": "They might not be models, but they are full of character (and ecological importance)."
+  },
+  {
+    "id": 244,
+    "level": "Medium",
+    "question": "The 'Cango Caves' are located near which town?",
+    "options": ["Oudtshoorn", "George", "Knysna", "Cape Town"],
+    "answer": "Oudtshoorn",
+    "explanation": "They are massive limestone caverns. Don't get stuck in the 'Tunnel of Love' if you are claustrophobic."
+  },
+  {
+    "id": 245,
+    "level": "Medium",
+    "question": "Which snake is Africa's deadliest (causing the most deaths), although not the most venomous?",
+    "options": ["Puff Adder", "Black Mamba", "Boomslang", "Cobra"],
+    "answer": "Puff Adder",
+    "explanation": "It relies on camouflage and doesn't move when you approach, leading to people stepping on it."
+  },
+  {
+    "id": 246,
+    "level": "Medium",
+    "question": "The 'Knysna Loerie' (Turaco) is famous for what feature?",
+    "options": ["When it flies, it reveals brilliant red underwings", "It barks like a dog", "It has no feathers", "It is blue"],
+    "answer": "When it flies, it reveals brilliant red underwings",
+    "explanation": "It looks green while sitting, but is a flash of crimson in flight. The red pigment is unique to Turacos."
+  },
+  {
+    "id": 247,
+    "level": "Medium",
+    "question": "What is the 'Halfmens' (Half-human) plant?",
+    "options": ["A succulent found in the Richtersveld that looks like a person", "A type of cactus", "A flower", "A tree"],
+    "answer": "A succulent found in the Richtersveld that looks like a person",
+    "explanation": "Legend says they are the ancestors frozen in grief looking towards their homeland."
+  },
+  {
+    "id": 248,
+    "level": "Medium",
+    "question": "Which marine predator jumps out of the water (breaches) to catch seals in False Bay?",
+    "options": ["Great White Shark", "Orca", "Dolphin", "Barracuda"],
+    "answer": "Great White Shark",
+    "explanation": "The 'Air Jaws' phenomenon is spectacular and unique to this area due to the seal island geography."
+  },
+  {
+    "id": 249,
+    "level": "Medium",
+    "question": "The 'Little Five' includes the Ant Lion, Rhino Beetle, Buffalo Weaver, Leopard Tortoise, and...",
+    "options": ["Elephant Shrew", "Ant", "Mouse", "Lizard"],
+    "answer": "Elephant Shrew",
+    "explanation": "It's a clever play on the Big Five, highlighting the smaller wonders of the bush."
+  },
+  {
+    "id": 250,
+    "level": "Medium",
+    "question": "Which vast semi-desert region covers much of the Northern Cape?",
+    "options": ["The Karoo", "The Sahara", "The Gobi", "The Tundra"],
+    "answer": "The Karoo",
+    "explanation": "It's famous for sheep, windmills, silence, and incredible starry skies."
+  },
+  {
+    "id": 251,
+    "level": "Medium",
+    "question": "What is unique about the 'Bontebok' antelope?",
+    "options": ["It cannot jump", "It was saved from extinction by a farmer", "It has purple stripes", "It swims"],
+    "answer": "It was saved from extinction by a farmer",
+    "explanation": "They are endemic to the Western Cape. Alexander van der Byl fenced them in to save them."
+  },
+  {
+    "id": 252,
+    "level": "Medium",
+    "question": "The 'Wild Coast' is famous for its rolling hills and...",
+    "options": ["Cattle on the beach", "Snow", "Deserts", "Skyscrapers"],
+    "answer": "Cattle on the beach",
+    "explanation": "It's one of the few places in the world where Nguni cows regularly sunbathe on the sand."
+  },
+  {
+    "id": 253,
+    "level": "Medium",
+    "question": "Which tree produces a fruit that is used to make cream liqueur and makes elephants tipsy?",
+    "options": ["Marula", "Mopane", "Acacia", "Fig"],
+    "answer": "Marula",
+    "explanation": "The fruit ferments in the stomach. The Amarula liqueur is a national treasure."
+  },
+  {
+    "id": 254,
+    "level": "Medium",
+    "question": "The 'Tugela Falls' in the Drakensberg is...",
+    "options": ["The second highest waterfall in the world", "The widest waterfall", "A small stream", "Dried up"],
+    "answer": "The second highest waterfall in the world",
+    "explanation": "Some arguments suggest it might be the highest, beating Angel Falls, but it's officially #2."
+  },
+  {
+    "id": 255,
+    "level": "Medium",
+    "question": "What is 'Kelp'?",
+    "options": ["A massive underwater seaweed/algae", "A type of fish", "A rock", "A shell"],
+    "answer": "A massive underwater seaweed/algae",
+    "explanation": "The Great African Seaforest is essential for marine life and was featured in 'My Octopus Teacher'."
+  },
+  {
+    "id": 256,
+    "level": "Medium",
+    "question": "The 'Honey Badger' is famous for...",
+    "options": ["Being incredibly aggressive and fearless", "Making honey", "Being shy", "Sleeping"],
+    "answer": "Being incredibly aggressive and fearless",
+    "explanation": "It will fight lions, snakes, and bees. It essentially doesn't care."
+  },
+  {
+    "id": 257,
+    "level": "Medium",
+    "question": "Which large antelope is depicted on the South African Coat of Arms?",
+    "options": ["Secretary Bird", "Elephant", "Lion", "Eland"],
+    "answer": "Secretary Bird",
+    "explanation": "Wait, look closely! The Secretary Bird is the main shape, but the *ears of wheat* and *elephant tusks* are there. However, the Eland is often associated with San Rock Art. *Correction:* The Secretary Bird is the protector. The question asks for the antelope? There isn't one centrally, but Eland ears are sometimes referenced in San symbolism. *Better Question:* 'The Coat of Arms features two human figures from which ancient rock art tradition?' (San). Let's stick to the bird: The Coat of Arms features which bird spreading its wings? (Secretary Bird). "
+  },
+  {
+    "id": 258,
+    "level": "Medium",
+    "question": "Let's retry 257: The South African Coat of Arms prominently features which bird with uplifted wings?",
+    "options": ["Blue Crane", "Secretary Bird", "Fish Eagle", "Ostrich"],
+    "answer": "Secretary Bird",
+    "explanation": "It represents protection of the nation."
+  },
+  {
+    "id": 259,
+    "level": "Medium",
+    "question": "What is the 'King Protea's' scientific name?",
+    "options": ["Protea cynaroides", "Protea repens", "Protea neriifolia", "Protea magnifica"],
+    "answer": "Protea cynaroides",
+    "explanation": "It has the largest flower head in the genus."
+  },
+  {
+    "id": 260,
+    "level": "Medium",
+    "question": "Which lizard, found in the Karoo, curls up and bites its tail to protect its soft belly?",
+    "options": ["Armadillo Girdled Lizard", "Chameleon", "Gecko", "Monitor Lizard"],
+    "answer": "Armadillo Girdled Lizard",
+    "explanation": "It looks like a tiny dragon."
+  },
+  {
+    "id": 261,
+    "level": "Medium",
+    "question": "The 'Cape Doctor' is...",
+    "options": ["A famous surgeon", "The South-Easter wind", "A type of herbal tea", "A mountain"],
+    "answer": "The South-Easter wind",
+    "explanation": "It blows away pollution and clears the air, but it can blow your car door off if you aren't careful."
+  },
+  {
+    "id": 262,
+    "level": "Medium",
+    "question": "The 'Hadedas' are ibis birds known for having a fear of...",
+    "options": ["Heights", "Floating in the air (hence the screaming)", "Water", "Humans"],
+    "answer": "Floating in the air (hence the screaming)",
+    "explanation": "They scream as if they are terrified the ground is getting further away."
+  },
+  {
+    "id": 263,
+    "level": "Medium",
+    "question": "What is the 'Big Hole' in Kimberley?",
+    "options": ["A meteor crater", "The largest hand-dug excavation in the world", "A sinkhole", "A volcanic vent"],
+    "answer": "The largest hand-dug excavation in the world",
+    "explanation": "Miners dug it with picks and shovels looking for diamonds."
+  },
+  {
+    "id": 264,
+    "level": "Medium",
+    "question": "Which tree is South Africa's National Tree?",
+    "options": ["Real Yellowwood", "Baobab", "Marula", "Jacaranda"],
+    "answer": "Real Yellowwood",
+    "explanation": "Podocarpus latifolius. It grows slowly but can become a giant of the forest."
+  },
+  {
+    "id": 265,
+    "level": "Medium",
+    "question": "The 'Cape Cobra' varies in color from yellow to...",
+    "options": ["Black/Brown", "Pink", "Blue", "White"],
+    "answer": "Black/Brown",
+    "explanation": "It is highly venomous and often found in the Cape. It's often called a 'Koperkapel'."
+  },
+  {
+    "id": 266,
+    "level": "Hard",
+    "question": "The 'Coelacanth' is a fish that was thought to be extinct for 66 million years until it was found where?",
+    "options": ["East London, SA", "Sydney, Australia", "New York, USA", "Tokyo, Japan"],
+    "answer": "East London, SA",
+    "explanation": "Marjorie Courtenay-Latimer found it in a trawler's catch in 1938. It's a living fossil."
+  },
+  {
+    "id": 267,
+    "level": "Hard",
+    "question": "What is the 'Vredefort Dome'?",
+    "options": ["A stadium", "The world's largest verified meteor impact crater", "A mountain peak", "A volcanic pipe"],
+    "answer": "The world's largest verified meteor impact crater",
+    "explanation": "An asteroid 10-15km wide hit the Free State 2 billion years ago. Ouch."
+  },
+  {
+    "id": 268,
+    "level": "Hard",
+    "question": "The 'Riverine Rabbit' is famous for being...",
+    "options": ["The fastest rabbit", "Critically endangered and found only in the Karoo", "A swimming rabbit", "Blue in color"],
+    "answer": "Critically endangered and found only in the Karoo",
+    "explanation": "There are fewer than 250 left. It's one of the rarest mammals in the world."
+  },
+  {
+    "id": 269,
+    "level": "Hard",
+    "question": "What differentiates a Black Rhino from a White Rhino?",
+    "options": ["Color", "Lip shape", "Size of horn", "Tail length"],
+    "answer": "Lip shape",
+    "explanation": "White Rhinos have a wide (square) lip for grazing. Black Rhinos have a hooked lip for browsing bushes. Their color is actually similar."
+  },
+  {
+    "id": 270,
+    "level": "Hard",
+    "question": "The 'Modjadji Cycad' forest is unique because...",
+    "options": ["It is the largest concentration of a single cycad species in the world", "The trees are made of stone", "It grows underwater", "It glows"],
+    "answer": "It is the largest concentration of a single cycad species in the world",
+    "explanation": "These ancient plants date back to the dinosaur era and are protected by the Rain Queen."
+  },
+  {
+    "id": 271,
+    "level": "Hard",
+    "question": "What is 'Welwitschia mirabilis'?",
+    "options": ["A plant with only two leaves that lives for centuries", "A bird", "A frog", "A rock"],
+    "answer": "A plant with only two leaves that lives for centuries",
+    "explanation": "Found in the Namib desert (bordering SA). It looks like a pile of dead ribbons but is very much alive."
+  },
+  {
+    "id": 272,
+    "level": "Hard",
+    "question": "The 'Barberton Greenstone Belt' (Makhonjwa Mountains) contains...",

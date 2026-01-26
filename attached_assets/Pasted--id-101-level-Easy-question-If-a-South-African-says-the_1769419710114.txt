@@ -1,0 +1,794 @@
+[
+  {
+    "id": 101,
+    "level": "Easy",
+    "question": "If a South African says they will do something 'now-now', when will it happen?",
+    "options": ["Immediately", "In a little while", "Never", "Yesterday"],
+    "answer": "In a little while",
+    "explanation": "South African time is relative. 'Now' is soon. 'Now-now' is sooner than 'just now', but later than 'now'."
+  },
+  {
+    "id": 102,
+    "level": "Easy",
+    "question": "What is the primary ingredient in the beloved South African snack 'Biltong'?",
+    "options": ["Dried Fruit", "Cured Meat", "Fried Dough", "Pickled Fish"],
+    "answer": "Cured Meat",
+    "explanation": "It's dried, cured meat. If you call it 'Jerky', please leave the country immediately."
+  },
+  {
+    "id": 103,
+    "level": "Easy",
+    "question": "A 'Bunny Chow' is a famous dish from Durban. What does it consist of?",
+    "options": ["A rabbit stew", "A hollowed-out loaf of bread filled with curry", "A vegetarian burger", "Fried dough balls"],
+    "answer": "A hollowed-out loaf of bread filled with curry",
+    "explanation": "No bunnies are harmed. It was created by Indian workers as a portable lunch container before Tupperware existed."
+  },
+  {
+    "id": 104,
+    "level": "Easy",
+    "question": "Which specific condiment is found in almost every South African fridge and is essential for bobotie?",
+    "options": ["Mrs. Ball's Chutney", "Tabasco Sauce", "Maple Syrup", "Soy Sauce"],
+    "answer": "Mrs. Ball's Chutney",
+    "explanation": "It’s practically a food group. We put it on stews, cheese toasties, and basically everything."
+  },
+  {
+    "id": 105,
+    "level": "Easy",
+    "question": "If someone greets you with 'Aweh', what is the appropriate response?",
+    "options": ["Good day sir", "Aweh", "No thank you", "Run away"],
+    "answer": "Aweh",
+    "explanation": "'Aweh' is the universal word. It means hello, goodbye, yes, cool, and 'I agree'."
+  },
+  {
+    "id": 106,
+    "level": "Easy",
+    "question": "In South African taxi culture, what does pointing your index finger up in the air mean?",
+    "options": ["I am going to heaven", "Town / CBD", "Turn left", "Stop the taxi"],
+    "answer": "Town / CBD",
+    "explanation": "One finger up means you are heading to the city center. Get the hand signal wrong and you'll end up in the wrong suburb."
+  },
+  {
+    "id": 107,
+    "level": "Easy",
+    "question": "Which soapy has been running for decades and features the endless drama of the Moroka family?",
+    "options": ["7de Laan", "Generations", "Isidingo", "Egoli"],
+    "answer": "Generations",
+    "explanation": "Generations (and now The Legacy) is basically a national documentary on family feuds and advertising agencies."
+  },
+  {
+    "id": 108,
+    "level": "Easy",
+    "question": "What is a 'Vuvuzela' best known for?",
+    "options": ["Making a beautiful melody", "Being a quiet instrument", "Making a loud droning noise at soccer matches", "Calling cattle"],
+    "answer": "Making a loud droning noise at soccer matches",
+    "explanation": "The soundtrack of 2010. It sounds like an angry swarm of bees, but we love it."
+  },
+  {
+    "id": 109,
+    "level": "Easy",
+    "question": "If you are 'braaing', what are you doing?",
+    "options": ["Swimming", "Barbecuing meat on an open fire", "Fighting", "Dancing"],
+    "answer": "Barbecuing meat on an open fire",
+    "explanation": "Do not call it a BBQ. It is a spiritual experience involving wood, fire, and potato salad."
+  },
+  {
+    "id": 110,
+    "level": "Easy",
+    "question": "What is the name of the sweet, syrup-coated, plaited doughnut treat often enjoyed on Sundays?",
+    "options": ["Koeksister", "Vetkoek", "Melktert", "Rusks"],
+    "answer": "Koeksister",
+    "explanation": "Sticky, sweet, and crunchy. You will need to wash your hands for three days after eating one."
+  },
+  {
+    "id": 111,
+    "level": "Easy",
+    "question": "Which animal is NOT part of the 'Big Five'?",
+    "options": ["Lion", "Elephant", "Giraffe", "Buffalo"],
+    "answer": "Giraffe",
+    "explanation": "The Big Five are Lion, Leopard, Elephant, Rhino, and Buffalo. The Giraffe is just tall and friendly."
+  },
+  {
+    "id": 112,
+    "level": "Easy",
+    "question": "The 'Blue Bulls' rugby team hails from which city?",
+    "options": ["Cape Town", "Durban", "Pretoria", "Bloemfontein"],
+    "answer": "Pretoria",
+    "explanation": "Their fans are famous for wearing khaki and horns. They take their rugby very, very seriously."
+  },
+  {
+    "id": 113,
+    "level": "Easy",
+    "question": "What is 'Pap' made from?",
+    "options": ["Wheat flour", "Maize meal", "Rice", "Potatoes"],
+    "answer": "Maize meal",
+    "explanation": "The staple food of the nation. Whether it's crumbly (phutu) or stiff (stywe), you need it with your vleis."
+  },
+  {
+    "id": 114,
+    "level": "Easy",
+    "question": "Which South African comedian became the host of The Daily Show in the USA?",
+    "options": ["Leon Schuster", "Trevor Noah", "Barry Hilton", "Loyiso Gola"],
+    "answer": "Trevor Noah",
+    "explanation": "From Soweto to New York City. He put SA comedy on the map."
+  },
+  {
+    "id": 115,
+    "level": "Easy",
+    "question": "If something is 'lekker', it is...",
+    "options": ["Bad", "Nice / Good", "Expensive", "Far away"],
+    "answer": "Nice / Good",
+    "explanation": "Lekker is the most positive word in our vocabulary. A day, a car, or a person can be lekker."
+  },
+  {
+    "id": 116,
+    "level": "Easy",
+    "question": "What colour are the Springbok rugby jerseys?",
+    "options": ["Black and White", "Green and Gold", "Red and Blue", "Yellow and Black"],
+    "answer": "Green and Gold",
+    "explanation": "Green and Gold runs in our blood, especially when we beat the All Blacks."
+  },
+  {
+    "id": 117,
+    "level": "Easy",
+    "question": "Usually made by Ouma, what hard biscuit is designed to be dunked in coffee?",
+    "options": ["Rusk", "Scone", "Muffin", "Biscotti"],
+    "answer": "Rusk",
+    "explanation": "If you don't dunk a rusk, you risk breaking your teeth. It's a safety requirement."
+  },
+  {
+    "id": 118,
+    "level": "Easy",
+    "question": "What is the nickname for South Africa given by Desmond Tutu?",
+    "options": ["The Gold Nation", "The Rainbow Nation", "The Sunny Nation", "The Rugby Nation"],
+    "answer": "The Rainbow Nation",
+    "explanation": "Because we have so many different cultures, races, and languages living together."
+  },
+  {
+    "id": 119,
+    "level": "Easy",
+    "question": "Which huge mountain overlooks Cape Town?",
+    "options": ["Everest", "Table Mountain", "Kilimanjaro", "Drakensberg"],
+    "answer": "Table Mountain",
+    "explanation": "It's flat on top. If you see clouds coming over it, we say the 'tablecloth' is being laid."
+  },
+  {
+    "id": 120,
+    "level": "Easy",
+    "question": "Miriam Makeba was affectionately known as...",
+    "options": ["Mama Africa", "The Queen of Pop", "The Lady of Soul", "Sis Miriam"],
+    "answer": "Mama Africa",
+    "explanation": "A global icon of music and civil rights. 'Pata Pata' is still a banger."
+  },
+  {
+    "id": 121,
+    "level": "Easy",
+    "question": "What is a 'Gatsby'?",
+    "options": ["A book", "A giant sandwich filled with chips", "A type of dance", "A fancy hat"],
+    "answer": "A giant sandwich filled with chips",
+    "explanation": "A Cape Town legend. It's a foot-long roll filled with polony, steak, or masala, and lots of slap chips."
+  },
+  {
+    "id": 122,
+    "level": "Easy",
+    "question": "How many official languages does South Africa have?",
+    "options": ["2", "5", "11", "12"],
+    "answer": "12",
+    "explanation": "We had 11 for a long time, but Sign Language was officially added as the 12th!"
+  },
+  {
+    "id": 123,
+    "level": "Easy",
+    "question": "The 'Hadeda' bird is famous for...",
+    "options": ["Its beautiful feathers", "Its terrifyingly loud scream", "Being endangered", "Singing like a canary"],
+    "answer": "Its terrifyingly loud scream",
+    "explanation": "HAA-HAA-HAA! usually at 5am on a Sunday morning. The alarm clock of the suburbs."
+  },
+  {
+    "id": 124,
+    "level": "Easy",
+    "question": "Amarula Cream Liqueur is made from the fruit of which tree?",
+    "options": ["Marula", "Baobab", "Acacia", "Pine"],
+    "answer": "Marula",
+    "explanation": "Elephants reportedly get tipsy eating the fermented fruit. Humans put it in coffee or on ice cream."
+  },
+  {
+    "id": 125,
+    "level": "Easy",
+    "question": "What is the localized name for a traffic light?",
+    "options": ["Stop light", "Robot", "Beacon", "Signal"],
+    "answer": "Robot",
+    "explanation": "We are the only people who say 'Turn left at the robot' without expecting to see R2-D2."
+  },
+  {
+    "id": 126,
+    "level": "Easy",
+    "question": "If you drive a 'Bakkie', what are you driving?",
+    "options": ["A sedan", "A Pickup Truck", "A bus", "A bicycle"],
+    "answer": "A Pickup Truck",
+    "explanation": "Americans call it a pickup, Australians a ute. We call it a bakkie, and we load everything in it."
+  },
+  {
+    "id": 127,
+    "level": "Easy",
+    "question": "What is 'Chakalaka'?",
+    "options": ["A dance", "A spicy vegetable relish", "A type of beer", "A musical instrument"],
+    "answer": "A spicy vegetable relish",
+    "explanation": "Usually beans, carrots, peppers, and curry spices. It's the best friend of Pap."
+  },
+  {
+    "id": 128,
+    "level": "Easy",
+    "question": "If someone calls you a 'Mampara', they are saying...",
+    "options": ["You are smart", "You are an idiot / fool", "You are rich", "You are stylish"],
+    "answer": "You are an idiot / fool",
+    "explanation": "It's not a compliment. Don't be a mampara, study for the quiz."
+  },
+  {
+    "id": 129,
+    "level": "Easy",
+    "question": "What is the traditional beer brewed by the Xhosa and Zulu people called?",
+    "options": ["Umqombothi", "Castle Lager", "Black Label", "Amarula"],
+    "answer": "Umqombothi",
+    "explanation": "Made from maize, maize malt, sorghum malt, yeast, and water. It's thick, sour, and ceremonial."
+  },
+  {
+    "id": 130,
+    "level": "Easy",
+    "question": "Who is the puppet famous for being a political analyst and Chester Missing's partner?",
+    "options": ["Conrad Koch", "Casper de Vries", "Pieter-Dirk Uys", "Marc Lottering"],
+    "answer": "Conrad Koch",
+    "explanation": "Chester Missing (the puppet) gets away with saying things no human politician could survive."
+  },
+  {
+    "id": 131,
+    "level": "Easy",
+    "question": "What is the unique flavour of 'Stoney' cooldrink?",
+    "options": ["Orange", "Ginger", "Grape", "Cola"],
+    "answer": "Ginger",
+    "explanation": "The 'Kwere Kwere' extra strong ginger flavour burns the back of your throat, just right."
+  },
+  {
+    "id": 132,
+    "level": "Easy",
+    "question": "If you are 'swallowing a brick' (eating a 'kota'), what are you eating?",
+    "options": ["A quarter loaf of bread filled with chips, polony, cheese etc.", "A pizza", "A salad", "A burger"],
+    "answer": "A quarter loaf of bread filled with chips, polony, cheese etc.",
+    "explanation": "Common in Soweto. It's affordable, filling, and defies the laws of physics."
+  },
+  {
+    "id": 133,
+    "level": "Easy",
+    "question": "Which sport is Bafana Bafana associated with?",
+    "options": ["Rugby", "Cricket", "Soccer (Football)", "Netball"],
+    "answer": "Soccer (Football)",
+    "explanation": "The name means 'The Boys'. They break our hearts often, but we still support them."
+  },
+  {
+    "id": 134,
+    "level": "Medium",
+    "question": "If a person is 'sokkie' dancing, what kind of music is usually playing?",
+    "options": ["Jazz", "Afrikaans Pop / Boeremusiek", "Hip Hop", "Techno"],
+    "answer": "Afrikaans Pop / Boeremusiek",
+    "explanation": "It's a partner dance, usually in a hall or a dusty floor. Kurt Darren is likely singing."
+  },
+  {
+    "id": 135,
+    "level": "Medium",
+    "question": "Johnny Clegg was known as the 'White Zulu'. Which band did he front?",
+    "options": ["Ladysmith Black Mambazo", "Juluka / Savuka", "Mango Groove", "Stimela"],
+    "answer": "Juluka / Savuka",
+    "explanation": "He broke apartheid laws to perform with Sipho Mchunu. A true legend of crossover culture."
+  },
+  {
+    "id": 136,
+    "level": "Medium",
+    "question": "Brenda Fassie was the undisputed Queen of which music genre?",
+    "options": ["Kwaito", "Bubblegum Pop", "Jazz", "Opera"],
+    "answer": "Bubblegum Pop",
+    "explanation": "MaBrrr. Her song 'Weekend Special' is an eternal anthem."
+  },
+  {
+    "id": 137,
+    "level": "Medium",
+    "question": "The 'Kaapse Klopse' (Cape Minstrels) parade takes place on which date?",
+    "options": ["Christmas Day", "Tweede Nuwe Jaar (2nd Jan)", "Freedom Day", "Heritage Day"],
+    "answer": "Tweede Nuwe Jaar (2nd Jan)",
+    "explanation": "Historically, slaves were only given the day off on the 2nd of January. The celebration is colorful and loud."
+  },
+  {
+    "id": 138,
+    "level": "Medium",
+    "question": "Which local shoe brand is known as 'Vellies'?",
+    "options": ["Nike", "Veldskoen", "Bata", "Grasshoppers"],
+    "answer": "Veldskoen",
+    "explanation": "Made of leather and incredibly durable. Recently became trendy, but farmers have worn them for centuries."
+  },
+  {
+    "id": 139,
+    "level": "Medium",
+    "question": "In Kwaito culture, what is a 'Pantsula'?",
+    "options": ["A type of car", "A dancer/style icon with specific moves and dress code", "A type of food", "A politician"],
+    "answer": "A dancer/style icon with specific moves and dress code",
+    "explanation": "Pantsula is a lifestyle. Dickies, Converse, bucket hats, and incredibly fast footwork."
+  },
+  {
+    "id": 140,
+    "level": "Medium",
+    "question": "The artwork of Esther Mahlangu is famous for its geometric patterns. Which culture does it represent?",
+    "options": ["Ndebele", "Zulu", "Venda", "Tswana"],
+    "answer": "Ndebele",
+    "explanation": "She even painted a BMW art car. The Ndebele house painting style is iconic worldwide."
+  },
+  {
+    "id": 141,
+    "level": "Medium",
+    "question": "What is the Afrikaans word for a party or a good time, often involving dancing?",
+    "options": ["Jol", "Skollie", "Bakkie", "Stoep"],
+    "answer": "Jol",
+    "explanation": "'Are we going to a jol tonight?' works in English and Afrikaans."
+  },
+  {
+    "id": 142,
+    "level": "Medium",
+    "question": "Mandoza's hit song 'Nkalakatha' is famous because...",
+    "options": ["It is banned", "It is played at every wedding across all races", "It is a slow ballad", "It has no lyrics"],
+    "answer": "It is played at every wedding across all races",
+    "explanation": "When the bass line drops, everyone from Tannie Marie to Uncle Sipho runs to the dance floor."
+  },
+  {
+    "id": 143,
+    "level": "Medium",
+    "question": "What is 'Bobotie'?",
+    "options": ["A dessert", "A curried mince dish with an egg topping", "A type of bread", "A drink"],
+    "answer": "A curried mince dish with an egg topping",
+    "explanation": "A classic Cape Malay dish. The mix of savoury meat and sweet dried fruit is unique."
+  },
+  {
+    "id": 144,
+    "level": "Medium",
+    "question": "What does the slang word 'Eish' express?",
+    "options": ["Happiness", "Resignation, shock, or surprise", "Hunger", "Anger"],
+    "answer": "Resignation, shock, or surprise",
+    "explanation": "Dropped your phone? Eish. Price of petrol went up? Eish."
+  },
+  {
+    "id": 145,
+    "level": "Medium",
+    "question": "Zapiro is famous for his...",
+    "options": ["Cooking", "Satirical Cartoons", "Music", "Politics"],
+    "answer": "Satirical Cartoons",
+    "explanation": "His cartoons usually feature a showerhead or a sharp wit that annoys politicians."
+  },
+  {
+    "id": 146,
+    "level": "Medium",
+    "question": "Which city is known as 'Ethekwini'?",
+    "options": ["Johannesburg", "Durban", "Cape Town", "Polokwane"],
+    "answer": "Durban",
+    "explanation": "Home of the warm ocean, the Golden Mile, and the best curry."
+  },
+  {
+    "id": 147,
+    "level": "Medium",
+    "question": "What is a 'Shweshwe'?",
+    "options": ["A type of printed cotton fabric", "A traditional dance", "A musical instrument", "A spicy stew"],
+    "answer": "A type of printed cotton fabric",
+    "explanation": "Indigo-dyed geometric fabric, traditionally worn by Sotho women but now a high-fashion staple."
+  },
+  {
+    "id": 148,
+    "level": "Medium",
+    "question": "In the movie 'The Gods Must Be Crazy', who is the main character?",
+    "options": ["Nxau", "Shaka", "Leon", "Trevor"],
+    "answer": "Nxau",
+    "explanation": "A San bushman who encounters a Coke bottle dropped from the sky. It became a global hit in the 80s."
+  },
+  {
+    "id": 149,
+    "level": "Medium",
+    "question": "What is the name of the yellow rice often served with curry?",
+    "options": ["Basmati", "Geelrys", "Risotto", "Couscous"],
+    "answer": "Geelrys",
+    "explanation": "Rice cooked with turmeric and raisins. Sweet and savoury."
+  },
+  {
+    "id": 150,
+    "level": "Medium",
+    "question": "Ladysmith Black Mambazo is famous for which singing style?",
+    "options": ["Isicathamiya", "Opera", "Rap", "Country"],
+    "answer": "Isicathamiya",
+    "explanation": "A harmonious, a cappella style that originated with mine workers entertaining themselves."
+  },
+  {
+    "id": 151,
+    "level": "Medium",
+    "question": "What is 'Melktert'?",
+    "options": ["A meat pie", "A custard tart with cinnamon", "A fruit cake", "A smoothie"],
+    "answer": "A custard tart with cinnamon",
+    "explanation": "A tea time essential. If it doesn't have enough cinnamon on top, send it back."
+  },
+  {
+    "id": 152,
+    "level": "Medium",
+    "question": "Which SA artist created 'The Butcher Boys'?",
+    "options": ["William Kentridge", "Jane Alexander", "Irma Stern", "Gerard Sekoto"],
+    "answer": "Jane Alexander",
+    "explanation": "A powerful commentary on the dehumanizing effects of Apartheid, usually found in the National Gallery."
+  },
+  {
+    "id": 153,
+    "level": "Medium",
+    "question": "In Cape Town slang, what is a 'Salomie'?",
+    "options": ["A greeting", "A Roti Wrap (Curry rolled in roti)", "A type of fish", "A car"],
+    "answer": "A Roti Wrap (Curry rolled in roti)",
+    "explanation": "If you are in the Cape and you want lunch, a Salomie is pure comfort food."
+  },
+  {
+    "id": 154,
+    "level": "Medium",
+    "question": "Who is the Afrikaans rapper with the mustache and the 'Zef' style?",
+    "options": ["Jack Parow", "Die Antwoord", "Francois van Coke", "Karen Zoid"],
+    "answer": "Jack Parow",
+    "explanation": "He wears a long peak cap and raps about 'Cooler as Ekke'."
+  },
+  {
+    "id": 155,
+    "level": "Medium",
+    "question": "What is 'Hertzoggies'?",
+    "options": ["A rugby team", "Coconut and apricot jam tartlets", "A type of sausage", "A political party"],
+    "answer": "Coconut and apricot jam tartlets",
+    "explanation": "Named after Prime Minister J.B.M. Hertzog. Politics aside, the cookies are delicious."
+  },
+  {
+    "id": 156,
+    "level": "Medium",
+    "question": "Who created the comic strip 'Madam & Eve'?",
+    "options": ["Zapiro", "Francis, Dugmore & Rico", "Dav Pilkey", "Brett Murray"],
+    "answer": "Francis, Dugmore & Rico",
+    "explanation": "It perfectly captured the awkward transition of SA society through a domestic worker and her 'madam'."
+  },
+  {
+    "id": 157,
+    "level": "Medium",
+    "question": "The 'Venda' people are famous for the 'Domba' dance, which is also known as...",
+    "options": ["The Python Dance", "The Rain Dance", "The Reed Dance", "The Warrior Dance"],
+    "answer": "The Python Dance",
+    "explanation": "Young women form a long line that moves like a snake. It is a coming-of-age ceremony."
+  },
+  {
+    "id": 158,
+    "level": "Medium",
+    "question": "If you are eating 'Mogodu', what are you eating?",
+    "options": ["Tripe (Stomach lining)", "Chicken feet", "Spinach", "Pumpkin"],
+    "answer": "Tripe (Stomach lining)",
+    "explanation": "It needs to be cleaned very well and cooked slow. A delicacy in many cultures."
+  },
+  {
+    "id": 159,
+    "level": "Medium",
+    "question": "Who was the lead singer of the iconic 80s band 'Mango Groove'?",
+    "options": ["Claire Johnston", "PJ Powers", "Yvonne Chaka Chaka", "Lira"],
+    "answer": "Claire Johnston",
+    "explanation": "Their mix of pop and Marabi music gave us 'Special Star'."
+  },
+  {
+    "id": 160,
+    "level": "Medium",
+    "question": "The 'Reed Dance' (Umkhosi woMhlanga) is a massive annual ceremony for which nation?",
+    "options": ["Zulu", "Xhosa", "Sotho", "Tswana"],
+    "answer": "Zulu",
+    "explanation": "Thousands of maidens carry reeds to the King's palace. It celebrates purity and heritage."
+  },
+  {
+    "id": 161,
+    "level": "Medium",
+    "question": "What is 'Skop' or 'Smiley'?",
+    "options": ["A boiled sheep's head", "A happy person", "A type of beer", "A sweet pastry"],
+    "answer": "A boiled sheep's head",
+    "explanation": "It's called a smiley because when the lips retract during cooking, the sheep looks like it's grinning."
+  },
+  {
+    "id": 162,
+    "level": "Medium",
+    "question": "Hugh Masekela was a master of which instrument?",
+    "options": ["Guitar", "Trumpet/Flugelhorn", "Drums", "Piano"],
+    "answer": "Trumpet/Flugelhorn",
+    "explanation": "Bra Hugh gave us 'Grazing in the Grass'. He was an exile, an activist, and a jazz giant."
+  },
+  {
+    "id": 163,
+    "level": "Medium",
+    "question": "Which town is known for the 'Klein Karoo Nasionale Kunstefees' (KKNK)?",
+    "options": ["Oudtshoorn", "Stellenbosch", "Knysna", "George"],
+    "answer": "Oudtshoorn",
+    "explanation": "It's the biggest Afrikaans arts festival, held in the ostrich capital of the world."
+  },
+  {
+    "id": 164,
+    "level": "Medium",
+    "question": "What is the slang term for a R100 note?",
+    "options": ["A Clipper", "A Tiger", "A Brown", "A Mandela"],
+    "answer": "A Clipper",
+    "explanation": "R10 is a Tiger. R100 is a Clipper. Don't ask why, just pay the taxi driver."
+  },
+  {
+    "id": 165,
+    "level": "Medium",
+    "question": "Who wrote the play 'Master Harold...and the Boys'?",
+    "options": ["Athol Fugard", "John Kani", "Winston Ntshona", "Gibson Kente"],
+    "answer": "Athol Fugard",
+    "explanation": "Fugard is SA's most famous playwright. His work exposed the human tragedy of segregation."
+  },
+  {
+    "id": 166,
+    "level": "Medium",
+    "question": "The 'Cape Malay' community is descended largely from slaves brought from...",
+    "options": ["Indonesia / Malaysia", "West Africa", "Brazil", "India"],
+    "answer": "Indonesia / Malaysia",
+    "explanation": "They brought Islam and incredible spices, creating a unique culture in the Bo-Kaap."
+  },
+  {
+    "id": 167,
+    "level": "Hard",
+    "question": "The 'Gqom' music genre originated in which city?",
+    "options": ["Johannesburg", "Durban", "Cape Town", "Bloemfontein"],
+    "answer": "Durban",
+    "explanation": "Dark, minimalistic, bass-heavy house music that took the world by storm."
+  },
+  {
+    "id": 168,
+    "level": "Hard",
+    "question": "What is the 'Dop System' which historically affected the Coloured community in the Cape?",
+    "options": ["A payment system using alcohol", "A type of music", "A farming method", "A school system"],
+    "answer": "A payment system using alcohol",
+    "explanation": "Farm workers were paid in cheap wine ('dop') instead of cash, leading to generations of social issues."
+  },
+  {
+    "id": 169,
+    "level": "Hard",
+    "question": "In the game of 'Klawerjas', what is the highest trump card called?",
+    "options": ["The Pam", "The King", "The Ace", "The Joker"],
+    "answer": "The Pam",
+    "explanation": "Klawerjas is a serious card game in the Cape. If you don't know the rules, don't sit at the table."
+  },
+  {
+    "id": 170,
+    "level": "Hard",
+    "question": "Which flower is the National Flower of South Africa?",
+    "options": ["The King Protea", "The Aloe", "The Strelitzia", "The Cosmos"],
+    "answer": "The King Protea",
+    "explanation": "Protea Cynaroides. It's massive, prehistoric-looking, and very resilient."
+  },
+  {
+    "id": 171,
+    "level": "Hard",
+    "question": "What does 'Ubuntu' translate to?",
+    "options": ["I am because we are", "Freedom for all", "Power to the people", "Peace and Love"],
+    "answer": "I am because we are",
+    "explanation": "A philosophy of human connectedness. You cannot be human in isolation."
+  },
+  {
+    "id": 172,
+    "level": "Hard",
+    "question": "Who is the 'Ghoema' beat associated with?",
+    "options": ["Cape Town Minstrels", "Zulu War Dances", "Boeremusiek", "Jazz"],
+    "answer": "Cape Town Minstrels",
+    "explanation": "A rhythmic drum beat that underpins Cape Jazz and Minstrel music."
+  },
+  {
+    "id": 173,
+    "level": "Hard",
+    "question": "What is 'Mashonisa'?",
+    "options": ["A loan shark", "A teacher", "A priest", "A doctor"],
+    "answer": "A loan shark",
+    "explanation": "They lend money at crazy interest rates. Avoid the Mashonisa at all costs."
+  },
+  {
+    "id": 174,
+    "level": "Hard",
+    "question": "The 'Voortrekker Monument' frieze depicts which historical journey?",
+    "options": ["The Great Trek", "The Long Walk to Freedom", "The Mfecane", "The Gold Rush"],
+    "answer": "The Great Trek",
+    "explanation": "It's a massive marble frieze showing the Boers moving inland."
+  },
+  {
+    "id": 175,
+    "level": "Hard",
+    "question": "Which SA film won the Academy Award for Best Foreign Language Film in 2006?",
+    "options": ["Tsotsi", "Yesterday", "District 9", "Sarafina"],
+    "answer": "Tsotsi",
+    "explanation": "Directed by Gavin Hood. It told the gritty story of a township gangster finding redemption."
+  },
+  {
+    "id": 176,
+    "level": "Hard",
+    "question": "What is the 'Tokoloshe'?",
+    "options": ["A mischievous/evil dwarf spirit", "A type of antelope", "A river god", "A lucky charm"],
+    "answer": "A mischievous/evil dwarf spirit",
+    "explanation": "Many people raise their beds on bricks to stop the Tokoloshe from reaching them at night."
+  },
+  {
+    "id": 177,
+    "level": "Hard",
+    "question": "In the song 'Sister Bettina', usually called the alternate anthem, whose voice screams 'Magents!'?",
+    "options": ["Mgarimbe", "Mandoza", "Arthur Mafokate", "Zola 7"],
+    "answer": "Mgarimbe",
+    "explanation": "If 'Sister Bettina' plays, the party has officially peaked. No one knows the lyrics, just the vibe."
+  },
+  {
+    "id": 178,
+    "level": "Hard",
+    "question": "What is the specific name of the Sotho blanket worn by the King?",
+    "options": ["Seanamarena", "Khotso", "Pitseng", "Victoria"],
+    "answer": "Seanamarena",
+    "explanation": "It means 'To swear by the Chiefs'. These blankets are high status symbols."
+  },
+  {
+    "id": 179,
+    "level": "Hard",
+    "question": "Abdullah Ibrahim (Dollar Brand) wrote which jazz anthem of the struggle?",
+    "options": ["Mannenberg", "Meadowlands", "Soweto Blues", "Lakutshon'ilanga"],
+    "answer": "Mannenberg",
+    "explanation": "It has no words, but it became the soundtrack to the resistance in the Cape Flats."
+  },
+  {
+    "id": 180,
+    "level": "Hard",
+    "question": "The 'Nakon' (or Nakong) is a traditional instrument used by the Sotho people. What is it?",
+    "options": ["A cow horn trumpet", "A drum", "A string bow", "A whistle"],
+    "answer": "A cow horn trumpet",
+    "explanation": "It produces a deep, resonant sound similar to a ship's foghorn."
+  },
+  {
+    "id": 181,
+    "level": "Hard",
+    "question": "Who was the first black South African to feature on the cover of TIME magazine?",
+    "options": ["Miriam Makeba", "Steve Biko", "Nelson Mandela", "Brenda Fassie"],
+    "answer": "Miriam Makeba",
+    "explanation": "In 1960. She was banned from returning to SA shortly after."
+  },
+  {
+    "id": 182,
+    "level": "Hard",
+    "question": "In 'Fanagalo', a pidgin language used in mines, what languages are mixed?",
+    "options": ["Zulu, English, and Afrikaans", "Xhosa and French", "Sotho and Portuguese", "English and Latin"],
+    "answer": "Zulu, English, and Afrikaans",
+    "explanation": "It was created for command and control in the mines so workers from different regions could understand orders."
+  },
+  {
+    "id": 183,
+    "level": "Hard",
+    "question": "What is the name of the Indian sweetmeat made from chickpea flour, often shaped like diamonds?",
+    "options": ["Burfee", "Jalebi", "Ladoo", "Sooji"],
+    "answer": "Burfee",
+    "explanation": "Often covered in silver leaf (vark). It's incredibly sweet and milky."
+  },
+  {
+    "id": 184,
+    "level": "Hard",
+    "question": "The 'Uhadi' is a traditional Xhosa musical instrument. What type is it?",
+    "options": ["A musical bow", "A drum", "A flute", "A xylophone"],
+    "answer": "A musical bow",
+    "explanation": "It uses a calabash for resonance and is played by striking the string."
+  },
+  {
+    "id": 185,
+    "level": "Hard",
+    "question": "Gerard Sekoto is considered the father of...",
+    "options": ["Black South African Modernism", "Abstract Expressionism", "Sculpture", "Photography"],
+    "answer": "Black South African Modernism",
+    "explanation": "He recorded life in Sophiatown and District Six before going into exile in Paris."
+  },
+  {
+    "id": 186,
+    "level": "Hard",
+    "question": "Which specific spice mix is essential for a 'Durban Curry'?",
+    "options": ["Garam Masala", "Durban Masala (Red/Hot)", "Curry Powder", "Turmeric"],
+    "answer": "Durban Masala (Red/Hot)",
+    "explanation": "Durban curry is red and hot. It's distinct from Indian or Cape Malay curry."
+  },
+  {
+    "id": 187,
+    "level": "Hard",
+    "question": "The fictional character 'Van der Merwe' is the protagonist of what?",
+    "options": ["Thousands of Afrikaans jokes", "A horror movie", "A history book", "A cooking show"],
+    "answer": "Thousands of Afrikaans jokes",
+    "explanation": "Van der Merwe is always doing something silly. He is the 'Irishman' of SA jokes."
+  },
+  {
+    "id": 188,
+    "level": "Hard",
+    "question": "What is 'Isipakatshiyo' in Ndebele culture?",
+    "options": ["A beaded apron worn by women", "A hat", "A necklace", "A shield"],
+    "answer": "A beaded apron worn by women",
+    "explanation": "The stiff, rectangular apron is iconic to Ndebele dress."
+  },
+  {
+    "id": 189,
+    "level": "Hard",
+    "question": "Which SA actor played a main villain in the movie 'Titanic'?",
+    "options": ["Arnold Vosloo", "Davidhzi", "Neil Sandilands", "Billy Zane"],
+    "answer": "Arnold Vosloo",
+    "explanation": "Trick question! Billy Zane played the villain, but Arnold Vosloo played the High Priest Imhotep in The Mummy. (Wait, let's fix this: Arnold Vosloo was in The Mummy. The question should be about The Mummy!)"
+  },
+  {
+    "id": 190,
+    "level": "Hard",
+    "question": "Okay, real question: Which South African actor is famous for playing 'The Mummy'?",
+    "options": ["Arnold Vosloo", "Sharlto Copley", "John Kani", "Adhir Kalyan"],
+    "answer": "Arnold Vosloo",
+    "explanation": "He is our very own Hollywood villain. He hates cats."
+  },
+  {
+    "id": 191,
+    "level": "Hard",
+    "question": "The 'Ama-kip-kip' snack is essentially what?",
+    "options": ["Coloured popcorn", "Dried fruit", "Chocolates", "Chips"],
+    "answer": "Coloured popcorn",
+    "explanation": "Sweet, colourful popcorn that stains your tongue and fingers. A childhood staple."
+  },
+  {
+    "id": 192,
+    "level": "Hard",
+    "question": "What is the 'Toyi-Toyi'?",
+    "options": ["A dance of protest", "A children's game", "A type of food", "A greeting"],
+    "answer": "A dance of protest",
+    "explanation": "A high-stepping movement used in political protests to intimidate the opposition."
+  },
+  {
+    "id": 193,
+    "level": "Hard",
+    "question": "Who is 'Sipho the Hotstix'?",
+    "options": ["Sipho Mabuse", "Sipho Sepamla", "Sipho Mchunu", "Sipho Pityana"],
+    "answer": "Sipho Mabuse",
+    "explanation": "His hit 'Burn Out' changed the game in the 80s."
+  },
+  {
+    "id": 194,
+    "level": "Hard",
+    "question": "What is the traditional Afrikaner sport of 'Jukskei' similar to?",
+    "options": ["Horseshoes", "Cricket", "Rugby", "Tennis"],
+    "answer": "Horseshoes",
+    "explanation": "It involves throwing a wooden pin (skei) at a peg in the ground. It originated from ox-wagon transport."
+  },
+  {
+    "id": 195,
+    "level": "Hard",
+    "question": "The 'Paternoster' fishing village is famous for which delicacy?",
+    "options": ["Crayfish (Kreef)", "Sushi", "Caviar", "Salmon"],
+    "answer": "Crayfish (Kreef)",
+    "explanation": "West Coast Rock Lobster. Best eaten with your hands while looking at the sea."
+  },
+  {
+    "id": 196,
+    "level": "Hard",
+    "question": "In SA Indian culture, what is a 'Thali'?",
+    "options": ["A metal platter with small bowls of various dishes", "A wedding dress", "A type of drum", "A prayer"],
+    "answer": "A metal platter with small bowls of various dishes",
+    "explanation": "It offers a balance of sweet, salt, bitter, sour, astringent, and spicy flavors."
+  },
+  {
+    "id": 197,
+    "level": "Hard",
+    "question": "Which famous artist lived in the 'Owl House' in Nieu-Bethesda?",
+    "options": ["Helen Martins", "Maggie Laubser", "Irma Stern", "Penny Siopis"],
+    "answer": "Helen Martins",
+    "explanation": "She transformed her house with crushed glass and cement sculptures. A beautiful but slightly creepy place."
+  },
+  {
+    "id": 198,
+    "level": "Hard",
+    "question": "What is the 'Comrades Marathon'?",
+    "options": ["An 89km Ultra Marathon", "A 10km Fun Run", "A 42km Marathon", "A cycling race"],
+    "answer": "An 89km Ultra Marathon",
+    "explanation": "The ultimate test of human endurance between Durban and Pietermaritzburg. You get a tiny medal and massive bragging rights."
+  },
+  {
+    "id": 199,
+    "level": "Hard",
+    "question": "What is the nickname for the South African cricket team?",
+    "options": ["The Proteas", "The Springboks", "The Lions", "The Zebras"],
+    "answer": "The Proteas",
+    "explanation": "Named after the national flower. They are world-class, except during World Cup semi-finals (too soon?)."
+  }
+]
