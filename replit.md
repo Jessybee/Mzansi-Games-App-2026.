@@ -6,12 +6,13 @@ A South African-themed gaming platform featuring multiple games that celebrate S
 
 1. **Memory Match** - Match pairs of iconic South African images. Test your memory with wildlife, food, landmarks and more!
 
-2. **Flappy Hadeda** - Guide the famous Hadeda ibis through obstacles. Features a Stage System with three rotating stages:
-   - **Default Stage** (16 obstacles): Classic gameplay with walls, Soweto towers, Table Mountain, spaza shops and fynbos
+2. **Flappy Hadeda** - Guide the famous Hadeda ibis through obstacles. Features a Stage System with four rotating stages:
+   - **Walls Stage** (8 obstacles): Walls with varied heights, grass and fynbos decorations
+   - **Township Stage** (8 obstacles): Many spazas of varying heights with fynbos (placeholder for future assets)
    - **Table Mountain Stage** (1 obstacle): A 20% bigger Table Mountain challenge worth 5 points
    - **Boulders Beach Stage** (8 obstacles): Navigate through penguin boulders and floating rock obstacles
    
-   Each stage has a 2-second transition gap between themes.
+   Each stage has a 2-second transition gap between themes. Stage cycle: Walls → Township → Table Mountain → Boulders Beach → back to Walls.
 
 3. **Eish-Kom!** - A load shedding themed hangman game. Guess SA-related words before Eskom cuts the power! Features 100+ South African words with meanings.
 
