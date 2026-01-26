@@ -38,6 +38,10 @@ A South African-themed gaming platform featuring multiple games that celebrate S
      - One end lit = normal speed, both ends lit = 2x speed (burns in 30 mins)
      - Goal: Measure exactly 45 minutes to add potatoes to the potjie
      - Solution: Light Coil A at both ends + Coil B at one end. When A burns out (30 mins), light Coil B's other end. B finishes in 15 more mins = 45 total
+   - **Fluid Measurement Puzzles**: Pour liquid between containers to measure exact amounts
+     - **The Klippies Mix** (Easy): Use 5L and 3L glasses to measure exactly 4L
+     - **The Watering Hole** (Medium): Use 10L, 7L, and 3L buckets to measure exactly 5L
+     - **Shisa Nyama Split** (Hard): Divide 24L equally between 3 containers using various jugs
    - **Custom Themes**: Load shedding uses dark background with bridge instead of river/boat
    - **Ferryman System**: Characters with `staysOnBoat: true` remain on boat permanently
 
