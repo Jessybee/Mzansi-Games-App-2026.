@@ -1,10 +1,12 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft, Wifi, Phone, BookOpen, Map, Music, Trophy, Utensils, Crown, Star, Home, Flag, Camera, RotateCcw, CheckCircle, XCircle, Zap, Signal, Sparkles, Leaf, Shuffle, MapPin } from "lucide-react";
+import { ArrowLeft, Wifi, Phone, BookOpen, Map, Music, Trophy, Utensils, Crown, Star, Home, Flag, Camera, RotateCcw, CheckCircle, XCircle, Zap, Signal, Sparkles, Leaf, Shuffle, MapPin, Timer } from "lucide-react";
 import { quizThemes, successMessages, failMessages, getRank, type QuizQuestion, type QuizTheme } from "@/data/quizData";
 import { motion, AnimatePresence } from "framer-motion";
+
+const QUESTION_TIME_LIMIT = 15;
 
 type GameState = "menu" | "playing" | "gameover" | "victory";
 
@@ -68,6 +70,15 @@ export default function MzansiQuiz() {
   const [feedback, setFeedback] = useState<{ message: string; isCorrect: boolean } | null>(null);
   const [showExplanation, setShowExplanation] = useState(false);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
+  const [timeLeft, setTimeLeft] = useState(QUESTION_TIME_LIMIT);
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const clearTimer = useCallback(() => {
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
 
   const startGame = useCallback((theme: QuizTheme) => {
     if (theme.questions.length === 0) return;
@@ -77,6 +88,7 @@ export default function MzansiQuiz() {
       options: shuffleArray(q.options)
     }));
     
+    clearTimer();
     setSelectedTheme(theme);
     setStats({
       airtime: 0,
@@ -87,12 +99,14 @@ export default function MzansiQuiz() {
     setFeedback(null);
     setShowExplanation(false);
     setSelectedAnswer(null);
+    setTimeLeft(QUESTION_TIME_LIMIT);
     setGameState("playing");
-  }, []);
+  }, [clearTimer]);
 
   const handleAnswer = useCallback((answer: string) => {
     if (feedback) return;
     
+    clearTimer();
     const currentQ = stats.questions[stats.currentQuestion];
     const isCorrect = answer === currentQ.answer;
     
@@ -120,12 +134,33 @@ export default function MzansiQuiz() {
     }
     
     setShowExplanation(true);
-  }, [feedback, stats]);
+  }, [feedback, stats, clearTimer]);
+
+  const handleTimeout = useCallback(() => {
+    if (feedback) return;
+    
+    clearTimer();
+    const newData = stats.data - 50;
+    setStats(prev => ({ ...prev, data: newData }));
+    setFeedback({
+      message: "Time's up! Eish...",
+      isCorrect: false
+    });
+    setSelectedAnswer(null);
+    
+    if (newData <= 0) {
+      setTimeout(() => setGameState("gameover"), 1500);
+      return;
+    }
+    
+    setShowExplanation(true);
+  }, [feedback, stats, clearTimer]);
 
   const nextQuestion = useCallback(() => {
     const nextQ = stats.currentQuestion + 1;
     
     if (nextQ >= stats.questions.length) {
+      clearTimer();
       setGameState("victory");
       return;
     }
@@ -134,15 +169,42 @@ export default function MzansiQuiz() {
     setFeedback(null);
     setShowExplanation(false);
     setSelectedAnswer(null);
-  }, [stats.currentQuestion, stats.questions.length]);
+    setTimeLeft(QUESTION_TIME_LIMIT);
+  }, [stats.currentQuestion, stats.questions.length, clearTimer]);
 
   const resetGame = useCallback(() => {
+    clearTimer();
     setGameState("menu");
     setSelectedTheme(null);
     setFeedback(null);
     setShowExplanation(false);
     setSelectedAnswer(null);
-  }, []);
+  }, [clearTimer]);
+
+  useEffect(() => {
+    if (gameState === "playing" && !feedback) {
+      timerRef.current = setInterval(() => {
+        setTimeLeft(prev => {
+          if (prev <= 1) {
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    }
+    
+    return () => clearTimer();
+  }, [gameState, feedback, stats.currentQuestion, clearTimer]);
+
+  useEffect(() => {
+    if (timeLeft === 0 && gameState === "playing" && !feedback) {
+      handleTimeout();
+    }
+  }, [timeLeft, gameState, feedback, handleTimeout]);
+
+  useEffect(() => {
+    return () => clearTimer();
+  }, [clearTimer]);
 
   useEffect(() => {
     const handleKeyPress = (e: KeyboardEvent) => {
@@ -307,7 +369,7 @@ export default function MzansiQuiz() {
                 </motion.div>
               </div>
               
-              <div className="mt-3 flex justify-center items-center gap-2">
+              <div className="mt-3 flex justify-center items-center gap-4">
                 <div className={`flex items-center gap-1 px-3 py-1 rounded-full text-sm font-bold ${
                   currentQuestion.level === "Easy" ? "bg-green-500/30 text-green-300 border border-green-500/50" :
                   currentQuestion.level === "Medium" ? "bg-yellow-500/30 text-yellow-300 border border-yellow-500/50" :
@@ -319,6 +381,24 @@ export default function MzansiQuiz() {
                 <span className="text-white/50 text-xs">
                   {stats.currentQuestion < 6 ? "Phase 1" : stats.currentQuestion < 12 ? "Phase 2" : "Final Phase"}
                 </span>
+                
+                {!feedback && (
+                  <motion.div 
+                    className={`flex items-center gap-2 px-3 py-1 rounded-full font-bold ${
+                      timeLeft <= 5 
+                        ? "bg-red-500/30 text-red-300 border border-red-500/50" 
+                        : timeLeft <= 10 
+                        ? "bg-yellow-500/30 text-yellow-300 border border-yellow-500/50"
+                        : "bg-white/10 text-white border border-white/20"
+                    }`}
+                    animate={timeLeft <= 5 ? { scale: [1, 1.1, 1] } : {}}
+                    transition={{ duration: 0.5, repeat: timeLeft <= 5 ? Infinity : 0 }}
+                    data-testid="text-timer"
+                  >
+                    <Timer className="w-4 h-4" />
+                    <span className="font-mono text-lg">{timeLeft}s</span>
+                  </motion.div>
+                )}
               </div>
             </div>
 
