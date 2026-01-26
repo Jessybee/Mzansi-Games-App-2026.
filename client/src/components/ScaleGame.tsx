@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -27,6 +27,7 @@ interface ScaleGameProps {
 }
 
 export default function ScaleGame({ level, onBack, onComplete }: ScaleGameProps) {
+  const [resetKey, setResetKey] = useState(0);
   const [gamePhase, setGamePhase] = useState<GamePhase>('weighing');
   const [weighingsLeft, setWeighingsLeft] = useState(level.weighingLimit);
   const [leftPan, setLeftPan] = useState<number[]>([]);
@@ -60,7 +61,21 @@ export default function ScaleGame({ level, onBack, onComplete }: ScaleGameProps)
       targetId: targetIdx + 1,
       targetIsHeavier: targetDiff > 0
     };
-  }, [level]);
+  }, [level, resetKey]);
+
+  useEffect(() => {
+    if (resetKey > 0) {
+      setGamePhase('weighing');
+      setWeighingsLeft(level.weighingLimit);
+      setLeftPan([]);
+      setRightPan([]);
+      setHistory([]);
+      setScaleState('balanced');
+      setSelectedGuess(null);
+      setGuessWeight(null);
+      setGameResult(null);
+    }
+  }, [resetKey, level.weighingLimit]);
 
   const tableItems = useMemo(() => {
     return items.filter(item => 
@@ -140,8 +155,16 @@ export default function ScaleGame({ level, onBack, onComplete }: ScaleGameProps)
   }, [selectedGuess, guessWeight, targetId, targetIsHeavier, level, weighingsLeft, onComplete]);
 
   const resetGame = useCallback(() => {
-    window.location.reload();
+    setResetKey(prev => prev + 1);
   }, []);
+
+  useEffect(() => {
+    if (weighingsLeft === 0 && gamePhase === 'weighing') {
+      setGamePhase('identifying');
+      setLeftPan([]);
+      setRightPan([]);
+    }
+  }, [weighingsLeft, gamePhase]);
 
   const getScaleRotation = () => {
     switch (scaleState) {

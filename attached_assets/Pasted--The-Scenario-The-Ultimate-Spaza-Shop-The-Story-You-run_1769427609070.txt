@@ -1,0 +1,38 @@
+ The Scenario: "The Ultimate Spaza Shop"The Story: You run a busy Spaza shop. Customers come in asking for exact amounts of Maize Meal—anything from 1kg to 40kg.The Problem: You have very little shelf space. You can only store 4 standard bag sizes.The Tool: You have a balance scale. You can put weights on the Right Pan (normal weighing) OR on the Left Pan (alongside the customer's maize) to subtract weight.The Goal: Choose 4 specific bag sizes (e.g., X, Y, Z, Q) so that you can measure every single integer between 1kg and 40kg.2. Game Flow (Two Stages)Stage 1: The Setup (The Puzzle)The user sees 4 empty Maize Meal bags labeled A, B, C, D.Input fields allow them to set the weight for each (e.g., they might try 1, 2, 4, 8 first).They click "Check Stock".Feedback: The system calculates which numbers cannot be created.Fail Message: "Eish! With those bags, you can weigh 1kg, 2kg, and 3kg... but if a customer asks for 5kg, you are stuck!"Stage 2: The Proof (The Gameplay)Once the user successfully guesses 1, 3, 9, 27, the game unlocks "Service Mode".A "Customer" appears: "I need 23kg of Pap!"The user must drag the correct combination of their 4 bags onto the scale to balance the 23kg request.Solution for 23kg: Place 27kg on Right Pan, 1kg + 3kg on Left Pan (with the maize).$27 - 3 - 1 = 23$.3. Replit Implementation GuideHere is the prompt to generate the logic. The math validation is tricky, so I have written the algorithm for you.Replit Instruction Prompt: The Spaza Shop GameTask: Create a SpazaWeightsGame component.1. Data StructureuserWeights: Array of 4 integers (User inputs).targetRange: Max 40.2. The Validation Algorithm (The "Check Stock" Button)Please implement this specific logic function to verify the user's weights. It needs to check if every integer n from 1 to 40 can be formed using the equation:$$n = c_1w_1 + c_2w_2 + c_3w_3 + c_4w_4$$Where coefficients $c \in \{-1, 0, 1\}$.Insert this logic code:JavaScript// Validates if the given 4 weights can measure every integer up to 40
+// Returns: { success: true } OR { success: false, failedAt: 5 }
+export const validateSpazaWeights = (weights) => {
+  // Sort weights for consistency
+  const sorted = [...weights].sort((a, b) => a - b);
+  const maxReach = 40;
+  
+  // We need to check every target integer T from 1 to 40
+  for (let t = 1; t <= maxReach; t++) {
+    if (!canFormTarget(t, sorted)) {
+      return { success: false, failedAt: t };
+    }
+  }
+  return { success: true };
+};
+
+// Recursive helper to see if Target 't' can be formed by remaining weights
+const canFormTarget = (target, availableWeights) => {
+  // Base case: If target is 0, we succeeded (balance achieved)
+  if (target === 0) return true;
+  // If no weights left but target is not 0, we failed
+  if (availableWeights.length === 0) return false;
+
+  const currentWeight = availableWeights[0];
+  const remaining = availableWeights.slice(1);
+
+  // Try all 3 possibilities for this weight:
+  // 1. Put on Right Pan (Subtract from target requirement): target - weight
+  // 2. Put on Left Pan (Add to target requirement): target + weight
+  // 3. Don't use it: target
+  
+  return (
+    canFormTarget(target - currentWeight, remaining) ||
+    canFormTarget(target + currentWeight, remaining) ||
+    canFormTarget(target, remaining)
+  );
+};
+3. UI RequirementsInput Phase: 4 inputs styled like sacks of maize meal.Testing Phase:Center: A balance scale.Left Pan: Contains a grey "Customer Bag" with a random weight (e.g., "23kg").Draggables: The user's 4 bags (1, 3, 9, 27).Drop Zones: "Left Pan" (Subtracts value) and "Right Pan" (Adds value).Visual: The scale beam angle depends on (RightPanSum) - (LeftPanSum + CustomerRequest).
