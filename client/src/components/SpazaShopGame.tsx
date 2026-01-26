@@ -3,9 +3,31 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, Scale, RotateCcw, CheckCircle, XCircle, HelpCircle, Package, ShoppingBag } from "lucide-react";
+import { ArrowLeft, Scale, RotateCcw, CheckCircle, XCircle, HelpCircle, ShoppingBag } from "lucide-react";
+import maizeBagImg from "@assets/whitestarmaize_1769428464994.png";
 
 type GamePhase = 'input' | 'testing' | 'success' | 'failed';
+
+interface Customer {
+  name: string;
+  emoji: string;
+  greeting: string;
+  successMessage: string;
+  failMessage: string;
+}
+
+const customers: Customer[] = [
+  { name: "Gogo", emoji: "👵🏾", greeting: "Sawubona! I need", successMessage: "Ngiyabonga, my child!", failMessage: "Haibo! Gogo walked away disappointed..." },
+  { name: "Tata", emoji: "👴🏾", greeting: "Sharp sharp! Give me", successMessage: "Eish, you're a good one!", failMessage: "Tata shook his head and left..." },
+  { name: "Sisi", emoji: "👩🏾", greeting: "Heita! Can I get", successMessage: "Sharp! You're the best!", failMessage: "Sisi clicked her tongue and walked out..." },
+  { name: "Bhuti", emoji: "👨🏾", greeting: "Aweh my bru! Hook me up with", successMessage: "Lekker, thanks boss!", failMessage: "Bhuti wasn't happy at all..." },
+  { name: "Mama", emoji: "👩🏾‍🦱", greeting: "Hello there! I need exactly", successMessage: "Dankie! My family will eat well!", failMessage: "Mama went to the other spaza..." },
+  { name: "Malume", emoji: "👨🏾‍🦳", greeting: "Yebo! Can you measure me", successMessage: "You know your business, nephew!", failMessage: "Malume said he'll try next door..." },
+  { name: "Auntie", emoji: "👩🏾‍🦳", greeting: "Thobela! Please give me", successMessage: "Ke a leboga! You're so clever!", failMessage: "Auntie wasn't impressed..." },
+  { name: "The Schoolboy", emoji: "👦🏾", greeting: "Dumelang! Ma sent me for", successMessage: "Thanks, I'll tell Ma you're the best!", failMessage: "The boy ran home empty-handed..." },
+  { name: "The Student", emoji: "👧🏾", greeting: "Hello! I need exactly", successMessage: "Perfect! Now I can make pap!", failMessage: "The student went home disappointed..." },
+  { name: "Bab'uMkhize", emoji: "👨🏿", greeting: "Sanibonani! I require", successMessage: "Excellent service! I'll be back!", failMessage: "Bab'uMkhize took his business elsewhere..." },
+];
 
 interface SpazaShopGameProps {
   onBack: () => void;
@@ -37,16 +59,22 @@ const canFormTarget = (target: number, availableWeights: number[]): boolean => {
   );
 };
 
+const getRandomCustomer = (): Customer => {
+  return customers[Math.floor(Math.random() * customers.length)];
+};
+
 export default function SpazaShopGame({ onBack }: SpazaShopGameProps) {
   const [gamePhase, setGamePhase] = useState<GamePhase>('input');
   const [bagWeights, setBagWeights] = useState<string[]>(['', '', '', '']);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [customerRequest, setCustomerRequest] = useState(1);
+  const [currentCustomer, setCurrentCustomer] = useState<Customer>(getRandomCustomer());
   const [leftPanBags, setLeftPanBags] = useState<number[]>([]);
   const [rightPanBags, setRightPanBags] = useState<number[]>([]);
   const [successfulMeasurements, setSuccessfulMeasurements] = useState<number[]>([]);
   const [showInstructions, setShowInstructions] = useState(false);
   const [failedAt, setFailedAt] = useState<number | null>(null);
+  const [failedCustomer, setFailedCustomer] = useState<Customer | null>(null);
 
   const parsedWeights = useMemo(() => {
     return bagWeights.map(w => parseInt(w) || 0).filter(w => w > 0);
@@ -103,8 +131,11 @@ export default function SpazaShopGame({ onBack }: SpazaShopGameProps) {
     if (result.success) {
       setGamePhase('testing');
       setCustomerRequest(Math.floor(Math.random() * 40) + 1);
+      setCurrentCustomer(getRandomCustomer());
     } else {
       setFailedAt(result.failedAt || 1);
+      const failCust = getRandomCustomer();
+      setFailedCustomer(failCust);
       setGamePhase('failed');
     }
   }, [bagWeights]);
@@ -142,6 +173,7 @@ export default function SpazaShopGame({ onBack }: SpazaShopGameProps) {
         } while (newSuccessful.includes(nextRequest));
         
         setCustomerRequest(nextRequest);
+        setCurrentCustomer(getRandomCustomer());
         setLeftPanBags([]);
         setRightPanBags([]);
       }
@@ -153,18 +185,18 @@ export default function SpazaShopGame({ onBack }: SpazaShopGameProps) {
     setBagWeights(['', '', '', '']);
     setValidationError(null);
     setCustomerRequest(1);
+    setCurrentCustomer(getRandomCustomer());
     setLeftPanBags([]);
     setRightPanBags([]);
     setSuccessfulMeasurements([]);
     setFailedAt(null);
+    setFailedCustomer(null);
   }, []);
 
   const getScaleRotation = () => {
     if (scaleBalance === 0) return 0;
     return Math.max(-15, Math.min(15, scaleBalance * 2));
   };
-
-  const bagColors = ['bg-amber-600', 'bg-amber-700', 'bg-yellow-600', 'bg-orange-600'];
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-amber-900 via-amber-800 to-orange-900 p-4">
@@ -207,11 +239,21 @@ export default function SpazaShopGame({ onBack }: SpazaShopGameProps) {
             <ShoppingBag className="w-8 h-8" />
             The Ultimate Spaza Shop
           </h1>
-          <p className="text-amber-200">
+          <p className="text-amber-200 text-lg">
             {gamePhase === 'input' && "Choose 4 bag weights that can measure ANY amount from 1-40kg"}
-            {gamePhase === 'testing' && `Customer wants ${customerRequest}kg - balance the scale!`}
+            {gamePhase === 'testing' && (
+              <span className="flex items-center justify-center gap-2 flex-wrap">
+                <span className="text-3xl">{currentCustomer.emoji}</span>
+                <span>{currentCustomer.greeting} <strong className="text-white">{customerRequest}kg</strong> of maize meal!</span>
+              </span>
+            )}
             {gamePhase === 'success' && "You've mastered the Spaza Shop!"}
-            {gamePhase === 'failed' && `Your weights can't measure ${failedAt}kg!`}
+            {gamePhase === 'failed' && failedCustomer && (
+              <span className="flex items-center justify-center gap-2 flex-wrap">
+                <span className="text-3xl">{failedCustomer.emoji}</span>
+                <span>{failedCustomer.name} asked for <strong className="text-white">{failedAt}kg</strong>...</span>
+              </span>
+            )}
           </p>
         </div>
 
@@ -252,10 +294,15 @@ export default function SpazaShopGame({ onBack }: SpazaShopGameProps) {
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
                   {bagWeights.map((weight, index) => (
                     <div key={index} className="flex flex-col items-center">
-                      <div className={`${bagColors[index]} w-24 h-28 rounded-t-lg rounded-b-3xl flex flex-col items-center justify-center shadow-lg mb-2 relative`}>
-                        <Package className="w-8 h-8 text-amber-200 mb-1" />
-                        <span className="text-amber-100 text-xs">Bag {index + 1}</span>
-                        <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-8 h-3 bg-amber-800 rounded-t-md" />
+                      <div className="relative w-20 h-24 mb-2">
+                        <img 
+                          src={maizeBagImg} 
+                          alt={`Bag ${index + 1}`}
+                          className="w-full h-full object-contain drop-shadow-lg"
+                        />
+                        <div className="absolute bottom-1 left-1/2 transform -translate-x-1/2 bg-black/60 px-2 py-0.5 rounded text-white text-xs font-bold">
+                          #{index + 1}
+                        </div>
                       </div>
                       <div className="flex items-center gap-1">
                         <Input
@@ -364,13 +411,16 @@ export default function SpazaShopGame({ onBack }: SpazaShopGameProps) {
                           {leftPanBags.map(i => (
                             <div
                               key={i}
-                              className={`${bagColors[i]} w-8 h-10 rounded-t-sm rounded-b-xl flex items-center justify-center cursor-pointer text-white text-xs font-bold`}
+                              className="relative w-8 h-10 cursor-pointer hover:scale-105 transition-transform"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 moveBagToTable(i);
                               }}
                             >
-                              {parsedWeights[i]}
+                              <img src={maizeBagImg} alt={`${parsedWeights[i]}kg`} className="w-full h-full object-contain" />
+                              <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 bg-red-600 px-1 rounded text-white text-[8px] font-bold">
+                                {parsedWeights[i]}
+                              </div>
                             </div>
                           ))}
                         </div>
@@ -389,13 +439,16 @@ export default function SpazaShopGame({ onBack }: SpazaShopGameProps) {
                           {rightPanBags.map(i => (
                             <div
                               key={i}
-                              className={`${bagColors[i]} w-8 h-10 rounded-t-sm rounded-b-xl flex items-center justify-center cursor-pointer text-white text-xs font-bold`}
+                              className="relative w-8 h-10 cursor-pointer hover:scale-105 transition-transform"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 moveBagToTable(i);
                               }}
                             >
-                              {parsedWeights[i]}
+                              <img src={maizeBagImg} alt={`${parsedWeights[i]}kg`} className="w-full h-full object-contain" />
+                              <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 bg-red-600 px-1 rounded text-white text-[8px] font-bold">
+                                {parsedWeights[i]}
+                              </div>
                             </div>
                           ))}
                         </div>
@@ -425,19 +478,24 @@ export default function SpazaShopGame({ onBack }: SpazaShopGameProps) {
                     return (
                       <div key={i} className="flex flex-col items-center gap-2">
                         <div
-                          className={`${bagColors[i]} w-16 h-20 rounded-t-lg rounded-b-3xl flex flex-col items-center justify-center shadow-lg cursor-pointer hover:scale-105 transition-transform relative`}
+                          className="relative w-14 h-18 cursor-pointer hover:scale-105 transition-transform"
                           data-testid={`bag-${i}`}
                         >
-                          <Package className="w-6 h-6 text-amber-200" />
-                          <span className="text-white font-bold">{weight}kg</span>
-                          <div className="absolute -top-1 left-1/2 transform -translate-x-1/2 w-6 h-2 bg-amber-800 rounded-t-md" />
+                          <img 
+                            src={maizeBagImg} 
+                            alt={`${weight}kg bag`}
+                            className="w-full h-16 object-contain drop-shadow-lg"
+                          />
+                          <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 bg-red-600 px-2 py-0.5 rounded text-white text-xs font-bold">
+                            {weight}kg
+                          </div>
                         </div>
                         <div className="flex gap-1">
                           <Button
                             size="sm"
                             variant="outline"
                             onClick={() => moveBagToLeftPan(i)}
-                            className="text-xs px-2 py-1 h-auto border-amber-600 text-amber-200 hover:bg-amber-800"
+                            className="text-xs px-2 py-1 h-auto border-amber-600 text-amber-200"
                             data-testid={`btn-left-${i}`}
                           >
                             Left
@@ -446,7 +504,7 @@ export default function SpazaShopGame({ onBack }: SpazaShopGameProps) {
                             size="sm"
                             variant="outline"
                             onClick={() => moveBagToRightPan(i)}
-                            className="text-xs px-2 py-1 h-auto border-amber-600 text-amber-200 hover:bg-amber-800"
+                            className="text-xs px-2 py-1 h-auto border-amber-600 text-amber-200"
                             data-testid={`btn-right-${i}`}
                           >
                             Right
@@ -508,7 +566,7 @@ export default function SpazaShopGame({ onBack }: SpazaShopGameProps) {
           </motion.div>
         )}
 
-        {gamePhase === 'failed' && (
+        {gamePhase === 'failed' && failedCustomer && (
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -516,10 +574,13 @@ export default function SpazaShopGame({ onBack }: SpazaShopGameProps) {
           >
             <Card className="bg-red-900/50 border-red-600">
               <CardContent className="p-8">
-                <XCircle className="w-16 h-16 text-red-400 mx-auto mb-4" />
-                <h2 className="text-2xl font-bold text-white mb-2">Not Quite!</h2>
-                <p className="text-red-200 mb-4">
-                  Your weights ({parsedWeights.join(', ')}kg) can't measure {failedAt}kg.
+                <div className="text-6xl mb-4">{failedCustomer.emoji}</div>
+                <h2 className="text-2xl font-bold text-white mb-2">Business Lost!</h2>
+                <p className="text-red-200 mb-2 text-lg italic">
+                  "{failedCustomer.failMessage}"
+                </p>
+                <p className="text-red-300 mb-4">
+                  {failedCustomer.name} came in asking for {failedAt}kg, but your weights ({parsedWeights.join(', ')}kg) couldn't measure it!
                 </p>
                 <p className="text-amber-200 text-sm mb-6">
                   Hint: Think about what number system lets you represent any value 
