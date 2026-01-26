@@ -160,7 +160,7 @@ export default function FlappyHadeda() {
   const bouldersRef = useRef<Array<{ x: number; width: number; height: number }>>([]);
   const floatingBouldersRef = useRef<Array<{ x: number; y: number; count: number; width: number; height: number }>>([]);
   const penguinsRef = useRef<Array<{ baseX: number; baseY: number; offsetY: number; jumpPhase: number; width: number; height: number }>>([]);
-  const starsRef = useRef<Array<{ x: number; y: number; vx: number; vy: number; life: number; size: number }>>([]);
+  const starsRef = useRef<Array<{ x: number; y: number; vx: number; vy: number; life: number; size: number; color?: string }>>([]);
   
   const currentStageIndexRef = useRef(0);
   const stageObstacleCountRef = useRef(0);
@@ -181,8 +181,8 @@ export default function FlappyHadeda() {
   const SOWETO_HEIGHT = Math.floor(CANVAS_HEIGHT * 0.3);
   const TABLEMOUNTAIN_HEIGHT = Math.floor(CANVAS_HEIGHT * 0.65);
   const TABLEMOUNTAIN_WIDTH = 1040;
-  const STAGE_TABLEMOUNTAIN_HEIGHT = Math.floor(TABLEMOUNTAIN_HEIGHT * 1.2);
-  const STAGE_TABLEMOUNTAIN_WIDTH = Math.floor(TABLEMOUNTAIN_WIDTH * 1.2);
+  const STAGE_TABLEMOUNTAIN_HEIGHT = Math.floor(TABLEMOUNTAIN_HEIGHT * 1.32);
+  const STAGE_TABLEMOUNTAIN_WIDTH = Math.floor(TABLEMOUNTAIN_WIDTH * 1.32);
   
   const getSpeed = useCallback(() => {
     const basePercent = 0.90;
@@ -719,10 +719,12 @@ export default function FlappyHadeda() {
           
           if (canSpawn) {
             const spazaHeight = 80 + Math.random() * 100;
+            const spazaAspectRatio = spazaImgRef.current ? spazaImgRef.current.naturalWidth / spazaImgRef.current.naturalHeight : 1.2;
+            const spazaWidth = Math.floor(spazaHeight * spazaAspectRatio);
             obstacles.push({
               x: CANVAS_WIDTH,
               type: 'spaza',
-              width: 100,
+              width: spazaWidth,
               height: spazaHeight,
               scored: false,
             });
@@ -735,11 +737,14 @@ export default function FlappyHadeda() {
                 height: 60,
               });
             } else {
+              const kotaShopHeight = 80;
+              const kotaShopAspectRatio = kotaShopImgRef.current ? kotaShopImgRef.current.naturalWidth / kotaShopImgRef.current.naturalHeight : 1.5;
+              const kotaShopWidth = Math.floor(kotaShopHeight * kotaShopAspectRatio);
               floorDecorRef.current.push({
                 x: CANVAS_WIDTH + 120 + Math.random() * 100,
                 type: 'kota',
-                width: 120,
-                height: 80,
+                width: kotaShopWidth,
+                height: kotaShopHeight,
               });
             }
           }
@@ -1045,14 +1050,17 @@ export default function FlappyHadeda() {
           setScore(scoreRef.current);
           playHadedaSound(350, 0.4);
           
-          for (let j = 0; j < 5; j++) {
+          for (let j = 0; j < 12; j++) {
+            const angle = (j / 12) * Math.PI * 2;
+            const speed = 3 + Math.random() * 3;
             starsRef.current.push({
               x: kotaCenterX,
               y: kotaCenterY,
-              vx: (Math.random() - 0.5) * 4,
-              vy: (Math.random() - 0.5) * 4,
-              life: 20,
-              size: 3 + Math.random() * 3,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              life: 30,
+              size: 4 + Math.random() * 4,
+              color: ['#FFD700', '#FFA500', '#FF6B35', '#FFFF00'][Math.floor(Math.random() * 4)],
             });
           }
         }
@@ -1308,14 +1316,18 @@ export default function FlappyHadeda() {
         ctx.save();
         ctx.translate(star.x, star.y);
         ctx.rotate((Date.now() / 100) % (Math.PI * 2));
-        ctx.fillStyle = `rgba(255, 215, 0, ${star.life / 30})`;
+        const baseColor = star.color || '#FFD700';
+        const r = parseInt(baseColor.slice(1, 3), 16);
+        const g = parseInt(baseColor.slice(3, 5), 16);
+        const b = parseInt(baseColor.slice(5, 7), 16);
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${star.life / 30})`;
         ctx.beginPath();
         for (let i = 0; i < 5; i++) {
           const angle = (i * 4 * Math.PI) / 5 - Math.PI / 2;
-          const r = i === 0 ? star.size : star.size;
-          ctx.lineTo(Math.cos(angle) * r, Math.sin(angle) * r);
+          const rad = star.size;
+          ctx.lineTo(Math.cos(angle) * rad, Math.sin(angle) * rad);
           const innerAngle = angle + Math.PI / 5;
-          ctx.lineTo(Math.cos(innerAngle) * (r * 0.4), Math.sin(innerAngle) * (r * 0.4));
+          ctx.lineTo(Math.cos(innerAngle) * (rad * 0.4), Math.sin(innerAngle) * (rad * 0.4));
         }
         ctx.closePath();
         ctx.fill();
