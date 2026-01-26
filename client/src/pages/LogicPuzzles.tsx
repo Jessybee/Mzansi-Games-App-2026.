@@ -35,11 +35,14 @@ export default function LogicPuzzles() {
     const scenario = getScenarioById(scenarioId);
     if (!scenario) return;
     
+    const boatStarters = scenario.characters.filter(c => c.staysOnBoat).map(c => c.id);
+    const bankStarters = scenario.characters.filter(c => !c.staysOnBoat).map(c => c.id);
+    
     setSelectedScenario(scenario);
     setGameData({
-      leftBank: scenario.characters.map(c => c.id),
+      leftBank: bankStarters,
       rightBank: [],
-      boat: [],
+      boat: boatStarters,
       boatLocation: 'left',
       moveCount: 0,
       timeElapsed: 0
@@ -50,10 +53,14 @@ export default function LogicPuzzles() {
 
   const resetGame = useCallback(() => {
     if (!selectedScenario) return;
+    
+    const boatStarters = selectedScenario.characters.filter(c => c.staysOnBoat).map(c => c.id);
+    const bankStarters = selectedScenario.characters.filter(c => !c.staysOnBoat).map(c => c.id);
+    
     setGameData({
-      leftBank: selectedScenario.characters.map(c => c.id),
+      leftBank: bankStarters,
       rightBank: [],
-      boat: [],
+      boat: boatStarters,
       boatLocation: 'left',
       moveCount: 0,
       timeElapsed: 0
@@ -75,8 +82,11 @@ export default function LogicPuzzles() {
   }, [selectedScenario, gameData]);
 
   const canDisembark = useCallback((characterId: string): boolean => {
-    return gameData.boat.includes(characterId);
-  }, [gameData.boat]);
+    if (!gameData.boat.includes(characterId)) return false;
+    const char = getCharacter(characterId);
+    if (char?.staysOnBoat) return false;
+    return true;
+  }, [gameData.boat, getCharacter]);
 
   const canSail = useCallback((): boolean => {
     if (!selectedScenario) return false;
@@ -635,24 +645,35 @@ export default function LogicPuzzles() {
                     <div className="flex gap-1 justify-center">
                       {[...Array(selectedScenario.boatCapacity)].map((_, i) => {
                         const characterId = gameData.boat[i];
+                        const char = characterId ? getCharacter(characterId) : null;
+                        const staysOnBoat = char?.staysOnBoat;
                         return (
                           <div
                             key={i}
                             className={`w-12 h-12 rounded-lg flex items-center justify-center ${
                               characterId 
-                                ? 'bg-amber-500/80 cursor-pointer' 
+                                ? staysOnBoat 
+                                  ? 'bg-amber-800 border-2 border-amber-300' 
+                                  : 'bg-amber-500/80 cursor-pointer' 
                                 : 'bg-amber-900/50 border-2 border-dashed border-amber-500/50'
                             }`}
                           >
                             {characterId ? (
-                              <motion.button
-                                className="text-2xl"
-                                onClick={() => disembark(characterId)}
-                                whileHover={{ scale: 1.1 }}
-                                data-testid={`boat-character-${characterId}`}
-                              >
-                                {getCharacter(characterId)?.emoji}
-                              </motion.button>
+                              staysOnBoat ? (
+                                <div className="text-2xl flex flex-col items-center" data-testid={`boat-character-${characterId}`}>
+                                  {char?.emoji}
+                                  <span className="text-[8px] text-amber-200">Captain</span>
+                                </div>
+                              ) : (
+                                <motion.button
+                                  className="text-2xl"
+                                  onClick={() => disembark(characterId)}
+                                  whileHover={{ scale: 1.1 }}
+                                  data-testid={`boat-character-${characterId}`}
+                                >
+                                  {char?.emoji}
+                                </motion.button>
+                              )
                             ) : (
                               <span className="text-amber-500/50 text-xs">Empty</span>
                             )}

@@ -4,6 +4,7 @@ export interface Character {
   emoji: string;
   canRow: boolean;
   crossingTime?: number;
+  staysOnBoat?: boolean;
 }
 
 export interface FailCondition {
@@ -34,18 +35,18 @@ export const riverCrossingScenarios: RiverCrossingScenario[] = [
     title: "The Bushveld Trio",
     subtitle: "Get everyone across safely!",
     difficulty: "Easy",
-    description: "A ranger needs to transport a leopard, a boerboel dog, and some biltong across a river. The boat can only carry the ranger and one item at a time.",
+    description: "A ranger needs to transport a leopard, a baboon, and some bananas across a river. The boat can only carry the ranger and one item at a time.",
     instructions: [
       "The ranger must row the boat",
       "Boat can carry the ranger + 1 item",
-      "Don't leave the leopard alone with the boerboel",
-      "Don't leave the boerboel alone with the biltong"
+      "Don't leave the leopard alone with the baboon",
+      "Don't leave the baboon alone with the bananas"
     ],
     characters: [
       { id: "ranger", name: "Ranger", emoji: "🧑‍🌾", canRow: true },
       { id: "leopard", name: "Leopard", emoji: "🐆", canRow: false },
-      { id: "boerboel", name: "Boerboel", emoji: "🐕", canRow: false },
-      { id: "biltong", name: "Biltong", emoji: "🥩", canRow: false },
+      { id: "baboon", name: "Baboon", emoji: "🐒", canRow: false },
+      { id: "bananas", name: "Bananas", emoji: "🍌", canRow: false },
     ],
     boatCapacity: 2,
     requiresRower: true,
@@ -56,28 +57,28 @@ export const riverCrossingScenarios: RiverCrossingScenario[] = [
           const rangerInBoat = boat.includes("ranger");
           const checkBank = (bank: string[], isBoatHere: boolean) => {
             const hasLeopard = bank.includes("leopard");
-            const hasBoerboel = bank.includes("boerboel");
+            const hasBaboon = bank.includes("baboon");
             const hasRanger = bank.includes("ranger");
             const rangerSupervising = hasRanger || (isBoatHere && rangerInBoat);
-            return hasLeopard && hasBoerboel && !rangerSupervising;
+            return hasLeopard && hasBaboon && !rangerSupervising;
           };
           return checkBank(leftBank, boatLocation === 'left') || checkBank(rightBank, boatLocation === 'right');
         },
-        message: "Eish! The leopard attacked the boerboel! 🐆💥🐕"
+        message: "Eish! The leopard attacked the baboon! 🐆💥🐒"
       },
       {
         check: (leftBank, rightBank, boat, boatLocation) => {
           const rangerInBoat = boat.includes("ranger");
           const checkBank = (bank: string[], isBoatHere: boolean) => {
-            const hasBoerboel = bank.includes("boerboel");
-            const hasBiltong = bank.includes("biltong");
+            const hasBaboon = bank.includes("baboon");
+            const hasBananas = bank.includes("bananas");
             const hasRanger = bank.includes("ranger");
             const rangerSupervising = hasRanger || (isBoatHere && rangerInBoat);
-            return hasBoerboel && hasBiltong && !rangerSupervising;
+            return hasBaboon && hasBananas && !rangerSupervising;
           };
           return checkBank(leftBank, boatLocation === 'left') || checkBank(rightBank, boatLocation === 'right');
         },
-        message: "Haibo! The boerboel ate all the biltong! 🐕💥🥩"
+        message: "Haibo! The baboon ate all the bananas! 🐒💥🍌"
       }
     ],
     victoryCondition: (leftBank, rightBank, boat) => {
@@ -90,22 +91,23 @@ export const riverCrossingScenarios: RiverCrossingScenario[] = [
     title: "Sheep vs Jackals",
     subtitle: "Balance the crossing carefully!",
     difficulty: "Medium",
-    description: "Transport 3 Merino sheep and 3 black-backed jackals across the river. If jackals ever outnumber sheep on either bank, they'll attack!",
+    description: "The ferryman must transport 3 Merino sheep and 3 black-backed jackals across the river. If jackals ever outnumber sheep on either bank, they'll attack!",
     instructions: [
-      "Boat can carry up to 2 animals",
-      "At least 1 animal must row the boat",
+      "The ferryman rows and stays on the boat",
+      "Boat can carry the ferryman + 2 animals",
       "Jackals must never outnumber sheep on any bank",
       "This rule applies only when sheep are present"
     ],
     characters: [
-      { id: "sheep1", name: "Sheep 1", emoji: "🐑", canRow: true },
-      { id: "sheep2", name: "Sheep 2", emoji: "🐑", canRow: true },
-      { id: "sheep3", name: "Sheep 3", emoji: "🐑", canRow: true },
-      { id: "jackal1", name: "Jackal 1", emoji: "🦊", canRow: true },
-      { id: "jackal2", name: "Jackal 2", emoji: "🦊", canRow: true },
-      { id: "jackal3", name: "Jackal 3", emoji: "🦊", canRow: true },
+      { id: "ferryman", name: "Ferryman", emoji: "👨🏿", canRow: true, staysOnBoat: true },
+      { id: "sheep1", name: "Sheep 1", emoji: "🐑", canRow: false },
+      { id: "sheep2", name: "Sheep 2", emoji: "🐑", canRow: false },
+      { id: "sheep3", name: "Sheep 3", emoji: "🐑", canRow: false },
+      { id: "jackal1", name: "Jackal 1", emoji: "🦊", canRow: false },
+      { id: "jackal2", name: "Jackal 2", emoji: "🦊", canRow: false },
+      { id: "jackal3", name: "Jackal 3", emoji: "🦊", canRow: false },
     ],
-    boatCapacity: 2,
+    boatCapacity: 3,
     requiresRower: true,
     isTimeBased: false,
     failConditions: [
@@ -122,7 +124,9 @@ export const riverCrossingScenarios: RiverCrossingScenario[] = [
       }
     ],
     victoryCondition: (leftBank, rightBank, boat) => {
-      return leftBank.length === 0 && boat.length === 0 && rightBank.length === 6;
+      const ferrymanOnBoat = boat.includes("ferryman");
+      const allAnimalsAcross = leftBank.filter(id => id !== "ferryman").length === 0;
+      return allAnimalsAcross && ferrymanOnBoat && rightBank.length === 6;
     },
     successMessage: "Sharp sharp! All animals crossed safely!"
   },
@@ -139,10 +143,10 @@ export const riverCrossingScenarios: RiverCrossingScenario[] = [
       "Complete the crossing in 17 minutes or less"
     ],
     characters: [
-      { id: "ayanda", name: "Ayanda", emoji: "👧", canRow: true, crossingTime: 1 },
-      { id: "dad", name: "Dad", emoji: "👨", canRow: true, crossingTime: 2 },
-      { id: "mom", name: "Mom", emoji: "👩", canRow: true, crossingTime: 5 },
-      { id: "gogo", name: "Gogo", emoji: "👵", canRow: true, crossingTime: 10 },
+      { id: "ayanda", name: "Ayanda", emoji: "👧🏾", canRow: true, crossingTime: 1 },
+      { id: "dad", name: "Dad", emoji: "👨🏾", canRow: true, crossingTime: 2 },
+      { id: "mom", name: "Mom", emoji: "👩🏾", canRow: true, crossingTime: 5 },
+      { id: "gogo", name: "Gogo", emoji: "👵🏾", canRow: true, crossingTime: 10 },
     ],
     boatCapacity: 2,
     requiresRower: true,

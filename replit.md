@@ -18,7 +18,15 @@ A South African-themed gaming platform featuring multiple games that celebrate S
 
 4. **Potjiekos** - A word puzzle game where you're the Braai Master! Find valid English words hidden in a potjie pot filled with scrambled letters from South African words. Features 20 levels with words like DURBAN, SAFARI, PROTEA and more.
 
-5. **Mzansi Quiz** - Test your knowledge of SA history, culture and nature! Features:
+5. **Logic Puzzles** - Brain-teasing puzzles with SA themes! Features:
+   - **River Crossings**: Classic logic puzzles with vertical layout (top-to-bottom)
+     - **The Bushveld Trio** (Easy): Transport a leopard, baboon, and bananas across safely
+     - **Sheep vs Jackals** (Medium): Black ferryman helps transport 3 sheep and 3 jackals
+     - **Beat the Load Shedding** (Hard): Dark-skinned family crosses bridge before Stage 6 hits
+   - **Custom Themes**: Load shedding uses dark background with bridge instead of river/boat
+   - **Ferryman System**: Characters with `staysOnBoat: true` remain on boat permanently
+
+6. **Mzansi Quiz** - Test your knowledge of SA history, culture and nature! Features:
    - **18-Question Format**: 6 Easy → 6 Medium → 6 Hard questions per game
    - **15-Second Timer**: Each question has a countdown timer; running out loses 50MB data
    - **Airtime System** (Score): Earn R10 for each correct answer (max R180)
