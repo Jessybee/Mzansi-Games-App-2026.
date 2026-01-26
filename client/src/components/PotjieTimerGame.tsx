@@ -8,14 +8,17 @@ const TICK_RATE_MS = 1000;
 const COIL_DURATION = 60;
 const TARGET_TIME = 45;
 
+interface BurnFront {
+  position: number;
+  direction: 'inward' | 'outward';
+  active: boolean;
+}
+
 interface Coil {
   id: number;
   name: string;
-  remaining: number;
-  headLit: boolean;
-  tailLit: boolean;
-  headBurnt: number;
-  tailBurnt: number;
+  burnFronts: BurnFront[];
+  burntSegments: { start: number; end: number }[];
 }
 
 type GameState = 'idle' | 'running' | 'won' | 'lost';
@@ -24,19 +27,32 @@ interface PotjieTimerGameProps {
   onBack: () => void;
 }
 
+const createFreshCoil = (id: number, name: string): Coil => ({
+  id,
+  name,
+  burnFronts: [],
+  burntSegments: []
+});
+
+const getUnburntLength = (coil: Coil): number => {
+  const totalBurnt = coil.burntSegments.reduce((sum, seg) => sum + (seg.end - seg.start), 0);
+  return Math.max(0, COIL_DURATION - totalBurnt);
+};
+
+const isCoilFullyBurnt = (coil: Coil) => getUnburntLength(coil) <= 0;
+const isCoilBurning = (coil: Coil) => coil.burnFronts.some(f => f.active) && !isCoilFullyBurnt(coil);
+
 export default function PotjieTimerGame({ onBack }: PotjieTimerGameProps) {
   const [gameState, setGameState] = useState<GameState>('idle');
   const [elapsedTime, setElapsedTime] = useState(0);
   const [showInstructions, setShowInstructions] = useState(false);
   const [coils, setCoils] = useState<Coil[]>([
-    { id: 0, name: "Coil A", remaining: COIL_DURATION, headLit: false, tailLit: false, headBurnt: 0, tailBurnt: 0 },
-    { id: 1, name: "Coil B", remaining: COIL_DURATION, headLit: false, tailLit: false, headBurnt: 0, tailBurnt: 0 }
+    createFreshCoil(0, "Coil A"),
+    createFreshCoil(1, "Coil B")
   ]);
 
   const isAnyCoilBurning = useCallback((coilsToCheck: Coil[]) => {
-    return coilsToCheck.some(coil => 
-      coil.remaining > 0 && (coil.headLit || coil.tailLit)
-    );
+    return coilsToCheck.some(coil => isCoilBurning(coil));
   }, []);
 
   useEffect(() => {
@@ -52,23 +68,80 @@ export default function PotjieTimerGame({ onBack }: PotjieTimerGameProps) {
           }
           
           return currentCoils.map(coil => {
-            if (coil.remaining <= 0) return coil;
+            if (isCoilFullyBurnt(coil)) return coil;
+            if (!coil.burnFronts.some(f => f.active)) return coil;
 
-            let newHeadBurnt = coil.headBurnt;
-            let newTailBurnt = coil.tailBurnt;
-            
-            if (coil.headLit && coil.remaining > 0) newHeadBurnt += 1;
-            if (coil.tailLit && coil.remaining > 0) newTailBurnt += 1;
-            
-            const totalBurnt = newHeadBurnt + newTailBurnt;
-            const newRemaining = Math.max(0, COIL_DURATION - totalBurnt);
+            const newFronts = coil.burnFronts.map(front => {
+              if (!front.active) return front;
+              
+              const moveAmount = 1;
+              let newPos = front.direction === 'inward' 
+                ? front.position + moveAmount 
+                : front.position - moveAmount;
+              
+              newPos = Math.max(0, Math.min(COIL_DURATION, newPos));
+              
+              if (newPos <= 0 || newPos >= COIL_DURATION) {
+                return { ...front, position: newPos, active: false };
+              }
+              
+              return { ...front, position: newPos };
+            });
 
-            return { 
-              ...coil, 
-              remaining: newRemaining,
-              headBurnt: Math.min(newHeadBurnt, COIL_DURATION - newTailBurnt),
-              tailBurnt: Math.min(newTailBurnt, COIL_DURATION - newHeadBurnt)
-            };
+            const newSegments = [...coil.burntSegments];
+            
+            newFronts.forEach((front, i) => {
+              const oldFront = coil.burnFronts[i];
+              if (!oldFront) return;
+              
+              const start = Math.min(oldFront.position, front.position);
+              const end = Math.max(oldFront.position, front.position);
+              
+              let merged = false;
+              for (let j = 0; j < newSegments.length; j++) {
+                const seg = newSegments[j];
+                if (start <= seg.end + 0.1 && end >= seg.start - 0.1) {
+                  newSegments[j] = { start: Math.min(seg.start, start), end: Math.max(seg.end, end) };
+                  merged = true;
+                  break;
+                }
+              }
+              if (!merged) {
+                newSegments.push({ start, end });
+              }
+            });
+
+            const mergedSegments: { start: number; end: number }[] = [];
+            newSegments.sort((a, b) => a.start - b.start).forEach(seg => {
+              const last = mergedSegments[mergedSegments.length - 1];
+              if (last && seg.start <= last.end + 0.1) {
+                last.end = Math.max(last.end, seg.end);
+              } else {
+                mergedSegments.push({ ...seg });
+              }
+            });
+
+            const deactivatedFronts = newFronts.map(front => {
+              if (!front.active) return front;
+              
+              for (const seg of mergedSegments) {
+                if (front.position > seg.start && front.position < seg.end) {
+                  return { ...front, active: false };
+                }
+              }
+              
+              const hasCollision = newFronts.some(other => 
+                other !== front && 
+                Math.abs(other.position - front.position) < 1
+              );
+              if (hasCollision) {
+                return { ...front, active: false };
+              }
+              
+              return front;
+            });
+
+            return { ...coil, burnFronts: deactivatedFronts, burntSegments: mergedSegments };
           });
         });
       }, TICK_RATE_MS);
@@ -79,16 +152,32 @@ export default function PotjieTimerGame({ onBack }: PotjieTimerGameProps) {
     };
   }, [gameState, isAnyCoilBurning]);
 
-  const lightTip = useCallback((coilIndex: number, tip: 'headLit' | 'tailLit') => {
+  const lightCoilAt = useCallback((coilIndex: number, position: number) => {
     if (gameState !== 'running' && gameState !== 'idle') return;
-
     if (gameState === 'idle') setGameState('running');
 
     setCoils(prev => prev.map((coil, idx) => {
       if (idx !== coilIndex) return coil;
-      if (coil.remaining <= 0) return coil;
+      if (isCoilFullyBurnt(coil)) return coil;
+
+      for (const seg of coil.burntSegments) {
+        if (position >= seg.start && position <= seg.end) return coil;
+      }
+
+      const newFronts = [...coil.burnFronts];
       
-      return { ...coil, [tip]: true };
+      const EDGE_THRESHOLD = 3;
+      
+      if (position <= EDGE_THRESHOLD) {
+        newFronts.push({ position: 0, direction: 'inward', active: true });
+      } else if (position >= COIL_DURATION - EDGE_THRESHOLD) {
+        newFronts.push({ position: COIL_DURATION, direction: 'outward', active: true });
+      } else {
+        newFronts.push({ position, direction: 'inward', active: true });
+        newFronts.push({ position, direction: 'outward', active: true });
+      }
+      
+      return { ...coil, burnFronts: newFronts };
     }));
   }, [gameState]);
 
@@ -104,61 +193,80 @@ export default function PotjieTimerGame({ onBack }: PotjieTimerGameProps) {
     setGameState('idle');
     setElapsedTime(0);
     setCoils([
-      { id: 0, name: "Coil A", remaining: COIL_DURATION, headLit: false, tailLit: false, headBurnt: 0, tailBurnt: 0 },
-      { id: 1, name: "Coil B", remaining: COIL_DURATION, headLit: false, tailLit: false, headBurnt: 0, tailBurnt: 0 }
+      createFreshCoil(0, "Coil A"),
+      createFreshCoil(1, "Coil B")
     ]);
   }, []);
 
-  const getCoilPercentage = (coil: Coil) => {
-    return (coil.remaining / COIL_DURATION) * 100;
-  };
+  const spiralPoints = [
+    { x: 50, y: 15 },
+    { x: 75, y: 25 },
+    { x: 85, y: 50 },
+    { x: 75, y: 75 },
+    { x: 50, y: 85 },
+    { x: 25, y: 75 },
+    { x: 20, y: 55 },
+    { x: 25, y: 35 },
+    { x: 45, y: 30 },
+    { x: 60, y: 35 },
+    { x: 70, y: 50 },
+    { x: 65, y: 62 },
+    { x: 50, y: 68 },
+    { x: 38, y: 62 },
+    { x: 35, y: 53 },
+    { x: 40, y: 45 },
+    { x: 48, y: 42 },
+    { x: 55, y: 46 },
+    { x: 58, y: 50 },
+  ];
 
-  const isCoilBurning = (coil: Coil) => {
-    return (coil.headLit || coil.tailLit) && coil.remaining > 0;
-  };
-
-  const getFlamePosition = (progress: number) => {
-    const points = [
-      { x: 50, y: 15 },
-      { x: 85, y: 50 },
-      { x: 50, y: 85 },
-      { x: 20, y: 55 },
-      { x: 45, y: 30 },
-      { x: 70, y: 50 },
-      { x: 50, y: 68 },
-      { x: 35, y: 53 },
-      { x: 48, y: 42 },
-      { x: 58, y: 50 },
-    ];
+  const getPositionOnSpiral = (progress: number) => {
     const clampedProgress = Math.max(0, Math.min(1, progress));
-    const index = clampedProgress * (points.length - 1);
+    const index = clampedProgress * (spiralPoints.length - 1);
     const lower = Math.floor(index);
-    const upper = Math.min(lower + 1, points.length - 1);
+    const upper = Math.min(lower + 1, spiralPoints.length - 1);
     const t = index - lower;
     return {
-      x: points[lower].x + (points[upper].x - points[lower].x) * t,
-      y: points[lower].y + (points[upper].y - points[lower].y) * t
+      x: spiralPoints[lower].x + (spiralPoints[upper].x - spiralPoints[lower].x) * t,
+      y: spiralPoints[lower].y + (spiralPoints[upper].y - spiralPoints[lower].y) * t
     };
   };
 
-  const renderCoilSpiral = (coil: Coil) => {
+  const handleCoilClick = (coilIndex: number, event: React.MouseEvent<SVGSVGElement>) => {
+    const svg = event.currentTarget;
+    const rect = svg.getBoundingClientRect();
+    const x = ((event.clientX - rect.left) / rect.width) * 100;
+    const y = ((event.clientY - rect.top) / rect.height) * 100;
+    
+    let closestDistance = Infinity;
+    let closestIndex = 0;
+    spiralPoints.forEach((point, i) => {
+      const dist = Math.sqrt((x - point.x) ** 2 + (y - point.y) ** 2);
+      if (dist < closestDistance) {
+        closestDistance = dist;
+        closestIndex = i;
+      }
+    });
+    
+    if (closestDistance > 15) return;
+    
+    const position = (closestIndex / (spiralPoints.length - 1)) * COIL_DURATION;
+    lightCoilAt(coilIndex, position);
+  };
+
+  const renderCoilSpiral = (coil: Coil, coilIndex: number) => {
     const isActive = isCoilBurning(coil);
-    const isBurnt = coil.remaining <= 0;
+    const isBurnt = isCoilFullyBurnt(coil);
     const spiralPath = "M 50 15 C 75 15, 85 30, 85 50 C 85 70, 70 85, 50 85 C 30 85, 20 70, 20 55 C 20 40, 30 30, 45 30 C 60 30, 70 40, 70 50 C 70 60, 60 68, 50 68 C 40 68, 35 60, 35 53 C 35 46, 42 42, 48 42 C 54 42, 58 46, 58 50";
-    const reversedPath = "M 58 50 C 58 46, 54 42, 48 42 C 42 42, 35 46, 35 53 C 35 60, 40 68, 50 68 C 60 68, 70 60, 70 50 C 70 40, 60 30, 45 30 C 30 30, 20 40, 20 55 C 20 70, 30 85, 50 85 C 70 85, 85 70, 85 50 C 85 30, 75 15, 50 15";
     const totalLength = 200;
     
-    const headBurntLength = (coil.headBurnt / COIL_DURATION) * totalLength;
-    const tailBurntLength = (coil.tailBurnt / COIL_DURATION) * totalLength;
-    
-    const headFlameProgress = coil.headBurnt / COIL_DURATION;
-    const tailFlameProgress = coil.tailBurnt / COIL_DURATION;
-    const headFlamePos = getFlamePosition(headFlameProgress);
-    const tailFlamePos = getFlamePosition(1 - tailFlameProgress);
-    
     return (
-      <div className="relative w-32 h-32 mx-auto" data-testid={`coil-spiral-${coil.id}`}>
-        <svg viewBox="0 0 100 100" className="w-full h-full">
+      <div className="relative w-48 h-48 mx-auto" data-testid={`coil-spiral-${coil.id}`}>
+        <svg 
+          viewBox="0 0 100 100" 
+          className="w-full h-full cursor-pointer"
+          onClick={(e) => handleCoilClick(coilIndex, e)}
+        >
           <defs>
             <linearGradient id={`greenGradient-${coil.id}`} x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor="#22c55e" />
@@ -188,80 +296,72 @@ export default function PotjieTimerGame({ onBack }: PotjieTimerGameProps) {
             strokeLinecap="round"
           />
           
-          {/* Ash from outer tip (head) - burns inward */}
-          {headBurntLength > 0 && (
-            <path
-              d={spiralPath}
-              fill="none"
-              stroke={`url(#ashGradient-${coil.id})`}
-              strokeWidth="5"
-              strokeLinecap="round"
-              strokeDasharray={`${headBurntLength} ${totalLength}`}
-              className="transition-all duration-1000 ease-linear"
-            />
-          )}
-          
-          {/* Ash from inner tip (tail) - burns outward (using reversed path) */}
-          {tailBurntLength > 0 && (
-            <path
-              d={reversedPath}
-              fill="none"
-              stroke={`url(#ashGradient-${coil.id})`}
-              strokeWidth="5"
-              strokeLinecap="round"
-              strokeDasharray={`${tailBurntLength} ${totalLength}`}
-              className="transition-all duration-1000 ease-linear"
-            />
-          )}
+          {/* Render burnt segments as ash */}
+          {coil.burntSegments.map((seg, i) => {
+            const startPct = seg.start / COIL_DURATION;
+            const endPct = seg.end / COIL_DURATION;
+            const dashOffset = startPct * totalLength;
+            const dashLength = (endPct - startPct) * totalLength;
+            
+            return (
+              <path
+                key={i}
+                d={spiralPath}
+                fill="none"
+                stroke={`url(#ashGradient-${coil.id})`}
+                strokeWidth="5"
+                strokeLinecap="round"
+                strokeDasharray={`${dashLength} ${totalLength}`}
+                strokeDashoffset={-dashOffset}
+                className="transition-all duration-500 ease-linear"
+              />
+            );
+          })}
         </svg>
         
-        {/* Flame at outer tip burn point (moves inward) */}
-        {coil.headLit && coil.remaining > 0 && (
-          <motion.div
-            className="absolute"
-            style={{ 
-              left: `${headFlamePos.x}%`, 
-              top: `${headFlamePos.y}%`,
-              transform: 'translate(-50%, -50%)'
-            }}
-            animate={{ scale: [1, 1.15, 1], opacity: [0.9, 1, 0.9] }}
-            transition={{ duration: 0.4, repeat: Infinity }}
-          >
-            <Flame className="w-4 h-4 text-red-500 drop-shadow-lg" />
-          </motion.div>
-        )}
-        
-        {/* Flame at inner tip burn point (moves outward) */}
-        {coil.tailLit && coil.remaining > 0 && (
-          <motion.div
-            className="absolute"
-            style={{ 
-              left: `${tailFlamePos.x}%`, 
-              top: `${tailFlamePos.y}%`,
-              transform: 'translate(-50%, -50%)'
-            }}
-            animate={{ scale: [1, 1.15, 1], opacity: [0.9, 1, 0.9] }}
-            transition={{ duration: 0.4, repeat: Infinity, delay: 0.2 }}
-          >
-            <Flame className="w-4 h-4 text-orange-500 drop-shadow-lg" />
-          </motion.div>
-        )}
+        {/* Render flames at active burn fronts */}
+        {coil.burnFronts.filter(f => f.active).map((front, i) => {
+          const progress = front.position / COIL_DURATION;
+          const pos = getPositionOnSpiral(progress);
+          return (
+            <motion.div
+              key={i}
+              className="absolute pointer-events-none"
+              style={{ 
+                left: `${pos.x}%`, 
+                top: `${pos.y}%`,
+                transform: 'translate(-50%, -50%)'
+              }}
+              animate={{ scale: [1, 1.2, 1], opacity: [0.9, 1, 0.9] }}
+              transition={{ duration: 0.4, repeat: Infinity, delay: i * 0.15 }}
+            >
+              <Flame className="w-5 h-5 text-red-500 drop-shadow-lg" />
+            </motion.div>
+          );
+        })}
         
         {/* Smoke effect when burning */}
         {isActive && (
           <motion.div
-            className="absolute -top-1 left-1/2 transform -translate-x-1/2"
+            className="absolute -top-2 left-1/2 transform -translate-x-1/2"
             initial={{ opacity: 0, y: 0 }}
-            animate={{ opacity: [0, 0.4, 0], y: -15 }}
+            animate={{ opacity: [0, 0.4, 0], y: -20 }}
             transition={{ duration: 2.5, repeat: Infinity }}
           >
-            <Wind className="w-4 h-4 text-gray-500" />
+            <Wind className="w-5 h-5 text-gray-500" />
           </motion.div>
         )}
         
         {isBurnt && (
           <div className="absolute inset-0 flex items-center justify-center">
             <span className="text-gray-400 text-sm font-bold bg-gray-800/80 px-2 py-1 rounded" data-testid={`coil-ash-${coil.id}`}>ASH</span>
+          </div>
+        )}
+
+        {/* Click hint when not burning */}
+        {!isActive && !isBurnt && coil.burnFronts.length === 0 && (
+          <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 text-xs text-gray-400 whitespace-nowrap">
+            Click anywhere to light
           </div>
         )}
       </div>
@@ -384,10 +484,11 @@ export default function PotjieTimerGame({ onBack }: PotjieTimerGameProps) {
                   <p><strong>The Scenario:</strong> Your potjie needs exactly 45 minutes more cooking.</p>
                   <p><strong>The Tools:</strong> You have two mosquito coils. Each burns for exactly 60 minutes total.</p>
                   <p><strong>The Catch:</strong> The coils burn unevenly! You can't measure time by looking at how much is left.</p>
-                  <p><strong>The Trick:</strong> You can light EITHER end of each coil!</p>
+                  <p><strong>How to Light:</strong> Click anywhere on the coil to light it!</p>
                   <ul className="list-disc list-inside ml-2 space-y-1">
-                    <li>One end lit = burns at normal speed (60 mins total)</li>
-                    <li>Both ends lit = burns TWICE as fast (30 mins total)</li>
+                    <li>Light at an <strong>end</strong> (outer or inner tip) = burns ONE direction</li>
+                    <li>Light in the <strong>middle</strong> = burns BOTH directions (2x speed from that point)</li>
+                    <li>More burn points = faster total burn!</li>
                   </ul>
                   <p className="text-orange-300 italic">How do you measure exactly 45 minutes?</p>
                 </CardContent>
@@ -412,64 +513,38 @@ export default function PotjieTimerGame({ onBack }: PotjieTimerGameProps) {
             </div>
 
             <div className="grid md:grid-cols-2 gap-6 mb-6">
-              {coils.map((coil, index) => (
-                <Card key={coil.id} className="bg-gray-900/50 border-gray-600" data-testid={`card-coil-${index}`}>
-                  <CardContent className="p-4">
-                    <div className="flex justify-between items-center mb-2">
-                      <div>
-                        <span className="text-white font-bold" data-testid={`text-coil-name-${index}`}>{coil.name}</span>
-                        <span className="text-gray-500 text-xs ml-2">(1 hour total)</span>
+              {coils.map((coil, index) => {
+                const isBurnt = isCoilFullyBurnt(coil);
+                const burning = isCoilBurning(coil);
+                const activeFronts = coil.burnFronts.filter(f => f.active).length;
+                
+                return (
+                  <Card key={coil.id} className="bg-gray-900/50 border-gray-600" data-testid={`card-coil-${index}`}>
+                    <CardContent className="p-4">
+                      <div className="flex justify-between items-center mb-2">
+                        <div>
+                          <span className="text-white font-bold" data-testid={`text-coil-name-${index}`}>{coil.name}</span>
+                          <span className="text-gray-500 text-xs ml-2">(1 hour total)</span>
+                        </div>
+                        <span className={`text-sm px-2 py-1 rounded ${
+                          isBurnt ? 'bg-gray-600 text-gray-300' :
+                          burning ? 'bg-orange-600 text-white' : 'bg-gray-700 text-gray-300'
+                        }`} data-testid={`text-coil-status-${index}`}>
+                          {isBurnt ? 'Burnt Out' : burning ? 'Burning...' : 'Ready'}
+                        </span>
                       </div>
-                      <span className={`text-sm px-2 py-1 rounded ${
-                        coil.remaining === 0 ? 'bg-gray-600 text-gray-300' :
-                        isCoilBurning(coil) ? 'bg-orange-600 text-white' : 'bg-gray-700 text-gray-300'
-                      }`} data-testid={`text-coil-status-${index}`}>
-                        {coil.remaining === 0 ? 'Burnt Out' : isCoilBurning(coil) ? 'Burning...' : 'Ready'}
-                      </span>
-                    </div>
 
-                    {renderCoilSpiral(coil)}
+                      {renderCoilSpiral(coil, index)}
 
-                    <div className="flex justify-between mt-4 gap-2">
-                      <Button
-                        onClick={() => lightTip(index, 'headLit')}
-                        disabled={coil.headLit || coil.remaining === 0}
-                        variant={coil.headLit ? "destructive" : "default"}
-                        className={`flex-1 ${coil.headLit ? 'animate-pulse' : ''}`}
-                        size="sm"
-                        data-testid={`btn-head-${index}`}
-                      >
-                        {coil.headLit ? (
-                          <><Flame className="w-4 h-4 mr-1" /> Burning</>
-                        ) : (
-                          "Light Outer Tip"
-                        )}
-                      </Button>
-
-                      <Button
-                        onClick={() => lightTip(index, 'tailLit')}
-                        disabled={coil.tailLit || coil.remaining === 0}
-                        variant={coil.tailLit ? "destructive" : "default"}
-                        className={`flex-1 ${coil.tailLit ? 'animate-pulse' : ''}`}
-                        size="sm"
-                        data-testid={`btn-tail-${index}`}
-                      >
-                        {coil.tailLit ? (
-                          <>Burning <Flame className="w-4 h-4 ml-1" /></>
-                        ) : (
-                          "Light Inner Tip"
-                        )}
-                      </Button>
-                    </div>
-
-                    {coil.headLit && coil.tailLit && coil.remaining > 0 && (
-                      <p className="text-orange-400 text-xs text-center mt-2" data-testid={`text-double-burn-${index}`}>
-                        Burning from both ends! (2x speed)
-                      </p>
-                    )}
-                  </CardContent>
-                </Card>
-              ))}
+                      {activeFronts >= 2 && (
+                        <p className="text-orange-400 text-xs text-center mt-2" data-testid={`text-double-burn-${index}`}>
+                          Burning from {activeFronts} points! ({activeFronts}x speed)
+                        </p>
+                      )}
+                    </CardContent>
+                  </Card>
+                );
+              })}
             </div>
 
             <Button
