@@ -3,10 +3,12 @@ import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft, Puzzle, Anchor, RotateCcw, Ship, AlertTriangle, CheckCircle, Clock, HelpCircle, Zap } from "lucide-react";
+import { ArrowLeft, Puzzle, Anchor, RotateCcw, Ship, AlertTriangle, CheckCircle, Clock, HelpCircle, Zap, Scale } from "lucide-react";
 import { riverCrossingScenarios, getScenarioById, type RiverCrossingScenario, type Character } from "@/data/riverCrossingScenarios";
+import { scaleLevels, getScaleLevelById, type ScaleLevel } from "@/data/scalePuzzleLevels";
+import ScaleGame from "@/components/ScaleGame";
 
-type GameState = "menu" | "river-menu" | "playing" | "failed" | "victory";
+type GameState = "menu" | "river-menu" | "scale-menu" | "scale-playing" | "playing" | "failed" | "victory";
 
 interface GameData {
   leftBank: string[];
@@ -20,6 +22,7 @@ interface GameData {
 export default function LogicPuzzles() {
   const [gameState, setGameState] = useState<GameState>("menu");
   const [selectedScenario, setSelectedScenario] = useState<RiverCrossingScenario | null>(null);
+  const [selectedScaleLevel, setSelectedScaleLevel] = useState<ScaleLevel | null>(null);
   const [gameData, setGameData] = useState<GameData>({
     leftBank: [],
     rightBank: [],
@@ -278,30 +281,58 @@ export default function LogicPuzzles() {
             </div>
           </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-          >
-            <Card 
-              className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-cyan-400"
-              onClick={() => setGameState("river-menu")}
-              data-testid="button-river-crossings"
+          <div className="space-y-4">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
             >
-              <CardContent className="p-6 flex items-center gap-4">
-                <div className="p-4 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 text-white shadow-lg">
-                  <Anchor className="w-8 h-8" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="font-bold text-xl text-gray-800">River Crossings</h3>
-                  <p className="text-gray-600">Classic logic puzzles with a South African twist!</p>
-                  <span className="text-xs bg-cyan-100 text-cyan-700 px-2 py-1 rounded-full font-medium mt-2 inline-block">
-                    {riverCrossingScenarios.length} puzzles available
-                  </span>
-                </div>
-                <ArrowLeft className="w-6 h-6 rotate-180 text-cyan-500" />
-              </CardContent>
-            </Card>
-          </motion.div>
+              <Card 
+                className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-cyan-400"
+                onClick={() => setGameState("river-menu")}
+                data-testid="button-river-crossings"
+              >
+                <CardContent className="p-6 flex items-center gap-4">
+                  <div className="p-4 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 text-white shadow-lg">
+                    <Anchor className="w-8 h-8" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-bold text-xl text-gray-800">River Crossings</h3>
+                    <p className="text-gray-600">Classic logic puzzles with a South African twist!</p>
+                    <span className="text-xs bg-cyan-100 text-cyan-700 px-2 py-1 rounded-full font-medium mt-2 inline-block">
+                      {riverCrossingScenarios.length} puzzles available
+                    </span>
+                  </div>
+                  <ArrowLeft className="w-6 h-6 rotate-180 text-cyan-500" />
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+            >
+              <Card 
+                className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-amber-400"
+                onClick={() => setGameState("scale-menu")}
+                data-testid="button-scale-puzzles"
+              >
+                <CardContent className="p-6 flex items-center gap-4">
+                  <div className="p-4 rounded-xl bg-gradient-to-br from-amber-500 to-yellow-600 text-white shadow-lg">
+                    <Scale className="w-8 h-8" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-bold text-xl text-gray-800">Balance Scale</h3>
+                    <p className="text-gray-600">Find the odd one out with limited weighings!</p>
+                    <span className="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded-full font-medium mt-2 inline-block">
+                      {scaleLevels.length} puzzles available
+                    </span>
+                  </div>
+                  <ArrowLeft className="w-6 h-6 rotate-180 text-amber-500" />
+                </CardContent>
+              </Card>
+            </motion.div>
+          </div>
 
           <p className="text-center text-teal-300 mt-8 text-sm">More puzzle types coming soon...</p>
         </div>
@@ -726,6 +757,86 @@ export default function LogicPuzzles() {
           </div>
         </div>
       </div>
+    );
+  }
+
+  if (gameState === "scale-menu") {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-amber-900 via-yellow-800 to-amber-900 p-4">
+        <div className="max-w-2xl mx-auto">
+          <div className="flex items-center gap-4 mb-8">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="text-white hover:bg-white/20"
+              onClick={() => setGameState("menu")}
+              data-testid="button-back-menu"
+            >
+              <ArrowLeft className="w-6 h-6" />
+            </Button>
+            <div>
+              <h1 className="text-3xl font-bold text-white font-display">Balance Scale</h1>
+              <p className="text-amber-200">Find the odd one out!</p>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            {scaleLevels.map((level, index) => (
+              <motion.div
+                key={level.id}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: index * 0.1 }}
+              >
+                <Card 
+                  className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-amber-400"
+                  onClick={() => {
+                    setSelectedScaleLevel(level);
+                    setGameState("scale-playing");
+                  }}
+                  data-testid={`scale-level-${level.id}`}
+                >
+                  <CardContent className="p-4">
+                    <div className="flex items-center gap-4">
+                      <div className="text-4xl">{level.assets.itemIcon}</div>
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <h3 className="font-bold text-lg text-gray-800">{level.name}</h3>
+                          <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
+                            level.difficulty === 'Easy' ? 'bg-green-100 text-green-700' :
+                            level.difficulty === 'Medium' ? 'bg-yellow-100 text-yellow-700' :
+                            'bg-red-100 text-red-700'
+                          }`}>
+                            {level.difficulty}
+                          </span>
+                        </div>
+                        <p className="text-gray-600 text-sm">{level.story}</p>
+                        <div className="flex gap-4 mt-2 text-xs text-gray-500">
+                          <span>{level.itemCount} items</span>
+                          <span>{level.weighingLimit} weighings</span>
+                          {level.targetIsUnknown && <span className="text-amber-600">Unknown weight</span>}
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (gameState === "scale-playing" && selectedScaleLevel) {
+    return (
+      <ScaleGame
+        level={selectedScaleLevel}
+        onBack={() => setGameState("scale-menu")}
+        onComplete={(success, weighingsUsed) => {
+          console.log(`Scale game completed: ${success ? 'won' : 'lost'} in ${weighingsUsed} weighings`);
+        }}
+      />
     );
   }
 
