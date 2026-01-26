@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { motion } from "framer-motion";
-import { Gamepad2, Bird, Brain, Dices, Target, Puzzle, Lightbulb, ChefHat, BookOpen } from "lucide-react";
+import { Gamepad2, Bird, Brain, Dices, Target, Puzzle, Lightbulb, ChefHat, BookOpen, Car } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface GameCard {
@@ -94,6 +94,19 @@ const games: GameCard[] = [
       bg: "from-teal-500 to-cyan-700",
       border: "border-teal-400",
       icon: "text-teal-100",
+    },
+  },
+  {
+    id: "rank-rage",
+    title: "Rank Rage",
+    description: "Escape the chaotic taxi rank! Slide taxis and buses to free your Citi Golf.",
+    icon: <Car className="w-12 h-12" />,
+    path: "/rank-rage",
+    available: true,
+    colors: {
+      bg: "from-red-500 to-orange-700",
+      border: "border-red-400",
+      icon: "text-red-100",
     },
   },
 ];

@@ -11,6 +11,7 @@ import EishKom from "@/pages/EishKom";
 import Potjiekos from "@/pages/Potjiekos";
 import MzansiQuiz from "@/pages/MzansiQuiz";
 import LogicPuzzles from "@/pages/LogicPuzzles";
+import RankRage from "@/pages/RankRage";
 
 function Router() {
   return (
@@ -22,6 +23,7 @@ function Router() {
       <Route path="/potjiekos" component={Potjiekos} />
       <Route path="/mzansi-quiz" component={MzansiQuiz} />
       <Route path="/logic-puzzles" component={LogicPuzzles} />
+      <Route path="/rank-rage" component={RankRage} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -24,7 +24,6 @@ export default function RankRage() {
   const [draggedVehicle, setDraggedVehicle] = useState<string | null>(null);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
-  const gridRef = useRef<HTMLDivElement>(null);
 
   const startLevel = (level: RankRageLevel) => {
     setCurrentLevel(level);
@@ -347,7 +346,6 @@ export default function RankRage() {
         </div>
 
         <div 
-          ref={gridRef}
           className="relative mx-auto rounded-lg overflow-hidden"
           style={{ 
             width: GRID_SIZE * CELL_SIZE + 20,
@@ -466,7 +464,7 @@ export default function RankRage() {
             className="gap-2 bg-gradient-to-r from-yellow-500 to-yellow-600"
             data-testid="button-next-level"
           >
-            Next Level
+            Level Select
           </Button>
         </div>
       </motion.div>
