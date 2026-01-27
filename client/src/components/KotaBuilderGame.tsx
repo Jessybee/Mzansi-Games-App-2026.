@@ -29,7 +29,7 @@ interface KotaBuilderGameProps {
 
 export default function KotaBuilderGame({ onBack }: KotaBuilderGameProps) {
   const [pegs, setPegs] = useState<Record<PegId, string[]>>({
-    ingredients: INGREDIENTS.map(i => i.id),
+    ingredients: INGREDIENTS.slice().reverse().map(i => i.id),
     prep: [],
     kota: [],
   });
@@ -96,7 +96,7 @@ export default function KotaBuilderGame({ onBack }: KotaBuilderGameProps) {
 
   const resetGame = () => {
     setPegs({
-      ingredients: INGREDIENTS.map(i => i.id),
+      ingredients: INGREDIENTS.slice().reverse().map(i => i.id),
       prep: [],
       kota: [],
     });
