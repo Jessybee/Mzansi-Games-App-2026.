@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Wifi, WifiOff, Download, X, Smartphone, RefreshCw, Gamepad2 } from "lucide-react";
+import { Wifi, WifiOff, Download, X, RefreshCw, Gamepad2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface BeforeInstallPromptEvent extends Event {
@@ -13,7 +13,7 @@ interface OfflineWrapperProps {
 }
 
 export default function OfflineWrapper({ children }: OfflineWrapperProps) {
-  const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [isOnline, setIsOnline] = useState(typeof navigator !== 'undefined' ? navigator.onLine : true);
   const [showOfflineBanner, setShowOfflineBanner] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showInstallPrompt, setShowInstallPrompt] = useState(false);
@@ -22,36 +22,38 @@ export default function OfflineWrapper({ children }: OfflineWrapperProps) {
   const [swRegistration, setSwRegistration] = useState<ServiceWorkerRegistration | null>(null);
 
   const registerServiceWorker = useCallback(async () => {
-    if ('serviceWorker' in navigator) {
-      try {
-        const registration = await navigator.serviceWorker.register('/sw.js', {
-          scope: '/',
-          updateViaCache: 'none'
-        });
-        setSwRegistration(registration);
+    if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
+      return;
+    }
+    
+    try {
+      const registration = await navigator.serviceWorker.register('/sw.js', {
+        scope: '/',
+        updateViaCache: 'none'
+      });
+      setSwRegistration(registration);
 
-        registration.addEventListener('updatefound', () => {
-          const newWorker = registration.installing;
-          if (newWorker) {
-            newWorker.addEventListener('statechange', () => {
-              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                setShowUpdateBanner(true);
-              }
-            });
-          }
-        });
-
-        if (registration.waiting) {
-          setShowUpdateBanner(true);
+      registration.addEventListener('updatefound', () => {
+        const newWorker = registration.installing;
+        if (newWorker) {
+          newWorker.addEventListener('statechange', () => {
+            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+              setShowUpdateBanner(true);
+            }
+          });
         }
+      });
 
-        setInterval(() => {
-          registration.update();
-        }, 60000);
-
-      } catch (err) {
-        console.error('Service worker registration failed:', err);
+      if (registration.waiting) {
+        setShowUpdateBanner(true);
       }
+
+      setInterval(() => {
+        registration.update();
+      }, 60000);
+
+    } catch (err) {
+      console.error('Service worker registration failed:', err);
     }
   }, []);
 
@@ -87,9 +89,11 @@ export default function OfflineWrapper({ children }: OfflineWrapperProps) {
       localStorage.removeItem('installPromptDismissedTime');
     };
 
-    if (window.matchMedia('(display-mode: standalone)').matches || 
-        (window.navigator as any).standalone === true) {
-      setIsInstalled(true);
+    if (typeof window !== 'undefined') {
+      if (window.matchMedia('(display-mode: standalone)').matches || 
+          (window.navigator as any).standalone === true) {
+        setIsInstalled(true);
+      }
     }
 
     window.addEventListener('online', handleOnline);
@@ -98,12 +102,14 @@ export default function OfflineWrapper({ children }: OfflineWrapperProps) {
     window.addEventListener('appinstalled', handleAppInstalled);
 
     let refreshing = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (!refreshing) {
-        refreshing = true;
-        window.location.reload();
-      }
-    });
+    if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!refreshing) {
+          refreshing = true;
+          window.location.reload();
+        }
+      });
+    }
 
     return () => {
       window.removeEventListener('online', handleOnline);
