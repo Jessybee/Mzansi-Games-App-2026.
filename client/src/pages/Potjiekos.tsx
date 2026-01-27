@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, Shuffle, Lightbulb, ChefHat, Flame, Delete, Trophy, Star } from "lucide-react";
+import { ArrowLeft, Shuffle, Lightbulb, ChefHat, Flame, Delete, Trophy, Star, RotateCcw } from "lucide-react";
 import { useLocation } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -158,11 +158,11 @@ export default function Potjiekos() {
       [letterArray[i], letterArray[j]] = [letterArray[j], letterArray[i]];
     }
     
-    const innerAreaSize = 160;
-    const letterSize = 44;
+    const innerAreaSize = 220;
+    const letterSize = 48;
     const centerX = innerAreaSize / 2;
     const centerY = innerAreaSize / 2;
-    const outerRadius = (innerAreaSize - letterSize) / 2 - 12;
+    const outerRadius = (innerAreaSize - letterSize) / 2 - 8;
     
     const newLetters: LetterTile[] = letterArray.map((letter, index) => {
       const angle = (index / letterArray.length) * Math.PI * 2 - Math.PI / 2;
@@ -563,10 +563,9 @@ export default function Potjiekos() {
           </Button>
           
           <div className="text-center flex-1">
-            <h1 className="text-xl font-bold text-white drop-shadow-lg" style={{ fontFamily: "'Fredoka', sans-serif" }} data-testid="text-title">
+            <h1 className="text-2xl font-bold text-white drop-shadow-lg" style={{ fontFamily: "'Fredoka', sans-serif", textShadow: "2px 2px 4px rgba(0,0,0,0.5)" }} data-testid="text-title">
               Level {currentLevel?.id || 1}
             </h1>
-            <p className="text-amber-200 text-xs drop-shadow">{currentLevel?.word}</p>
           </div>
           
           <div className="flex items-center gap-1 bg-amber-950/70 rounded-full px-2 py-1 shadow-lg">
@@ -661,28 +660,28 @@ export default function Potjiekos() {
           </div>
 
           <div className="relative flex justify-center" data-testid="pot-container">
-            <div className="relative w-52 h-52 sm:w-56 sm:h-56">
+            <div className="relative w-56 h-56 sm:w-64 sm:h-64">
             {letters.map((tile, index) => (
               <motion.button
                 key={`${tile.letter}-${index}`}
                 initial={{ scale: 0 }}
                 animate={{ 
                   scale: 1,
-                  y: selectedIndices.includes(index) ? -4 : 0,
+                  y: selectedIndices.includes(index) ? -6 : 0,
                 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={() => handleLetterClick(index)}
-                className={`absolute w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-lg sm:text-xl font-bold cursor-pointer select-none touch-manipulation transition-colors ${
+                className={`absolute w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center text-xl sm:text-2xl font-bold cursor-pointer select-none touch-manipulation transition-colors ${
                   selectedIndices.includes(index)
                     ? "bg-yellow-400 text-amber-900 ring-2 ring-yellow-300 z-10"
-                    : "bg-gradient-to-b from-amber-400 to-amber-500 text-amber-900"
+                    : "bg-gradient-to-b from-amber-400 to-amber-500 text-amber-900 border-2 border-amber-600"
                 }`}
                 style={{
-                  left: tile.x + 20,
-                  top: tile.y + 20,
+                  left: tile.x + 8,
+                  top: tile.y + 8,
                   boxShadow: selectedIndices.includes(index)
-                    ? "0 0 15px rgba(250,204,21,0.8), 0 4px 8px rgba(0,0,0,0.3)"
-                    : "0 4px 8px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.3)",
+                    ? "0 0 20px rgba(250,204,21,0.9), 0 6px 12px rgba(0,0,0,0.4)"
+                    : "0 6px 12px rgba(0,0,0,0.5), inset 0 2px 0 rgba(255,255,255,0.3)",
                 }}
                 data-testid={`letter-${tile.letter}-${index}`}
               >
@@ -693,12 +692,12 @@ export default function Potjiekos() {
           </div>
         </div>
 
-        <div className="flex justify-center gap-2 mt-4">
+        <div className="flex justify-center gap-3 mt-4">
           <Button
             variant="outline"
             size="icon"
             onClick={shuffleLetters}
-            className="border-amber-600 text-amber-300"
+            className="bg-amber-900/80 border-2 border-amber-500 text-amber-300 shadow-lg"
             data-testid="button-shuffle"
           >
             <Shuffle className="w-5 h-5" />
@@ -709,7 +708,7 @@ export default function Potjiekos() {
             size="icon"
             onClick={clearSelection}
             disabled={selectedIndices.length === 0}
-            className="border-red-600 text-red-300"
+            className="bg-red-900/80 border-2 border-red-500 text-red-300 shadow-lg"
             data-testid="button-clear"
           >
             <span className="text-xl">×</span>
@@ -718,7 +717,7 @@ export default function Potjiekos() {
           <Button
             onClick={submitWord}
             disabled={selectedIndices.length < 3}
-            className="px-6"
+            className="px-8 shadow-lg font-bold"
             data-testid="button-submit"
           >
             Serve!
@@ -729,7 +728,7 @@ export default function Potjiekos() {
             size="icon"
             onClick={deleteLast}
             disabled={selectedIndices.length === 0}
-            className="border-amber-600 text-amber-300"
+            className="bg-amber-900/80 border-2 border-amber-500 text-amber-300 shadow-lg"
             data-testid="button-delete"
           >
             <Delete className="w-5 h-5" />
@@ -740,7 +739,7 @@ export default function Potjiekos() {
             size="icon"
             onClick={buyHint}
             disabled={points < HINT_COST}
-            className="border-yellow-600 text-yellow-300"
+            className="bg-yellow-900/80 border-2 border-yellow-500 text-yellow-300 shadow-lg"
             data-testid="button-hint"
           >
             <Lightbulb className="w-5 h-5" />
@@ -752,11 +751,31 @@ export default function Potjiekos() {
             variant="ghost"
             size="sm"
             onClick={() => setShowLeaderboard(true)}
-            className="text-amber-400 text-xs"
+            className="bg-amber-950/60 text-amber-300 text-xs shadow"
             data-testid="button-leaderboard"
           >
             <Trophy className="w-4 h-4 mr-1" />
             Leaderboard
+          </Button>
+          
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              if (confirm("Start over from Level 1? This will reset your progress and points.")) {
+                setCurrentLevelIndex(0);
+                setFoundWords(new Set());
+                setBonusWords(new Set());
+                setPoints(0);
+                setHintLetters({});
+                setSelectedIndices([]);
+              }
+            }}
+            className="bg-red-950/60 text-red-300 text-xs shadow"
+            data-testid="button-restart"
+          >
+            <RotateCcw className="w-4 h-4 mr-1" />
+            Restart
           </Button>
         </div>
 
