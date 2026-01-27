@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mzansi-games-v4';
+const CACHE_NAME = 'mzansi-games-v5';
 
 const STATIC_ASSETS = [
   '/',

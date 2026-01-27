@@ -3,7 +3,7 @@ import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft, Puzzle, Anchor, RotateCcw, Ship, AlertTriangle, CheckCircle, Clock, HelpCircle, Zap, Scale, ShoppingBag, Timer, Droplets, Layers } from "lucide-react";
+import { ArrowLeft, Puzzle, Anchor, RotateCcw, Ship, AlertTriangle, CheckCircle, Clock, HelpCircle, Zap, Scale, ShoppingBag, Timer, Droplets, Layers, Target } from "lucide-react";
 import { riverCrossingScenarios, getScenarioById, type RiverCrossingScenario, type Character } from "@/data/riverCrossingScenarios";
 import { scaleLevels, getScaleLevelById, type ScaleLevel } from "@/data/scalePuzzleLevels";
 import { liquidLevels, type LiquidLevel } from "@/data/liquidPuzzleLevels";
@@ -12,8 +12,9 @@ import SpazaShopGame from "@/components/SpazaShopGame";
 import PotjieTimerGame from "@/components/PotjieTimerGame";
 import LiquidLogicGame from "@/components/LiquidLogicGame";
 import KotaBuilderGame from "@/components/KotaBuilderGame";
+import KraalSolitaireGame from "@/components/KraalSolitaireGame";
 
-type GameState = "menu" | "river-menu" | "scale-menu" | "liquid-menu" | "scale-playing" | "spaza-playing" | "potjie-playing" | "liquid-playing" | "kota-playing" | "playing" | "failed" | "victory";
+type GameState = "menu" | "river-menu" | "scale-menu" | "liquid-menu" | "scale-playing" | "spaza-playing" | "potjie-playing" | "liquid-playing" | "kota-playing" | "kraal-playing" | "playing" | "failed" | "victory";
 
 interface GameData {
   leftBank: string[];
@@ -442,6 +443,32 @@ export default function LogicPuzzles() {
                 </CardContent>
               </Card>
             </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.6 }}
+            >
+              <Card 
+                className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-amber-500"
+                onClick={() => setGameState("kraal-playing")}
+                data-testid="button-kraal-solitaire"
+              >
+                <CardContent className="p-6 flex items-center gap-4">
+                  <div className="p-4 rounded-xl bg-gradient-to-br from-amber-600 to-yellow-700 text-white shadow-lg">
+                    <Target className="w-8 h-8" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-bold text-xl text-gray-800">The Kraal</h3>
+                    <p className="text-gray-600">Herd 32 cattle down to one prize bull!</p>
+                    <span className="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded-full font-medium mt-2 inline-block">
+                      Peg Solitaire - 32 Cows
+                    </span>
+                  </div>
+                  <ArrowLeft className="w-6 h-6 rotate-180 text-amber-500" />
+                </CardContent>
+              </Card>
+            </motion.div>
           </div>
 
           <p className="text-center text-teal-300 mt-8 text-sm">SA-themed brain teasers!</p>
@@ -590,6 +617,14 @@ export default function LogicPuzzles() {
   if (gameState === "kota-playing") {
     return (
       <KotaBuilderGame
+        onBack={() => setGameState("menu")}
+      />
+    );
+  }
+
+  if (gameState === "kraal-playing") {
+    return (
+      <KraalSolitaireGame
         onBack={() => setGameState("menu")}
       />
     );

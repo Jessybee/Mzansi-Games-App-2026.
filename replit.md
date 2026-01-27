@@ -47,6 +47,11 @@ A South African-themed gaming platform featuring multiple games that celebrate S
      - Three pegs: Ingredients (source), Prep Table (helper), Kota Stand (goal)
      - Classic Towers of Hanoi rules - only smaller items on larger items
      - Perfect score: 63 moves (2^6 - 1)
+   - **The Kraal** (Peg Solitaire): Herd 32 cattle down to one prize bull
+     - Cross-shaped board (English peg solitaire layout)
+     - Jump over cows to remove them (horizontal/vertical only)
+     - Win: End with exactly 1 cow in the center
+     - Lose: No valid moves remaining with more than 1 cow
    - **Custom Themes**: Load shedding uses dark background with bridge instead of river/boat
    - **Ferryman System**: Characters with `staysOnBoat: true` remain on boat permanently
 
