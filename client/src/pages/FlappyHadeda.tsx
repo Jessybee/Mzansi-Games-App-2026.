@@ -185,10 +185,11 @@ export default function FlappyHadeda() {
   const STAGE_TABLEMOUNTAIN_WIDTH = Math.floor(TABLEMOUNTAIN_WIDTH * 1.32);
   
   const getSpeed = useCallback(() => {
-    const basePercent = 0.90;
-    const speedMultiplier = basePercent + (levelRef.current - startingLevel) * 0.05;
+    // Start at 100% speed and continuously increase based on score
+    // Every point adds 2% speed, so by score 25 you're at 150% speed
+    const speedMultiplier = 1.0 + (scoreRef.current * 0.02);
     return BASE_SPEED * speedMultiplier;
-  }, [startingLevel]);
+  }, []);
 
   useEffect(() => {
     const loadAssets = async () => {
