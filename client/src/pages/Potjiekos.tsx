@@ -170,16 +170,20 @@ export default function Potjiekos() {
     }
     
     // Use percentage-based positioning relative to pot container
-    // Center is at 50%, radius is 35% of container size
-    const radius = 35;  // 35% of pot container
+    // Based on example image analysis:
+    // - Pot center is at ~50% horizontally, ~55% vertically (handle at top shifts it down)
+    // - Letter circle radius is ~32% of pot width (inside the rim)
+    const centerX = 50;
+    const centerY = 55;  // Shifted down because pot handle is at top
+    const radius = 32;   // 32% of pot container - inside the rim
     
     const newLetters: LetterTile[] = letterArray.map((letter, index) => {
       const angle = (2 * Math.PI * index) / letterArray.length - Math.PI / 2; // Start from top
       return {
         letter,
         index,
-        left: 50 + radius * Math.cos(angle),   // percentage from left
-        top: 50 + radius * Math.sin(angle),    // percentage from top
+        left: centerX + radius * Math.cos(angle),
+        top: centerY + radius * Math.sin(angle),
       };
     });
     
@@ -867,35 +871,35 @@ export default function Potjiekos() {
         </AnimatePresence>
 
         {/* Pot wrapper - contains pot image and letter wheel overlay */}
+        {/* Based on example: pot is ~75% of screen width, positioned centered */}
         <div 
           className="relative"
           style={{ 
-            width: "85vw",
-            maxWidth: "400px",
+            width: "min(75vw, 320px)",
             aspectRatio: "1 / 1",
           }}
           data-testid="pot-wrapper"
         >
-          {/* Pot image */}
+          {/* Pot image - the pot has transparent background */}
           <img 
             src={potImage} 
             alt="Potjie Pot" 
-            className="w-full h-full object-contain"
-            style={{ mixBlendMode: "multiply" }}
+            className="absolute inset-0 w-full h-full object-contain pointer-events-none"
             data-testid="pot-image"
           />
           
           {/* Letter wheel overlay - positioned relative to pot */}
+          {/* Letters form a circle at ~32% radius from center (inside the pot rim) */}
           <div 
             className="absolute inset-0"
             data-testid="letter-wheel-overlay"
           >
-            {/* Current word display - inside pot area */}
+            {/* Current word display - centered in pot */}
             <div 
-              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-amber-950/60 rounded-xl px-4 py-1 min-h-8 flex items-center justify-center shadow-lg z-20" 
+              className="absolute left-1/2 top-[55%] -translate-x-1/2 -translate-y-1/2 bg-amber-950/70 rounded-lg px-3 py-1 min-h-7 flex items-center justify-center shadow-lg z-20" 
               data-testid="current-word-display"
             >
-              <span className="text-xl sm:text-2xl font-bold text-yellow-400 tracking-widest drop-shadow">
+              <span className="text-lg sm:text-xl font-bold text-yellow-400 tracking-widest drop-shadow">
                 {getCurrentWord().toUpperCase() || "\u00A0"}
               </span>
             </div>
@@ -908,7 +912,7 @@ export default function Potjiekos() {
                 animate={{ scale: 1 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={() => handleLetterClick(index)}
-                className={`absolute w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-lg sm:text-xl font-bold cursor-pointer select-none touch-manipulation transition-colors ${
+                className={`absolute w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center text-xl sm:text-2xl font-bold cursor-pointer select-none touch-manipulation transition-colors ${
                   selectedIndices.includes(index)
                     ? "bg-yellow-400 text-amber-900 ring-2 ring-yellow-300 z-10"
                     : "bg-gradient-to-b from-amber-400 to-amber-500 text-amber-900 border-2 border-amber-600"
