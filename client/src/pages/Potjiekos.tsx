@@ -40,6 +40,7 @@ const STORAGE_KEY = 'potjiekos_progress';
 const HINT_COST = 50;
 const POINTS_PER_LETTER = 10;
 const BONUS_POINTS_PER_LETTER = 5;
+const STARTING_POINTS = 200;
 
 function loadProgress(): SavedProgress | null {
   try {
@@ -71,7 +72,7 @@ export default function Potjiekos() {
   const [messageType, setMessageType] = useState<"success" | "error" | "info">("info");
   const [isLoading, setIsLoading] = useState(true);
   const [levelComplete, setLevelComplete] = useState(false);
-  const [points, setPoints] = useState(0);
+  const [points, setPoints] = useState(STARTING_POINTS);
   const [playerName, setPlayerName] = useState("");
   const [showNamePrompt, setShowNamePrompt] = useState(false);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
@@ -366,11 +367,12 @@ export default function Potjiekos() {
       setShowNamePrompt(false);
       const progress: SavedProgress = {
         currentLevelIndex: 0,
-        points: 0,
+        points: STARTING_POINTS,
         foundWordsByLevel: {},
         bonusWordsByLevel: {},
         playerName: playerName.trim(),
       };
+      setPoints(STARTING_POINTS);
       saveProgress(progress);
     }
   };
