@@ -267,6 +267,7 @@ export default function Potjiekos() {
       }
     } else {
       const commonWords = new Set([
+        // 3-letter words
         "the", "and", "for", "are", "but", "not", "you", "all", "can", "had", "her", "was", "one", "our", "out",
         "ace", "act", "add", "age", "ago", "aid", "aim", "air", "all", "and", "ant", "any", "ape", "arc", "are",
         "ark", "arm", "art", "ash", "ask", "ate", "awe", "axe", "bad", "bag", "ban", "bar", "bat", "bay", "bed",
@@ -292,14 +293,141 @@ export default function Potjiekos() {
         "shy", "sin", "sip", "sir", "sis", "sit", "six", "ski", "sky", "sly", "sob", "sod", "son", "sop", "sot",
         "sow", "soy", "spa", "spy", "sty", "sub", "sue", "sum", "sun", "sup", "tab", "tad", "tag", "tan", "tap",
         "tar", "tat", "tax", "tea", "ten", "the", "thy", "tic", "tie", "tin", "tip", "tit", "toe", "tog", "tom",
-        "ton", "too", "top", "tot", "tow", "toy", "try", "tub", "tug", "tun", "two", "ugh", "undo", "unit", "unto",
-        "urn", "use", "van", "vat", "vet", "via", "vie", "vim", "vow", "wad", "wag", "war", "was", "wax", "way",
-        "web", "wed", "wee", "wet", "who", "why", "wig", "win", "wit", "woe", "wok", "won", "woo", "wow", "yak",
-        "yam", "yap", "yaw", "yea", "yen", "yes", "yet", "yew", "yin", "yip", "you", "zap", "zed", "zen", "zig",
-        "zip", "zit", "zoo"
+        "ton", "too", "top", "tot", "tow", "toy", "try", "tub", "tug", "tun", "two", "ugh", "urn", "use", "van", 
+        "vat", "vet", "via", "vie", "vim", "vow", "wad", "wag", "war", "was", "wax", "way", "web", "wed", "wee", 
+        "wet", "who", "why", "wig", "win", "wit", "woe", "wok", "won", "woo", "wow", "yak", "yam", "yap", "yaw", 
+        "yea", "yen", "yes", "yet", "yew", "yin", "yip", "you", "zap", "zed", "zen", "zig", "zip", "zit", "zoo",
+        // 4-letter words
+        "able", "ache", "acid", "aged", "also", "area", "army", "away", "baby", "back", "ball", "band", "bank",
+        "base", "bath", "bear", "beat", "been", "beer", "bell", "belt", "bend", "bent", "best", "bill", "bird",
+        "bite", "blow", "blue", "boat", "body", "boil", "bold", "bomb", "bond", "bone", "book", "boom", "boot",
+        "born", "boss", "both", "bowl", "bulk", "burn", "bush", "busy", "cafe", "cage", "cake", "call", "calm",
+        "came", "camp", "card", "care", "case", "cash", "cast", "cave", "chef", "chin", "chip", "city", "clam",
+        "clay", "clip", "club", "coal", "coat", "code", "coin", "cold", "come", "cook", "cool", "cope", "copy",
+        "core", "corn", "cost", "crew", "crop", "curl", "cute", "dame", "damn", "damp", "dare", "dark", "data",
+        "date", "dawn", "days", "dead", "deaf", "deal", "dean", "dear", "debt", "deck", "deed", "deep", "deer",
+        "demo", "deny", "desk", "dial", "dice", "diet", "dirt", "dish", "disk", "does", "dogs", "dome", "done",
+        "door", "dose", "down", "drag", "draw", "drew", "drop", "drug", "drum", "dual", "dumb", "dump", "dust",
+        "duty", "each", "earn", "ease", "east", "easy", "edge", "else", "emit", "ends", "euro", "even", "ever",
+        "evil", "exam", "exit", "face", "fact", "fade", "fail", "fair", "fake", "fall", "fame", "fare", "farm",
+        "fast", "fate", "fear", "feat", "feed", "feel", "feet", "fell", "felt", "file", "fill", "film", "find",
+        "fine", "fire", "firm", "fish", "fist", "fits", "five", "flag", "flat", "fled", "flew", "flip", "flow",
+        "fold", "folk", "food", "fool", "foot", "ford", "form", "fort", "four", "free", "from", "fuel", "full",
+        "fund", "gain", "game", "gang", "gate", "gave", "gaze", "gear", "gene", "gift", "girl", "give", "glad",
+        "glow", "glue", "goal", "goes", "gold", "golf", "gone", "good", "grab", "gray", "grew", "grey", "grid",
+        "grin", "grip", "grow", "Gulf", "hair", "half", "hall", "hand", "hang", "hard", "harm", "hate", "have",
+        "head", "hear", "heat", "heel", "held", "hell", "help", "here", "hero", "hide", "high", "hill", "hint",
+        "hire", "hold", "hole", "holy", "home", "hope", "horn", "host", "hour", "huge", "hung", "hunt", "hurt",
+        "idea", "inch", "into", "iron", "item", "jack", "jail", "jazz", "jean", "jobs", "john", "join", "joke",
+        "jump", "jury", "just", "keen", "keep", "kept", "kick", "kill", "kind", "king", "kiss", "knee", "knew",
+        "knit", "know", "lack", "lady", "laid", "lake", "lamb", "lamp", "land", "lane", "last", "late", "lawn",
+        "lead", "leaf", "lean", "left", "lens", "less", "lick", "lies", "life", "lift", "like", "limb", "lime",
+        "limp", "line", "link", "lion", "list", "live", "load", "loan", "lock", "logo", "long", "look", "loop",
+        "lord", "lose", "loss", "lost", "lots", "loud", "love", "luck", "lump", "lung", "made", "mail", "main",
+        "make", "male", "mall", "many", "mark", "mars", "mask", "mass", "mate", "meal", "mean", "meat", "meet",
+        "menu", "mere", "mess", "mice", "mild", "mile", "milk", "mill", "mind", "mine", "mint", "miss", "mode",
+        "mold", "mood", "moon", "more", "most", "moth", "move", "much", "must", "myth", "nail", "name", "near",
+        "neat", "neck", "need", "nest", "news", "next", "nice", "nine", "node", "none", "noon", "norm", "nose",
+        "note", "noun", "odds", "okay", "once", "ones", "only", "onto", "open", "oral", "oven", "over", "owed",
+        "owes", "owns", "pace", "pack", "page", "paid", "pain", "pair", "pale", "palm", "park", "part", "pass",
+        "past", "path", "peak", "peel", "peer", "pick", "pike", "pile", "pill", "pine", "pink", "pipe", "plan",
+        "play", "plea", "plot", "plug", "plus", "poem", "poet", "poke", "pole", "poll", "pond", "pool", "poor",
+        "pope", "pork", "port", "pose", "post", "pour", "pray", "prey", "pull", "pump", "pure", "push", "quit",
+        "race", "rack", "rage", "rail", "rain", "rank", "rare", "rate", "rats", "read", "real", "rear", "reed",
+        "rely", "rent", "rest", "rice", "rich", "ride", "ring", "riot", "rise", "risk", "road", "roam", "rock",
+        "rode", "role", "roll", "roof", "room", "root", "rope", "rose", "ruin", "rule", "rush", "rust", "safe",
+        "sage", "said", "sail", "sake", "sale", "salt", "same", "sand", "sang", "sank", "save", "scan", "seal",
+        "seat", "seed", "seek", "seem", "seen", "self", "sell", "send", "sent", "sept", "sets", "shed", "ship",
+        "shoe", "shop", "shot", "show", "shut", "sick", "side", "sigh", "sign", "silk", "sink", "site", "size",
+        "skin", "skip", "slam", "slap", "slew", "slid", "slim", "slip", "slot", "slow", "snap", "snow", "soap",
+        "sock", "sofa", "soft", "soil", "sold", "sole", "some", "song", "soon", "sore", "sort", "soul", "soup",
+        "span", "spin", "spot", "star", "stay", "stem", "step", "stew", "stir", "stop", "stow", "such", "suit",
+        "sung", "sunk", "sure", "surf", "swap", "swim", "swum", "tail", "take", "tale", "talk", "tall", "tank",
+        "tape", "task", "team", "tear", "teen", "tell", "tend", "tent", "term", "test", "text", "than", "that",
+        "them", "then", "they", "thin", "this", "thus", "tick", "tide", "tied", "ties", "tile", "till", "time",
+        "tiny", "tire", "toad", "toes", "told", "toll", "tomb", "tone", "took", "tool", "tops", "tore", "torn",
+        "toss", "tour", "town", "trap", "tray", "tree", "trim", "trip", "true", "tube", "tune", "turn", "twin",
+        "type", "unit", "upon", "used", "user", "vary", "vast", "verb", "very", "vest", "view", "vine", "visa",
+        "vote", "wage", "wait", "wake", "walk", "wall", "want", "warm", "warn", "wash", "wave", "ways", "weak",
+        "wear", "week", "well", "went", "were", "west", "what", "when", "wide", "wife", "wild", "will", "wind",
+        "wine", "wing", "wire", "wise", "wish", "with", "woke", "wolf", "womb", "wood", "wool", "word", "wore",
+        "work", "worm", "worn", "wrap", "yard", "yeah", "year", "yell", "your", "zero", "zone", "zoom",
+        // 5-letter words
+        "about", "above", "abuse", "actor", "acute", "admit", "adopt", "adult", "after", "again", "agent", "agree",
+        "ahead", "alarm", "album", "alert", "alien", "align", "alike", "alive", "allow", "alone", "along", "alter",
+        "among", "anger", "angle", "angry", "apart", "apple", "apply", "arena", "argue", "arise", "armed", "armor",
+        "array", "arrow", "aside", "asset", "avoid", "award", "aware", "awful", "basic", "basis", "beach", "beast",
+        "began", "begin", "being", "bench", "berry", "birth", "black", "blade", "blame", "blank", "blast", "blaze",
+        "bleed", "blend", "bless", "blind", "block", "blood", "bloom", "blown", "blues", "board", "boast", "bones",
+        "booth", "bound", "brain", "brand", "brass", "brave", "bread", "break", "breed", "brick", "bride", "brief",
+        "bring", "broad", "broke", "broom", "brown", "brush", "build", "built", "bunch", "burnt", "burst", "buyer",
+        "cable", "camel", "candy", "cargo", "carry", "catch", "cause", "cease", "chain", "chair", "chaos", "charm",
+        "chart", "chase", "cheap", "check", "cheek", "cheer", "chess", "chest", "chief", "child", "china", "choir",
+        "chose", "chunk", "claim", "clash", "class", "clean", "clear", "clerk", "click", "cliff", "climb", "clock",
+        "close", "cloth", "cloud", "coach", "coast", "coral", "couch", "could", "count", "court", "cover", "crack",
+        "craft", "crane", "crash", "crazy", "cream", "creek", "creep", "crime", "crisp", "cross", "crowd", "crown",
+        "cruel", "crush", "curve", "cycle", "daily", "dance", "dealt", "death", "debut", "decay", "delay", "delta",
+        "dense", "depth", "devil", "diary", "dirty", "donor", "doubt", "dozen", "draft", "drain", "drama", "drank",
+        "drawn", "dream", "dress", "dried", "drift", "drill", "drink", "drive", "drops", "drown", "drunk", "dying",
+        "eager", "early", "earth", "eaten", "eight", "elder", "elect", "elite", "empty", "enemy", "enjoy", "enter",
+        "entry", "equal", "error", "essay", "event", "every", "exact", "exist", "extra", "faint", "faith", "false",
+        "fancy", "fatal", "fault", "favor", "feast", "fence", "fever", "fewer", "fiber", "field", "fifth", "fifty",
+        "fight", "final", "first", "fixed", "flame", "flash", "flesh", "float", "flock", "flood", "floor", "flour",
+        "fluid", "flush", "focus", "force", "forge", "forth", "forty", "forum", "found", "frame", "frank", "fraud",
+        "fresh", "fried", "fries", "front", "frost", "fruit", "fully", "funny", "ghost", "giant", "given", "glass",
+        "globe", "glory", "glove", "grace", "grade", "grain", "grand", "grant", "grape", "grasp", "grass", "grave",
+        "great", "greed", "green", "greet", "grief", "gross", "group", "grove", "grown", "guard", "guess", "guest",
+        "guide", "guilt", "happy", "harsh", "haven", "heart", "heavy", "hello", "hence", "herbs", "honey", "honor",
+        "horse", "hotel", "hotly", "house", "human", "humor", "ideal", "image", "imply", "index", "inner", "input",
+        "intel", "intro", "issue", "ivory", "jewel", "joint", "joker", "jolly", "jones", "judge", "juice", "knife",
+        "knock", "known", "label", "labor", "large", "laser", "later", "latin", "laugh", "layer", "learn", "lease",
+        "least", "leave", "legal", "lemon", "level", "lever", "light", "limit", "liver", "lives", "lobby", "local",
+        "lodge", "logic", "lonely", "loose", "loser", "lower", "loyal", "lucky", "lunch", "magic", "major", "maker",
+        "manor", "march", "match", "maybe", "mayor", "medal", "media", "mercy", "merge", "merit", "merry", "metal",
+        "meter", "might", "miner", "minor", "minus", "mixed", "model", "money", "month", "moral", "motor", "mount",
+        "mouse", "mouth", "movie", "music", "naked", "nasty", "naval", "nerve", "never", "newer", "night", "ninth",
+        "noble", "noise", "north", "noted", "novel", "nurse", "occur", "ocean", "offer", "often", "olive", "omega",
+        "onset", "opera", "orbit", "order", "other", "ought", "ounce", "outer", "owner", "oxide", "ozone", "paint",
+        "panel", "panic", "paper", "party", "pasta", "paste", "patch", "pause", "peace", "peach", "pearl", "penny",
+        "petty", "phase", "phone", "photo", "piano", "piece", "pilot", "pinch", "pitch", "pixel", "pizza", "place",
+        "plain", "plane", "plant", "plate", "plaza", "plead", "pluck", "point", "polar", "porch", "poser", "pound",
+        "power", "press", "price", "pride", "prime", "print", "prior", "prize", "probe", "proof", "proud", "prove",
+        "proxy", "pulse", "punch", "puppy", "queen", "query", "quest", "queue", "quick", "quiet", "quite", "quota",
+        "quote", "radar", "radio", "raise", "rally", "ranch", "range", "rapid", "ratio", "reach", "react", "ready",
+        "realm", "rebel", "refer", "reign", "relax", "reply", "rider", "ridge", "rifle", "right", "risky", "rival",
+        "river", "robot", "rocky", "roman", "roofs", "roots", "roses", "rough", "round", "route", "royal", "rugby",
+        "ruler", "rural", "sadly", "safer", "saint", "salad", "sales", "salty", "sandy", "sauce", "saved", "scale",
+        "scarf", "scary", "scene", "scent", "scope", "score", "scout", "scrap", "seize", "sense", "serve", "setup",
+        "seven", "shade", "shake", "shall", "shame", "shape", "share", "shark", "sharp", "sheep", "sheer", "sheet",
+        "shelf", "shell", "shift", "shine", "shirt", "shock", "shoot", "shore", "short", "shout", "shown", "shows",
+        "sided", "siege", "sight", "sigma", "since", "sixth", "sixty", "sized", "skill", "sleep", "slice", "slide",
+        "slope", "small", "smart", "smell", "smile", "smoke", "snake", "solar", "solid", "solve", "sorry", "sound",
+        "south", "space", "spare", "spark", "speak", "speed", "spell", "spend", "spent", "spice", "spill", "spine",
+        "split", "spoke", "spoon", "sport", "spots", "spray", "squad", "stack", "staff", "stage", "stain", "stake",
+        "stale", "stamp", "stand", "stare", "stark", "start", "state", "steak", "steal", "steam", "steel", "steep",
+        "steer", "stern", "stick", "stiff", "still", "stock", "stole", "stomp", "stone", "stood", "stool", "stoop",
+        "store", "storm", "story", "stove", "strap", "straw", "strip", "stuck", "study", "stuff", "style", "sugar",
+        "suite", "sunny", "super", "surge", "swamp", "swear", "sweat", "sweep", "sweet", "swept", "swift", "swing",
+        "sword", "swore", "sworn", "table", "taken", "taste", "tasty", "taxes", "teach", "tempo", "tends", "tenor",
+        "terms", "texas", "thank", "theft", "their", "theme", "there", "these", "thick", "thief", "thing", "think",
+        "third", "those", "three", "threw", "throw", "thumb", "tiger", "tight", "timer", "times", "tired", "title",
+        "toast", "today", "token", "tolls", "toned", "tones", "topic", "total", "touch", "tough", "tours", "towel",
+        "tower", "towns", "toxic", "trace", "track", "trade", "trail", "train", "trait", "trash", "tread", "treat",
+        "trend", "trial", "tribe", "trick", "tried", "tries", "troop", "truck", "truly", "trump", "trunk", "trust",
+        "truth", "tubes", "tunes", "tutor", "twice", "twist", "types", "uncle", "under", "union", "unite", "unity",
+        "until", "upper", "upset", "urban", "urged", "usage", "usual", "valid", "value", "vault", "vegas", "venue",
+        "venus", "verse", "video", "views", "villa", "vinyl", "viral", "virus", "visit", "vital", "vivid", "vocal",
+        "vodka", "vogue", "voice", "voter", "waist", "waste", "watch", "water", "waves", "weird", "whale", "wheat",
+        "wheel", "where", "which", "while", "white", "whole", "whose", "wider", "woman", "women", "world", "worry",
+        "worse", "worst", "worth", "would", "wound", "woven", "wreck", "write", "wrong", "wrote", "yield", "young",
+        "yours", "youth", "stowe"
       ]);
       
-      if (commonWords.has(word)) {
+      // Check if this bonus word was already found
+      if (bonusWords.has(word)) {
+        setMessage("Ag, you got that extra word already!");
+        setMessageType("info");
+      } else if (commonWords.has(word)) {
         const newBonusWords = new Set(bonusWords);
         newBonusWords.add(word);
         setBonusWords(newBonusWords);
@@ -314,7 +442,7 @@ export default function Potjiekos() {
           [currentLevelIndex]: Array.from(newBonusWords),
         }));
       } else {
-        setMessage("Eish, that's not a word!");
+        setMessage("Eish, that's not on our list of ingredients!");
         setMessageType("error");
       }
     }
@@ -689,10 +817,7 @@ export default function Potjiekos() {
             <motion.button
               key={`${tile.letter}-${index}`}
               initial={{ scale: 0 }}
-              animate={{ 
-                scale: 1,
-                y: selectedIndices.includes(index) ? -6 : 0,
-              }}
+              animate={{ scale: 1 }}
               whileTap={{ scale: 0.9 }}
               onClick={() => handleLetterClick(index)}
               className={`absolute w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center text-xl sm:text-2xl font-bold cursor-pointer select-none touch-manipulation transition-colors pointer-events-auto ${
