@@ -400,6 +400,18 @@ export default function LogicPuzzles() {
     }
   }, [gameData, selectedScenario, gameState]);
 
+  useEffect(() => {
+    if (gameState === "victory" && selectedScenario) {
+      handlePuzzleComplete(
+        "riverCrossings",
+        selectedScenario.id,
+        selectedScenario.title,
+        gameData.moveCount,
+        gameData.timeElapsed || undefined
+      );
+    }
+  }, [gameState, selectedScenario, handlePuzzleComplete, gameData.moveCount, gameData.timeElapsed]);
+
   const renderCharacter = (id: string, onClick: () => void, isInBoat: boolean = false) => {
     const char = getCharacter(id);
     if (!char) return null;
@@ -1003,18 +1015,6 @@ export default function LogicPuzzles() {
       </div>
     );
   }
-
-  useEffect(() => {
-    if (gameState === "victory" && selectedScenario) {
-      handlePuzzleComplete(
-        "riverCrossings",
-        selectedScenario.id,
-        selectedScenario.title,
-        gameData.moveCount,
-        gameData.timeElapsed || undefined
-      );
-    }
-  }, [gameState, selectedScenario]);
 
   if (gameState === "victory" && selectedScenario) {
     return (
