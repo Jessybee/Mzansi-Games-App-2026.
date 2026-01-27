@@ -1,0 +1,116 @@
+Context: We are rebuilding the main game view to be fully responsive. We have separated the background assets to prevent layout shifting.
+
+1. Asset Setup
+
+Upload table_bg.jpg: Use the new image of the wooden table with ingredients (the one without the pot).
+
+Upload pot_isolated.png: Use the new image of the isolated cast-iron pot on the white background.
+
+Important: Apply a CSS filter or edit the image to remove the white background so it is transparent. (Or ask me to provide a transparent PNG if the uploaded one isn't pre-cut).
+
+2. HTML Structure (The "Zone" Strategy) Replace the main game screen HTML with this structure. It splits the screen into two functional zones:
+
+HTML
+
+<div id="game-screen" class="screen-background">
+  
+  <div id="zone-board">
+    <div id="word-grid-container">
+      </div>
+  </div>
+
+  <div id="zone-kitchen">
+    
+    <div id="pot-wrapper">
+      
+      <img src="pot_isolated.png" id="pot-image" alt="Potjie Pot">
+      
+      <div id="letter-wheel-overlay">
+        </div>
+      
+    </div>
+
+    <div id="controls-row">
+       <button id="btn-shuffle" class="game-btn">🔀</button>
+       <button id="btn-serve" class="serve-btn">Serve!</button>
+       <button id="btn-hint" class="game-btn">💡</button>
+    </div>
+
+  </div>
+</div>
+3. CSS Logic (The "Glue")
+
+#game-screen:
+
+background-image: url('table_bg.jpg');
+
+background-size: cover;
+
+background-position: center bottom; (Pins the table items to the bottom).
+
+display: flex; flex-direction: column; height: 100vh;
+
+#zone-board:
+
+flex: 4; (Takes up 40% height).
+
+display: flex; align-items: flex-end; justify-content: center;
+
+padding-bottom: 20px; (Ensures slots sit on the wood, not floating high up).
+
+#zone-kitchen:
+
+flex: 6; (Takes up 60% height).
+
+display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+
+position: relative;
+
+#pot-wrapper (CRITICAL STEP):
+
+position: relative; (Establishes the anchor point).
+
+width: 85vw; (Responsive width).
+
+max-width: 500px; (Don't get too huge on tablets).
+
+aspect-ratio: 1 / 1; (Keeps it square).
+
+#pot-image:
+
+width: 100%; height: auto; display: block;
+
+(Note: If the image has white corners, use mix-blend-mode: multiply; to make the white transparent against the wood, provided the wood is darker).
+
+#letter-wheel-overlay:
+
+position: absolute;
+
+top: 0; left: 0; width: 100%; height: 100%;
+
+z-index: 10;
+
+4. JavaScript Letter Positioning (Relative Math) Update the function that places the letters. Do not use window coordinates (vw/vh) anymore. Use percentages relative to the container.
+
+Center Point: 50% (Left), 50% (Top).
+
+Radius: 35% (This is 35% of the pot image's width).
+
+Formula:
+
+JavaScript
+
+// For each letter 'i'
+let angle = (360 / totalLetters) * i;
+let radius = 35; // 35%
+
+// Convert to Radians
+let theta = angle * (Math.PI / 180);
+
+// Position (No squash factor needed if the pot image is a perfect circle)
+let x = 50 + (radius * Math.cos(theta)); 
+let y = 50 + (radius * Math.sin(theta));
+
+letterBtn.style.left = x + "%";
+letterBtn.style.top = y + "%";
+Summary of Benefits: By putting the letter container inside the wrapper that holds the pot image, the letters will shrink and grow exactly in sync with the pot image. They will never "miss" the pot.

@@ -8,8 +8,11 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import confetti from "canvas-confetti";
 import type { PotjiekosScore } from "@shared/schema";
-import potjiekosBackground from "@assets/Potjiekos_background_1769543794024.png";
 import potjiekosOpeningBackground from "@assets/Gemini_Generated_Image_f4k68pf4k68pf4k6_1769545164840.png";
+
+// Separated background and pot assets for better layout control
+const tableBackground = "/games/potjiekos/table_bg.png";
+const potImage = "/games/potjiekos/pot_isolated.png";
 
 interface Level {
   id: number;
@@ -26,8 +29,8 @@ interface LevelsData {
 interface LetterTile {
   letter: string;
   index: number;
-  left: number;  // in vw units
-  top: number;   // in vh units
+  left: number;  // percentage (0-100)
+  top: number;   // percentage (0-100)
 }
 
 interface SavedProgress {
@@ -166,17 +169,17 @@ export default function Potjiekos() {
       [letterArray[i], letterArray[j]] = [letterArray[j], letterArray[i]];
     }
     
-    // Using vmin for responsive circle that fits in pot regardless of orientation
-    const radius = 35;  // 35vmin radius
-    const radiusY = radius * 0.85;  // Y-axis compressed for perspective (ellipse effect)
+    // Use percentage-based positioning relative to pot container
+    // Center is at 50%, radius is 35% of container size
+    const radius = 35;  // 35% of pot container
     
     const newLetters: LetterTile[] = letterArray.map((letter, index) => {
-      const angle = (2 * Math.PI * index) / letterArray.length;
+      const angle = (2 * Math.PI * index) / letterArray.length - Math.PI / 2; // Start from top
       return {
         letter,
         index,
-        left: radius * Math.cos(angle),   // offset from center in vmin
-        top: radiusY * Math.sin(angle),   // offset from center in vmin (with perspective)
+        left: 50 + radius * Math.cos(angle),   // percentage from left
+        top: 50 + radius * Math.sin(angle),    // percentage from top
       };
     });
     
@@ -739,7 +742,7 @@ export default function Potjiekos() {
     <div 
       className="h-screen overflow-hidden flex flex-col"
       style={{
-        backgroundImage: `url(${potjiekosBackground})`,
+        backgroundImage: `url(${tableBackground})`,
         backgroundSize: "cover",
         backgroundPosition: "center bottom",
         backgroundRepeat: "no-repeat",
@@ -838,7 +841,7 @@ export default function Potjiekos() {
 
       {/* Zone B - The Pot (bottom ~60%) */}
       <div 
-        className="flex flex-col items-center justify-center relative px-2"
+        className="flex flex-col items-center justify-start relative px-2 pt-2"
         style={{ flex: 6 }}
         data-testid="zone-b-pot"
       >
@@ -849,7 +852,7 @@ export default function Potjiekos() {
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9 }}
-              className={`absolute top-2 text-center py-1.5 px-3 rounded-full text-sm font-bold z-20 ${
+              className={`absolute top-1 text-center py-1.5 px-3 rounded-full text-sm font-bold z-30 ${
                 messageType === "success"
                   ? "bg-green-500 text-white"
                   : messageType === "error"
@@ -863,44 +866,67 @@ export default function Potjiekos() {
           )}
         </AnimatePresence>
 
-        {/* Current word display */}
-        <div className="absolute top-8 bg-amber-950/60 rounded-xl px-6 py-2 min-h-10 flex items-center justify-center shadow-lg z-10" data-testid="current-word-display">
-          <span className="text-2xl sm:text-3xl font-bold text-yellow-400 tracking-widest drop-shadow">
-            {getCurrentWord().toUpperCase() || "\u00A0"}
-          </span>
-        </div>
-
-        {/* Letter wheel - centered in Zone B using vmin */}
+        {/* Pot wrapper - contains pot image and letter wheel overlay */}
         <div 
-          className="relative flex items-center justify-center"
-          style={{ width: "70vmin", height: "70vmin" }}
-          data-testid="pot-container"
+          className="relative"
+          style={{ 
+            width: "85vw",
+            maxWidth: "400px",
+            aspectRatio: "1 / 1",
+          }}
+          data-testid="pot-wrapper"
         >
-          {letters.map((tile, index) => (
-            <motion.button
-              key={`${tile.letter}-${index}`}
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              whileTap={{ scale: 0.9 }}
-              onClick={() => handleLetterClick(index)}
-              className={`absolute w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center text-xl sm:text-2xl font-bold cursor-pointer select-none touch-manipulation transition-colors ${
-                selectedIndices.includes(index)
-                  ? "bg-yellow-400 text-amber-900 ring-2 ring-yellow-300 z-10"
-                  : "bg-gradient-to-b from-amber-400 to-amber-500 text-amber-900 border-2 border-amber-600"
-              }`}
-              style={{
-                left: `calc(50% + ${tile.left}vmin)`,
-                top: `calc(50% + ${tile.top}vmin)`,
-                transform: "translate(-50%, -50%)",
-                boxShadow: selectedIndices.includes(index)
-                  ? "0 0 20px rgba(250,204,21,0.9), 0 6px 12px rgba(0,0,0,0.4)"
-                  : "0 6px 12px rgba(0,0,0,0.5), inset 0 2px 0 rgba(255,255,255,0.3)",
-              }}
-              data-testid={`letter-${tile.letter}-${index}`}
+          {/* Pot image */}
+          <img 
+            src={potImage} 
+            alt="Potjie Pot" 
+            className="w-full h-full object-contain"
+            style={{ mixBlendMode: "multiply" }}
+            data-testid="pot-image"
+          />
+          
+          {/* Letter wheel overlay - positioned relative to pot */}
+          <div 
+            className="absolute inset-0"
+            data-testid="letter-wheel-overlay"
+          >
+            {/* Current word display - inside pot area */}
+            <div 
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-amber-950/60 rounded-xl px-4 py-1 min-h-8 flex items-center justify-center shadow-lg z-20" 
+              data-testid="current-word-display"
             >
-              {tile.letter}
-            </motion.button>
-          ))}
+              <span className="text-xl sm:text-2xl font-bold text-yellow-400 tracking-widest drop-shadow">
+                {getCurrentWord().toUpperCase() || "\u00A0"}
+              </span>
+            </div>
+            
+            {/* Letters positioned as percentage of pot container */}
+            {letters.map((tile, index) => (
+              <motion.button
+                key={`${tile.letter}-${index}`}
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                whileTap={{ scale: 0.9 }}
+                onClick={() => handleLetterClick(index)}
+                className={`absolute w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-lg sm:text-xl font-bold cursor-pointer select-none touch-manipulation transition-colors ${
+                  selectedIndices.includes(index)
+                    ? "bg-yellow-400 text-amber-900 ring-2 ring-yellow-300 z-10"
+                    : "bg-gradient-to-b from-amber-400 to-amber-500 text-amber-900 border-2 border-amber-600"
+                }`}
+                style={{
+                  left: `${tile.left}%`,
+                  top: `${tile.top}%`,
+                  transform: "translate(-50%, -50%)",
+                  boxShadow: selectedIndices.includes(index)
+                    ? "0 0 20px rgba(250,204,21,0.9), 0 6px 12px rgba(0,0,0,0.4)"
+                    : "0 6px 12px rgba(0,0,0,0.5), inset 0 2px 0 rgba(255,255,255,0.3)",
+                }}
+                data-testid={`letter-${tile.letter}-${index}`}
+              >
+                {tile.letter}
+              </motion.button>
+            ))}
+          </div>
         </div>
 
         {/* Action buttons */}
