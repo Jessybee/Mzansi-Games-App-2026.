@@ -158,11 +158,11 @@ export default function Potjiekos() {
       [letterArray[i], letterArray[j]] = [letterArray[j], letterArray[i]];
     }
     
-    const innerAreaSize = 220;
+    const innerAreaSize = 200;
     const letterSize = 48;
     const centerX = innerAreaSize / 2;
-    const centerY = innerAreaSize / 2;
-    const outerRadius = (innerAreaSize - letterSize) / 2 - 8;
+    const centerY = innerAreaSize / 2 + 10;
+    const outerRadius = (innerAreaSize - letterSize) / 2 - 4;
     
     const newLetters: LetterTile[] = letterArray.map((letter, index) => {
       const angle = (index / letterArray.length) * Math.PI * 2 - Math.PI / 2;
@@ -697,7 +697,8 @@ export default function Potjiekos() {
             variant="outline"
             size="icon"
             onClick={shuffleLetters}
-            className="bg-amber-900/80 border-2 border-amber-500 text-amber-300 shadow-lg"
+            className="bg-amber-700 border-2 border-amber-400 text-amber-100 shadow-xl"
+            style={{ boxShadow: "0 4px 12px rgba(0,0,0,0.5)" }}
             data-testid="button-shuffle"
           >
             <Shuffle className="w-5 h-5" />
@@ -708,7 +709,8 @@ export default function Potjiekos() {
             size="icon"
             onClick={clearSelection}
             disabled={selectedIndices.length === 0}
-            className="bg-red-900/80 border-2 border-red-500 text-red-300 shadow-lg"
+            className="bg-red-700 border-2 border-red-400 text-red-100 shadow-xl"
+            style={{ boxShadow: "0 4px 12px rgba(0,0,0,0.5)" }}
             data-testid="button-clear"
           >
             <span className="text-xl">×</span>
@@ -717,7 +719,8 @@ export default function Potjiekos() {
           <Button
             onClick={submitWord}
             disabled={selectedIndices.length < 3}
-            className="px-8 shadow-lg font-bold"
+            className="px-8 shadow-xl font-bold text-lg"
+            style={{ boxShadow: "0 4px 12px rgba(0,0,0,0.5)" }}
             data-testid="button-submit"
           >
             Serve!
@@ -728,7 +731,8 @@ export default function Potjiekos() {
             size="icon"
             onClick={deleteLast}
             disabled={selectedIndices.length === 0}
-            className="bg-amber-900/80 border-2 border-amber-500 text-amber-300 shadow-lg"
+            className="bg-amber-700 border-2 border-amber-400 text-amber-100 shadow-xl"
+            style={{ boxShadow: "0 4px 12px rgba(0,0,0,0.5)" }}
             data-testid="button-delete"
           >
             <Delete className="w-5 h-5" />
@@ -739,7 +743,8 @@ export default function Potjiekos() {
             size="icon"
             onClick={buyHint}
             disabled={points < HINT_COST}
-            className="bg-yellow-900/80 border-2 border-yellow-500 text-yellow-300 shadow-lg"
+            className="bg-yellow-600 border-2 border-yellow-400 text-yellow-100 shadow-xl"
+            style={{ boxShadow: "0 4px 12px rgba(0,0,0,0.5)" }}
             data-testid="button-hint"
           >
             <Lightbulb className="w-5 h-5" />
