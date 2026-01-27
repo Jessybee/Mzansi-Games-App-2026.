@@ -24,9 +24,10 @@ interface Position {
 
 interface KraalSolitaireGameProps {
   onBack: () => void;
+  onComplete?: (moves: number) => void;
 }
 
-export default function KraalSolitaireGame({ onBack }: KraalSolitaireGameProps) {
+export default function KraalSolitaireGame({ onBack, onComplete }: KraalSolitaireGameProps) {
   const [board, setBoard] = useState<Board>(createInitialBoard);
   const [selectedCow, setSelectedCow] = useState<Position | null>(null);
   const [cowCount, setCowCount] = useState(32);
@@ -74,13 +75,14 @@ export default function KraalSolitaireGame({ onBack }: KraalSolitaireGameProps) 
     return false;
   }, [getValidMovesForCow]);
 
-  const checkGameEnd = useCallback((currentBoard: Board, count: number) => {
+  const checkGameEnd = useCallback((currentBoard: Board, count: number, currentMoves: number) => {
     if (count === 1 && currentBoard[3][3] === 1) {
       setGameState('won');
+      onComplete?.(currentMoves);
     } else if (!hasAnyValidMoves(currentBoard)) {
       setGameState('lost');
     }
-  }, [hasAnyValidMoves]);
+  }, [hasAnyValidMoves, onComplete]);
 
   const handleCellClick = useCallback((row: number, col: number) => {
     if (gameState !== 'playing') return;
@@ -110,10 +112,11 @@ export default function KraalSolitaireGame({ onBack }: KraalSolitaireGameProps) 
           newBoard[row][col] = 1;
           
           const newCount = cowCount - 1;
+          const newMoveCount = moves + 1;
           setCowCount(newCount);
-          setMoves(m => m + 1);
+          setMoves(newMoveCount);
           
-          setTimeout(() => checkGameEnd(newBoard, newCount), 100);
+          setTimeout(() => checkGameEnd(newBoard, newCount, newMoveCount), 100);
           
           return newBoard;
         });
@@ -125,7 +128,7 @@ export default function KraalSolitaireGame({ onBack }: KraalSolitaireGameProps) 
       setSelectedCow(null);
       setValidMoves([]);
     }
-  }, [board, selectedCow, validMoves, cowCount, gameState, getValidMovesForCow, checkGameEnd]);
+  }, [board, selectedCow, validMoves, cowCount, moves, gameState, getValidMovesForCow, checkGameEnd]);
 
   const resetGame = () => {
     setBoard(createInitialBoard());
@@ -138,9 +141,9 @@ export default function KraalSolitaireGame({ onBack }: KraalSolitaireGameProps) 
 
   useEffect(() => {
     if (gameState === 'playing' && cowCount < 32) {
-      checkGameEnd(board, cowCount);
+      checkGameEnd(board, cowCount, moves);
     }
-  }, [board, cowCount, gameState, checkGameEnd]);
+  }, [board, cowCount, moves, gameState, checkGameEnd]);
 
   const renderCell = (row: number, col: number) => {
     const cell = board[row][col];

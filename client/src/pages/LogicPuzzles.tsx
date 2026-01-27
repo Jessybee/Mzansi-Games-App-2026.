@@ -3,7 +3,9 @@ import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft, Puzzle, Anchor, RotateCcw, Ship, AlertTriangle, CheckCircle, Clock, HelpCircle, Zap, Scale, ShoppingBag, Timer, Droplets, Layers, Target } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { ArrowLeft, Puzzle, Anchor, RotateCcw, Ship, AlertTriangle, CheckCircle, Clock, HelpCircle, Zap, Scale, ShoppingBag, Timer, Droplets, Layers, Target, Trophy } from "lucide-react";
 import { riverCrossingScenarios, getScenarioById, type RiverCrossingScenario, type Character } from "@/data/riverCrossingScenarios";
 import { scaleLevels, getScaleLevelById, type ScaleLevel } from "@/data/scalePuzzleLevels";
 import { liquidLevels, type LiquidLevel } from "@/data/liquidPuzzleLevels";
@@ -13,8 +15,58 @@ import PotjieTimerGame from "@/components/PotjieTimerGame";
 import LiquidLogicGame from "@/components/LiquidLogicGame";
 import KotaBuilderGame from "@/components/KotaBuilderGame";
 import KraalSolitaireGame from "@/components/KraalSolitaireGame";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
-type GameState = "menu" | "river-menu" | "scale-menu" | "liquid-menu" | "scale-playing" | "spaza-playing" | "potjie-playing" | "liquid-playing" | "kota-playing" | "kraal-playing" | "playing" | "failed" | "victory";
+interface PuzzleProgress {
+  [puzzleId: string]: {
+    completed: boolean;
+    moves?: number;
+    time?: number;
+  };
+}
+
+interface LogicPuzzleProgress {
+  riverCrossings: PuzzleProgress;
+  balanceScale: PuzzleProgress;
+  spazaShop: PuzzleProgress;
+  potjieTimer: PuzzleProgress;
+  liquidPuzzles: PuzzleProgress;
+  kotaBuilder: PuzzleProgress;
+  theKraal: PuzzleProgress;
+}
+
+const STORAGE_KEY = "mzansi_logic_puzzles_progress";
+
+function getStoredProgress(): LogicPuzzleProgress {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored) {
+      return JSON.parse(stored);
+    }
+  } catch (e) {
+    console.error("Error loading progress:", e);
+  }
+  return {
+    riverCrossings: {},
+    balanceScale: {},
+    spazaShop: {},
+    potjieTimer: {},
+    liquidPuzzles: {},
+    kotaBuilder: {},
+    theKraal: {},
+  };
+}
+
+function saveProgress(progress: LogicPuzzleProgress) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+  } catch (e) {
+    console.error("Error saving progress:", e);
+  }
+}
+
+type GameState = "menu" | "river-menu" | "scale-menu" | "liquid-menu" | "scale-playing" | "spaza-playing" | "potjie-playing" | "liquid-playing" | "kota-playing" | "kraal-playing" | "playing" | "failed" | "victory" | "leaderboard";
 
 interface GameData {
   leftBank: string[];
@@ -23,6 +75,17 @@ interface GameData {
   boatLocation: 'left' | 'right';
   moveCount: number;
   timeElapsed: number;
+}
+
+interface LeaderboardEntry {
+  playerName: string;
+  puzzlesSolved: number;
+  puzzles: Array<{
+    puzzleCategory: string;
+    puzzleId: string;
+    puzzleName: string;
+    moves: number | null;
+  }>;
 }
 
 export default function LogicPuzzles() {
@@ -40,6 +103,95 @@ export default function LogicPuzzles() {
   });
   const [failMessage, setFailMessage] = useState("");
   const [showInstructions, setShowInstructions] = useState(false);
+  const [progress, setProgress] = useState<LogicPuzzleProgress>(getStoredProgress);
+  const [showNicknameDialog, setShowNicknameDialog] = useState(false);
+  const [pendingCompletion, setPendingCompletion] = useState<{
+    category: string;
+    id: string;
+    name: string;
+    moves?: number;
+    time?: number;
+  } | null>(null);
+  const [nickname, setNickname] = useState(() => localStorage.getItem("mzansi_logic_nickname") || "");
+
+  const { data: leaderboard = [] } = useQuery<LeaderboardEntry[]>({
+    queryKey: ["/api/logic-puzzle-leaderboard"],
+  });
+
+  const submitCompletionMutation = useMutation({
+    mutationFn: async (data: {
+      playerName: string;
+      puzzleCategory: string;
+      puzzleId: string;
+      puzzleName: string;
+      moves?: number;
+      timeSeconds?: number;
+    }) => {
+      const response = await apiRequest("POST", "/api/logic-puzzle-completions", data);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/logic-puzzle-leaderboard"] });
+    },
+  });
+
+  const handlePuzzleComplete = useCallback((
+    category: keyof LogicPuzzleProgress,
+    puzzleId: string,
+    puzzleName: string,
+    moves?: number,
+    time?: number
+  ) => {
+    setProgress(prev => {
+      const updated = {
+        ...prev,
+        [category]: {
+          ...prev[category],
+          [puzzleId]: { completed: true, moves, time },
+        },
+      };
+      saveProgress(updated);
+      return updated;
+    });
+
+    setPendingCompletion({ category, id: puzzleId, name: puzzleName, moves, time });
+    
+    if (nickname) {
+      submitCompletionMutation.mutate({
+        playerName: nickname,
+        puzzleCategory: category,
+        puzzleId,
+        puzzleName,
+        moves,
+        timeSeconds: time,
+      });
+    } else {
+      setShowNicknameDialog(true);
+    }
+  }, [nickname, submitCompletionMutation]);
+
+  const handleNicknameSubmit = () => {
+    if (!nickname.trim() || !pendingCompletion) return;
+    
+    localStorage.setItem("mzansi_logic_nickname", nickname.trim());
+    
+    submitCompletionMutation.mutate({
+      playerName: nickname.trim(),
+      puzzleCategory: pendingCompletion.category,
+      puzzleId: pendingCompletion.id,
+      puzzleName: pendingCompletion.name,
+      moves: pendingCompletion.moves,
+      timeSeconds: pendingCompletion.time,
+    });
+
+    setShowNicknameDialog(false);
+    setPendingCompletion(null);
+  };
+
+  const getProgressCount = (category: keyof LogicPuzzleProgress, total: number) => {
+    const solved = Object.values(progress[category]).filter(p => p.completed).length;
+    return { solved, total };
+  };
 
   const startScenario = useCallback((scenarioId: string) => {
     const scenario = getScenarioById(scenarioId);
@@ -272,7 +424,29 @@ export default function LogicPuzzles() {
     );
   };
 
+  const renderProgressBadge = (solved: number, total: number) => {
+    if (solved === 0) return null;
+    const isComplete = solved >= total;
+    return (
+      <span className={`text-xs px-2 py-1 rounded-full font-medium ml-2 ${
+        isComplete 
+          ? "bg-green-100 text-green-700" 
+          : "bg-yellow-100 text-yellow-700"
+      }`}>
+        {solved}/{total} {isComplete ? <CheckCircle className="w-3 h-3 inline ml-1" /> : "solved"}
+      </span>
+    );
+  };
+
   if (gameState === "menu") {
+    const riverProgress = getProgressCount("riverCrossings", riverCrossingScenarios.length);
+    const scaleProgress = getProgressCount("balanceScale", scaleLevels.length);
+    const spazaProgress = getProgressCount("spazaShop", 1);
+    const potjieProgress = getProgressCount("potjieTimer", 1);
+    const liquidProgress = getProgressCount("liquidPuzzles", liquidLevels.length);
+    const kotaProgress = getProgressCount("kotaBuilder", 1);
+    const kraalProgress = getProgressCount("theKraal", 1);
+    
     return (
       <div className="min-h-screen bg-gradient-to-br from-teal-900 via-cyan-800 to-teal-900 p-4">
         <div className="max-w-2xl mx-auto">
@@ -282,10 +456,19 @@ export default function LogicPuzzles() {
                 <ArrowLeft className="w-6 h-6" />
               </Button>
             </Link>
-            <div>
+            <div className="flex-1">
               <h1 className="text-3xl font-bold text-white font-display">Logic Puzzles</h1>
               <p className="text-teal-200">Challenge your brain with SA-themed puzzles!</p>
             </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-white hover:bg-white/20"
+              onClick={() => setGameState("leaderboard")}
+              data-testid="button-leaderboard"
+            >
+              <Trophy className="w-6 h-6" />
+            </Button>
           </div>
 
           <div className="space-y-4">
@@ -303,7 +486,10 @@ export default function LogicPuzzles() {
                     <Anchor className="w-8 h-8" />
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-bold text-xl text-gray-800">River Crossings</h3>
+                    <div className="flex items-center flex-wrap gap-1">
+                      <h3 className="font-bold text-xl text-gray-800">River Crossings</h3>
+                      {renderProgressBadge(riverProgress.solved, riverProgress.total)}
+                    </div>
                     <p className="text-gray-600">Classic logic puzzles with a South African twist!</p>
                     <span className="text-xs bg-cyan-100 text-cyan-700 px-2 py-1 rounded-full font-medium mt-2 inline-block">
                       {riverCrossingScenarios.length} puzzles available
@@ -329,7 +515,10 @@ export default function LogicPuzzles() {
                     <Scale className="w-8 h-8" />
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-bold text-xl text-gray-800">Balance Scale</h3>
+                    <div className="flex items-center flex-wrap gap-1">
+                      <h3 className="font-bold text-xl text-gray-800">Balance Scale</h3>
+                      {renderProgressBadge(scaleProgress.solved, scaleProgress.total)}
+                    </div>
                     <p className="text-gray-600">Find the odd one out with limited weighings!</p>
                     <span className="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded-full font-medium mt-2 inline-block">
                       {scaleLevels.length} puzzles available
@@ -355,7 +544,10 @@ export default function LogicPuzzles() {
                     <ShoppingBag className="w-8 h-8" />
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-bold text-xl text-gray-800">The Ultimate Spaza Shop</h3>
+                    <div className="flex items-center flex-wrap gap-1">
+                      <h3 className="font-bold text-xl text-gray-800">The Ultimate Spaza Shop</h3>
+                      {renderProgressBadge(spazaProgress.solved, spazaProgress.total)}
+                    </div>
                     <p className="text-gray-600">Find 4 weights to measure anything from 1-40kg!</p>
                     <span className="text-xs bg-orange-100 text-orange-700 px-2 py-1 rounded-full font-medium mt-2 inline-block">
                       Balance Scale Challenge
@@ -381,7 +573,10 @@ export default function LogicPuzzles() {
                     <Timer className="w-8 h-8" />
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-bold text-xl text-gray-800">The Potjie Timer</h3>
+                    <div className="flex items-center flex-wrap gap-1">
+                      <h3 className="font-bold text-xl text-gray-800">The Potjie Timer</h3>
+                      {renderProgressBadge(potjieProgress.solved, potjieProgress.total)}
+                    </div>
                     <p className="text-gray-600">Measure exactly 45 minutes using two mosquito coils!</p>
                     <span className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded-full font-medium mt-2 inline-block">
                       Time Measurement Puzzle
@@ -407,7 +602,10 @@ export default function LogicPuzzles() {
                     <Droplets className="w-8 h-8" />
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-bold text-xl text-gray-800">Mix it Majita</h3>
+                    <div className="flex items-center flex-wrap gap-1">
+                      <h3 className="font-bold text-xl text-gray-800">Mix it Majita</h3>
+                      {renderProgressBadge(liquidProgress.solved, liquidProgress.total)}
+                    </div>
                     <p className="text-gray-600">Pour and measure exact amounts with limited containers!</p>
                     <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full font-medium mt-2 inline-block">
                       {liquidLevels.length} puzzles available
@@ -433,7 +631,10 @@ export default function LogicPuzzles() {
                     <Layers className="w-8 h-8" />
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-bold text-xl text-gray-800">Kota Builder</h3>
+                    <div className="flex items-center flex-wrap gap-1">
+                      <h3 className="font-bold text-xl text-gray-800">Kota Builder</h3>
+                      {renderProgressBadge(kotaProgress.solved, kotaProgress.total)}
+                    </div>
                     <p className="text-gray-600">Stack kota ingredients from bread to atchar!</p>
                     <span className="text-xs bg-orange-100 text-orange-700 px-2 py-1 rounded-full font-medium mt-2 inline-block">
                       Towers of Hanoi - 6 Discs
@@ -459,7 +660,10 @@ export default function LogicPuzzles() {
                     <Target className="w-8 h-8" />
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-bold text-xl text-gray-800">The Kraal</h3>
+                    <div className="flex items-center flex-wrap gap-1">
+                      <h3 className="font-bold text-xl text-gray-800">The Kraal</h3>
+                      {renderProgressBadge(kraalProgress.solved, kraalProgress.total)}
+                    </div>
                     <p className="text-gray-600">Herd 32 cattle down to one prize bull!</p>
                     <span className="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded-full font-medium mt-2 inline-block">
                       Peg Solitaire - 32 Cows
@@ -472,6 +676,129 @@ export default function LogicPuzzles() {
           </div>
 
           <p className="text-center text-teal-300 mt-8 text-sm">SA-themed brain teasers!</p>
+        </div>
+        
+        <Dialog open={showNicknameDialog} onOpenChange={setShowNicknameDialog}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle className="text-center">Enter Your Nickname</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <p className="text-sm text-gray-600 text-center">
+                Save your progress to the leaderboard!
+              </p>
+              <Input
+                value={nickname}
+                onChange={(e) => setNickname(e.target.value)}
+                placeholder="Your nickname..."
+                maxLength={20}
+                className="text-center"
+                data-testid="input-nickname"
+              />
+              <Button 
+                className="w-full" 
+                onClick={handleNicknameSubmit}
+                disabled={!nickname.trim()}
+                data-testid="button-submit-nickname"
+              >
+                Save to Leaderboard
+              </Button>
+              <Button 
+                variant="ghost" 
+                className="w-full" 
+                onClick={() => {
+                  setShowNicknameDialog(false);
+                  setPendingCompletion(null);
+                }}
+                data-testid="button-skip-nickname"
+              >
+                Skip
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
+    );
+  }
+
+  if (gameState === "leaderboard") {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-teal-900 via-cyan-800 to-teal-900 p-4">
+        <div className="max-w-2xl mx-auto">
+          <div className="flex items-center gap-4 mb-8">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="text-white hover:bg-white/20"
+              onClick={() => setGameState("menu")}
+              data-testid="button-back-to-menu"
+            >
+              <ArrowLeft className="w-6 h-6" />
+            </Button>
+            <div>
+              <h1 className="text-3xl font-bold text-white font-display">Leaderboard</h1>
+              <p className="text-teal-200">Top puzzle solvers!</p>
+            </div>
+          </div>
+
+          {leaderboard.length === 0 ? (
+            <Card className="bg-white/95">
+              <CardContent className="p-8 text-center">
+                <Trophy className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                <p className="text-gray-600">No completions yet. Be the first to solve a puzzle!</p>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="space-y-4">
+              {leaderboard.map((entry, index) => (
+                <motion.div
+                  key={entry.playerName}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: index * 0.1 }}
+                >
+                  <Card className="bg-white/95" data-testid={`card-leaderboard-entry-${index}`}>
+                    <CardContent className="p-4">
+                      <div className="flex items-center gap-4">
+                        <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg ${
+                          index === 0 ? "bg-yellow-400 text-yellow-900" :
+                          index === 1 ? "bg-gray-300 text-gray-700" :
+                          index === 2 ? "bg-amber-600 text-amber-100" :
+                          "bg-gray-100 text-gray-600"
+                        }`} data-testid={`text-rank-${index}`}>
+                          {index + 1}
+                        </div>
+                        <div className="flex-1">
+                          <h3 className="font-bold text-gray-800" data-testid={`text-player-name-${index}`}>{entry.playerName}</h3>
+                          <p className="text-sm text-gray-600" data-testid={`text-puzzles-solved-${index}`}>
+                            {entry.puzzlesSolved} puzzle{entry.puzzlesSolved !== 1 ? "s" : ""} solved
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <div className="flex flex-wrap gap-1 justify-end">
+                            {entry.puzzles.slice(0, 5).map((puzzle, i) => (
+                              <span 
+                                key={i}
+                                className="text-xs bg-teal-100 text-teal-700 px-2 py-0.5 rounded-full"
+                                title={puzzle.puzzleName}
+                              >
+                                {puzzle.puzzleName.slice(0, 10)}...
+                              </span>
+                            ))}
+                            {entry.puzzles.length > 5 && (
+                              <span className="text-xs text-gray-500">
+                                +{entry.puzzles.length - 5} more
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     );
@@ -610,6 +937,9 @@ export default function LogicPuzzles() {
       <LiquidLogicGame
         level={selectedLiquidLevel}
         onBack={() => setGameState("liquid-menu")}
+        onComplete={(moves: number) => {
+          handlePuzzleComplete("liquidPuzzles", selectedLiquidLevel.id, selectedLiquidLevel.name, moves);
+        }}
       />
     );
   }
@@ -618,6 +948,9 @@ export default function LogicPuzzles() {
     return (
       <KotaBuilderGame
         onBack={() => setGameState("menu")}
+        onComplete={(moves: number) => {
+          handlePuzzleComplete("kotaBuilder", "kota-builder", "Kota Builder", moves);
+        }}
       />
     );
   }
@@ -626,6 +959,9 @@ export default function LogicPuzzles() {
     return (
       <KraalSolitaireGame
         onBack={() => setGameState("menu")}
+        onComplete={(moves: number) => {
+          handlePuzzleComplete("theKraal", "the-kraal", "The Kraal", moves);
+        }}
       />
     );
   }
@@ -667,6 +1003,18 @@ export default function LogicPuzzles() {
       </div>
     );
   }
+
+  useEffect(() => {
+    if (gameState === "victory" && selectedScenario) {
+      handlePuzzleComplete(
+        "riverCrossings",
+        selectedScenario.id,
+        selectedScenario.title,
+        gameData.moveCount,
+        gameData.timeElapsed || undefined
+      );
+    }
+  }, [gameState, selectedScenario]);
 
   if (gameState === "victory" && selectedScenario) {
     return (
@@ -1064,7 +1412,9 @@ export default function LogicPuzzles() {
         level={selectedScaleLevel}
         onBack={() => setGameState("scale-menu")}
         onComplete={(success, weighingsUsed) => {
-          console.log(`Scale game completed: ${success ? 'won' : 'lost'} in ${weighingsUsed} weighings`);
+          if (success) {
+            handlePuzzleComplete("balanceScale", selectedScaleLevel.id, selectedScaleLevel.name, weighingsUsed);
+          }
         }}
       />
     );
@@ -1074,6 +1424,9 @@ export default function LogicPuzzles() {
     return (
       <SpazaShopGame
         onBack={() => setGameState("menu")}
+        onComplete={() => {
+          handlePuzzleComplete("spazaShop", "spaza-shop", "The Ultimate Spaza Shop");
+        }}
       />
     );
   }
@@ -1082,6 +1435,9 @@ export default function LogicPuzzles() {
     return (
       <PotjieTimerGame
         onBack={() => setGameState("menu")}
+        onComplete={() => {
+          handlePuzzleComplete("potjieTimer", "potjie-timer", "The Potjie Timer");
+        }}
       />
     );
   }

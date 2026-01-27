@@ -54,6 +54,8 @@ A South African-themed gaming platform featuring multiple games that celebrate S
      - Lose: No valid moves remaining with more than 1 cow
    - **Custom Themes**: Load shedding uses dark background with bridge instead of river/boat
    - **Ferryman System**: Characters with `staysOnBoat: true` remain on boat permanently
+   - **Progress Tracking**: Shows "X/Y solved" badges on each puzzle category
+   - **Leaderboard**: Top 10 players ranked by puzzles solved with move counts
 
 7. **Rank Rage** - A taxi rank-themed sliding puzzle with 30 levels across 6 difficulty tiers
    - Navigate the hero taxi (red) to the exit by sliding other vehicles out of the way
@@ -105,6 +107,8 @@ Preferred communication style: Simple, everyday language.
   - `scores` table: Memory Match scores (player name, moves, time)
   - `flappy_scores` table: Flappy Hadeda scores (player name, score, level)
   - `quiz_scores` table: Mzansi Quiz scores (player name, theme, correct answers, airtime, rank)
+  - `potjiekos_scores` table: Potjiekos scores (player name, level, points)
+  - `logic_puzzle_completions` table: Logic Puzzles completions (player name, puzzle category, puzzle id, puzzle name, moves, time)
 - **Migrations**: Drizzle Kit for schema management (`db:push` command)
 
 ### Shared Code

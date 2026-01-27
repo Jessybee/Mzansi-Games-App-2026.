@@ -25,9 +25,10 @@ type PegId = 'ingredients' | 'prep' | 'kota';
 
 interface KotaBuilderGameProps {
   onBack: () => void;
+  onComplete?: (moves: number) => void;
 }
 
-export default function KotaBuilderGame({ onBack }: KotaBuilderGameProps) {
+export default function KotaBuilderGame({ onBack, onComplete }: KotaBuilderGameProps) {
   const [pegs, setPegs] = useState<Record<PegId, string[]>>({
     ingredients: INGREDIENTS.slice().reverse().map(i => i.id),
     prep: [],
@@ -70,13 +71,17 @@ export default function KotaBuilderGame({ onBack }: KotaBuilderGameProps) {
       newPegs[toPeg] = [topIngredient, ...prev[toPeg]];
       
       if (toPeg === 'kota' && newPegs.kota.length === INGREDIENTS.length) {
-        setTimeout(() => setGameWon(true), 500);
+        const finalMoves = moves + 1;
+        setTimeout(() => {
+          setGameWon(true);
+          onComplete?.(finalMoves);
+        }, 500);
       }
       
       return newPegs;
     });
     setMoves(m => m + 1);
-  }, [pegs]);
+  }, [pegs, moves, onComplete]);
 
   const handlePegClick = useCallback((pegId: PegId) => {
     if (selectedPeg === null) {

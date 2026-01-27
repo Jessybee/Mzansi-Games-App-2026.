@@ -9,9 +9,10 @@ import confetti from "canvas-confetti";
 interface LiquidLogicGameProps {
   level: LiquidLevel;
   onBack: () => void;
+  onComplete?: (moves: number) => void;
 }
 
-export default function LiquidLogicGame({ level, onBack }: LiquidLogicGameProps) {
+export default function LiquidLogicGame({ level, onBack, onComplete }: LiquidLogicGameProps) {
   const [containers, setContainers] = useState<Container[]>(
     level.containers.map(c => ({ ...c }))
   );
@@ -63,6 +64,7 @@ export default function LiquidLogicGame({ level, onBack }: LiquidLogicGameProps)
   const fillContainer = useCallback((containerId: string) => {
     if (!level.infiniteSource) return;
     
+    const currentMoves = moveCount + 1;
     setContainers(prev => {
       const newContainers = prev.map(c => 
         c.id === containerId ? { ...c, current: c.capacity } : c
@@ -70,16 +72,18 @@ export default function LiquidLogicGame({ level, onBack }: LiquidLogicGameProps)
       if (checkWin(newContainers)) {
         setGameWon(true);
         triggerWinEffect();
+        onComplete?.(currentMoves);
       }
       return newContainers;
     });
     setMoveCount(m => m + 1);
     setSelectedContainer(null);
-  }, [level.infiniteSource, checkWin, triggerWinEffect]);
+  }, [level.infiniteSource, checkWin, triggerWinEffect, moveCount, onComplete]);
 
   const emptyContainer = useCallback((containerId: string) => {
     if (!level.infiniteSource) return;
     
+    const currentMoves = moveCount + 1;
     setContainers(prev => {
       const newContainers = prev.map(c => 
         c.id === containerId ? { ...c, current: 0 } : c
@@ -87,12 +91,13 @@ export default function LiquidLogicGame({ level, onBack }: LiquidLogicGameProps)
       if (checkWin(newContainers)) {
         setGameWon(true);
         triggerWinEffect();
+        onComplete?.(currentMoves);
       }
       return newContainers;
     });
     setMoveCount(m => m + 1);
     setSelectedContainer(null);
-  }, [level.infiniteSource, checkWin, triggerWinEffect]);
+  }, [level.infiniteSource, checkWin, triggerWinEffect, moveCount, onComplete]);
 
   const pourInto = useCallback((targetId: string) => {
     if (!selectedContainer || selectedContainer === targetId) return;
@@ -107,6 +112,7 @@ export default function LiquidLogicGame({ level, onBack }: LiquidLogicGameProps)
       return;
     }
     
+    const currentMoves = moveCount + 1;
     animatePour(selectedContainer, targetId, () => {
       setContainers(prev => {
         const newContainers = prev.map(c => {
@@ -122,13 +128,14 @@ export default function LiquidLogicGame({ level, onBack }: LiquidLogicGameProps)
         if (checkWin(newContainers)) {
           setGameWon(true);
           triggerWinEffect();
+          onComplete?.(currentMoves);
         }
         return newContainers;
       });
       setMoveCount(m => m + 1);
       setSelectedContainer(null);
     });
-  }, [selectedContainer, containers, checkWin, triggerWinEffect]);
+  }, [selectedContainer, containers, checkWin, triggerWinEffect, moveCount, onComplete]);
 
   const handleContainerClick = useCallback((containerId: string) => {
     if (gameWon || pouringFrom) return;

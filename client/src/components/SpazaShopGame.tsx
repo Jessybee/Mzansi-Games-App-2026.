@@ -31,6 +31,7 @@ const customers: Customer[] = [
 
 interface SpazaShopGameProps {
   onBack: () => void;
+  onComplete?: () => void;
 }
 
 const validateSpazaWeights = (weights: number[]): { success: boolean; failedAt?: number } => {
@@ -63,7 +64,7 @@ const getRandomCustomer = (): Customer => {
   return customers[Math.floor(Math.random() * customers.length)];
 };
 
-export default function SpazaShopGame({ onBack }: SpazaShopGameProps) {
+export default function SpazaShopGame({ onBack, onComplete }: SpazaShopGameProps) {
   const [gamePhase, setGamePhase] = useState<GamePhase>('input');
   const [bagWeights, setBagWeights] = useState<string[]>(['', '', '', '']);
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -166,6 +167,7 @@ export default function SpazaShopGame({ onBack }: SpazaShopGameProps) {
       
       if (newSuccessful.length >= 5) {
         setGamePhase('success');
+        onComplete?.();
       } else {
         let nextRequest: number;
         do {

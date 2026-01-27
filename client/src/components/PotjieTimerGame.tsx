@@ -21,6 +21,7 @@ type GameState = 'idle' | 'running' | 'won' | 'lost';
 
 interface PotjieTimerGameProps {
   onBack: () => void;
+  onComplete?: () => void;
 }
 
 const createFreshCoil = (id: number, name: string): Coil => ({
@@ -41,7 +42,7 @@ const isCoilBurning = (coil: Coil) => (coil.outerLit || coil.innerLit) && !isCoi
 
 const SPIRAL_PATH = "M 50 8 C 80 8, 92 25, 92 50 C 92 75, 75 92, 50 92 C 25 92, 10 75, 10 55 C 10 35, 25 22, 42 22 C 59 22, 72 35, 72 50 C 72 65, 59 76, 46 76 C 33 76, 24 65, 24 54 C 24 43, 33 35, 43 35 C 53 35, 60 43, 60 50 C 60 57, 53 62, 48 62 C 43 62, 40 57, 40 53 C 40 49, 44 47, 47 47 C 50 47, 52 49, 52 51";
 
-export default function PotjieTimerGame({ onBack }: PotjieTimerGameProps) {
+export default function PotjieTimerGame({ onBack, onComplete }: PotjieTimerGameProps) {
   const [gameState, setGameState] = useState<GameState>('idle');
   const [elapsedTime, setElapsedTime] = useState(0);
   const [showInstructions, setShowInstructions] = useState(false);
@@ -139,6 +140,7 @@ export default function PotjieTimerGame({ onBack }: PotjieTimerGameProps) {
   const checkPotjie = useCallback(() => {
     if (elapsedTime >= TARGET_TIME - 1 && elapsedTime <= TARGET_TIME + 1) {
       setGameState('won');
+      onComplete?.();
     } else {
       setGameState('lost');
     }
