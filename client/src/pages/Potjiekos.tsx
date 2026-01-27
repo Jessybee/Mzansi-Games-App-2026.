@@ -839,6 +839,16 @@ export default function Potjiekos() {
               <span className="text-green-700 font-bold ml-2">+{bonusWords.size} bonus</span>
             )}
           </div>
+          
+          {/* Current word being built - displayed at bottom of Zone A */}
+          <div 
+            className="mt-2 bg-amber-950/70 rounded-lg px-4 py-2 min-w-32 flex items-center justify-center shadow-lg" 
+            data-testid="current-word-display"
+          >
+            <span className="text-xl sm:text-2xl font-bold text-yellow-400 tracking-widest drop-shadow">
+              {getCurrentWord().toUpperCase() || "\u00A0"}
+            </span>
+          </div>
         </div>
       </div>
       {/* End Zone A */}
@@ -871,65 +881,61 @@ export default function Potjiekos() {
         </AnimatePresence>
 
         {/* Pot wrapper - contains pot image and letter wheel overlay */}
-        {/* Pot takes up most of Zone B width, with proper aspect ratio */}
+        {/* Pot fills most of Zone B, positioned to overlap with bottom area */}
         <div 
-          className="relative"
-          style={{ 
-            width: "min(90vw, 380px)",
-            aspectRatio: "1 / 1",
-          }}
+          className="relative flex-1 w-full flex items-center justify-center"
           data-testid="pot-wrapper"
         >
-          {/* Pot image - the pot has transparent background, handle at top */}
-          <img 
-            src={potImage} 
-            alt="Potjie Pot" 
-            className="absolute inset-0 w-full h-full object-contain pointer-events-none"
-            data-testid="pot-image"
-          />
-          
-          {/* Letter wheel overlay - positioned relative to pot */}
-          {/* Pot bowl center is at ~70% Y (handle takes up top portion) */}
+          {/* Pot image container - sized to fill available space */}
           <div 
-            className="absolute inset-0"
-            data-testid="letter-wheel-overlay"
+            className="relative"
+            style={{ 
+              width: "100%",
+              maxWidth: "500px",
+              aspectRatio: "1 / 1",
+            }}
           >
-            {/* Current word display - centered in pot bowl */}
-            <div 
-              className="absolute left-1/2 top-[70%] -translate-x-1/2 -translate-y-1/2 bg-amber-950/80 rounded-lg px-3 py-1 min-h-7 flex items-center justify-center shadow-lg z-20" 
-              data-testid="current-word-display"
-            >
-              <span className="text-lg sm:text-xl font-bold text-yellow-400 tracking-widest drop-shadow">
-                {getCurrentWord().toUpperCase() || "\u00A0"}
-              </span>
-            </div>
+            {/* Pot image - the pot has transparent background, handle at top */}
+            <img 
+              src={potImage} 
+              alt="Potjie Pot" 
+              className="absolute inset-0 w-full h-full object-contain pointer-events-none"
+              data-testid="pot-image"
+            />
             
-            {/* Letters positioned as percentage of pot container */}
-            {letters.map((tile, index) => (
-              <motion.button
-                key={`${tile.letter}-${index}`}
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                whileTap={{ scale: 0.9 }}
-                onClick={() => handleLetterClick(index)}
-                className={`absolute w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center text-xl sm:text-2xl font-bold cursor-pointer select-none touch-manipulation transition-colors ${
-                  selectedIndices.includes(index)
-                    ? "bg-yellow-400 text-amber-900 ring-2 ring-yellow-300 z-10"
-                    : "bg-gradient-to-b from-amber-400 to-amber-500 text-amber-900 border-2 border-amber-600"
-                }`}
-                style={{
-                  left: `${tile.left}%`,
-                  top: `${tile.top}%`,
-                  transform: "translate(-50%, -50%)",
-                  boxShadow: selectedIndices.includes(index)
-                    ? "0 0 20px rgba(250,204,21,0.9), 0 6px 12px rgba(0,0,0,0.4)"
-                    : "0 6px 12px rgba(0,0,0,0.5), inset 0 2px 0 rgba(255,255,255,0.3)",
-                }}
-                data-testid={`letter-${tile.letter}-${index}`}
-              >
-                {tile.letter}
-              </motion.button>
-            ))}
+            {/* Letter wheel overlay - positioned relative to pot */}
+            {/* Pot bowl center is at ~70% Y (handle takes up top portion) */}
+            <div 
+              className="absolute inset-0"
+              data-testid="letter-wheel-overlay"
+            >
+              {/* Letters positioned as percentage of pot container */}
+              {letters.map((tile, index) => (
+                <motion.button
+                  key={`${tile.letter}-${index}`}
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  whileTap={{ scale: 0.9 }}
+                  onClick={() => handleLetterClick(index)}
+                  className={`absolute w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center text-xl sm:text-2xl font-bold cursor-pointer select-none touch-manipulation transition-colors ${
+                    selectedIndices.includes(index)
+                      ? "bg-yellow-400 text-amber-900 ring-2 ring-yellow-300 z-10"
+                      : "bg-gradient-to-b from-amber-400 to-amber-500 text-amber-900 border-2 border-amber-600"
+                  }`}
+                  style={{
+                    left: `${tile.left}%`,
+                    top: `${tile.top}%`,
+                    transform: "translate(-50%, -50%)",
+                    boxShadow: selectedIndices.includes(index)
+                      ? "0 0 20px rgba(250,204,21,0.9), 0 6px 12px rgba(0,0,0,0.4)"
+                      : "0 6px 12px rgba(0,0,0,0.5), inset 0 2px 0 rgba(255,255,255,0.3)",
+                  }}
+                  data-testid={`letter-${tile.letter}-${index}`}
+                >
+                  {tile.letter}
+                </motion.button>
+              ))}
+            </div>
           </div>
         </div>
 
