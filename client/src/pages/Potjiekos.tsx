@@ -446,7 +446,7 @@ export default function Potjiekos() {
             <Button
               onClick={startGame}
               disabled={!playerName.trim()}
-              className="w-full bg-yellow-500 hover:bg-yellow-400 text-amber-900 font-bold"
+              className="w-full"
               data-testid="button-start-game"
             >
               <Flame className="w-5 h-5 mr-2" />
@@ -505,8 +505,13 @@ export default function Potjiekos() {
                         data-testid={`leaderboard-row-${index}`}
                       >
                         <div className="flex items-center gap-3">
-                          <span className="text-2xl">
-                            {index === 0 ? "🥇" : index === 1 ? "🥈" : index === 2 ? "🥉" : `${index + 1}.`}
+                          <span className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold ${
+                            index === 0 ? "bg-yellow-500 text-yellow-900" :
+                            index === 1 ? "bg-gray-300 text-gray-700" :
+                            index === 2 ? "bg-orange-400 text-orange-900" :
+                            "bg-amber-800 text-amber-200"
+                          }`}>
+                            {index + 1}
                           </span>
                           <span className="text-yellow-100 font-medium">{score.playerName}</span>
                         </div>
@@ -521,7 +526,7 @@ export default function Potjiekos() {
                 
                 <Button
                   onClick={() => setShowLeaderboard(false)}
-                  className="w-full mt-4 bg-amber-600 hover:bg-amber-500"
+                  className="w-full mt-4"
                   data-testid="button-close-leaderboard"
                 >
                   Close
@@ -542,7 +547,7 @@ export default function Potjiekos() {
             variant="ghost"
             size="icon"
             onClick={() => setLocation("/")}
-            className="text-yellow-400 h-8 w-8"
+            className="text-yellow-400"
             data-testid="button-back"
           >
             <ArrowLeft className="w-5 h-5" />
@@ -714,21 +719,21 @@ export default function Potjiekos() {
 
         <div className="flex justify-center gap-2 mt-4">
           <Button
-            variant="ghost"
+            variant="outline"
             size="icon"
             onClick={shuffleLetters}
-            className="h-10 w-10 rounded-full bg-amber-800/60 text-amber-300 hover:bg-amber-700/60"
+            className="border-amber-600 text-amber-300"
             data-testid="button-shuffle"
           >
             <Shuffle className="w-5 h-5" />
           </Button>
           
           <Button
-            variant="ghost"
+            variant="outline"
             size="icon"
             onClick={clearSelection}
             disabled={selectedIndices.length === 0}
-            className="h-10 w-10 rounded-full bg-red-800/60 text-red-300 hover:bg-red-700/60"
+            className="border-red-600 text-red-300"
             data-testid="button-clear"
           >
             <span className="text-xl">×</span>
@@ -737,29 +742,29 @@ export default function Potjiekos() {
           <Button
             onClick={submitWord}
             disabled={selectedIndices.length < 3}
-            className="h-10 px-6 rounded-full bg-green-600 hover:bg-green-500 text-white font-bold"
+            className="px-6"
             data-testid="button-submit"
           >
             Serve!
           </Button>
           
           <Button
-            variant="ghost"
+            variant="outline"
             size="icon"
             onClick={deleteLast}
             disabled={selectedIndices.length === 0}
-            className="h-10 w-10 rounded-full bg-amber-800/60 text-amber-300 hover:bg-amber-700/60"
+            className="border-amber-600 text-amber-300"
             data-testid="button-delete"
           >
             <Delete className="w-5 h-5" />
           </Button>
           
           <Button
-            variant="ghost"
+            variant="outline"
             size="icon"
             onClick={buyHint}
             disabled={points < HINT_COST}
-            className="h-10 w-10 rounded-full bg-yellow-700/60 text-yellow-300 hover:bg-yellow-600/60"
+            className="border-yellow-600 text-yellow-300"
             data-testid="button-hint"
           >
             <Lightbulb className="w-5 h-5" />
@@ -871,8 +876,13 @@ export default function Potjiekos() {
                         data-testid={`leaderboard-row-${index}`}
                       >
                         <div className="flex items-center gap-3">
-                          <span className="text-2xl">
-                            {index === 0 ? "🥇" : index === 1 ? "🥈" : index === 2 ? "🥉" : `${index + 1}.`}
+                          <span className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold ${
+                            index === 0 ? "bg-yellow-500 text-yellow-900" :
+                            index === 1 ? "bg-gray-300 text-gray-700" :
+                            index === 2 ? "bg-orange-400 text-orange-900" :
+                            "bg-amber-800 text-amber-200"
+                          }`}>
+                            {index + 1}
                           </span>
                           <span className="text-yellow-100 font-medium">{score.playerName}</span>
                         </div>
@@ -887,7 +897,7 @@ export default function Potjiekos() {
                 
                 <Button
                   onClick={() => setShowLeaderboard(false)}
-                  className="w-full mt-4 bg-amber-600 hover:bg-amber-500"
+                  className="w-full mt-4"
                   data-testid="button-close-leaderboard"
                 >
                   Close
