@@ -535,94 +535,97 @@ export default function Potjiekos() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-orange-900 via-orange-800 to-amber-900 p-4 overflow-hidden">
-      <div className="max-w-lg mx-auto">
-        <div className="flex items-center justify-between mb-4">
+    <div className="min-h-screen bg-gradient-to-b from-amber-800 via-orange-900 to-amber-950 p-2 sm:p-4 overflow-hidden">
+      <div className="max-w-sm mx-auto">
+        <div className="flex items-center justify-between mb-2">
           <Button
             variant="ghost"
             size="icon"
             onClick={() => setLocation("/")}
-            className="text-yellow-400"
+            className="text-yellow-400 h-8 w-8"
             data-testid="button-back"
           >
-            <ArrowLeft className="w-6 h-6" />
+            <ArrowLeft className="w-5 h-5" />
           </Button>
           
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-1 text-yellow-400" data-testid="text-points">
-              <Star className="w-5 h-5" />
-              <span className="font-bold">{points}</span>
-            </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowLeaderboard(true)}
-              className="text-yellow-400"
-              data-testid="button-leaderboard"
-            >
-              <Trophy className="w-5 h-5" />
-            </Button>
+          <div className="text-center flex-1">
+            <h1 className="text-xl font-bold text-yellow-400" style={{ fontFamily: "'Fredoka', sans-serif" }} data-testid="text-title">
+              Level {currentLevel?.id || 1}
+            </h1>
+            <p className="text-amber-300 text-xs">{currentLevel?.word}</p>
+          </div>
+          
+          <div className="flex items-center gap-1 bg-amber-950/60 rounded-full px-2 py-1">
+            <Star className="w-4 h-4 text-yellow-400" />
+            <span className="font-bold text-yellow-400 text-sm" data-testid="text-points">{points}</span>
           </div>
         </div>
 
-        <motion.h1
-          initial={{ y: -20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          className="text-3xl sm:text-4xl font-bold text-center mb-2 text-yellow-400"
-          style={{ fontFamily: "'Fredoka', sans-serif" }}
-          data-testid="text-title"
-        >
-          Potjiekos
-        </motion.h1>
-
-        <p className="text-center text-orange-200 mb-4 text-sm" data-testid="text-level">
-          Level {currentLevel?.id || 1} - {currentLevel?.difficulty || "easy"} | Chef: {playerName}
-        </p>
-
-        <div className="bg-amber-950/50 rounded-lg p-4 mb-4 border border-amber-700" data-testid="word-board">
-          <h3 className="text-amber-200 text-sm mb-2 font-semibold">Serving Board</h3>
-          <div className="space-y-2">
+        <div className="bg-amber-950/70 rounded-xl p-3 mb-3 border border-amber-700/50" data-testid="word-board">
+          <div className="grid gap-1.5">
             {Object.entries(getWordsByLength())
               .sort(([a], [b]) => Number(a) - Number(b))
               .map(([length, words]) => (
-                <div key={length} className="flex flex-wrap gap-2">
+                <div key={length} className="flex flex-wrap gap-1.5 justify-center">
                   {words.map((word, i) => (
                     <div
                       key={`${word}-${i}`}
-                      className={`px-2 py-1 rounded text-sm font-mono ${
+                      className={`flex gap-0.5 p-1 rounded-lg ${
                         foundWords.has(word)
-                          ? "bg-green-700 text-green-100"
+                          ? "bg-green-600/80"
                           : hintLetters[word]?.length
-                          ? "bg-amber-700/50 text-yellow-300"
-                          : "bg-amber-900/50 text-amber-400"
+                          ? "bg-amber-600/60"
+                          : "bg-amber-900/60"
                       }`}
                       data-testid={`word-slot-${word}`}
                     >
-                      {renderWordSlot(word)}
+                      {(foundWords.has(word) 
+                        ? word.split("") 
+                        : Array(word.length).fill(null).map((_, idx) => 
+                            hintLetters[word]?.[idx] || null
+                          )
+                      ).map((letter, idx) => (
+                        <div
+                          key={idx}
+                          className={`w-6 h-6 sm:w-7 sm:h-7 rounded flex items-center justify-center text-xs sm:text-sm font-bold ${
+                            foundWords.has(word)
+                              ? "bg-green-500 text-white"
+                              : letter
+                              ? "bg-amber-500 text-white"
+                              : "bg-amber-800/80 text-amber-600"
+                          }`}
+                        >
+                          {letter?.toUpperCase() || ""}
+                        </div>
+                      ))}
                     </div>
                   ))}
                 </div>
               ))}
           </div>
           
-          <div className="mt-3 text-xs text-amber-400" data-testid="text-progress">
-            Found: {foundWords.size} / {currentLevel?.targetWords.length || 0}
-            {bonusWords.size > 0 && ` | Skhaftin: ${bonusWords.size}`}
+          <div className="mt-2 flex items-center justify-between text-xs">
+            <span className="text-amber-400" data-testid="text-progress">
+              {foundWords.size}/{currentLevel?.targetWords.length || 0} words
+            </span>
+            {bonusWords.size > 0 && (
+              <span className="text-green-400">+{bonusWords.size} bonus</span>
+            )}
           </div>
         </div>
 
         <AnimatePresence>
           {message && (
             <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              className={`text-center py-2 px-4 rounded-lg mb-4 font-bold ${
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              className={`text-center py-1.5 px-3 rounded-full mb-2 text-sm font-bold ${
                 messageType === "success"
-                  ? "bg-green-600 text-white"
+                  ? "bg-green-500 text-white"
                   : messageType === "error"
-                  ? "bg-red-600 text-white"
-                  : "bg-amber-600 text-white"
+                  ? "bg-red-500 text-white"
+                  : "bg-amber-500 text-white"
               }`}
               data-testid="text-message"
             >
@@ -631,38 +634,44 @@ export default function Potjiekos() {
           )}
         </AnimatePresence>
 
-        <div className="relative flex justify-center mb-4">
-          <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 w-48 h-16 flex justify-center gap-1" data-testid="fire-container">
-            {[...Array(7)].map((_, i) => (
+        <div className="bg-amber-950/50 rounded-xl p-2 mb-2 min-h-10 flex items-center justify-center" data-testid="current-word-display">
+          <span className="text-xl sm:text-2xl font-bold text-yellow-400 tracking-wider">
+            {getCurrentWord().toUpperCase() || "\u00A0"}
+          </span>
+        </div>
+
+        <div className="relative flex justify-center mb-2">
+          <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-36 h-10 flex justify-center gap-0.5" data-testid="fire-container">
+            {[...Array(5)].map((_, i) => (
               <motion.div
                 key={i}
                 animate={{
-                  height: [20, 35, 25, 40, 20],
-                  opacity: [0.8, 1, 0.9, 1, 0.8],
+                  height: [12, 24, 16, 28, 12],
+                  opacity: [0.7, 1, 0.8, 1, 0.7],
                 }}
                 transition={{
-                  duration: 0.5 + Math.random() * 0.3,
+                  duration: 0.4 + Math.random() * 0.2,
                   repeat: Infinity,
-                  delay: i * 0.1,
+                  delay: i * 0.08,
                 }}
-                className="w-4 bg-gradient-to-t from-red-600 via-orange-500 to-yellow-400 rounded-t-full"
+                className="w-3 bg-gradient-to-t from-red-600 via-orange-500 to-yellow-400 rounded-t-full"
                 style={{ originY: 1 }}
               />
             ))}
           </div>
 
           <div
-            className="relative w-60 h-60 rounded-full bg-gradient-to-b from-gray-700 via-gray-800 to-gray-900 border-8 border-gray-600 shadow-2xl"
+            className="relative w-48 h-48 sm:w-52 sm:h-52 rounded-full bg-gradient-to-b from-gray-600 via-gray-700 to-gray-800 border-4 border-gray-500 shadow-xl"
             style={{
-              boxShadow: "inset 0 10px 30px rgba(0,0,0,0.5), 0 10px 40px rgba(0,0,0,0.3)",
+              boxShadow: "inset 0 8px 20px rgba(0,0,0,0.5), 0 8px 30px rgba(0,0,0,0.3)",
             }}
             data-testid="pot-container"
           >
-            <div className="absolute inset-4 rounded-full bg-gradient-to-b from-amber-900 to-amber-950 overflow-hidden">
+            <div className="absolute inset-3 rounded-full bg-gradient-to-b from-amber-800 to-amber-950 overflow-hidden">
               <div 
-                className="absolute inset-0 opacity-30"
+                className="absolute inset-0 opacity-40"
                 style={{
-                  background: "radial-gradient(circle at 30% 30%, rgba(255,200,100,0.3), transparent 50%)",
+                  background: "radial-gradient(circle at 30% 30%, rgba(255,200,100,0.4), transparent 50%)",
                 }}
               />
               
@@ -672,21 +681,21 @@ export default function Potjiekos() {
                   initial={{ scale: 0 }}
                   animate={{ 
                     scale: 1,
-                    y: selectedIndices.includes(index) ? -5 : 0,
+                    y: selectedIndices.includes(index) ? -4 : 0,
                   }}
-                  whileTap={{ scale: 0.95 }}
+                  whileTap={{ scale: 0.9 }}
                   onClick={() => handleLetterClick(index)}
-                  className={`absolute w-12 h-12 rounded-full flex items-center justify-center text-xl font-bold cursor-pointer select-none touch-manipulation ${
+                  className={`absolute w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-lg sm:text-xl font-bold cursor-pointer select-none touch-manipulation transition-colors ${
                     selectedIndices.includes(index)
-                      ? "bg-yellow-400 text-amber-900 ring-4 ring-yellow-300 z-10"
-                      : "bg-amber-600 text-yellow-100"
+                      ? "bg-yellow-400 text-amber-900 ring-2 ring-yellow-300 z-10"
+                      : "bg-gradient-to-b from-amber-500 to-amber-600 text-yellow-100"
                   }`}
                   style={{
-                    left: tile.x,
-                    top: tile.y,
+                    left: tile.x * 0.85 + 10,
+                    top: tile.y * 0.85 + 10,
                     boxShadow: selectedIndices.includes(index)
-                      ? "0 0 20px rgba(250,204,21,0.5)"
-                      : "0 4px 8px rgba(0,0,0,0.3)",
+                      ? "0 0 15px rgba(250,204,21,0.6)"
+                      : "0 3px 6px rgba(0,0,0,0.4)",
                   }}
                   data-testid={`letter-${tile.letter}-${index}`}
                 >
@@ -695,73 +704,78 @@ export default function Potjiekos() {
               ))}
             </div>
             
-            <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 flex gap-8">
-              <div className="w-4 h-8 bg-gray-700 rounded-b-full" />
-              <div className="w-4 h-8 bg-gray-700 rounded-b-full" />
-              <div className="w-4 h-8 bg-gray-700 rounded-b-full" />
+            <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 flex gap-6">
+              <div className="w-3 h-5 bg-gray-600 rounded-b-full" />
+              <div className="w-3 h-5 bg-gray-600 rounded-b-full" />
+              <div className="w-3 h-5 bg-gray-600 rounded-b-full" />
             </div>
           </div>
         </div>
 
-        <div className="flex items-center justify-center gap-2 mb-4">
+        <div className="flex justify-center gap-2 mt-4">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={shuffleLetters}
+            className="h-10 w-10 rounded-full bg-amber-800/60 text-amber-300 hover:bg-amber-700/60"
+            data-testid="button-shuffle"
+          >
+            <Shuffle className="w-5 h-5" />
+          </Button>
+          
           <Button
             variant="ghost"
             size="icon"
             onClick={clearSelection}
             disabled={selectedIndices.length === 0}
-            className="text-amber-400"
+            className="h-10 w-10 rounded-full bg-red-800/60 text-red-300 hover:bg-red-700/60"
             data-testid="button-clear"
           >
-            <span className="text-lg">✕</span>
+            <span className="text-xl">×</span>
           </Button>
           
-          <div className="bg-amber-950/80 rounded-lg px-4 py-2 min-w-32 min-h-10" data-testid="current-word-display">
-            <span className="text-2xl font-bold text-yellow-400 tracking-widest">
-              {getCurrentWord().toUpperCase() || "\u00A0"}
-            </span>
-          </div>
+          <Button
+            onClick={submitWord}
+            disabled={selectedIndices.length < 3}
+            className="h-10 px-6 rounded-full bg-green-600 hover:bg-green-500 text-white font-bold"
+            data-testid="button-submit"
+          >
+            Serve!
+          </Button>
           
           <Button
             variant="ghost"
             size="icon"
             onClick={deleteLast}
             disabled={selectedIndices.length === 0}
-            className="text-amber-400"
+            className="h-10 w-10 rounded-full bg-amber-800/60 text-amber-300 hover:bg-amber-700/60"
             data-testid="button-delete"
           >
             <Delete className="w-5 h-5" />
           </Button>
-        </div>
-
-        <div className="flex justify-center gap-4 mb-6">
-          <Button
-            variant="outline"
-            onClick={shuffleLetters}
-            className="border-amber-600 text-amber-400"
-            data-testid="button-shuffle"
-          >
-            <Shuffle className="w-4 h-4 mr-2" />
-            Stir Pot
-          </Button>
           
           <Button
-            variant="outline"
+            variant="ghost"
+            size="icon"
             onClick={buyHint}
             disabled={points < HINT_COST}
-            className="border-amber-600 text-amber-400"
+            className="h-10 w-10 rounded-full bg-yellow-700/60 text-yellow-300 hover:bg-yellow-600/60"
             data-testid="button-hint"
           >
-            <Lightbulb className="w-4 h-4 mr-2" />
-            Hint ({HINT_COST}pts)
+            <Lightbulb className="w-5 h-5" />
           </Button>
-          
+        </div>
+        
+        <div className="flex justify-center gap-4 mt-3">
           <Button
-            variant="default"
-            onClick={submitWord}
-            disabled={selectedIndices.length < 3}
-            data-testid="button-submit"
+            variant="ghost"
+            size="sm"
+            onClick={() => setShowLeaderboard(true)}
+            className="text-amber-400 text-xs"
+            data-testid="button-leaderboard"
           >
-            Serve!
+            <Trophy className="w-4 h-4 mr-1" />
+            Leaderboard
           </Button>
         </div>
 
