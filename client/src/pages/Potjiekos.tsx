@@ -8,6 +8,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import confetti from "canvas-confetti";
 import type { PotjiekosScore } from "@shared/schema";
+import potjiekosBackground from "@assets/Potjiekos_background_1769543794024.png";
 
 interface Level {
   id: number;
@@ -540,8 +541,17 @@ export default function Potjiekos() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-amber-800 via-orange-900 to-amber-950 p-2 sm:p-4 overflow-hidden">
-      <div className="max-w-sm mx-auto">
+    <div 
+      className="min-h-screen p-2 sm:p-4 overflow-hidden relative"
+      style={{
+        backgroundImage: `url(${potjiekosBackground})`,
+        backgroundSize: "cover",
+        backgroundPosition: "center top",
+        backgroundRepeat: "no-repeat",
+      }}
+    >
+      <div className="absolute inset-0 bg-black/20" />
+      <div className="max-w-sm mx-auto relative z-10">
         <div className="flex items-center justify-between mb-2">
           <Button
             variant="ghost"
@@ -566,7 +576,7 @@ export default function Potjiekos() {
           </div>
         </div>
 
-        <div className="bg-amber-950/70 rounded-xl p-3 mb-3 border border-amber-700/50" data-testid="word-board">
+        <div className="bg-amber-100/85 rounded-xl p-3 mb-3 border-2 border-amber-300/70 shadow-lg" data-testid="word-board">
           <div className="grid gap-1.5">
             {Object.entries(getWordsByLength())
               .sort(([a], [b]) => Number(a) - Number(b))
@@ -577,10 +587,10 @@ export default function Potjiekos() {
                       key={`${word}-${i}`}
                       className={`flex gap-0.5 p-1 rounded-lg ${
                         foundWords.has(word)
-                          ? "bg-green-600/80"
+                          ? "bg-green-600/90"
                           : hintLetters[word]?.length
-                          ? "bg-amber-600/60"
-                          : "bg-amber-900/60"
+                          ? "bg-amber-500/80"
+                          : "bg-amber-700/70"
                       }`}
                       data-testid={`word-slot-${word}`}
                     >
@@ -610,11 +620,11 @@ export default function Potjiekos() {
           </div>
           
           <div className="mt-2 flex items-center justify-between text-xs">
-            <span className="text-amber-400" data-testid="text-progress">
+            <span className="text-amber-800 font-medium" data-testid="text-progress">
               {foundWords.size}/{currentLevel?.targetWords.length || 0} words
             </span>
             {bonusWords.size > 0 && (
-              <span className="text-green-400">+{bonusWords.size} bonus</span>
+              <span className="text-green-700 font-medium">+{bonusWords.size} bonus</span>
             )}
           </div>
         </div>
@@ -645,75 +655,35 @@ export default function Potjiekos() {
           </span>
         </div>
 
-        <div className="relative flex justify-center mb-2">
-          <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-36 h-10 flex justify-center gap-0.5" data-testid="fire-container">
-            {[...Array(5)].map((_, i) => (
-              <motion.div
-                key={i}
-                animate={{
-                  height: [12, 24, 16, 28, 12],
-                  opacity: [0.7, 1, 0.8, 1, 0.7],
+        <div className="relative flex justify-center mb-2" data-testid="pot-container">
+          <div className="relative w-48 h-48 sm:w-52 sm:h-52">
+            {letters.map((tile, index) => (
+              <motion.button
+                key={`${tile.letter}-${index}`}
+                initial={{ scale: 0 }}
+                animate={{ 
+                  scale: 1,
+                  y: selectedIndices.includes(index) ? -4 : 0,
                 }}
-                transition={{
-                  duration: 0.4 + Math.random() * 0.2,
-                  repeat: Infinity,
-                  delay: i * 0.08,
-                }}
-                className="w-3 bg-gradient-to-t from-red-600 via-orange-500 to-yellow-400 rounded-t-full"
-                style={{ originY: 1 }}
-              />
-            ))}
-          </div>
-
-          <div
-            className="relative w-48 h-48 sm:w-52 sm:h-52 rounded-full bg-gradient-to-b from-gray-600 via-gray-700 to-gray-800 border-4 border-gray-500 shadow-xl"
-            style={{
-              boxShadow: "inset 0 8px 20px rgba(0,0,0,0.5), 0 8px 30px rgba(0,0,0,0.3)",
-            }}
-            data-testid="pot-container"
-          >
-            <div className="absolute inset-3 rounded-full bg-gradient-to-b from-amber-800 to-amber-950 overflow-hidden">
-              <div 
-                className="absolute inset-0 opacity-40"
+                whileTap={{ scale: 0.9 }}
+                onClick={() => handleLetterClick(index)}
+                className={`absolute w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-lg sm:text-xl font-bold cursor-pointer select-none touch-manipulation transition-colors ${
+                  selectedIndices.includes(index)
+                    ? "bg-yellow-400 text-amber-900 ring-2 ring-yellow-300 z-10"
+                    : "bg-gradient-to-b from-amber-400 to-amber-500 text-amber-900"
+                }`}
                 style={{
-                  background: "radial-gradient(circle at 30% 30%, rgba(255,200,100,0.4), transparent 50%)",
+                  left: tile.x + 20,
+                  top: tile.y + 20,
+                  boxShadow: selectedIndices.includes(index)
+                    ? "0 0 15px rgba(250,204,21,0.8), 0 4px 8px rgba(0,0,0,0.3)"
+                    : "0 4px 8px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.3)",
                 }}
-              />
-              
-              {letters.map((tile, index) => (
-                <motion.button
-                  key={`${tile.letter}-${index}`}
-                  initial={{ scale: 0 }}
-                  animate={{ 
-                    scale: 1,
-                    y: selectedIndices.includes(index) ? -4 : 0,
-                  }}
-                  whileTap={{ scale: 0.9 }}
-                  onClick={() => handleLetterClick(index)}
-                  className={`absolute w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-lg sm:text-xl font-bold cursor-pointer select-none touch-manipulation transition-colors ${
-                    selectedIndices.includes(index)
-                      ? "bg-yellow-400 text-amber-900 ring-2 ring-yellow-300 z-10"
-                      : "bg-gradient-to-b from-amber-500 to-amber-600 text-yellow-100"
-                  }`}
-                  style={{
-                    left: tile.x + 12,
-                    top: tile.y + 12,
-                    boxShadow: selectedIndices.includes(index)
-                      ? "0 0 15px rgba(250,204,21,0.6)"
-                      : "0 3px 6px rgba(0,0,0,0.4)",
-                  }}
-                  data-testid={`letter-${tile.letter}-${index}`}
-                >
-                  {tile.letter}
-                </motion.button>
-              ))}
-            </div>
-            
-            <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 flex gap-6">
-              <div className="w-3 h-5 bg-gray-600 rounded-b-full" />
-              <div className="w-3 h-5 bg-gray-600 rounded-b-full" />
-              <div className="w-3 h-5 bg-gray-600 rounded-b-full" />
-            </div>
+                data-testid={`letter-${tile.letter}-${index}`}
+              >
+                {tile.letter}
+              </motion.button>
+            ))}
           </div>
         </div>
 
