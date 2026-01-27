@@ -510,8 +510,18 @@ export default function LogicPuzzles() {
                       {renderProgressBadge(riverProgress.solved, riverProgress.total)}
                     </div>
                     <p className="text-gray-600">Classic logic puzzles with a South African twist!</p>
-                    <span className="text-xs bg-cyan-100 text-cyan-700 px-2 py-1 rounded-full font-medium mt-2 inline-block">
-                      {riverCrossingScenarios.length} puzzles available
+                    <span className={`text-xs px-2 py-1 rounded-full font-medium mt-2 inline-block ${
+                      riverProgress.solved > 0 
+                        ? riverProgress.solved === riverProgress.total
+                          ? 'bg-green-100 text-green-700'
+                          : 'bg-cyan-100 text-cyan-700'
+                        : 'bg-cyan-100 text-cyan-700'
+                    }`}>
+                      {riverProgress.solved > 0 
+                        ? riverProgress.solved === riverProgress.total
+                          ? `All ${riverProgress.total} solved!`
+                          : `${riverProgress.solved}/${riverProgress.total} solved`
+                        : `${riverCrossingScenarios.length} puzzles available`}
                     </span>
                   </div>
                   <ArrowLeft className="w-6 h-6 rotate-180 text-cyan-500" />
@@ -539,8 +549,18 @@ export default function LogicPuzzles() {
                       {renderProgressBadge(scaleProgress.solved, scaleProgress.total)}
                     </div>
                     <p className="text-gray-600">Find the odd one out with limited weighings!</p>
-                    <span className="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded-full font-medium mt-2 inline-block">
-                      {scaleLevels.length} puzzles available
+                    <span className={`text-xs px-2 py-1 rounded-full font-medium mt-2 inline-block ${
+                      scaleProgress.solved > 0 
+                        ? scaleProgress.solved === scaleProgress.total
+                          ? 'bg-green-100 text-green-700'
+                          : 'bg-amber-100 text-amber-700'
+                        : 'bg-amber-100 text-amber-700'
+                    }`}>
+                      {scaleProgress.solved > 0 
+                        ? scaleProgress.solved === scaleProgress.total
+                          ? `All ${scaleProgress.total} solved!`
+                          : `${scaleProgress.solved}/${scaleProgress.total} solved`
+                        : `${scaleLevels.length} puzzles available`}
                     </span>
                   </div>
                   <ArrowLeft className="w-6 h-6 rotate-180 text-amber-500" />
@@ -568,8 +588,10 @@ export default function LogicPuzzles() {
                       {renderProgressBadge(spazaProgress.solved, spazaProgress.total)}
                     </div>
                     <p className="text-gray-600">Find 4 weights to measure anything from 1-40kg!</p>
-                    <span className="text-xs bg-orange-100 text-orange-700 px-2 py-1 rounded-full font-medium mt-2 inline-block">
-                      Balance Scale Challenge
+                    <span className={`text-xs px-2 py-1 rounded-full font-medium mt-2 inline-block ${
+                      spazaProgress.solved > 0 ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'
+                    }`}>
+                      {spazaProgress.solved > 0 ? 'Solved!' : 'Balance Scale Challenge'}
                     </span>
                   </div>
                   <ArrowLeft className="w-6 h-6 rotate-180 text-orange-500" />
@@ -597,8 +619,10 @@ export default function LogicPuzzles() {
                       {renderProgressBadge(potjieProgress.solved, potjieProgress.total)}
                     </div>
                     <p className="text-gray-600">Measure exactly 45 minutes using two mosquito coils!</p>
-                    <span className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded-full font-medium mt-2 inline-block">
-                      Time Measurement Puzzle
+                    <span className={`text-xs px-2 py-1 rounded-full font-medium mt-2 inline-block ${
+                      potjieProgress.solved > 0 ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'
+                    }`}>
+                      {potjieProgress.solved > 0 ? 'Solved!' : 'Time Measurement Puzzle'}
                     </span>
                   </div>
                   <ArrowLeft className="w-6 h-6 rotate-180 text-gray-500" />
@@ -626,8 +650,18 @@ export default function LogicPuzzles() {
                       {renderProgressBadge(liquidProgress.solved, liquidProgress.total)}
                     </div>
                     <p className="text-gray-600">Pour and measure exact amounts with limited containers!</p>
-                    <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full font-medium mt-2 inline-block">
-                      {liquidLevels.length} puzzles available
+                    <span className={`text-xs px-2 py-1 rounded-full font-medium mt-2 inline-block ${
+                      liquidProgress.solved > 0 
+                        ? liquidProgress.solved === liquidProgress.total
+                          ? 'bg-green-100 text-green-700'
+                          : 'bg-blue-100 text-blue-700'
+                        : 'bg-blue-100 text-blue-700'
+                    }`}>
+                      {liquidProgress.solved > 0 
+                        ? liquidProgress.solved === liquidProgress.total
+                          ? `All ${liquidProgress.total} solved!`
+                          : `${liquidProgress.solved}/${liquidProgress.total} solved`
+                        : `${liquidLevels.length} puzzles available`}
                     </span>
                   </div>
                   <ArrowLeft className="w-6 h-6 rotate-180 text-blue-500" />
@@ -655,8 +689,10 @@ export default function LogicPuzzles() {
                       {renderProgressBadge(kotaProgress.solved, kotaProgress.total)}
                     </div>
                     <p className="text-gray-600">Stack kota ingredients from bread to atchar!</p>
-                    <span className="text-xs bg-orange-100 text-orange-700 px-2 py-1 rounded-full font-medium mt-2 inline-block">
-                      Towers of Hanoi - 6 Discs
+                    <span className={`text-xs px-2 py-1 rounded-full font-medium mt-2 inline-block ${
+                      kotaProgress.solved > 0 ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'
+                    }`}>
+                      {kotaProgress.solved > 0 ? 'Solved!' : 'Towers of Hanoi - 6 Discs'}
                     </span>
                   </div>
                   <ArrowLeft className="w-6 h-6 rotate-180 text-orange-500" />
@@ -684,8 +720,10 @@ export default function LogicPuzzles() {
                       {renderProgressBadge(kraalProgress.solved, kraalProgress.total)}
                     </div>
                     <p className="text-gray-600">Herd 32 cattle down to one prize bull!</p>
-                    <span className="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded-full font-medium mt-2 inline-block">
-                      Peg Solitaire - 32 Cows
+                    <span className={`text-xs px-2 py-1 rounded-full font-medium mt-2 inline-block ${
+                      kraalProgress.solved > 0 ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'
+                    }`}>
+                      {kraalProgress.solved > 0 ? 'Solved!' : 'Peg Solitaire - 32 Cows'}
                     </span>
                   </div>
                   <ArrowLeft className="w-6 h-6 rotate-180 text-amber-500" />
