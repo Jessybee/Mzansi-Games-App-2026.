@@ -358,9 +358,12 @@ export default function Potjiekos() {
 
   const nextLevel = () => {
     if (currentLevelIndex < levels.length - 1) {
-      setCurrentLevelIndex(currentLevelIndex + 1);
-      setLevelComplete(false);
+      setFoundWords(new Set());
+      setBonusWords(new Set());
+      setSelectedIndices([]);
       setHintLetters({});
+      setLevelComplete(false);
+      setCurrentLevelIndex(currentLevelIndex + 1);
     }
   };
 
