@@ -542,7 +542,7 @@ export default function Potjiekos() {
 
   return (
     <div 
-      className="min-h-screen p-2 sm:p-4 overflow-hidden relative"
+      className="min-h-screen overflow-hidden relative flex flex-col"
       style={{
         backgroundImage: `url(${potjiekosBackground})`,
         backgroundSize: "cover",
@@ -550,39 +550,38 @@ export default function Potjiekos() {
         backgroundRepeat: "no-repeat",
       }}
     >
-      <div className="absolute inset-0 bg-black/20" />
-      <div className="max-w-sm mx-auto relative z-10">
-        <div className="flex items-center justify-between mb-2">
+      <div className="max-w-sm mx-auto relative z-10 flex flex-col h-screen w-full p-2">
+        <div className="flex items-center justify-between mb-1">
           <Button
             variant="ghost"
             size="icon"
             onClick={() => setLocation("/")}
-            className="text-yellow-400"
+            className="text-white drop-shadow-lg"
             data-testid="button-back"
           >
             <ArrowLeft className="w-5 h-5" />
           </Button>
           
           <div className="text-center flex-1">
-            <h1 className="text-xl font-bold text-yellow-400" style={{ fontFamily: "'Fredoka', sans-serif" }} data-testid="text-title">
+            <h1 className="text-xl font-bold text-white drop-shadow-lg" style={{ fontFamily: "'Fredoka', sans-serif" }} data-testid="text-title">
               Level {currentLevel?.id || 1}
             </h1>
-            <p className="text-amber-300 text-xs">{currentLevel?.word}</p>
+            <p className="text-amber-200 text-xs drop-shadow">{currentLevel?.word}</p>
           </div>
           
-          <div className="flex items-center gap-1 bg-amber-950/60 rounded-full px-2 py-1">
+          <div className="flex items-center gap-1 bg-amber-950/70 rounded-full px-2 py-1 shadow-lg">
             <Star className="w-4 h-4 text-yellow-400" />
             <span className="font-bold text-yellow-400 text-sm" data-testid="text-points">{points}</span>
           </div>
         </div>
 
-        <div className="bg-amber-100/85 rounded-xl p-3 mb-3 border-2 border-amber-300/70 shadow-lg" data-testid="word-board">
+        <div className="p-3 mb-2" data-testid="word-board">
           <div className="grid gap-1.5">
             {Object.entries(getWordsByLength())
               .sort(([a], [b]) => Number(a) - Number(b))
               .map(([length, words]) => (
                 <div key={length} className="flex flex-wrap gap-1.5 justify-center">
-                  {words.map((word, i) => (
+                  {[...words].sort().map((word, i) => (
                     <div
                       key={`${word}-${i}`}
                       className={`flex gap-0.5 p-1 rounded-lg ${
@@ -590,7 +589,7 @@ export default function Potjiekos() {
                           ? "bg-green-600/90"
                           : hintLetters[word]?.length
                           ? "bg-amber-500/80"
-                          : "bg-amber-700/70"
+                          : "bg-amber-900/40"
                       }`}
                       data-testid={`word-slot-${word}`}
                     >
@@ -602,13 +601,18 @@ export default function Potjiekos() {
                       ).map((letter, idx) => (
                         <div
                           key={idx}
-                          className={`w-6 h-6 sm:w-7 sm:h-7 rounded flex items-center justify-center text-xs sm:text-sm font-bold ${
+                          className={`w-7 h-7 sm:w-8 sm:h-8 rounded flex items-center justify-center text-sm sm:text-base font-bold ${
                             foundWords.has(word)
                               ? "bg-green-500 text-white"
                               : letter
                               ? "bg-amber-500 text-white"
-                              : "bg-amber-800/80 text-amber-600"
+                              : "bg-amber-950/40 text-amber-400/50"
                           }`}
+                          style={{
+                            boxShadow: foundWords.has(word) 
+                              ? "none" 
+                              : "inset 0 2px 4px rgba(0,0,0,0.3)"
+                          }}
                         >
                           {letter?.toUpperCase() || ""}
                         </div>
@@ -619,12 +623,12 @@ export default function Potjiekos() {
               ))}
           </div>
           
-          <div className="mt-2 flex items-center justify-between text-xs">
-            <span className="text-amber-800 font-medium" data-testid="text-progress">
+          <div className="mt-2 flex items-center justify-center text-sm">
+            <span className="text-amber-900 font-bold drop-shadow-sm" data-testid="text-progress">
               {foundWords.size}/{currentLevel?.targetWords.length || 0} words
             </span>
             {bonusWords.size > 0 && (
-              <span className="text-green-700 font-medium">+{bonusWords.size} bonus</span>
+              <span className="text-green-700 font-bold ml-2">+{bonusWords.size} bonus</span>
             )}
           </div>
         </div>
@@ -649,14 +653,15 @@ export default function Potjiekos() {
           )}
         </AnimatePresence>
 
-        <div className="bg-amber-950/50 rounded-xl p-2 mb-2 min-h-10 flex items-center justify-center" data-testid="current-word-display">
-          <span className="text-xl sm:text-2xl font-bold text-yellow-400 tracking-wider">
-            {getCurrentWord().toUpperCase() || "\u00A0"}
-          </span>
-        </div>
+        <div className="flex-1 flex flex-col items-center justify-center">
+          <div className="bg-amber-950/60 rounded-xl px-6 py-2 mb-4 min-h-10 flex items-center justify-center shadow-lg" data-testid="current-word-display">
+            <span className="text-2xl sm:text-3xl font-bold text-yellow-400 tracking-widest drop-shadow">
+              {getCurrentWord().toUpperCase() || "\u00A0"}
+            </span>
+          </div>
 
-        <div className="relative flex justify-center mb-2" data-testid="pot-container">
-          <div className="relative w-48 h-48 sm:w-52 sm:h-52">
+          <div className="relative flex justify-center" data-testid="pot-container">
+            <div className="relative w-52 h-52 sm:w-56 sm:h-56">
             {letters.map((tile, index) => (
               <motion.button
                 key={`${tile.letter}-${index}`}
@@ -684,6 +689,7 @@ export default function Potjiekos() {
                 {tile.letter}
               </motion.button>
             ))}
+            </div>
           </div>
         </div>
 

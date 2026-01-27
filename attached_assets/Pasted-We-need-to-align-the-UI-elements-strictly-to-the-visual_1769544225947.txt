@@ -1,0 +1,57 @@
+We need to align the UI elements strictly to the visual areas of this background image.
+
+1. The Background Asset:
+
+Use the provided image (potjiekos_background.jpg) as the global background for the main game container.
+
+Set background-size: cover and background-position: center to ensure it fills the mobile screen.
+
+Crucial: The image has two distinct visual zones:
+
+Top Zone (approx 0% to 45% height): A light wooden cutting board.
+
+Bottom Zone (approx 45% to 100% height): A wooden table with a black cast-iron pot (potjie) in the center.
+
+2. Layout Instructions (Z-Index Layers):
+
+Layer A: The Word Puzzle Grid (The "Cutting Board" Area)
+
+Location: Position the container for the empty letter slots in the Top Zone (the upper 40-45% of the screen).
+
+Alignment: Center this container horizontally. Vertical alignment should be flex-start with a top margin/padding so it sits strictly on the light wood texture, not touching the tablecloth or pot below.
+
+Style: Remove the cream-colored background box behind the grid (make the container transparent). The letter slots should look like they are sitting directly on the wood.
+
+Layer B: The Letter Wheel (The "Pot" Area)
+
+Location: The interactive circular letter wheel MUST overlap the black cast-iron pot.
+
+Positioning: Use absolute positioning or a flex container taking up the bottom 50% of the screen.
+
+Visual Anchor: The center of the letter wheel (where the letters rotate) must align perfectly with the center of the black pot's opening in the background image.
+
+Style: The letters should look like they are floating inside or just above the pot. Do not put a solid background color behind the wheel; it must be transparent so we see the inside of the pot.
+
+Layer C: Game Controls (Buttons)
+
+Location: Place the action buttons (Shuffle, Hint, Ads) at the bottom-left and bottom-right corners of the screen, flanking the pot.
+
+Avoid: Do not place buttons directly over the mouth of the pot (that is for the letters).
+
+"Serve/Submit" Button: If needed, place this centered at the very bottom of the screen (below the pot) or floating just above the letter wheel (z-index higher).
+
+Layer D: Header & HUD
+
+Top Bar: "Level X" and "Score" should be at the very top (safe area), overlaying the top edge of the wooden board. Use a drop shadow on white text or a dark font to ensure readability against the wood grain.
+
+3. CSS/Styling Tweaks:
+
+Font: Use a rounded, "bubbly" font similar to the reference (e.g., Nunito, Varela Round).
+
+Colors:
+
+Letter Tiles: Golden/Fried dough color (Hex: #F4C430) with a brown border.
+
+Empty Slots: Semi-transparent dark brown (rgba(60, 40, 20, 0.4)) to look like carved indents in the wood.
+
+Summary of Fixes: Please refactor the layout so the Word Grid stays strictly on the top wood section, and the Letter Wheel stays strictly centered on the bottom black pot.
