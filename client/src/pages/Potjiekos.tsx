@@ -159,19 +159,17 @@ export default function Potjiekos() {
       [letterArray[i], letterArray[j]] = [letterArray[j], letterArray[i]];
     }
     
-    // Viewport-based positioning to match pot perspective
-    const centerX = 50;  // 50vw - center of screen
-    const centerY = 73;  // 73vh - center of pot opening
-    const radiusX = 24;  // 24vw base radius
-    const radiusY = 24 * 0.85;  // Y-axis compressed for perspective (ellipse)
+    // Using vmin for responsive circle that fits in pot regardless of orientation
+    const radius = 35;  // 35vmin radius
+    const radiusY = radius * 0.85;  // Y-axis compressed for perspective (ellipse effect)
     
     const newLetters: LetterTile[] = letterArray.map((letter, index) => {
       const angle = (2 * Math.PI * index) / letterArray.length;
       return {
         letter,
         index,
-        left: centerX + radiusX * Math.cos(angle),  // in vw
-        top: centerY + radiusY * Math.sin(angle),   // in vh
+        left: radius * Math.cos(angle),   // offset from center in vmin
+        top: radiusY * Math.sin(angle),   // offset from center in vmin (with perspective)
       };
     });
     
@@ -689,16 +687,25 @@ export default function Potjiekos() {
 
   return (
     <div 
-      className="min-h-screen overflow-hidden relative flex flex-col"
+      className="h-screen overflow-hidden flex flex-col"
       style={{
         backgroundImage: `url(${potjiekosBackground})`,
         backgroundSize: "cover",
-        backgroundPosition: "center top",
+        backgroundPosition: "center bottom",
         backgroundRepeat: "no-repeat",
       }}
     >
-      <div className="max-w-sm mx-auto relative z-10 flex flex-col h-screen w-full p-2">
-        <div className="flex items-center justify-between mb-1">
+      {/* Zone A - The Board (top ~40%) */}
+      <div 
+        className="flex flex-col justify-end pb-5 px-2"
+        style={{ 
+          flex: 4,
+          border: "2px solid rgba(255, 0, 0, 0.5)", // Debug border - remove after verification
+        }}
+        data-testid="zone-a-board"
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between mb-2">
           <Button
             variant="ghost"
             size="icon"
@@ -721,7 +728,8 @@ export default function Potjiekos() {
           </div>
         </div>
 
-        <div className="p-3 mb-2" data-testid="word-board">
+        {/* Word Board */}
+        <div className="p-2" data-testid="word-board">
           <div className="grid gap-1.5">
             {Object.entries(getWordsByLength())
               .sort(([a], [b]) => Number(a) - Number(b))
@@ -778,14 +786,26 @@ export default function Potjiekos() {
             )}
           </div>
         </div>
+      </div>
+      {/* End Zone A */}
 
+      {/* Zone B - The Pot (bottom ~60%) */}
+      <div 
+        className="flex flex-col items-center justify-center relative px-2"
+        style={{ 
+          flex: 6,
+          border: "2px solid rgba(0, 0, 255, 0.5)", // Debug border - remove after verification
+        }}
+        data-testid="zone-b-pot"
+      >
+        {/* Message display */}
         <AnimatePresence>
           {message && (
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9 }}
-              className={`text-center py-1.5 px-3 rounded-full mb-2 text-sm font-bold ${
+              className={`absolute top-2 text-center py-1.5 px-3 rounded-full text-sm font-bold z-20 ${
                 messageType === "success"
                   ? "bg-green-500 text-white"
                   : messageType === "error"
@@ -799,18 +819,17 @@ export default function Potjiekos() {
           )}
         </AnimatePresence>
 
-        <div className="flex-1 flex flex-col items-center justify-center">
-          <div className="bg-amber-950/60 rounded-xl px-6 py-2 mb-4 min-h-10 flex items-center justify-center shadow-lg" data-testid="current-word-display">
-            <span className="text-2xl sm:text-3xl font-bold text-yellow-400 tracking-widest drop-shadow">
-              {getCurrentWord().toUpperCase() || "\u00A0"}
-            </span>
-          </div>
-
+        {/* Current word display */}
+        <div className="absolute top-8 bg-amber-950/60 rounded-xl px-6 py-2 min-h-10 flex items-center justify-center shadow-lg z-10" data-testid="current-word-display">
+          <span className="text-2xl sm:text-3xl font-bold text-yellow-400 tracking-widest drop-shadow">
+            {getCurrentWord().toUpperCase() || "\u00A0"}
+          </span>
         </div>
 
-        {/* Letter wheel - full screen overlay with viewport-based positioning */}
+        {/* Letter wheel - centered in Zone B using vmin */}
         <div 
-          className="absolute top-0 left-0 w-screen h-screen pointer-events-none"
+          className="relative flex items-center justify-center"
+          style={{ width: "70vmin", height: "70vmin" }}
           data-testid="pot-container"
         >
           {letters.map((tile, index) => (
@@ -820,14 +839,14 @@ export default function Potjiekos() {
               animate={{ scale: 1 }}
               whileTap={{ scale: 0.9 }}
               onClick={() => handleLetterClick(index)}
-              className={`absolute w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center text-xl sm:text-2xl font-bold cursor-pointer select-none touch-manipulation transition-colors pointer-events-auto ${
+              className={`absolute w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center text-xl sm:text-2xl font-bold cursor-pointer select-none touch-manipulation transition-colors ${
                 selectedIndices.includes(index)
                   ? "bg-yellow-400 text-amber-900 ring-2 ring-yellow-300 z-10"
                   : "bg-gradient-to-b from-amber-400 to-amber-500 text-amber-900 border-2 border-amber-600"
               }`}
               style={{
-                left: `${tile.left}vw`,
-                top: `${tile.top}vh`,
+                left: `calc(50% + ${tile.left}vmin)`,
+                top: `calc(50% + ${tile.top}vmin)`,
                 transform: "translate(-50%, -50%)",
                 boxShadow: selectedIndices.includes(index)
                   ? "0 0 20px rgba(250,204,21,0.9), 0 6px 12px rgba(0,0,0,0.4)"
@@ -840,7 +859,8 @@ export default function Potjiekos() {
           ))}
         </div>
 
-        <div className="flex justify-center gap-3 mt-4">
+        {/* Action buttons */}
+        <div className="absolute bottom-16 flex justify-center gap-3">
           <Button
             variant="outline"
             size="icon"
@@ -899,7 +919,8 @@ export default function Potjiekos() {
           </Button>
         </div>
         
-        <div className="flex justify-center gap-4 mt-3">
+        {/* Secondary buttons */}
+        <div className="absolute bottom-4 flex justify-center gap-4">
           <Button
             variant="ghost"
             size="sm"
@@ -931,8 +952,11 @@ export default function Potjiekos() {
             Restart
           </Button>
         </div>
+      </div>
+      {/* End Zone B */}
 
-        <AnimatePresence>
+      {/* Modals */}
+      <AnimatePresence>
           {levelComplete && (
             <motion.div
               initial={{ opacity: 0, scale: 0.8 }}
@@ -1060,7 +1084,6 @@ export default function Potjiekos() {
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
     </div>
   );
 }
