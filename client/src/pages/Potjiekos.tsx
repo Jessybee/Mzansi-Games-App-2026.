@@ -9,6 +9,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import confetti from "canvas-confetti";
 import type { PotjiekosScore } from "@shared/schema";
 import potjiekosBackground from "@assets/Potjiekos_background_1769543794024.png";
+import potjiekosOpeningBackground from "@assets/Gemini_Generated_Image_f4k68pf4k68pf4k6_1769545164840.png";
 
 interface Level {
   id: number;
@@ -417,14 +418,23 @@ export default function Potjiekos() {
 
   if (showNamePrompt) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-orange-900 via-orange-800 to-amber-900 flex items-center justify-center p-4" data-testid="name-prompt-screen">
+      <div 
+        className="min-h-screen flex items-center justify-center p-4 relative"
+        style={{
+          backgroundImage: `url(${potjiekosOpeningBackground})`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+        }}
+        data-testid="name-prompt-screen"
+      >
+        <div className="absolute inset-0 bg-black/30" />
         <motion.div
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          className="bg-amber-950/90 rounded-2xl p-8 max-w-md w-full border-4 border-amber-600"
+          className="bg-amber-950/85 backdrop-blur-sm rounded-2xl p-8 max-w-md w-full border-4 border-amber-600 relative z-10 shadow-2xl"
         >
           <ChefHat className="w-16 h-16 mx-auto text-yellow-400 mb-4" />
-          <h2 className="text-3xl font-bold text-yellow-400 text-center mb-2" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+          <h2 className="text-3xl font-bold text-yellow-400 text-center mb-2" style={{ fontFamily: "'Fredoka', sans-serif", textShadow: "2px 2px 4px rgba(0,0,0,0.5)" }}>
             Potjiekos
           </h2>
           <p className="text-amber-200 text-center mb-6">
@@ -447,7 +457,7 @@ export default function Potjiekos() {
             <Button
               onClick={startGame}
               disabled={!playerName.trim()}
-              className="w-full"
+              className="w-full shadow-lg"
               data-testid="button-start-game"
             >
               <Flame className="w-5 h-5 mr-2" />
@@ -457,7 +467,7 @@ export default function Potjiekos() {
             <Button
               variant="outline"
               onClick={() => setShowLeaderboard(true)}
-              className="w-full border-amber-600 text-amber-400"
+              className="w-full border-amber-600 text-amber-400 shadow-lg"
               data-testid="button-view-leaderboard"
             >
               <Trophy className="w-5 h-5 mr-2" />
