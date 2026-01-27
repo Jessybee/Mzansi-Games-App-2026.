@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -113,6 +113,7 @@ export default function LogicPuzzles() {
     time?: number;
   } | null>(null);
   const [nickname, setNickname] = useState(() => localStorage.getItem("mzansi_logic_nickname") || "");
+  const victoryTriggeredRef = useRef<string | null>(null);
 
   const { data: leaderboard = [] } = useQuery<LeaderboardEntry[]>({
     queryKey: ["/api/logic-puzzle-leaderboard"],
@@ -402,13 +403,19 @@ export default function LogicPuzzles() {
 
   useEffect(() => {
     if (gameState === "victory" && selectedScenario) {
-      handlePuzzleComplete(
-        "riverCrossings",
-        selectedScenario.id,
-        selectedScenario.title,
-        gameData.moveCount,
-        gameData.timeElapsed || undefined
-      );
+      const victoryKey = `riverCrossings-${selectedScenario.id}`;
+      if (victoryTriggeredRef.current !== victoryKey) {
+        victoryTriggeredRef.current = victoryKey;
+        handlePuzzleComplete(
+          "riverCrossings",
+          selectedScenario.id,
+          selectedScenario.title,
+          gameData.moveCount,
+          gameData.timeElapsed || undefined
+        );
+      }
+    } else if (gameState === "menu" || gameState === "river-menu") {
+      victoryTriggeredRef.current = null;
     }
   }, [gameState, selectedScenario, handlePuzzleComplete, gameData.moveCount, gameData.timeElapsed]);
 
