@@ -170,12 +170,12 @@ export default function Potjiekos() {
     }
     
     // Use percentage-based positioning relative to pot container
-    // Based on example image analysis:
-    // - Pot center is at ~50% horizontally, ~55% vertically (handle at top shifts it down)
-    // - Letter circle radius is ~32% of pot width (inside the rim)
+    // The pot image has handle at top, actual pot bowl is in lower 60% of image
+    // Pot bowl center is approximately at 50% X, 70% Y
+    // Letter radius is ~25% to stay well inside the pot rim
     const centerX = 50;
-    const centerY = 55;  // Shifted down because pot handle is at top
-    const radius = 32;   // 32% of pot container - inside the rim
+    const centerY = 70;  // Pot bowl center is in lower portion of image
+    const radius = 22;   // Smaller radius to keep letters inside pot
     
     const newLetters: LetterTile[] = letterArray.map((letter, index) => {
       const angle = (2 * Math.PI * index) / letterArray.length - Math.PI / 2; // Start from top
@@ -871,16 +871,16 @@ export default function Potjiekos() {
         </AnimatePresence>
 
         {/* Pot wrapper - contains pot image and letter wheel overlay */}
-        {/* Based on example: pot is ~75% of screen width, positioned centered */}
+        {/* Pot takes up most of Zone B width, with proper aspect ratio */}
         <div 
           className="relative"
           style={{ 
-            width: "min(75vw, 320px)",
+            width: "min(90vw, 380px)",
             aspectRatio: "1 / 1",
           }}
           data-testid="pot-wrapper"
         >
-          {/* Pot image - the pot has transparent background */}
+          {/* Pot image - the pot has transparent background, handle at top */}
           <img 
             src={potImage} 
             alt="Potjie Pot" 
@@ -889,14 +889,14 @@ export default function Potjiekos() {
           />
           
           {/* Letter wheel overlay - positioned relative to pot */}
-          {/* Letters form a circle at ~32% radius from center (inside the pot rim) */}
+          {/* Pot bowl center is at ~70% Y (handle takes up top portion) */}
           <div 
             className="absolute inset-0"
             data-testid="letter-wheel-overlay"
           >
-            {/* Current word display - centered in pot */}
+            {/* Current word display - centered in pot bowl */}
             <div 
-              className="absolute left-1/2 top-[55%] -translate-x-1/2 -translate-y-1/2 bg-amber-950/70 rounded-lg px-3 py-1 min-h-7 flex items-center justify-center shadow-lg z-20" 
+              className="absolute left-1/2 top-[70%] -translate-x-1/2 -translate-y-1/2 bg-amber-950/80 rounded-lg px-3 py-1 min-h-7 flex items-center justify-center shadow-lg z-20" 
               data-testid="current-word-display"
             >
               <span className="text-lg sm:text-xl font-bold text-yellow-400 tracking-widest drop-shadow">
