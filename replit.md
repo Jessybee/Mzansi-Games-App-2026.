@@ -38,14 +38,25 @@ A South African-themed gaming platform featuring multiple games that celebrate S
      - One end lit = normal speed, both ends lit = 2x speed (burns in 30 mins)
      - Goal: Measure exactly 45 minutes to add potatoes to the potjie
      - Solution: Light Coil A at both ends + Coil B at one end. When A burns out (30 mins), light Coil B's other end. B finishes in 15 more mins = 45 total
-   - **Fluid Measurement Puzzles**: Pour liquid between containers to measure exact amounts
+   - **Mix it Majita** (Fluid Measurement): Pour liquid between containers to measure exact amounts
      - **The Klippies Mix** (Easy): Use 5L and 3L glasses to measure exactly 4L
      - **The Watering Hole** (Medium): Use 10L, 7L, and 3L buckets to measure exactly 5L
      - **Shisa Nyama Split** (Hard): Divide 24L equally between 3 containers using various jugs
+   - **Kota Builder** (Towers of Hanoi): Stack 6 kota ingredients from bread to atchar
+     - Ingredients: Bread (largest), Slap Chips, Viennas, Polony, Cheese, Atchar (smallest)
+     - Three pegs: Ingredients (source), Prep Table (helper), Kota Stand (goal)
+     - Classic Towers of Hanoi rules - only smaller items on larger items
+     - Perfect score: 63 moves (2^6 - 1)
    - **Custom Themes**: Load shedding uses dark background with bridge instead of river/boat
    - **Ferryman System**: Characters with `staysOnBoat: true` remain on boat permanently
 
-6. **Mzansi Quiz** - Test your knowledge of SA history, culture and nature! Features:
+7. **Rank Rage** - A taxi rank-themed sliding puzzle with 30 levels across 6 difficulty tiers
+   - Navigate the hero taxi (red) to the exit by sliding other vehicles out of the way
+   - 6 difficulty tiers: Easy (green), Medium (yellow), Hard (orange), Expert (red), Grandmaster (purple), Legend (pink), Impossible (gradient)
+   - 6x6 grid with horizontal and vertical vehicles
+   - All levels unlocked for immediate access
+
+8. **Mzansi Quiz** - Test your knowledge of SA history, culture and nature! Features:
    - **18-Question Format**: 6 Easy → 6 Medium → 6 Hard questions per game
    - **15-Second Timer**: Each question has a countdown timer; running out loses 50MB data
    - **Airtime System** (Score): Earn R10 for each correct answer (max R180)
