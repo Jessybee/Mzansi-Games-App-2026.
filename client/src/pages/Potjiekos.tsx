@@ -482,15 +482,21 @@ export default function Potjiekos() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4"
+              className="fixed inset-0 flex items-center justify-center z-50 p-4"
+              style={{
+                backgroundImage: `url(${potjiekosOpeningBackground})`,
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+              }}
               onClick={() => setShowLeaderboard(false)}
               data-testid="leaderboard-modal"
             >
+              <div className="absolute inset-0 bg-black/40" />
               <motion.div
                 initial={{ scale: 0.8 }}
                 animate={{ scale: 1 }}
                 exit={{ scale: 0.8 }}
-                className="bg-gradient-to-b from-amber-800 to-amber-900 rounded-2xl p-6 max-w-md w-full border-4 border-amber-600"
+                className="bg-amber-950/90 backdrop-blur-sm rounded-2xl p-6 max-w-md w-full border-4 border-amber-600 relative z-10 shadow-2xl"
                 onClick={(e) => e.stopPropagation()}
               >
                 <h3 className="text-2xl font-bold text-yellow-400 text-center mb-4 flex items-center justify-center gap-2">
@@ -781,7 +787,7 @@ export default function Potjiekos() {
                 setCurrentLevelIndex(0);
                 setFoundWords(new Set());
                 setBonusWords(new Set());
-                setPoints(0);
+                setPoints(200);
                 setHintLetters({});
                 setSelectedIndices([]);
               }
@@ -852,15 +858,21 @@ export default function Potjiekos() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4"
+              className="fixed inset-0 flex items-center justify-center z-50 p-4"
+              style={{
+                backgroundImage: `url(${potjiekosOpeningBackground})`,
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+              }}
               onClick={() => setShowLeaderboard(false)}
               data-testid="leaderboard-modal"
             >
+              <div className="absolute inset-0 bg-black/40" />
               <motion.div
                 initial={{ scale: 0.8 }}
                 animate={{ scale: 1 }}
                 exit={{ scale: 0.8 }}
-                className="bg-gradient-to-b from-amber-800 to-amber-900 rounded-2xl p-6 max-w-md w-full border-4 border-amber-600"
+                className="bg-amber-950/90 backdrop-blur-sm rounded-2xl p-6 max-w-md w-full border-4 border-amber-600 relative z-10 shadow-2xl"
                 onClick={(e) => e.stopPropagation()}
               >
                 <h3 className="text-2xl font-bold text-yellow-400 text-center mb-4 flex items-center justify-center gap-2">
