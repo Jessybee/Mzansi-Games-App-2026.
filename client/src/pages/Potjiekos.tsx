@@ -1,9 +1,13 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Shuffle, Lightbulb, ChefHat, Flame, Delete } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { ArrowLeft, Shuffle, Lightbulb, ChefHat, Flame, Delete, Trophy, Star } from "lucide-react";
 import { useLocation } from "wouter";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import confetti from "canvas-confetti";
+import type { PotjiekosScore } from "@shared/schema";
 
 interface Level {
   id: number;
@@ -24,6 +28,37 @@ interface LetterTile {
   y: number;
 }
 
+interface SavedProgress {
+  currentLevelIndex: number;
+  points: number;
+  foundWordsByLevel: { [levelIndex: number]: string[] };
+  bonusWordsByLevel: { [levelIndex: number]: string[] };
+  playerName: string;
+}
+
+const STORAGE_KEY = 'potjiekos_progress';
+const HINT_COST = 50;
+const POINTS_PER_LETTER = 10;
+const BONUS_POINTS_PER_LETTER = 5;
+
+function loadProgress(): SavedProgress | null {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      return JSON.parse(saved);
+    }
+  } catch {
+  }
+  return null;
+}
+
+function saveProgress(progress: SavedProgress) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+  } catch {
+  }
+}
+
 export default function Potjiekos() {
   const [, setLocation] = useLocation();
   const [levels, setLevels] = useState<Level[]>([]);
@@ -36,10 +71,57 @@ export default function Potjiekos() {
   const [messageType, setMessageType] = useState<"success" | "error" | "info">("info");
   const [isLoading, setIsLoading] = useState(true);
   const [levelComplete, setLevelComplete] = useState(false);
-  const [hints, setHints] = useState(3);
-  const [coins, setCoins] = useState(0);
+  const [points, setPoints] = useState(0);
+  const [playerName, setPlayerName] = useState("");
+  const [showNamePrompt, setShowNamePrompt] = useState(false);
+  const [showLeaderboard, setShowLeaderboard] = useState(false);
+  const [foundWordsByLevel, setFoundWordsByLevel] = useState<{ [levelIndex: number]: string[] }>({});
+  const [bonusWordsByLevel, setBonusWordsByLevel] = useState<{ [levelIndex: number]: string[] }>({});
+  const [hintLetters, setHintLetters] = useState<{ [word: string]: string[] }>({});
 
   const currentLevel = levels[currentLevelIndex];
+
+  const { data: leaderboard = [], isLoading: leaderboardLoading } = useQuery<PotjiekosScore[]>({
+    queryKey: ['/api/potjiekos-scores'],
+  });
+
+  const submitScoreMutation = useMutation({
+    mutationFn: async (data: { playerName: string; level: number; points: number }) => {
+      return apiRequest('POST', '/api/potjiekos-scores', data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/potjiekos-scores'] });
+    },
+  });
+
+  useEffect(() => {
+    const savedProgress = loadProgress();
+    if (savedProgress) {
+      setCurrentLevelIndex(savedProgress.currentLevelIndex);
+      setPoints(savedProgress.points);
+      setFoundWordsByLevel(savedProgress.foundWordsByLevel);
+      setBonusWordsByLevel(savedProgress.bonusWordsByLevel);
+      setPlayerName(savedProgress.playerName);
+      if (!savedProgress.playerName) {
+        setShowNamePrompt(true);
+      }
+    } else {
+      setShowNamePrompt(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (playerName) {
+      const progress: SavedProgress = {
+        currentLevelIndex,
+        points,
+        foundWordsByLevel,
+        bonusWordsByLevel,
+        playerName,
+      };
+      saveProgress(progress);
+    }
+  }, [currentLevelIndex, points, foundWordsByLevel, bonusWordsByLevel, playerName]);
 
   useEffect(() => {
     fetch("/games/potjiekos/levels.json")
@@ -52,6 +134,18 @@ export default function Potjiekos() {
         setIsLoading(false);
       });
   }, []);
+
+  useEffect(() => {
+    if (currentLevel && levels.length > 0) {
+      const savedFound = foundWordsByLevel[currentLevelIndex] || [];
+      const savedBonus = bonusWordsByLevel[currentLevelIndex] || [];
+      setFoundWords(new Set(savedFound));
+      setBonusWords(new Set(savedBonus));
+      
+      const allFound = currentLevel.targetWords.every((w) => savedFound.includes(w));
+      setLevelComplete(allFound && savedFound.length > 0);
+    }
+  }, [currentLevelIndex, levels, foundWordsByLevel, bonusWordsByLevel, currentLevel]);
 
   const shuffleLetters = useCallback(() => {
     if (!currentLevel) return;
@@ -84,11 +178,8 @@ export default function Potjiekos() {
   useEffect(() => {
     if (currentLevel) {
       shuffleLetters();
-      setFoundWords(new Set());
-      setBonusWords(new Set());
       setSelectedIndices([]);
-      setLevelComplete(false);
-      setMessage("");
+      setHintLetters({});
     }
   }, [currentLevel, shuffleLetters]);
 
@@ -142,9 +233,17 @@ export default function Potjiekos() {
       const newFoundWords = new Set(foundWords);
       newFoundWords.add(word);
       setFoundWords(newFoundWords);
-      setCoins((c) => c + word.length * 10);
-      setMessage("Lekker!");
+      
+      const pointsEarned = word.length * POINTS_PER_LETTER;
+      const newPoints = points + pointsEarned;
+      setPoints(newPoints);
+      setMessage(`Lekker! +${pointsEarned} points`);
       setMessageType("success");
+      
+      setFoundWordsByLevel((prev) => ({
+        ...prev,
+        [currentLevelIndex]: Array.from(newFoundWords),
+      }));
       
       const allFound = currentLevel?.targetWords.every((w) => newFoundWords.has(w));
       if (allFound) {
@@ -154,6 +253,14 @@ export default function Potjiekos() {
           spread: 70,
           origin: { y: 0.6 },
         });
+        
+        if (playerName) {
+          submitScoreMutation.mutate({
+            playerName,
+            level: currentLevelIndex + 1,
+            points: newPoints,
+          });
+        }
       }
     } else {
       const commonWords = new Set([
@@ -193,9 +300,16 @@ export default function Potjiekos() {
         const newBonusWords = new Set(bonusWords);
         newBonusWords.add(word);
         setBonusWords(newBonusWords);
-        setCoins((c) => c + word.length * 5);
-        setMessage("Bonus word! Into the Skhaftin!");
+        
+        const pointsEarned = word.length * BONUS_POINTS_PER_LETTER;
+        setPoints((p) => p + pointsEarned);
+        setMessage(`Bonus word! +${pointsEarned} points`);
         setMessageType("success");
+        
+        setBonusWordsByLevel((prev) => ({
+          ...prev,
+          [currentLevelIndex]: Array.from(newBonusWords),
+        }));
       } else {
         setMessage("Eish, that's not a word!");
         setMessageType("error");
@@ -206,22 +320,58 @@ export default function Potjiekos() {
     setTimeout(() => setMessage(""), 1500);
   };
 
-  const useHint = () => {
-    if (hints <= 0) return;
+  const buyHint = () => {
+    if (points < HINT_COST) {
+      setMessage(`Need ${HINT_COST} points for a hint!`);
+      setMessageType("error");
+      setTimeout(() => setMessage(""), 1500);
+      return;
+    }
     
     const unFoundWords = currentLevel?.targetWords.filter((w) => !foundWords.has(w)) || [];
     if (unFoundWords.length === 0) return;
     
     const randomWord = unFoundWords[Math.floor(Math.random() * unFoundWords.length)];
-    setMessage(`Try finding: ${randomWord[0].toUpperCase()}...`);
+    const currentHints = hintLetters[randomWord] || [];
+    
+    let nextHintIndex = currentHints.length;
+    if (nextHintIndex >= randomWord.length) {
+      setMessage("All letters revealed for this word!");
+      setMessageType("info");
+      setTimeout(() => setMessage(""), 1500);
+      return;
+    }
+    
+    const newHintLetters = {
+      ...hintLetters,
+      [randomWord]: [...currentHints, randomWord[nextHintIndex]],
+    };
+    setHintLetters(newHintLetters);
+    setPoints((p) => p - HINT_COST);
+    setMessage(`Hint: ${randomWord.slice(0, nextHintIndex + 1).toUpperCase()}... (-${HINT_COST} pts)`);
     setMessageType("info");
-    setHints((h) => h - 1);
     setTimeout(() => setMessage(""), 3000);
   };
 
   const nextLevel = () => {
     if (currentLevelIndex < levels.length - 1) {
       setCurrentLevelIndex(currentLevelIndex + 1);
+      setLevelComplete(false);
+      setHintLetters({});
+    }
+  };
+
+  const startGame = () => {
+    if (playerName.trim()) {
+      setShowNamePrompt(false);
+      const progress: SavedProgress = {
+        currentLevelIndex: 0,
+        points: 0,
+        foundWordsByLevel: {},
+        bonusWordsByLevel: {},
+        playerName: playerName.trim(),
+      };
+      saveProgress(progress);
     }
   };
 
@@ -236,10 +386,148 @@ export default function Potjiekos() {
     return grouped;
   };
 
+  const renderWordSlot = (word: string) => {
+    if (foundWords.has(word)) {
+      return word.toUpperCase();
+    }
+    
+    const hints = hintLetters[word] || [];
+    if (hints.length > 0) {
+      return word.split("").map((letter, i) => {
+        if (i < hints.length) {
+          return letter.toUpperCase();
+        }
+        return "_";
+      }).join(" ");
+    }
+    
+    return Array(word.length).fill("_").join(" ");
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-orange-900 via-orange-800 to-amber-900 flex items-center justify-center" data-testid="loading-screen">
         <div className="text-yellow-400 text-xl">Heating up the pot...</div>
+      </div>
+    );
+  }
+
+  if (showNamePrompt) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-orange-900 via-orange-800 to-amber-900 flex items-center justify-center p-4" data-testid="name-prompt-screen">
+        <motion.div
+          initial={{ scale: 0.8, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          className="bg-amber-950/90 rounded-2xl p-8 max-w-md w-full border-4 border-amber-600"
+        >
+          <ChefHat className="w-16 h-16 mx-auto text-yellow-400 mb-4" />
+          <h2 className="text-3xl font-bold text-yellow-400 text-center mb-2" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+            Potjiekos
+          </h2>
+          <p className="text-amber-200 text-center mb-6">
+            Be the Braai Master! Find words hidden in the potjie.
+          </p>
+          
+          <div className="space-y-4">
+            <div>
+              <label className="text-amber-300 text-sm block mb-2">Enter your nickname:</label>
+              <Input
+                value={playerName}
+                onChange={(e) => setPlayerName(e.target.value)}
+                placeholder="Your nickname"
+                className="bg-amber-900/50 border-amber-600 text-yellow-100 placeholder:text-amber-400/50"
+                data-testid="input-nickname"
+                maxLength={20}
+              />
+            </div>
+            
+            <Button
+              onClick={startGame}
+              disabled={!playerName.trim()}
+              className="w-full bg-yellow-500 hover:bg-yellow-400 text-amber-900 font-bold"
+              data-testid="button-start-game"
+            >
+              <Flame className="w-5 h-5 mr-2" />
+              Start Cooking!
+            </Button>
+            
+            <Button
+              variant="outline"
+              onClick={() => setShowLeaderboard(true)}
+              className="w-full border-amber-600 text-amber-400"
+              data-testid="button-view-leaderboard"
+            >
+              <Trophy className="w-5 h-5 mr-2" />
+              View Leaderboard
+            </Button>
+          </div>
+        </motion.div>
+        
+        <AnimatePresence>
+          {showLeaderboard && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4"
+              onClick={() => setShowLeaderboard(false)}
+              data-testid="leaderboard-modal"
+            >
+              <motion.div
+                initial={{ scale: 0.8 }}
+                animate={{ scale: 1 }}
+                exit={{ scale: 0.8 }}
+                className="bg-gradient-to-b from-amber-800 to-amber-900 rounded-2xl p-6 max-w-md w-full border-4 border-amber-600"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <h3 className="text-2xl font-bold text-yellow-400 text-center mb-4 flex items-center justify-center gap-2">
+                  <Trophy className="w-6 h-6" />
+                  Leaderboard
+                </h3>
+                
+                {leaderboardLoading ? (
+                  <p className="text-amber-200 text-center">Loading...</p>
+                ) : leaderboard.length === 0 ? (
+                  <p className="text-amber-200 text-center">No scores yet. Be the first!</p>
+                ) : (
+                  <div className="space-y-2">
+                    {leaderboard.map((score, index) => (
+                      <div
+                        key={score.id}
+                        className={`flex items-center justify-between p-3 rounded-lg ${
+                          index === 0 ? "bg-yellow-600/30" :
+                          index === 1 ? "bg-gray-400/20" :
+                          index === 2 ? "bg-orange-700/30" :
+                          "bg-amber-900/30"
+                        }`}
+                        data-testid={`leaderboard-row-${index}`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className="text-2xl">
+                            {index === 0 ? "🥇" : index === 1 ? "🥈" : index === 2 ? "🥉" : `${index + 1}.`}
+                          </span>
+                          <span className="text-yellow-100 font-medium">{score.playerName}</span>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-yellow-400 font-bold">Level {score.level}</div>
+                          <div className="text-amber-300 text-sm">{score.points} pts</div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                
+                <Button
+                  onClick={() => setShowLeaderboard(false)}
+                  className="w-full mt-4 bg-amber-600 hover:bg-amber-500"
+                  data-testid="button-close-leaderboard"
+                >
+                  Close
+                </Button>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     );
   }
@@ -259,14 +547,19 @@ export default function Potjiekos() {
           </Button>
           
           <div className="flex items-center gap-4">
-            <div className="flex items-center gap-1 text-yellow-400" data-testid="text-coins">
-              <ChefHat className="w-5 h-5" />
-              <span className="font-bold">{coins}</span>
+            <div className="flex items-center gap-1 text-yellow-400" data-testid="text-points">
+              <Star className="w-5 h-5" />
+              <span className="font-bold">{points}</span>
             </div>
-            <div className="flex items-center gap-1 text-yellow-400" data-testid="text-hints">
-              <Lightbulb className="w-5 h-5" />
-              <span className="font-bold">{hints}</span>
-            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowLeaderboard(true)}
+              className="text-yellow-400"
+              data-testid="button-leaderboard"
+            >
+              <Trophy className="w-5 h-5" />
+            </Button>
           </div>
         </div>
 
@@ -281,7 +574,7 @@ export default function Potjiekos() {
         </motion.h1>
 
         <p className="text-center text-orange-200 mb-4 text-sm" data-testid="text-level">
-          Level {currentLevel?.id || 1} - {currentLevel?.difficulty || "easy"}
+          Level {currentLevel?.id || 1} - {currentLevel?.difficulty || "easy"} | Chef: {playerName}
         </p>
 
         <div className="bg-amber-950/50 rounded-lg p-4 mb-4 border border-amber-700" data-testid="word-board">
@@ -297,13 +590,13 @@ export default function Potjiekos() {
                       className={`px-2 py-1 rounded text-sm font-mono ${
                         foundWords.has(word)
                           ? "bg-green-700 text-green-100"
+                          : hintLetters[word]?.length
+                          ? "bg-amber-700/50 text-yellow-300"
                           : "bg-amber-900/50 text-amber-400"
                       }`}
                       data-testid={`word-slot-${word}`}
                     >
-                      {foundWords.has(word)
-                        ? word.toUpperCase()
-                        : Array(word.length).fill("_").join(" ")}
+                      {renderWordSlot(word)}
                     </div>
                   ))}
                 </div>
@@ -451,13 +744,13 @@ export default function Potjiekos() {
           
           <Button
             variant="outline"
-            onClick={useHint}
-            disabled={hints <= 0}
+            onClick={buyHint}
+            disabled={points < HINT_COST}
             className="border-amber-600 text-amber-400"
             data-testid="button-hint"
           >
             <Lightbulb className="w-4 h-4 mr-2" />
-            Hint ({hints})
+            Hint ({HINT_COST}pts)
           </Button>
           
           <Button
@@ -490,8 +783,11 @@ export default function Potjiekos() {
                 <p className="text-yellow-400 font-bold text-lg mb-2" data-testid="text-master-word">
                   {currentLevel?.word}
                 </p>
-                <p className="text-amber-300 text-sm italic mb-6" data-testid="text-word-meaning">
+                <p className="text-amber-300 text-sm italic mb-4" data-testid="text-word-meaning">
                   {currentLevel?.meaning}
+                </p>
+                <p className="text-yellow-300 font-bold text-lg mb-6">
+                  Total Points: {points}
                 </p>
                 
                 <div className="flex gap-4 justify-center">
@@ -515,6 +811,72 @@ export default function Potjiekos() {
                   )}
                 </div>
               </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence>
+          {showLeaderboard && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4"
+              onClick={() => setShowLeaderboard(false)}
+              data-testid="leaderboard-modal"
+            >
+              <motion.div
+                initial={{ scale: 0.8 }}
+                animate={{ scale: 1 }}
+                exit={{ scale: 0.8 }}
+                className="bg-gradient-to-b from-amber-800 to-amber-900 rounded-2xl p-6 max-w-md w-full border-4 border-amber-600"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <h3 className="text-2xl font-bold text-yellow-400 text-center mb-4 flex items-center justify-center gap-2">
+                  <Trophy className="w-6 h-6" />
+                  Leaderboard
+                </h3>
+                
+                {leaderboardLoading ? (
+                  <p className="text-amber-200 text-center">Loading...</p>
+                ) : leaderboard.length === 0 ? (
+                  <p className="text-amber-200 text-center">No scores yet. Be the first!</p>
+                ) : (
+                  <div className="space-y-2">
+                    {leaderboard.map((score, index) => (
+                      <div
+                        key={score.id}
+                        className={`flex items-center justify-between p-3 rounded-lg ${
+                          index === 0 ? "bg-yellow-600/30" :
+                          index === 1 ? "bg-gray-400/20" :
+                          index === 2 ? "bg-orange-700/30" :
+                          "bg-amber-900/30"
+                        }`}
+                        data-testid={`leaderboard-row-${index}`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className="text-2xl">
+                            {index === 0 ? "🥇" : index === 1 ? "🥈" : index === 2 ? "🥉" : `${index + 1}.`}
+                          </span>
+                          <span className="text-yellow-100 font-medium">{score.playerName}</span>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-yellow-400 font-bold">Level {score.level}</div>
+                          <div className="text-amber-300 text-sm">{score.points} pts</div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                
+                <Button
+                  onClick={() => setShowLeaderboard(false)}
+                  className="w-full mt-4 bg-amber-600 hover:bg-amber-500"
+                  data-testid="button-close-leaderboard"
+                >
+                  Close
+                </Button>
+              </motion.div>
             </motion.div>
           )}
         </AnimatePresence>
