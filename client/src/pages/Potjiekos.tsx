@@ -157,11 +157,11 @@ export default function Potjiekos() {
       [letterArray[i], letterArray[j]] = [letterArray[j], letterArray[i]];
     }
     
-    const innerAreaSize = 200;
-    const letterSize = 48;
+    const innerAreaSize = 160;
+    const letterSize = 44;
     const centerX = innerAreaSize / 2;
     const centerY = innerAreaSize / 2;
-    const outerRadius = (innerAreaSize - letterSize) / 2 - 8;
+    const outerRadius = (innerAreaSize - letterSize) / 2 - 12;
     
     const newLetters: LetterTile[] = letterArray.map((letter, index) => {
       const angle = (index / letterArray.length) * Math.PI * 2 - Math.PI / 2;
@@ -696,8 +696,8 @@ export default function Potjiekos() {
                       : "bg-gradient-to-b from-amber-500 to-amber-600 text-yellow-100"
                   }`}
                   style={{
-                    left: tile.x * 0.85 + 10,
-                    top: tile.y * 0.85 + 10,
+                    left: tile.x + 12,
+                    top: tile.y + 12,
                     boxShadow: selectedIndices.includes(index)
                       ? "0 0 15px rgba(250,204,21,0.6)"
                       : "0 3px 6px rgba(0,0,0,0.4)",

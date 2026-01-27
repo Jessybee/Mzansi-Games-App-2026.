@@ -4,105 +4,105 @@
       "id": 1,
       "word": "BRAAI",
       "meaning": "South African barbecue tradition",
-      "targetWords": ["air", "bar", "bra"],
+      "targetWords": ["air", "bar", "bra", "braai"],
       "difficulty": "easy"
     },
     {
       "id": 2,
       "word": "KAROO",
       "meaning": "Semi-desert region in South Africa",
-      "targetWords": ["oar", "ark", "oak"],
+      "targetWords": ["oar", "ark", "oak", "karoo"],
       "difficulty": "easy"
     },
     {
       "id": 3,
       "word": "KRUGER",
       "meaning": "Famous national park",
-      "targetWords": ["rue", "rug", "urge"],
+      "targetWords": ["rue", "rug", "urge", "kruger"],
       "difficulty": "easy"
     },
     {
       "id": 4,
       "word": "SOWETO",
       "meaning": "South Western Townships",
-      "targetWords": ["owe", "set", "sew", "toe", "tow", "two", "woe"],
+      "targetWords": ["owe", "set", "sew", "toe", "tow", "two", "woe", "soweto"],
       "difficulty": "easy"
     },
     {
       "id": 5,
       "word": "MADIBA",
       "meaning": "Clan name of Nelson Mandela",
-      "targetWords": ["aim", "aid", "bad", "bid", "dam", "mad"],
+      "targetWords": ["aim", "aid", "bad", "bid", "dam", "mad", "madiba"],
       "difficulty": "easy"
     },
     {
       "id": 6,
       "word": "SAFARI",
       "meaning": "A wildlife expedition",
-      "targetWords": ["air", "far", "sir", "fair"],
+      "targetWords": ["air", "far", "sir", "fair", "safari"],
       "difficulty": "easy"
     },
     {
       "id": 7,
       "word": "DURBAN",
       "meaning": "The warmest city",
-      "targetWords": ["bad", "ban", "bar", "bud", "bun", "ran", "rub", "run", "urn"],
+      "targetWords": ["bad", "ban", "bar", "bud", "bun", "ran", "rub", "run", "urn", "durban"],
       "difficulty": "medium"
     },
     {
       "id": 8,
       "word": "LEKKER",
       "meaning": "Nice, good, great - SA slang",
-      "targetWords": ["eel", "elk", "keel", "leer", "leek", "reek", "reel"],
+      "targetWords": ["eel", "elk", "keel", "leer", "leek", "reek", "reel", "lekker"],
       "difficulty": "medium"
     },
     {
       "id": 9,
       "word": "JOBURG",
       "meaning": "Affectionate name for Johannesburg",
-      "targetWords": ["bog", "bug", "jog", "jug", "orb", "our", "rob", "rub", "rug", "grub"],
+      "targetWords": ["bog", "bug", "jog", "jug", "orb", "our", "rob", "rub", "rug", "grub", "joburg"],
       "difficulty": "medium"
     },
     {
       "id": 10,
       "word": "SHEBEEN",
       "meaning": "Unlicensed bar or tavern",
-      "targetWords": ["bee", "hen", "see", "she", "been", "seen", "sheen"],
+      "targetWords": ["bee", "hen", "see", "she", "been", "seen", "sheen", "shebeen"],
       "difficulty": "medium"
     },
     {
       "id": 11,
       "word": "PROTEA",
       "meaning": "South Africa's national flower",
-      "targetWords": ["ape", "apt", "are", "art", "ate", "ear", "eat", "oar", "oat", "par", "pat", "pea", "pet", "pot", "rap", "rat", "tap", "tar", "tea", "toe", "top"],
+      "targetWords": ["ape", "apt", "are", "art", "ate", "ear", "eat", "oar", "oat", "par", "pat", "pea", "pet", "pot", "rap", "rat", "tap", "tar", "tea", "toe", "top", "protea"],
       "difficulty": "hard"
     },
     {
       "id": 12,
       "word": "BILTONG",
       "meaning": "South African dried meat snack",
-      "targetWords": ["bin", "bit", "bog", "got", "lit", "log", "lot", "nil", "nit", "not", "oil", "tin", "tog", "ton", "gilt", "into", "lion", "toil"],
+      "targetWords": ["bin", "bit", "bog", "got", "lit", "log", "lot", "nil", "nit", "not", "oil", "tin", "tog", "ton", "gilt", "into", "lion", "toil", "biltong"],
       "difficulty": "hard"
     },
     {
       "id": 13,
       "word": "ROOIBOS",
       "meaning": "Red bush tea from SA",
-      "targetWords": ["rib", "rob", "sir", "sob", "boo", "boos", "ribs", "robs"],
+      "targetWords": ["rib", "rob", "sir", "sob", "boo", "boos", "ribs", "robs", "rooibos"],
       "difficulty": "medium"
     },
     {
       "id": 14,
       "word": "MZANSI",
       "meaning": "Affectionate name for South Africa",
-      "targetWords": ["aim", "man", "sin", "aims", "main", "mans", "mains"],
+      "targetWords": ["aim", "man", "sin", "aims", "main", "mans", "mains", "mzansi"],
       "difficulty": "medium"
     },
     {
       "id": 15,
       "word": "VELDSKOEN",
       "meaning": "Traditional SA leather shoe",
-      "targetWords": ["den", "eel", "elk", "end", "led", "nod", "ode", "old", "one", "see", "desk", "does", "done", "eels", "else", "ends", "keen", "keel", "knee", "lend", "lens", "node", "nose", "ones", "seed", "seek", "seen", "sled", "sold"],
+      "targetWords": ["den", "eel", "elk", "end", "led", "nod", "ode", "old", "one", "see", "desk", "does", "done", "eels", "else", "ends", "keen", "keel", "knee", "lend", "lens", "node", "nose", "ones", "seed", "seek", "seen", "sled", "sold", "veldskoen"],
       "difficulty": "expert"
     }
   ]
