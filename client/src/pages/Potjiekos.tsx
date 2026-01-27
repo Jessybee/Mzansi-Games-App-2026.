@@ -26,8 +26,8 @@ interface LevelsData {
 interface LetterTile {
   letter: string;
   index: number;
-  x: number;
-  y: number;
+  left: number;  // in vw units
+  top: number;   // in vh units
 }
 
 interface SavedProgress {
@@ -159,19 +159,19 @@ export default function Potjiekos() {
       [letterArray[i], letterArray[j]] = [letterArray[j], letterArray[i]];
     }
     
-    const innerAreaSize = 200;
-    const letterSize = 48;
-    const centerX = innerAreaSize / 2;
-    const centerY = innerAreaSize / 2 + 10;
-    const outerRadius = (innerAreaSize - letterSize) / 2 - 4;
+    // Viewport-based positioning to match pot perspective
+    const centerX = 50;  // 50vw - center of screen
+    const centerY = 73;  // 73vh - center of pot opening
+    const radiusX = 24;  // 24vw base radius
+    const radiusY = 24 * 0.85;  // Y-axis compressed for perspective (ellipse)
     
     const newLetters: LetterTile[] = letterArray.map((letter, index) => {
-      const angle = (index / letterArray.length) * Math.PI * 2 - Math.PI / 2;
+      const angle = (2 * Math.PI * index) / letterArray.length;
       return {
         letter,
         index,
-        x: centerX + Math.cos(angle) * outerRadius - letterSize / 2,
-        y: centerY + Math.sin(angle) * outerRadius - letterSize / 2,
+        left: centerX + radiusX * Math.cos(angle),  // in vw
+        top: centerY + radiusY * Math.sin(angle),   // in vh
       };
     });
     
@@ -678,37 +678,41 @@ export default function Potjiekos() {
             </span>
           </div>
 
-          <div className="relative flex justify-center" data-testid="pot-container">
-            <div className="relative w-56 h-56 sm:w-64 sm:h-64">
-            {letters.map((tile, index) => (
-              <motion.button
-                key={`${tile.letter}-${index}`}
-                initial={{ scale: 0 }}
-                animate={{ 
-                  scale: 1,
-                  y: selectedIndices.includes(index) ? -6 : 0,
-                }}
-                whileTap={{ scale: 0.9 }}
-                onClick={() => handleLetterClick(index)}
-                className={`absolute w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center text-xl sm:text-2xl font-bold cursor-pointer select-none touch-manipulation transition-colors ${
-                  selectedIndices.includes(index)
-                    ? "bg-yellow-400 text-amber-900 ring-2 ring-yellow-300 z-10"
-                    : "bg-gradient-to-b from-amber-400 to-amber-500 text-amber-900 border-2 border-amber-600"
-                }`}
-                style={{
-                  left: tile.x + 8,
-                  top: tile.y + 8,
-                  boxShadow: selectedIndices.includes(index)
-                    ? "0 0 20px rgba(250,204,21,0.9), 0 6px 12px rgba(0,0,0,0.4)"
-                    : "0 6px 12px rgba(0,0,0,0.5), inset 0 2px 0 rgba(255,255,255,0.3)",
-                }}
-                data-testid={`letter-${tile.letter}-${index}`}
-              >
-                {tile.letter}
-              </motion.button>
-            ))}
-            </div>
-          </div>
+        </div>
+
+        {/* Letter wheel - full screen overlay with viewport-based positioning */}
+        <div 
+          className="absolute top-0 left-0 w-screen h-screen pointer-events-none"
+          data-testid="pot-container"
+        >
+          {letters.map((tile, index) => (
+            <motion.button
+              key={`${tile.letter}-${index}`}
+              initial={{ scale: 0 }}
+              animate={{ 
+                scale: 1,
+                y: selectedIndices.includes(index) ? -6 : 0,
+              }}
+              whileTap={{ scale: 0.9 }}
+              onClick={() => handleLetterClick(index)}
+              className={`absolute w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center text-xl sm:text-2xl font-bold cursor-pointer select-none touch-manipulation transition-colors pointer-events-auto ${
+                selectedIndices.includes(index)
+                  ? "bg-yellow-400 text-amber-900 ring-2 ring-yellow-300 z-10"
+                  : "bg-gradient-to-b from-amber-400 to-amber-500 text-amber-900 border-2 border-amber-600"
+              }`}
+              style={{
+                left: `${tile.left}vw`,
+                top: `${tile.top}vh`,
+                transform: "translate(-50%, -50%)",
+                boxShadow: selectedIndices.includes(index)
+                  ? "0 0 20px rgba(250,204,21,0.9), 0 6px 12px rgba(0,0,0,0.4)"
+                  : "0 6px 12px rgba(0,0,0,0.5), inset 0 2px 0 rgba(255,255,255,0.3)",
+              }}
+              data-testid={`letter-${tile.letter}-${index}`}
+            >
+              {tile.letter}
+            </motion.button>
+          ))}
         </div>
 
         <div className="flex justify-center gap-3 mt-4">
