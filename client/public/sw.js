@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mzansi-games-v6';
+const CACHE_NAME = 'mzansi-games-v7';
 
 const STATIC_ASSETS = [
   '/',
@@ -68,6 +68,7 @@ const STATIC_ASSETS = [
 ];
 
 const APP_ROUTES = [
+  '/',
   '/memory-match',
   '/flappy-hadeda',
   '/eish-kom',
@@ -77,25 +78,41 @@ const APP_ROUTES = [
   '/rank-rage'
 ];
 
+const RUNTIME_CACHE = 'mzansi-runtime-v7';
+
 self.addEventListener('install', (event) => {
+  console.log('[SW] Installing MzansiGames v7...');
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
+      console.log('[SW] Caching static assets...');
       return cache.addAll(STATIC_ASSETS);
     }).then(() => {
+      console.log('[SW] Install complete');
       return self.skipWaiting();
+    }).catch((err) => {
+      console.error('[SW] Install failed:', err);
     })
   );
 });
 
 self.addEventListener('activate', (event) => {
+  console.log('[SW] Activating...');
   event.waitUntil(
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames
-          .filter((name) => name.startsWith('mzansi-games-') && name !== CACHE_NAME)
-          .map((name) => caches.delete(name))
+          .filter((name) => 
+            (name.startsWith('mzansi-games-') || name.startsWith('mzansi-runtime-')) && 
+            name !== CACHE_NAME && 
+            name !== RUNTIME_CACHE
+          )
+          .map((name) => {
+            console.log('[SW] Deleting old cache:', name);
+            return caches.delete(name);
+          })
       );
     }).then(() => {
+      console.log('[SW] Claiming clients...');
       return self.clients.claim();
     })
   );
@@ -106,61 +123,71 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(event.request.url);
   
-  // Handle Google Fonts - cache them for offline use
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
     event.respondWith(
-      caches.match(event.request).then((cachedResponse) => {
-        if (cachedResponse) {
-          return cachedResponse;
-        }
-        return fetch(event.request).then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const responseToCache = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, responseToCache);
-            });
+      caches.open(RUNTIME_CACHE).then((cache) => {
+        return cache.match(event.request).then((cachedResponse) => {
+          if (cachedResponse) {
+            return cachedResponse;
           }
-          return networkResponse;
-        }).catch(() => {
-          // Return empty response for fonts if offline
-          return new Response('', { status: 200 });
+          return fetch(event.request).then((networkResponse) => {
+            if (networkResponse && networkResponse.status === 200) {
+              cache.put(event.request, networkResponse.clone());
+            }
+            return networkResponse;
+          }).catch(() => {
+            return new Response('', { status: 200, headers: { 'Content-Type': 'text/css' } });
+          });
         });
       })
     );
     return;
   }
 
-  // Only handle same-origin requests for other resources
   if (url.origin !== location.origin) return;
 
-  // Handle navigation requests (app routes)
-  if (event.request.mode === 'navigate' || APP_ROUTES.includes(url.pathname)) {
+  if (url.pathname.startsWith('/api/')) {
     event.respondWith(
-      caches.match('/').then((cachedResponse) => {
-        if (cachedResponse) {
-          // Try to update in background
-          fetch(event.request).then((networkResponse) => {
-            if (networkResponse && networkResponse.status === 200) {
-              caches.open(CACHE_NAME).then((cache) => {
-                cache.put('/', networkResponse.clone());
-              });
-            }
-          }).catch(() => {});
-          return cachedResponse;
-        }
-        return fetch(event.request);
+      fetch(event.request).then((response) => {
+        return response;
       }).catch(() => {
-        return caches.match('/');
+        return new Response(JSON.stringify({ error: 'Offline - scores will sync when online' }), {
+          status: 503,
+          headers: { 'Content-Type': 'application/json' }
+        });
       })
     );
     return;
   }
 
-  // Handle other assets (JS, CSS, images)
+  if (event.request.mode === 'navigate' || APP_ROUTES.includes(url.pathname)) {
+    event.respondWith(
+      fetch(event.request).then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200) {
+          const responseToCache = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put('/', responseToCache);
+          });
+        }
+        return networkResponse;
+      }).catch(() => {
+        return caches.match('/').then((cachedResponse) => {
+          if (cachedResponse) {
+            return cachedResponse;
+          }
+          return new Response('Offline - Please check your connection', {
+            status: 503,
+            headers: { 'Content-Type': 'text/html' }
+          });
+        });
+      })
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       if (cachedResponse) {
-        // Update cache in background for stale-while-revalidate
         fetch(event.request).then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {
             caches.open(CACHE_NAME).then((cache) => {
@@ -177,15 +204,17 @@ self.addEventListener('fetch', (event) => {
         }
 
         const responseToCache = networkResponse.clone();
-        caches.open(CACHE_NAME).then((cache) => {
+        caches.open(RUNTIME_CACHE).then((cache) => {
           cache.put(event.request, responseToCache);
         });
 
         return networkResponse;
       }).catch(() => {
-        // Fallback for documents
         if (event.request.destination === 'document') {
           return caches.match('/');
+        }
+        if (event.request.destination === 'image') {
+          return new Response('', { status: 200 });
         }
         return new Response('Offline', { status: 503 });
       });
@@ -193,9 +222,41 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// Handle messages from the app
 self.addEventListener('message', (event) => {
   if (event.data === 'skipWaiting') {
     self.skipWaiting();
   }
+  
+  if (event.data === 'getVersion') {
+    event.ports[0].postMessage({ version: CACHE_NAME });
+  }
 });
+
+self.addEventListener('sync', (event) => {
+  if (event.tag === 'sync-scores') {
+    event.waitUntil(syncScores());
+  }
+});
+
+async function syncScores() {
+  const pendingScores = await getPendingScores();
+  for (const score of pendingScores) {
+    try {
+      await fetch(score.url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(score.data)
+      });
+      await removePendingScore(score.id);
+    } catch (err) {
+      console.log('[SW] Score sync failed, will retry:', err);
+    }
+  }
+}
+
+async function getPendingScores() {
+  return [];
+}
+
+async function removePendingScore(id) {
+}

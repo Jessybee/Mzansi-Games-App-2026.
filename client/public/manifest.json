@@ -1,25 +1,75 @@
 {
-  "name": "MzansiGames",
+  "name": "MzansiGames - South African Gaming Platform",
   "short_name": "MzansiGames",
-  "description": "South African-themed gaming platform featuring Memory Match, Flappy Hadeda, Eish-Kom!, Potjiekos, Logic Puzzles, Mzansi Quiz, and Rank Rage",
+  "description": "Play Memory Match, Flappy Hadeda, Eish-Kom!, Potjiekos, Logic Puzzles, Mzansi Quiz, and Rank Rage - all with a proudly South African theme!",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#1a1a2e",
   "theme_color": "#e91e63",
   "orientation": "portrait-primary",
+  "scope": "/",
+  "lang": "en-ZA",
+  "dir": "ltr",
   "icons": [
     {
-      "src": "/icon-512.png",
-      "sizes": "512x512",
+      "src": "/icon-192.png",
+      "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
-  "categories": ["games", "entertainment"]
+  "categories": ["games", "entertainment", "education"],
+  "shortcuts": [
+    {
+      "name": "Memory Match",
+      "short_name": "Memory",
+      "description": "Match SA-themed cards",
+      "url": "/memory-match",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Flappy Hadeda",
+      "short_name": "Flappy",
+      "description": "Guide the Hadeda through obstacles",
+      "url": "/flappy-hadeda",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Mzansi Quiz",
+      "short_name": "Quiz",
+      "description": "Test your SA knowledge",
+      "url": "/mzansi-quiz",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Potjiekos",
+      "short_name": "Potjie",
+      "description": "Find words in the pot",
+      "url": "/potjiekos",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    }
+  ],
+  "prefer_related_applications": false,
+  "handle_links": "preferred",
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  }
 }
