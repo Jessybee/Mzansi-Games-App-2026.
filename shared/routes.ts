@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { insertScoreSchema, scores, insertFlappyScoreSchema, flappyScores, insertQuizScoreSchema, quizScores, insertPotjiekosScoreSchema, potjiekosScores } from './schema';
+import { insertScoreSchema, scores, insertFlappyScoreSchema, flappyScores, insertQuizScoreSchema, quizScores, insertPotjiekosScoreSchema, potjiekosScores, insertLogicPuzzleCompletionSchema, logicPuzzleCompletions } from './schema';
 
 export const api = {
   scores: {
@@ -77,6 +77,40 @@ export const api = {
       input: insertPotjiekosScoreSchema,
       responses: {
         201: z.custom<typeof potjiekosScores.$inferSelect>(),
+        400: z.object({ message: z.string() }),
+      },
+    },
+  },
+  logicPuzzles: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/logic-puzzle-completions',
+      responses: {
+        200: z.array(z.custom<typeof logicPuzzleCompletions.$inferSelect>()),
+      },
+    },
+    leaderboard: {
+      method: 'GET' as const,
+      path: '/api/logic-puzzle-leaderboard',
+      responses: {
+        200: z.array(z.object({
+          playerName: z.string(),
+          puzzlesSolved: z.number(),
+          puzzles: z.array(z.object({
+            puzzleCategory: z.string(),
+            puzzleId: z.string(),
+            puzzleName: z.string(),
+            moves: z.number().nullable(),
+          })),
+        })),
+      },
+    },
+    create: {
+      method: 'POST' as const,
+      path: '/api/logic-puzzle-completions',
+      input: insertLogicPuzzleCompletionSchema,
+      responses: {
+        201: z.custom<typeof logicPuzzleCompletions.$inferSelect>(),
         400: z.object({ message: z.string() }),
       },
     },

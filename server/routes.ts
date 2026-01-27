@@ -95,5 +95,30 @@ export async function registerRoutes(
     }
   });
 
+  app.get(api.logicPuzzles.list.path, async (req, res) => {
+    const completions = await storage.getLogicPuzzleCompletions();
+    res.json(completions);
+  });
+
+  app.get(api.logicPuzzles.leaderboard.path, async (req, res) => {
+    const leaderboard = await storage.getLogicPuzzleLeaderboard();
+    res.json(leaderboard);
+  });
+
+  app.post(api.logicPuzzles.create.path, async (req, res) => {
+    try {
+      const input = api.logicPuzzles.create.input.parse(req.body);
+      const completion = await storage.createLogicPuzzleCompletion(input);
+      res.status(201).json(completion);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({
+          message: err.errors[0].message,
+        });
+      }
+      throw err;
+    }
+  });
+
   return httpServer;
 }
