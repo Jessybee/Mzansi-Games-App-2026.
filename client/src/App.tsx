@@ -3,6 +3,7 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import OfflineWrapper from "@/components/OfflineWrapper";
 import NotFound from "@/pages/not-found";
 import Lobby from "@/pages/Lobby";
 import MemoryMatch from "@/pages/MemoryMatch";
@@ -33,8 +34,10 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <Toaster />
-        <Router />
+        <OfflineWrapper>
+          <Toaster />
+          <Router />
+        </OfflineWrapper>
       </TooltipProvider>
     </QueryClientProvider>
   );

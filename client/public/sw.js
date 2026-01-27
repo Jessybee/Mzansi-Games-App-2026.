@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mzansi-games-v5';
+const CACHE_NAME = 'mzansi-games-v6';
 
 const STATIC_ASSETS = [
   '/',
@@ -67,6 +67,16 @@ const STATIC_ASSETS = [
   '/images/cards/mixed/zebra.png'
 ];
 
+const APP_ROUTES = [
+  '/memory-match',
+  '/flappy-hadeda',
+  '/eish-kom',
+  '/potjiekos',
+  '/mzansi-quiz',
+  '/logic-puzzles',
+  '/rank-rage'
+];
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
@@ -96,11 +106,61 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(event.request.url);
   
+  // Handle Google Fonts - cache them for offline use
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    event.respondWith(
+      caches.match(event.request).then((cachedResponse) => {
+        if (cachedResponse) {
+          return cachedResponse;
+        }
+        return fetch(event.request).then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            const responseToCache = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, responseToCache);
+            });
+          }
+          return networkResponse;
+        }).catch(() => {
+          // Return empty response for fonts if offline
+          return new Response('', { status: 200 });
+        });
+      })
+    );
+    return;
+  }
+
+  // Only handle same-origin requests for other resources
   if (url.origin !== location.origin) return;
 
+  // Handle navigation requests (app routes)
+  if (event.request.mode === 'navigate' || APP_ROUTES.includes(url.pathname)) {
+    event.respondWith(
+      caches.match('/').then((cachedResponse) => {
+        if (cachedResponse) {
+          // Try to update in background
+          fetch(event.request).then((networkResponse) => {
+            if (networkResponse && networkResponse.status === 200) {
+              caches.open(CACHE_NAME).then((cache) => {
+                cache.put('/', networkResponse.clone());
+              });
+            }
+          }).catch(() => {});
+          return cachedResponse;
+        }
+        return fetch(event.request);
+      }).catch(() => {
+        return caches.match('/');
+      })
+    );
+    return;
+  }
+
+  // Handle other assets (JS, CSS, images)
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       if (cachedResponse) {
+        // Update cache in background for stale-while-revalidate
         fetch(event.request).then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {
             caches.open(CACHE_NAME).then((cache) => {
@@ -123,6 +183,7 @@ self.addEventListener('fetch', (event) => {
 
         return networkResponse;
       }).catch(() => {
+        // Fallback for documents
         if (event.request.destination === 'document') {
           return caches.match('/');
         }
@@ -130,4 +191,11 @@ self.addEventListener('fetch', (event) => {
       });
     })
   );
+});
+
+// Handle messages from the app
+self.addEventListener('message', (event) => {
+  if (event.data === 'skipWaiting') {
+    self.skipWaiting();
+  }
 });
