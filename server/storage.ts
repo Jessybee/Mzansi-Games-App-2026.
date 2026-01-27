@@ -1,5 +1,5 @@
 import { db } from "./db";
-import { scores, flappyScores, quizScores, type InsertScore, type Score, type InsertFlappyScore, type FlappyScore, type InsertQuizScore, type QuizScore } from "@shared/schema";
+import { scores, flappyScores, quizScores, potjiekosScores, type InsertScore, type Score, type InsertFlappyScore, type FlappyScore, type InsertQuizScore, type QuizScore, type InsertPotjiekosScore, type PotjiekosScore } from "@shared/schema";
 import { desc, asc, eq, and, sql } from "drizzle-orm";
 
 export interface IStorage {
@@ -10,6 +10,8 @@ export interface IStorage {
   getQuizScores(): Promise<QuizScore[]>;
   getQuizScoresByTheme(theme: string): Promise<QuizScore[]>;
   createOrUpdateQuizScore(score: InsertQuizScore): Promise<QuizScore>;
+  getPotjiekosScores(): Promise<PotjiekosScore[]>;
+  createOrUpdatePotjiekosScore(score: InsertPotjiekosScore): Promise<PotjiekosScore>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -74,6 +76,27 @@ export class DatabaseStorage implements IStorage {
 
   async createOrUpdateQuizScore(insertScore: InsertQuizScore): Promise<QuizScore> {
     const [score] = await db.insert(quizScores)
+      .values(insertScore)
+      .returning();
+    return score;
+  }
+
+  async getPotjiekosScores(): Promise<PotjiekosScore[]> {
+    const result = await db.execute(sql`
+      SELECT DISTINCT ON (player_name) 
+        id, player_name as "playerName", level, points, created_at as "createdAt"
+      FROM potjiekos_scores
+      ORDER BY player_name, level DESC, points DESC, id DESC
+    `);
+    
+    const rows = result.rows as PotjiekosScore[];
+    return rows
+      .sort((a, b) => b.level - a.level || b.points - a.points)
+      .slice(0, 10);
+  }
+
+  async createOrUpdatePotjiekosScore(insertScore: InsertPotjiekosScore): Promise<PotjiekosScore> {
+    const [score] = await db.insert(potjiekosScores)
       .values(insertScore)
       .returning();
     return score;

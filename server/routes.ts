@@ -75,5 +75,25 @@ export async function registerRoutes(
     }
   });
 
+  app.get(api.potjiekosScores.list.path, async (req, res) => {
+    const scores = await storage.getPotjiekosScores();
+    res.json(scores);
+  });
+
+  app.post(api.potjiekosScores.create.path, async (req, res) => {
+    try {
+      const input = api.potjiekosScores.create.input.parse(req.body);
+      const score = await storage.createOrUpdatePotjiekosScore(input);
+      res.status(201).json(score);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({
+          message: err.errors[0].message,
+        });
+      }
+      throw err;
+    }
+  });
+
   return httpServer;
 }

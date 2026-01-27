@@ -29,6 +29,14 @@ export const quizScores = pgTable("quiz_scores", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const potjiekosScores = pgTable("potjiekos_scores", {
+  id: serial("id").primaryKey(),
+  playerName: text("player_name").notNull(),
+  level: integer("level").notNull(),
+  points: integer("points").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const insertScoreSchema = createInsertSchema(scores).omit({ 
   id: true, 
   createdAt: true 
@@ -44,6 +52,11 @@ export const insertQuizScoreSchema = createInsertSchema(quizScores).omit({
   createdAt: true 
 });
 
+export const insertPotjiekosScoreSchema = createInsertSchema(potjiekosScores).omit({ 
+  id: true, 
+  createdAt: true 
+});
+
 export type Score = typeof scores.$inferSelect;
 export type InsertScore = z.infer<typeof insertScoreSchema>;
 
@@ -52,3 +65,6 @@ export type InsertFlappyScore = z.infer<typeof insertFlappyScoreSchema>;
 
 export type QuizScore = typeof quizScores.$inferSelect;
 export type InsertQuizScore = z.infer<typeof insertQuizScoreSchema>;
+
+export type PotjiekosScore = typeof potjiekosScores.$inferSelect;
+export type InsertPotjiekosScore = z.infer<typeof insertPotjiekosScoreSchema>;

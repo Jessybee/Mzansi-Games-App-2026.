@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { insertScoreSchema, scores, insertFlappyScoreSchema, flappyScores, insertQuizScoreSchema, quizScores } from './schema';
+import { insertScoreSchema, scores, insertFlappyScoreSchema, flappyScores, insertQuizScoreSchema, quizScores, insertPotjiekosScoreSchema, potjiekosScores } from './schema';
 
 export const api = {
   scores: {
@@ -59,6 +59,24 @@ export const api = {
       input: insertQuizScoreSchema,
       responses: {
         201: z.custom<typeof quizScores.$inferSelect>(),
+        400: z.object({ message: z.string() }),
+      },
+    },
+  },
+  potjiekosScores: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/potjiekos-scores',
+      responses: {
+        200: z.array(z.custom<typeof potjiekosScores.$inferSelect>()),
+      },
+    },
+    create: {
+      method: 'POST' as const,
+      path: '/api/potjiekos-scores',
+      input: insertPotjiekosScoreSchema,
+      responses: {
+        201: z.custom<typeof potjiekosScores.$inferSelect>(),
         400: z.object({ message: z.string() }),
       },
     },
