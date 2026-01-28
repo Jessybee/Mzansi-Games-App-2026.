@@ -539,6 +539,37 @@ export default function LogicPuzzles() {
               transition={{ delay: 0.1 }}
             >
               <Card 
+                className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-orange-500"
+                onClick={() => setGameState("trek-playing")}
+                data-testid="button-great-trek"
+              >
+                <CardContent className="p-6 flex items-center gap-4">
+                  <div className="p-4 rounded-xl bg-gradient-to-br from-orange-600 to-amber-700 text-white shadow-lg">
+                    <Mountain className="w-8 h-8" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center flex-wrap gap-1">
+                      <h3 className="font-bold text-xl text-gray-800">The Great Trek</h3>
+                      {renderProgressBadge(trekProgress.solved, trekProgress.total)}
+                    </div>
+                    <p className="text-gray-600">Transport mielies across the Drakensberg!</p>
+                    <span className={`text-xs px-2 py-1 rounded-full font-medium mt-2 inline-block ${
+                      trekProgress.solved > 0 ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'
+                    }`}>
+                      {trekProgress.solved > 0 ? 'Solved!' : 'Resource Transport Puzzle'}
+                    </span>
+                  </div>
+                  <ArrowLeft className="w-6 h-6 rotate-180 text-orange-500" />
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+            >
+              <Card 
                 className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-amber-400"
                 onClick={() => setGameState("scale-menu")}
                 data-testid="button-scale-puzzles"
@@ -575,7 +606,7 @@ export default function LogicPuzzles() {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
+              transition={{ delay: 0.3 }}
             >
               <Card 
                 className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-orange-400"
@@ -606,7 +637,7 @@ export default function LogicPuzzles() {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
+              transition={{ delay: 0.4 }}
             >
               <Card 
                 className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-gray-500"
@@ -637,7 +668,7 @@ export default function LogicPuzzles() {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
+              transition={{ delay: 0.5 }}
             >
               <Card 
                 className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-blue-400"
@@ -676,7 +707,7 @@ export default function LogicPuzzles() {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 }}
+              transition={{ delay: 0.6 }}
             >
               <Card 
                 className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-orange-400"
@@ -707,7 +738,7 @@ export default function LogicPuzzles() {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6 }}
+              transition={{ delay: 0.7 }}
             >
               <Card 
                 className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-amber-500"
@@ -731,37 +762,6 @@ export default function LogicPuzzles() {
                     </span>
                   </div>
                   <ArrowLeft className="w-6 h-6 rotate-180 text-amber-500" />
-                </CardContent>
-              </Card>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.7 }}
-            >
-              <Card 
-                className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-orange-500"
-                onClick={() => setGameState("trek-playing")}
-                data-testid="button-great-trek"
-              >
-                <CardContent className="p-6 flex items-center gap-4">
-                  <div className="p-4 rounded-xl bg-gradient-to-br from-orange-600 to-amber-700 text-white shadow-lg">
-                    <Mountain className="w-8 h-8" />
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center flex-wrap gap-1">
-                      <h3 className="font-bold text-xl text-gray-800">The Great Trek</h3>
-                      {renderProgressBadge(trekProgress.solved, trekProgress.total)}
-                    </div>
-                    <p className="text-gray-600">Transport mielies across the Drakensberg!</p>
-                    <span className={`text-xs px-2 py-1 rounded-full font-medium mt-2 inline-block ${
-                      trekProgress.solved > 0 ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'
-                    }`}>
-                      {trekProgress.solved > 0 ? 'Solved!' : 'Resource Transport Puzzle'}
-                    </span>
-                  </div>
-                  <ArrowLeft className="w-6 h-6 rotate-180 text-orange-500" />
                 </CardContent>
               </Card>
             </motion.div>
