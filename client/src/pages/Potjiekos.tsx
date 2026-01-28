@@ -1011,20 +1011,21 @@ export default function Potjiekos() {
         }}
         data-testid="zone-b-pot"
       >
-        {/* Message display */}
+        {/* Message display - Fixed popup above everything */}
         <AnimatePresence>
           {message && (
             <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              className={`absolute top-2 left-1/2 -translate-x-1/2 text-center py-1.5 px-3 rounded-full text-sm font-bold z-30 ${
+              initial={{ opacity: 0, y: -20, scale: 0.9 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -20, scale: 0.9 }}
+              className={`fixed top-16 left-1/2 -translate-x-1/2 text-center py-2 px-4 rounded-full text-sm font-bold shadow-lg ${
                 messageType === "success"
                   ? "bg-green-500 text-white"
                   : messageType === "error"
                   ? "bg-red-500 text-white"
                   : "bg-amber-500 text-white"
               }`}
+              style={{ zIndex: 10001 }}
               data-testid="text-message"
             >
               {message}
