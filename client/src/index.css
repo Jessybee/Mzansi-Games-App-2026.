@@ -78,3 +78,25 @@
 .rotate-y-180 {
   transform: rotateY(180deg);
 }
+
+/* Potjiekos Game - Force positioning with !important */
+#pot-visual-layer {
+  position: fixed !important;
+  left: 50vw !important;
+  bottom: 8vh !important;
+  transform: translateX(-50%) !important;
+  pointer-events: none !important;
+}
+
+#game-wheel-layer {
+  position: fixed !important;
+  left: 60vw !important;
+  bottom: 15vh !important;
+  width: 45vmin !important;
+  height: 45vmin !important;
+  transform: translateX(-50%) !important;
+  z-index: 9999 !important;
+  background-color: rgba(0, 0, 255, 0.2);
+  outline: 3px solid #00FF00;
+  border-radius: 50%;
+}
