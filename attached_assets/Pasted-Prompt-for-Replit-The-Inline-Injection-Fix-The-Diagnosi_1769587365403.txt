@@ -1,0 +1,56 @@
+Prompt for Replit: The "Inline Injection" Fix
+The Diagnosis: The changes are not reflecting on screen. The blue circle is stuck. This means the external CSS file is failing to update the live app, or JavaScript is overriding it.
+
+The Fix: Stop editing index.css. Go directly into the component file (e.g., App.jsx or Game.js) and HARDCODE the styles into the elements using inline styles (style={{ ... }}).
+
+1. Locate the Elements Find the JSX for the Pot Image and the Game Wheel (the letter container).
+
+2. Inject Styles for the Pot (The Anchor) Add this style prop to the Pot image container div:
+
+JavaScript
+
+<div 
+  id="pot-visual-layer"
+  style={{
+    position: 'fixed',
+    left: '50%',              // Dead center horizontally
+    bottom: '8vh',            // Grounded comfortable on table
+    transform: 'translateX(-50%)',
+    width: '70vmin',          // Consistent size
+    height: '70vmin',
+    zIndex: 1,
+    pointerEvents: 'none'     // Let clicks pass through
+  }}
+>
+  <img src="Potnew.png" ... />
+</div>
+3. Inject Styles for the Game Wheel (The Correction) Add this style prop to the Game Wheel container div. CRITICAL: We are using left: 62%. This forces the wheel to the right, ignoring any previous 50% logic.
+
+JavaScript
+
+<div 
+  id="game-wheel-layer"
+  style={{
+    position: 'fixed',
+    left: '62%',              // FORCE RIGHT (Was 50% or 56%)
+    bottom: '15vh',           // Lifted to match pot
+    transform: 'translateX(-50%)', // Center on the 62% mark
+    width: '48vmin',          // Good size for letters
+    height: '48vmin',
+    zIndex: 9999,             // Force on top
+    // Debug Visuals (Keep until confirmed)
+    border: '3px solid #00FF00', 
+    backgroundColor: 'rgba(0, 0, 255, 0.2)' 
+  }}
+>
+  {/* Letters go here */}
+</div>
+4. Verification "Tell me you have applied these style={{...}} attributes directly in the JSX/HTML. This is the only way to guarantee the wheel moves to the right."
+
+Summary:
+
+Pot: left: 50%, bottom: 8vh
+
+Wheel: left: 62% (The magic number), bottom: 15vh
+
+Method: Inline Styles ONLY.

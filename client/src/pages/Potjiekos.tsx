@@ -893,13 +893,11 @@ export default function Potjiekos() {
           id="pot-visual-layer"
           style={{ 
             position: "fixed",
+            left: "50%",
             bottom: "8vh",
-            left: "50vw",
             transform: "translateX(-50%)",
             width: "70vmin",
             height: "70vmin",
-            maxWidth: "450px",
-            maxHeight: "450px",
             zIndex: 1,
             pointerEvents: "none",
           }}
@@ -924,16 +922,14 @@ export default function Potjiekos() {
           id="game-wheel-layer"
           style={{
             position: "fixed",
-            left: "60vw",
+            left: "62%",
             bottom: "15vh",
-            transform: "translate(-50%, 0)",
-            width: "45vmin",
-            height: "45vmin",
-            maxWidth: "340px",
-            maxHeight: "340px",
+            transform: "translateX(-50%)",
+            width: "48vmin",
+            height: "48vmin",
             borderRadius: "50%",
-            zIndex: 100,
-            outline: "3px solid #00FF00",
+            zIndex: 9999,
+            border: "3px solid #00FF00",
             backgroundColor: "rgba(0, 0, 255, 0.2)",
           }}
           data-testid="game-wheel-layer"
