@@ -48,6 +48,60 @@ const BONUS_POINTS_PER_LETTER = 5;
 const STARTING_POINTS = 200;
 const BOARD_CAPACITY = 36; // Maximum words that fit on the board (increased for more variety)
 
+// Helper function to calculate board words for any level (can be called before render)
+function calculateBoardWords(level: Level): string[] {
+  // Group words by length
+  const byLength: { [len: number]: string[] } = {};
+  level.targetWords.forEach((word) => {
+    const len = word.length;
+    if (!byLength[len]) byLength[len] = [];
+    byLength[len].push(word);
+  });
+  
+  // Sort each group alphabetically
+  Object.keys(byLength).forEach((len) => {
+    byLength[Number(len)].sort();
+  });
+  
+  // Get all unique lengths sorted
+  const lengths = Object.keys(byLength).map(Number).sort((a, b) => a - b);
+  
+  // Select words round-robin from each length category for variety
+  const selected: string[] = [];
+  const indices: { [len: number]: number } = {};
+  lengths.forEach((len) => { indices[len] = 0; });
+  
+  // First, always include the main word (longest, usually the SA word itself)
+  const mainWord = level.word.toLowerCase();
+  if (level.targetWords.includes(mainWord)) {
+    selected.push(mainWord);
+    const mainLen = mainWord.length;
+    if (byLength[mainLen]) {
+      byLength[mainLen] = byLength[mainLen].filter(w => w !== mainWord);
+    }
+  }
+  
+  // Round-robin selection: pick one word from each length group until capacity
+  let keepGoing = true;
+  while (keepGoing && selected.length < BOARD_CAPACITY) {
+    keepGoing = false;
+    for (const len of lengths) {
+      if (selected.length >= BOARD_CAPACITY) break;
+      if (indices[len] < byLength[len].length) {
+        selected.push(byLength[len][indices[len]]);
+        indices[len]++;
+        keepGoing = true;
+      }
+    }
+  }
+  
+  // Sort final selection by length then alphabetically for display
+  return selected.sort((a, b) => {
+    if (a.length !== b.length) return a.length - b.length;
+    return a.localeCompare(b);
+  });
+}
+
 function loadProgress(): SavedProgress | null {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -152,12 +206,8 @@ export default function Potjiekos() {
       setBonusWords(new Set(savedBonus));
       
       // Only check board words for level completion (not overflow words)
-      // Use same getBoardWords logic for consistency
-      const allTargetWords = currentLevel.targetWords;
-      const totalBoardWords = Math.min(allTargetWords.length, BOARD_CAPACITY);
-      // For level completion check, we need to count how many board words are found
-      // This is a simplified check - the real getBoardWords() runs after render
-      const allBoardFound = savedFound.length >= totalBoardWords;
+      const boardWords = calculateBoardWords(currentLevel);
+      const allBoardFound = boardWords.every((w) => savedFound.includes(w));
       setLevelComplete(allBoardFound && savedFound.length > 0);
     }
   }, [currentLevelIndex, levels, foundWordsByLevel, bonusWordsByLevel, currentLevel]);
@@ -544,8 +594,9 @@ export default function Potjiekos() {
       setFoundWordsByLevel(newFoundByLevel);
       
       // Check level completion - all board words found
-      const totalBoardWords = Math.min(currentLevel!.targetWords.length, BOARD_CAPACITY);
-      if (newFound.size >= totalBoardWords) {
+      const boardWords = calculateBoardWords(currentLevel!);
+      const allBoardFound = boardWords.every((w) => newFound.has(w));
+      if (allBoardFound) {
         setLevelComplete(true);
       }
       
@@ -584,60 +635,10 @@ export default function Potjiekos() {
     }
   };
   
-  // Get words that fit on the board (limited to capacity)
+  // Get words that fit on the board (limited to capacity) - delegates to helper
   const getBoardWords = (): string[] => {
     if (!currentLevel) return [];
-    
-    // Group words by length
-    const byLength: { [len: number]: string[] } = {};
-    currentLevel.targetWords.forEach((word) => {
-      const len = word.length;
-      if (!byLength[len]) byLength[len] = [];
-      byLength[len].push(word);
-    });
-    
-    // Sort each group alphabetically
-    Object.keys(byLength).forEach((len) => {
-      byLength[Number(len)].sort();
-    });
-    
-    // Get all unique lengths sorted
-    const lengths = Object.keys(byLength).map(Number).sort((a, b) => a - b);
-    
-    // Select words round-robin from each length category for variety
-    const selected: string[] = [];
-    const indices: { [len: number]: number } = {};
-    lengths.forEach((len) => { indices[len] = 0; });
-    
-    // First, always include the main word (longest, usually the SA word itself)
-    const mainWord = currentLevel.word.toLowerCase();
-    if (currentLevel.targetWords.includes(mainWord)) {
-      selected.push(mainWord);
-      const mainLen = mainWord.length;
-      if (byLength[mainLen]) {
-        byLength[mainLen] = byLength[mainLen].filter(w => w !== mainWord);
-      }
-    }
-    
-    // Round-robin selection: pick one word from each length group until capacity
-    let keepGoing = true;
-    while (keepGoing && selected.length < BOARD_CAPACITY) {
-      keepGoing = false;
-      for (const len of lengths) {
-        if (selected.length >= BOARD_CAPACITY) break;
-        if (indices[len] < byLength[len].length) {
-          selected.push(byLength[len][indices[len]]);
-          indices[len]++;
-          keepGoing = true;
-        }
-      }
-    }
-    
-    // Sort final selection by length then alphabetically for display
-    return selected.sort((a, b) => {
-      if (a.length !== b.length) return a.length - b.length;
-      return a.localeCompare(b);
-    });
+    return calculateBoardWords(currentLevel);
   };
   
   // Words that overflow the board capacity (treated as bonus/extra)
