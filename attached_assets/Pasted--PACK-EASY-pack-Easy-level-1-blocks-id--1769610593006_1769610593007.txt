@@ -1,0 +1,203 @@
+[
+  /* --- PACK: EASY --- */
+  {
+    "pack": "Easy",
+    "level": 1,
+    "blocks": [
+      { "id": "hero", "type": "h", "len": 2, "r": 2, "c": 0 },
+      { "id": 1, "type": "v", "len": 2, "r": 0, "c": 1 },
+      { "id": 2, "type": "h", "len": 2, "r": 0, "c": 2 },
+      { "id": 3, "type": "v", "len": 2, "r": 0, "c": 4 },
+      { "id": 4, "type": "v", "len": 2, "r": 0, "c": 5 },
+      { "id": 5, "type": "v", "len": 2, "r": 2, "c": 2 },
+      { "id": 6, "type": "v", "len": 2, "r": 2, "c": 3 },
+      { "id": 7, "type": "v", "len": 2, "r": 4, "c": 2 },
+      { "id": 8, "type": "v", "len": 2, "r": 4, "c": 3 },
+      { "id": 9, "type": "h", "len": 2, "r": 4, "c": 4 }
+    ]
+  },
+  {
+    "pack": "Easy",
+    "level": 2,
+    "blocks": [
+      { "id": "hero", "type": "h", "len": 2, "r": 2, "c": 0 },
+      { "id": 1, "type": "v", "len": 2, "r": 0, "c": 0 },
+      { "id": 2, "type": "h", "len": 2, "r": 0, "c": 1 },
+      { "id": 3, "type": "h", "len": 2, "r": 0, "c": 3 },
+      { "id": 4, "type": "v", "len": 2, "r": 0, "c": 5 },
+      { "id": 5, "type": "h", "len": 2, "r": 1, "c": 1 },
+      { "id": 6, "type": "h", "len": 2, "r": 1, "c": 3 },
+      { "id": 7, "type": "v", "len": 2, "r": 2, "c": 2 },
+      { "id": 8, "type": "v", "len": 2, "r": 2, "c": 3 },
+      { "id": 9, "type": "v", "len": 2, "r": 2, "c": 4 },
+      { "id": 10, "type": "v", "len": 2, "r": 4, "c": 5 }, 
+      { "id": 11, "type": "h", "len": 2, "r": 3, "c": 0 },
+      { "id": 12, "type": "h", "len": 2, "r": 4, "c": 1 },
+      { "id": 13, "type": "v", "len": 2, "r": 4, "c": 4 }
+    ]
+  },
+  {
+    "pack": "Easy",
+    "level": 3,
+    "blocks": [
+      { "id": "hero", "type": "h", "len": 2, "r": 2, "c": 1 },
+      { "id": 1, "type": "v", "len": 2, "r": 0, "c": 2 },
+      { "id": 2, "type": "v", "len": 2, "r": 0, "c": 3 },
+      { "id": 3, "type": "h", "len": 2, "r": 0, "c": 4 },
+      { "id": 4, "type": "h", "len": 2, "r": 1, "c": 0 },
+      { "id": 5, "type": "h", "len": 2, "r": 1, "c": 4 },
+      { "id": 6, "type": "v", "len": 2, "r": 2, "c": 4 },
+      { "id": 7, "type": "v", "len": 2, "r": 3, "c": 1 },
+      { "id": 8, "type": "h", "len": 2, "r": 3, "c": 2 },
+      { "id": 9, "type": "v", "len": 2, "r": 4, "c": 4 },
+      { "id": 10, "type": "h", "len": 2, "r": 5, "c": 0 }
+    ]
+  },
+  {
+    "pack": "Easy",
+    "level": 4,
+    "blocks": [
+      { "id": "hero", "type": "h", "len": 2, "r": 2, "c": 1 },
+      { "id": 1, "type": "v", "len": 3, "r": 0, "c": 4 },
+      { "id": 2, "type": "v", "len": 3, "r": 0, "c": 5 },
+      { "id": 3, "type": "v", "len": 2, "r": 1, "c": 3 },
+      { "id": 4, "type": "h", "len": 2, "r": 3, "c": 0 },
+      { "id": 5, "type": "v", "len": 2, "r": 3, "c": 3 },
+      { "id": 6, "type": "v", "len": 2, "r": 4, "c": 1 },
+      { "id": 7, "type": "h", "len": 2, "r": 4, "c": 4 },
+      { "id": 8, "type": "h", "len": 2, "r": 5, "c": 2 }
+    ]
+  },
+
+  /* --- PACK: MEDIUM --- */
+  {
+    "pack": "Medium",
+    "level": 55,
+    "blocks": [
+      { "id": "hero", "type": "h", "len": 2, "r": 2, "c": 1 },
+      { "id": 1, "type": "h", "len": 2, "r": 0, "c": 0 },
+      { "id": 2, "type": "v", "len": 2, "r": 0, "c": 2 },
+      { "id": 3, "type": "v", "len": 3, "r": 0, "c": 3 },
+      { "id": 4, "type": "h", "len": 2, "r": 0, "c": 4 },
+      { "id": 5, "type": "h", "len": 2, "r": 1, "c": 0 },
+      { "id": 6, "type": "h", "len": 2, "r": 1, "c": 4 },
+      { "id": 7, "type": "v", "len": 2, "r": 2, "c": 4 },
+      { "id": 8, "type": "v", "len": 2, "r": 3, "c": 0 },
+      { "id": 9, "type": "h", "len": 2, "r": 3, "c": 1 },
+      { "id": 10, "type": "v", "len": 2, "r": 4, "c": 4 },
+      { "id": 11, "type": "h", "len": 2, "r": 5, "c": 0 }
+    ]
+  },
+  {
+    "pack": "Medium",
+    "level": 57,
+    "blocks": [
+      { "id": "hero", "type": "h", "len": 2, "r": 2, "c": 3 },
+      { "id": 1, "type": "v", "len": 2, "r": 0, "c": 2 },
+      { "id": 2, "type": "v", "len": 2, "r": 0, "c": 3 },
+      { "id": 3, "type": "h", "len": 2, "r": 0, "c": 4 },
+      { "id": 4, "type": "h", "len": 2, "r": 1, "c": 0 },
+      { "id": 5, "type": "v", "len": 2, "r": 1, "c": 5 },
+      { "id": 6, "type": "v", "len": 3, "r": 2, "c": 0 },
+      { "id": 7, "type": "v", "len": 2, "r": 2, "c": 2 },
+      { "id": 8, "type": "v", "len": 3, "r": 3, "c": 5 },
+      { "id": 9, "type": "h", "len": 2, "r": 4, "c": 2 },
+      { "id": 10, "type": "h", "len": 2, "r": 5, "c": 0 },
+      { "id": 11, "type": "h", "len": 2, "r": 5, "c": 2 }
+    ]
+  },
+  {
+    "pack": "Medium",
+    "level": 58,
+    "blocks": [
+      { "id": "hero", "type": "h", "len": 2, "r": 2, "c": 0 },
+      { "id": 1, "type": "v", "len": 2, "r": 0, "c": 0 },
+      { "id": 2, "type": "h", "len": 2, "r": 0, "c": 1 },
+      { "id": 3, "type": "h", "len": 2, "r": 0, "c": 3 },
+      { "id": 4, "type": "h", "len": 2, "r": 1, "c": 1 },
+      { "id": 5, "type": "h", "len": 2, "r": 1, "c": 3 },
+      { "id": 6, "type": "v", "len": 2, "r": 2, "c": 2 },
+      { "id": 7, "type": "v", "len": 2, "r": 2, "c": 3 },
+      { "id": 8, "type": "v", "len": 2, "r": 2, "c": 4 },
+      { "id": 9, "type": "h", "len": 2, "r": 3, "c": 0 },
+      { "id": 10, "type": "v", "len": 2, "r": 4, "c": 1 },
+      { "id": 11, "type": "h", "len": 2, "r": 4, "c": 2 },
+      { "id": 12, "type": "h", "len": 2, "r": 5, "c": 2 }
+    ]
+  },
+
+  /* --- PACK: HARD --- */
+  {
+    "pack": "Hard",
+    "level": 1,
+    "blocks": [
+      { "id": "hero", "type": "h", "len": 2, "r": 2, "c": 0 },
+      { "id": 1, "type": "v", "len": 2, "r": 0, "c": 1 },
+      { "id": 2, "type": "h", "len": 2, "r": 0, "c": 2 },
+      { "id": 3, "type": "v", "len": 2, "r": 0, "c": 4 },
+      { "id": 4, "type": "v", "len": 2, "r": 1, "c": 2 },
+      { "id": 5, "type": "v", "len": 2, "r": 2, "c": 4 },
+      { "id": 6, "type": "v", "len": 2, "r": 3, "c": 0 },
+      { "id": 7, "type": "h", "len": 2, "r": 3, "c": 1 },
+      { "id": 8, "type": "v", "len": 2, "r": 4, "c": 3 },
+      { "id": 9, "type": "h", "len": 2, "r": 4, "c": 4 },
+      { "id": 10, "type": "h", "len": 2, "r": 5, "c": 0 },
+      { "id": 11, "type": "h", "len": 2, "r": 5, "c": 4 }
+    ]
+  },
+  {
+    "pack": "Hard",
+    "level": 2,
+    "blocks": [
+      { "id": "hero", "type": "h", "len": 2, "r": 2, "c": 2 },
+      { "id": 1, "type": "v", "len": 3, "r": 0, "c": 1 },
+      { "id": 2, "type": "h", "len": 2, "r": 0, "c": 2 },
+      { "id": 3, "type": "h", "len": 2, "r": 0, "c": 4 },
+      { "id": 4, "type": "v", "len": 3, "r": 1, "c": 4 },
+      { "id": 5, "type": "v", "len": 2, "r": 2, "c": 5 },
+      { "id": 6, "type": "h", "len": 2, "r": 3, "c": 0 },
+      { "id": 7, "type": "v", "len": 2, "r": 3, "c": 3 },
+      { "id": 8, "type": "v", "len": 2, "r": 4, "c": 2 },
+      { "id": 9, "type": "h", "len": 2, "r": 4, "c": 4 },
+      { "id": 10, "type": "h", "len": 2, "r": 5, "c": 0 }
+    ]
+  },
+  {
+    "pack": "Hard",
+    "level": 3,
+    "blocks": [
+      { "id": "hero", "type": "h", "len": 2, "r": 2, "c": 0 },
+      { "id": 1, "type": "h", "len": 2, "r": 0, "c": 0 },
+      { "id": 2, "type": "h", "len": 2, "r": 0, "c": 3 },
+      { "id": 3, "type": "v", "len": 2, "r": 1, "c": 2 },
+      { "id": 4, "type": "h", "len": 3, "r": 1, "c": 3 },
+      { "id": 5, "type": "v", "len": 2, "r": 2, "c": 4 },
+      { "id": 6, "type": "v", "len": 2, "r": 2, "c": 5 },
+      { "id": 7, "type": "v", "len": 2, "r": 3, "c": 0 },
+      { "id": 8, "type": "h", "len": 2, "r": 3, "c": 1 },
+      { "id": 9, "type": "v", "len": 2, "r": 3, "c": 3 },
+      { "id": 10, "type": "h", "len": 2, "r": 4, "c": 1 },
+      { "id": 11, "type": "v", "len": 2, "r": 4, "c": 4 },
+      { "id": 12, "type": "v", "len": 2, "r": 4, "c": 5 }
+    ]
+  },
+  {
+    "pack": "Hard",
+    "level": 5,
+    "blocks": [
+      { "id": "hero", "type": "h", "len": 2, "r": 2, "c": 0 },
+      { "id": 1, "type": "v", "len": 2, "r": 0, "c": 0 },
+      { "id": 2, "type": "v", "len": 2, "r": 0, "c": 1 },
+      { "id": 3, "type": "h", "len": 2, "r": 0, "c": 2 },
+      { "id": 4, "type": "v", "len": 2, "r": 0, "c": 5 },
+      { "id": 5, "type": "v", "len": 2, "r": 1, "c": 2 },
+      { "id": 6, "type": "v", "len": 3, "r": 2, "c": 3 },
+      { "id": 7, "type": "v", "len": 2, "r": 2, "c": 4 },
+      { "id": 8, "type": "h", "len": 3, "r": 3, "c": 0 },
+      { "id": 9, "type": "h", "len": 2, "r": 4, "c": 0 },
+      { "id": 10, "type": "h", "len": 2, "r": 4, "c": 4 },
+      { "id": 11, "type": "h", "len": 2, "r": 5, "c": 2 },
+      { "id": 12, "type": "h", "len": 2, "r": 5, "c": 4 }
+    ]
+  }
+]
