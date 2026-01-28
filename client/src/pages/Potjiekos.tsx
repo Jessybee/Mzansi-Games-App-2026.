@@ -173,7 +173,7 @@ export default function Potjiekos() {
     // The overlay is positioned at the visual center of pot opening (45% from top, 50% from left)
     // Radius is 28% of container width for a tight fit inside the pot rim
     // We use percentage values that will be converted to calc() in the style
-    const radius = 33;  // 33% of bowl-zone (Golden Ratio ruleset)
+    const radius = 30;  // 30% of bowl-zone (tighter orbit)
     
     const newLetters: LetterTile[] = letterArray.map((letter, index) => {
       const angle = (2 * Math.PI * index) / letterArray.length - Math.PI / 2; // Start from top
@@ -892,12 +892,16 @@ export default function Potjiekos() {
           id="pot-wrapper"
           style={{ 
             position: "absolute",
-            bottom: "2%",
+            top: "50%",
             left: "50%",
-            transform: "translateX(-50%)",
-            width: "95vw",
-            maxWidth: "550px",
+            transform: "translate(-50%, -50%)",
+            width: "90vw",
+            maxWidth: "500px",
+            maxHeight: "50vh",
             aspectRatio: "1 / 1",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
             zIndex: 5,
           }}
           data-testid="pot-wrapper"
@@ -951,9 +955,9 @@ export default function Potjiekos() {
                     : "bg-gradient-to-b from-amber-400 to-amber-500 text-amber-900 border-2 border-amber-600"
                 }`}
                 style={{
-                  // Letter size: 22% of bowl-zone
-                  width: "22%",
-                  height: "22%",
+                  // Letter size: 26% of bowl-zone (chunkier)
+                  width: "26%",
+                  height: "26%",
                   fontSize: "1.5rem",
                   // Position: 50% + offset (offset is calculated as 33% of bowl-zone)
                   left: `${50 + tile.left}%`,
@@ -971,10 +975,10 @@ export default function Potjiekos() {
           </div>
         </div>
 
-        {/* Left buttons - positioned at bottom left of zone-kitchen */}
+        {/* Left buttons - positioned at bottom 5% of zone-kitchen */}
         <div 
           className="absolute flex gap-2 z-20"
-          style={{ bottom: "20px", left: "20px" }}
+          style={{ bottom: "5%", left: "20px" }}
         >
           <Button
             variant="outline"
@@ -1000,10 +1004,10 @@ export default function Potjiekos() {
           </Button>
         </div>
         
-        {/* Center button - Serve! positioned at bottom center */}
+        {/* Center button - Serve! positioned at bottom 5% center */}
         <div 
           className="absolute z-20"
-          style={{ bottom: "20px", left: "50%", transform: "translateX(-50%)" }}
+          style={{ bottom: "5%", left: "50%", transform: "translateX(-50%)" }}
         >
           <Button
             onClick={submitWord}
@@ -1016,10 +1020,10 @@ export default function Potjiekos() {
           </Button>
         </div>
         
-        {/* Right buttons - positioned at bottom right of zone-kitchen */}
+        {/* Right buttons - positioned at bottom 5% of zone-kitchen */}
         <div 
           className="absolute flex gap-2 z-20"
-          style={{ bottom: "20px", right: "20px" }}
+          style={{ bottom: "5%", right: "20px" }}
         >
           <Button
             variant="outline"
