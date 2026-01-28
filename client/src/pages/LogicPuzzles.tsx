@@ -43,15 +43,7 @@ interface LogicPuzzleProgress {
 const STORAGE_KEY = "mzansi_logic_puzzles_progress";
 
 function getStoredProgress(): LogicPuzzleProgress {
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      return JSON.parse(stored);
-    }
-  } catch (e) {
-    console.error("Error loading progress:", e);
-  }
-  return {
+  const defaultProgress: LogicPuzzleProgress = {
     riverCrossings: {},
     balanceScale: {},
     spazaShop: {},
@@ -62,6 +54,18 @@ function getStoredProgress(): LogicPuzzleProgress {
     greatTrek: {},
     mazes: {},
   };
+  
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      // Merge with defaults to ensure new categories exist
+      return { ...defaultProgress, ...parsed };
+    }
+  } catch (e) {
+    console.error("Error loading progress:", e);
+  }
+  return defaultProgress;
 }
 
 function saveProgress(progress: LogicPuzzleProgress) {
