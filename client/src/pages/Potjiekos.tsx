@@ -589,6 +589,14 @@ export default function Potjiekos() {
     setHintLetters(newHintLetters);
     setPoints((p) => p - HINT_COST);
     
+    // Scroll to the word where the hint appeared
+    setTimeout(() => {
+      const wordElement = document.querySelector(`[data-testid="word-slot-${randomWord}"]`);
+      if (wordElement) {
+        wordElement.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }, 100);
+    
     // If this hint reveals the last letter, auto-complete the word
     if (nextHintIndex + 1 >= randomWord.length) {
       // Word is fully revealed by hints - add to found words
