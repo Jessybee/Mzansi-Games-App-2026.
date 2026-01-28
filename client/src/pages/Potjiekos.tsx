@@ -173,7 +173,7 @@ export default function Potjiekos() {
     // The overlay is positioned at the visual center of pot opening (45% from top, 50% from left)
     // Radius is 28% of container width for a tight fit inside the pot rim
     // We use percentage values that will be converted to calc() in the style
-    const radius = 32;  // 32% of bowl-zone (leaves 6% gap from rim)
+    const radius = 30;  // 30% of bowl-zone (safer gap from rim)
     
     const newLetters: LetterTile[] = letterArray.map((letter, index) => {
       const angle = (2 * Math.PI * index) / letterArray.length - Math.PI / 2; // Start from top
@@ -927,8 +927,8 @@ export default function Potjiekos() {
             id="bowl-zone"
             style={{
               position: "absolute",
-              top: "54%", // Deeper in the soup
-              left: "64%", // Firm right shift for heavy left handle
+              top: "52%", // Bullseye vertical center
+              left: "60%", // Bullseye horizontal center
               transform: "translate(-50%, -50%)",
               width: "72%",
               height: "72%", // Safe now because parent is fixed vmin square
