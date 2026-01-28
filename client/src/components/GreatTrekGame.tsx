@@ -585,45 +585,65 @@ export default function GreatTrekGame({ onBack, onComplete }: GreatTrekGameProps
             </CardContent>
           </Card>
 
-          <Card className="bg-white/95">
+          <Card className="bg-white/95 border-2 border-amber-200">
             <CardContent className="p-4">
-              <h3 className="font-bold text-gray-800 mb-3 flex items-center gap-2">
-                <MapPin className="w-5 h-5 text-amber-600" />
-                Travel
+              <h3 className="font-bold text-gray-800 mb-2 flex items-center gap-2">
+                <Truck className="w-5 h-5 text-amber-600" />
+                Travel to Next Camp
               </h3>
+              <p className="text-xs text-gray-500 mb-3">Click a destination to trek there (costs bags for oxen feed)</p>
               
-              <div className="space-y-2">
+              <div className="space-y-3">
                 {getAdjacentCamps().map(camp => {
                   const cost = getTravelCost(camp.id);
                   const canAfford = wagon.cargo >= cost;
                   const direction = camp.id > wagon.locationId ? "forward" : "back";
                   
                   return (
-                    <Button
+                    <motion.div
                       key={camp.id}
-                      className={`w-full justify-between ${
-                        canAfford 
-                          ? direction === "forward"
-                            ? "bg-green-600 hover:bg-green-700"
-                            : "bg-blue-600 hover:bg-blue-700"
-                          : "bg-gray-400"
-                      }`}
-                      onClick={() => handleTravel(camp.id)}
-                      disabled={!canAfford || isAnimating}
-                      data-testid={`button-travel-${camp.id}`}
+                      whileHover={canAfford ? { scale: 1.02 } : {}}
+                      whileTap={canAfford ? { scale: 0.98 } : {}}
                     >
-                      <span className="flex items-center gap-2">
-                        {direction === "forward" ? (
-                          <ChevronRight className="w-4 h-4" />
-                        ) : (
-                          <ArrowLeft className="w-4 h-4" />
+                      <Button
+                        className={`w-full h-auto py-4 flex-col items-start gap-1 ${
+                          canAfford 
+                            ? direction === "forward"
+                              ? "bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 shadow-lg"
+                              : "bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 shadow-lg"
+                            : "bg-gray-400"
+                        }`}
+                        onClick={() => handleTravel(camp.id)}
+                        disabled={!canAfford || isAnimating}
+                        data-testid={`button-travel-${camp.id}`}
+                      >
+                        <div className="w-full flex justify-between items-center">
+                          <span className="flex items-center gap-2 text-lg font-bold">
+                            {direction === "forward" ? (
+                              <>
+                                <ChevronRight className="w-5 h-5" />
+                                Trek to {camp.name}
+                              </>
+                            ) : (
+                              <>
+                                <ArrowLeft className="w-5 h-5" />
+                                Return to {camp.name}
+                              </>
+                            )}
+                          </span>
+                          <span className="text-xl">🐂</span>
+                        </div>
+                        <div className="w-full flex justify-between items-center text-sm opacity-90">
+                          <span>{Math.abs(camp.km - currentCamp.km)} km journey</span>
+                          <span className="font-medium">Cost: {cost} bags</span>
+                        </div>
+                        {!canAfford && (
+                          <div className="w-full text-left text-xs mt-1 text-red-200">
+                            Need {cost - wagon.cargo} more bags!
+                          </div>
                         )}
-                        {camp.name}
-                      </span>
-                      <span className="text-sm opacity-90">
-                        {cost} bags ({Math.abs(camp.km - currentCamp.km)}km)
-                      </span>
-                    </Button>
+                      </Button>
+                    </motion.div>
                   );
                 })}
               </div>
