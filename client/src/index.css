@@ -106,28 +106,14 @@
 
 /* ===== MOBILE LAYOUT FIXES FOR POTJIEKOS ===== */
 @media (max-width: 768px) {
-    /* 1. FORCE THE BOARD TO FILL VERTICALLY */
+    /* Board uses 30% - let it be */
     #zone-board {
-        min-height: 50vh !important;
-        max-height: 55vh !important;
         align-content: flex-start !important;
-        padding-bottom: 10px !important;
     }
 
-    /* 2. WORD BOARD - fill container, bigger gaps */
+    /* Word board fills its container */
     [data-testid="word-board"] {
-        min-height: 100% !important;
         width: 98% !important;
-    }
-    
-    /* 3. TARGET BAR - pin just above pot area */
-    [data-testid="current-word-display"] {
-        position: fixed !important;
-        bottom: 22vh !important;
-        left: 50% !important;
-        transform: translateX(-50%) !important;
-        width: 90% !important;
-        z-index: 100;
     }
 }
 

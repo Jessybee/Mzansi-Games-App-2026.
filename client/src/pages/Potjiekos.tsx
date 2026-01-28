@@ -900,11 +900,11 @@ export default function Potjiekos() {
         </div>
       </div>
 
-      {/* Zone A - The Board (45% to leave room for Zone B at 55%) */}
+      {/* Zone A - The Board (30% of screen) */}
       <div 
         id="zone-board"
         className="flex flex-col justify-start pt-0 pb-1 px-2 overflow-y-auto"
-        style={{ height: "45%" }}
+        style={{ height: "30%" }}
         data-testid="zone-a-board"
       >
         {/* Word Board - Flex-wrap layout that packs like a paragraph */}
@@ -1006,12 +1006,12 @@ export default function Potjiekos() {
       </div>
       {/* End Zone A */}
 
-      {/* Zone B - The Kitchen (bottom 55%) */}
+      {/* Zone B - The Kitchen (bottom 70%) */}
       <div 
         id="zone-kitchen"
         className="relative overflow-hidden"
         style={{ 
-          height: "55%",
+          height: "70%",
         }}
         data-testid="zone-b-pot"
       >
