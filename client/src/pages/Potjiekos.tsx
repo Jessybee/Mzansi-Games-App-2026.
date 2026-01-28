@@ -903,82 +903,84 @@ export default function Potjiekos() {
         style={{ height: "42%" }}
         data-testid="zone-a-board"
       >
-        {/* Word Board - Dynamic density based on word count */}
+        {/* Word Board - Flex-wrap layout that packs like a paragraph */}
         {(() => {
           const boardWords = getBoardWords();
           const wordCount = boardWords.length;
           
+          // Sort words by length then alphabetically for display
+          const sortedWords = [...boardWords].sort((a, b) => {
+            if (a.length !== b.length) return a.length - b.length;
+            return a.localeCompare(b);
+          });
+          
           // Determine density tier based on word count
           let tileSize = "w-5 h-5 sm:w-6 sm:h-6";
           let fontSize = "text-[10px] sm:text-xs";
-          let gap = "gap-1";
-          let padding = "p-2";
+          let containerGap = "gap-2";
+          let letterGap = "gap-0.5";
           
           if (wordCount > 30) {
             // High density (Level 20 with 36 words)
-            tileSize = "w-3.5 h-3.5 sm:w-4 sm:h-4";
-            fontSize = "text-[8px] sm:text-[9px]";
-            gap = "gap-0.5";
-            padding = "p-1";
+            tileSize = "w-3 h-3 sm:w-3.5 sm:h-3.5";
+            fontSize = "text-[7px] sm:text-[8px]";
+            containerGap = "gap-1";
+            letterGap = "gap-px";
           } else if (wordCount > 20) {
             // Medium-high density
-            tileSize = "w-4 h-4 sm:w-5 sm:h-5";
-            fontSize = "text-[9px] sm:text-[10px]";
-            gap = "gap-0.5";
-            padding = "p-1.5";
+            tileSize = "w-3.5 h-3.5 sm:w-4 sm:h-4";
+            fontSize = "text-[8px] sm:text-[9px]";
+            containerGap = "gap-1.5";
+            letterGap = "gap-px";
           } else if (wordCount > 12) {
             // Medium density
-            tileSize = "w-4.5 h-4.5 sm:w-5 sm:h-5";
-            fontSize = "text-[9px] sm:text-[11px]";
+            tileSize = "w-4 h-4 sm:w-5 sm:h-5";
+            fontSize = "text-[9px] sm:text-[10px]";
+            containerGap = "gap-1.5";
           }
           
           return (
-            <div className={padding} data-testid="word-board">
-              <div className={`grid ${gap}`}>
-                {Object.entries(getWordsByLength())
-                  .sort(([a], [b]) => Number(a) - Number(b))
-                  .map(([length, words]) => (
-                    <div key={length} className={`flex flex-wrap ${gap} justify-center`}>
-                      {[...words].sort().map((word, i) => (
-                        <div
-                          key={`${word}-${i}`}
-                          className={`flex gap-px p-0.5 rounded-md ${
-                            foundWords.has(word)
-                              ? "bg-green-600/90"
-                              : hintLetters[word]?.length
-                              ? "bg-amber-500/80"
-                              : "bg-amber-900/40"
-                          }`}
-                          data-testid={`word-slot-${word}`}
-                        >
-                          {(foundWords.has(word) 
-                            ? word.split("") 
-                            : Array(word.length).fill(null).map((_, idx) => 
-                                hintLetters[word]?.[idx] || null
-                              )
-                          ).map((letter, idx) => (
-                            <div
-                              key={idx}
-                              className={`${tileSize} rounded flex items-center justify-center ${fontSize} font-bold ${
-                                foundWords.has(word)
-                                  ? "bg-green-500 text-white"
-                                  : letter
-                                  ? "bg-amber-500 text-white"
-                                  : "bg-amber-950/40 text-amber-400/50"
-                              }`}
-                              style={{
-                                boxShadow: foundWords.has(word) 
-                                  ? "none" 
-                                  : "inset 0 2px 4px rgba(0,0,0,0.3)"
-                              }}
-                            >
-                              {letter?.toUpperCase() || ""}
-                            </div>
-                          ))}
-                        </div>
-                      ))}
-                    </div>
-                  ))}
+            <div className="px-1 py-1 w-full overflow-y-auto" style={{ maxHeight: "100%" }} data-testid="word-board">
+              {/* Flex-wrap container - packs words like text */}
+              <div className={`flex flex-wrap justify-center ${containerGap}`}>
+                {sortedWords.map((word, i) => (
+                  <div
+                    key={`${word}-${i}`}
+                    className={`flex ${letterGap} p-0.5 rounded-md ${
+                      foundWords.has(word)
+                        ? "bg-green-600/90"
+                        : hintLetters[word]?.length
+                        ? "bg-amber-500/80"
+                        : "bg-amber-900/40"
+                    }`}
+                    data-testid={`word-slot-${word}`}
+                  >
+                    {(foundWords.has(word) 
+                      ? word.split("") 
+                      : Array(word.length).fill(null).map((_, idx) => 
+                          hintLetters[word]?.[idx] || null
+                        )
+                    ).map((letter, idx) => (
+                      <div
+                        key={idx}
+                        className={`${tileSize} rounded flex items-center justify-center ${fontSize} font-bold ${
+                          foundWords.has(word)
+                            ? "bg-green-500 text-white"
+                            : letter
+                            ? "bg-amber-500 text-white"
+                            : "bg-amber-950/40 text-amber-400/50"
+                        }`}
+                        style={{
+                          boxShadow: foundWords.has(word) 
+                            ? "none" 
+                            : "inset 0 2px 4px rgba(0,0,0,0.3)"
+                        }}
+                      >
+                        {letter?.toUpperCase() || ""}
+                      </div>
+                    ))}
+                  </div>
+                ))}
               </div>
           
           <div className="mt-2 flex items-center justify-center text-sm">

@@ -1,0 +1,66 @@
+Prompt for Replit: Flex-Pack Layout & Dynamic Sizing
+The Objective: The current grid layout wastes massive amounts of horizontal space, causing high levels (Level 20) to overflow vertically. We need a "Flex Wrap" layout that packs words tightly (like a paragraph of text) to maximize the wooden board's width.
+
+1. CSS: Switch from Grid to Flexbox Update the .word-board-container (or whatever holds the word rows) in index.css:
+
+CSS
+
+.word-board-container {
+    display: flex;
+    flex-wrap: wrap;           /* Allow wrapping to next line */
+    justify-content: center;   /* Center the clump of words */
+    align-content: start;      /* Pack them to the top */
+    gap: 8px;                  /* Consistent small gap */
+    width: 95%;                /* Use almost full board width */
+    margin: 0 auto;            /* Center the container */
+    padding: 10px 5px;         /* Minimal padding */
+    overflow-y: auto;          /* Scroll only if absolutely needed */
+    max-height: 48vh;          /* Protect the pot area */
+}
+
+/* THE WORD ROW / SLOT CONTAINER */
+.word-row {
+    display: flex;             /* Keep letters in a row */
+    gap: 2px;                  /* Tiny gap between letter boxes */
+    /* No fixed width! Let it shrink/grow based on content */
+}
+2. JAVASCRIPT: Dynamic Scaling (The "Smart Resize") We still need the logic to shrink the boxes themselves when the word count is high. In the rendering function (e.g., updateBoard()):
+
+JavaScript
+
+// 1. Get word count
+const totalWords = targetWords.length;
+
+// 2. Define size based on count (The "Density Tiers")
+let boxSize = '13vw';  // Default (Level 1-5)
+let fontSize = '1.2rem';
+
+if (totalWords > 10) { 
+    boxSize = '10vw';  // Medium
+    fontSize = '1rem';
+}
+if (totalWords > 20) { 
+    boxSize = '7.5vw'; // High Density (Level 20)
+    fontSize = '0.8rem';
+}
+
+// 3. Apply to the CSS Variables (or inline styles)
+document.documentElement.style.setProperty('--letter-box-size', boxSize);
+document.documentElement.style.setProperty('--letter-font-size', fontSize);
+3. CSS: Variable Box Sizes Ensure the letter boxes use these variables:
+
+CSS
+
+.letter-box, .word-slot-letter {
+    width: var(--letter-box-size);
+    height: var(--letter-box-size);
+    font-size: var(--letter-font-size);
+    /* Keep existing border/background styles */
+}
+Why this is better:
+
+No "Columns": A row might fit two 5-letter words, or three 3-letter words. The browser figures it out automatically.
+
+Zero Waste: It fills the width 100% before moving to the next line.
+
+Summary: "Switch the board container to display: flex; flex-wrap: wrap; justify-content: center;. In JavaScript, count the words: if >20, set a CSS variable --letter-box-size to 7.5vw (tiny). If <10, set it to 13vw (large). This ensures Level 20 packs tightly like a paragraph, using all available width."
