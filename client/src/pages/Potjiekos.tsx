@@ -875,9 +875,9 @@ export default function Potjiekos() {
           >
             Level {currentLevel?.id || 1} ▼
           </h1>
-          <p className="text-xs text-white/80 -mt-0.5" data-testid="text-progress-header">
+          <p className="text-xs text-amber-900 font-semibold bg-white/60 rounded px-1 -mt-0.5" data-testid="text-progress-header">
             {foundWords.size}/{getBoardWords().length} words
-            {bonusWords.size > 0 && <span className="text-green-300 ml-1">+{bonusWords.size}</span>}
+            {bonusWords.size > 0 && <span className="text-green-700 ml-1">+{bonusWords.size}</span>}
           </p>
         </div>
         
