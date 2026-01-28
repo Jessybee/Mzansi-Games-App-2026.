@@ -900,11 +900,11 @@ export default function Potjiekos() {
         </div>
       </div>
 
-      {/* Zone A - The Board (expanded to use more vertical space) */}
+      {/* Zone A - The Board (45% to leave room for Zone B at 55%) */}
       <div 
         id="zone-board"
         className="flex flex-col justify-start pt-0 pb-1 px-2 overflow-y-auto"
-        style={{ height: "48%" }}
+        style={{ height: "45%" }}
         data-testid="zone-a-board"
       >
         {/* Word Board - Flex-wrap layout that packs like a paragraph */}
@@ -1116,79 +1116,74 @@ export default function Potjiekos() {
         </div>
         )}
 
-        {/* Left buttons - positioned at bottom 10px of zone-kitchen */}
+        {/* Bottom action buttons - FIXED positioning to always be visible */}
         <div 
-          className="absolute flex gap-2"
-          style={{ bottom: "10px", left: "20px", zIndex: 100 }}
+          className="fixed left-0 right-0 flex justify-between items-center px-4 pb-2"
+          style={{ bottom: "env(safe-area-inset-bottom, 8px)", zIndex: 100 }}
         >
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={shuffleLetters}
-            className="bg-amber-700 border-2 border-amber-400 text-amber-100 shadow-xl"
-            style={{ boxShadow: "0 4px 12px rgba(0,0,0,0.5)" }}
-            data-testid="button-shuffle"
-          >
-            <Shuffle className="w-5 h-5" />
-          </Button>
+          {/* Left buttons */}
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={shuffleLetters}
+              className="bg-amber-700 border-2 border-amber-400 text-amber-100 shadow-xl"
+              style={{ boxShadow: "0 4px 12px rgba(0,0,0,0.5)" }}
+              data-testid="button-shuffle"
+            >
+              <Shuffle className="w-5 h-5" />
+            </Button>
+            
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={clearSelection}
+              disabled={selectedIndices.length === 0}
+              className="bg-red-700 border-2 border-red-400 text-red-100 shadow-xl"
+              style={{ boxShadow: "0 4px 12px rgba(0,0,0,0.5)" }}
+              data-testid="button-clear"
+            >
+              <span className="text-xl">×</span>
+            </Button>
+          </div>
           
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={clearSelection}
-            disabled={selectedIndices.length === 0}
-            className="bg-red-700 border-2 border-red-400 text-red-100 shadow-xl"
-            style={{ boxShadow: "0 4px 12px rgba(0,0,0,0.5)" }}
-            data-testid="button-clear"
-          >
-            <span className="text-xl">×</span>
-          </Button>
-        </div>
-        
-        {/* Center button - Serve! positioned at bottom 10px center */}
-        <div 
-          className="absolute"
-          style={{ bottom: "10px", left: "50%", transform: "translateX(-50%)", zIndex: 100 }}
-        >
+          {/* Center button - Serve! */}
           <Button
             onClick={submitWord}
             disabled={selectedIndices.length < 3}
             className="shadow-xl font-bold text-lg"
-            style={{ boxShadow: "0 4px 12px rgba(0,0,0,0.5)", width: "160px" }}
+            style={{ boxShadow: "0 4px 12px rgba(0,0,0,0.5)", width: "140px" }}
             data-testid="button-submit"
           >
             Serve!
           </Button>
-        </div>
-        
-        {/* Right buttons - positioned at bottom 10px of zone-kitchen */}
-        <div 
-          className="absolute flex gap-2"
-          style={{ bottom: "10px", right: "20px", zIndex: 100 }}
-        >
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={deleteLast}
-            disabled={selectedIndices.length === 0}
-            className="bg-amber-700 border-2 border-amber-400 text-amber-100 shadow-xl"
-            style={{ boxShadow: "0 4px 12px rgba(0,0,0,0.5)" }}
-            data-testid="button-delete"
-          >
-            <Delete className="w-5 h-5" />
-          </Button>
           
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={buyHint}
-            disabled={points < HINT_COST}
-            className="bg-yellow-600 border-2 border-yellow-400 text-yellow-100 shadow-xl"
-            style={{ boxShadow: "0 4px 12px rgba(0,0,0,0.5)" }}
-            data-testid="button-hint"
-          >
-            <Lightbulb className="w-5 h-5" />
-          </Button>
+          {/* Right buttons */}
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={deleteLast}
+              disabled={selectedIndices.length === 0}
+              className="bg-amber-700 border-2 border-amber-400 text-amber-100 shadow-xl"
+              style={{ boxShadow: "0 4px 12px rgba(0,0,0,0.5)" }}
+              data-testid="button-delete"
+            >
+              <Delete className="w-5 h-5" />
+            </Button>
+            
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={buyHint}
+              disabled={points < HINT_COST}
+              className="bg-yellow-600 border-2 border-yellow-400 text-yellow-100 shadow-xl"
+              style={{ boxShadow: "0 4px 12px rgba(0,0,0,0.5)" }}
+              data-testid="button-hint"
+            >
+              <Lightbulb className="w-5 h-5" />
+            </Button>
+          </div>
         </div>
         
       </div>
