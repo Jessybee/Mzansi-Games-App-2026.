@@ -81,7 +81,7 @@ export default function KoesisterMysteryGame({ onBack, onComplete, isCompleted }
   };
 
   const renderAvatar = (style: string, isGuilty: boolean = false) => {
-    const baseClasses = "w-16 h-16 rounded-full flex items-center justify-center text-2xl";
+    const baseClasses = "w-full h-full rounded-full flex items-center justify-center";
     
     switch (style) {
       case "kofiya":
@@ -361,81 +361,69 @@ export default function KoesisterMysteryGame({ onBack, onComplete, isCompleted }
           Back to Puzzles
         </Button>
 
-        <Card className="p-6 bg-white/90 border-4 border-amber-600 mb-6">
-          <div className="text-center mb-6">
-            <div className="flex justify-center mb-4">
-              {renderKoesister()}
+        <Card className="p-4 bg-white/90 border-4 border-amber-600">
+          {/* Compact Header */}
+          <div className="flex items-center justify-center gap-3 mb-3">
+            {renderKoesister()}
+            <div className="text-center">
+              <h1 className="text-xl font-bold text-amber-800" style={{ fontFamily: 'Fredoka, sans-serif' }}>
+                The Case of the Missing Koesister
+              </h1>
+              <p className="text-amber-700 text-sm">Wie is die Skelm?</p>
             </div>
-            <h1 className="text-3xl font-bold text-amber-800 mb-2" style={{ fontFamily: 'Fredoka, sans-serif' }}>
-              The Case of the Missing Koesister
-            </h1>
-            <p className="text-amber-700 text-lg">
-              Wie is die Skelm?
-            </p>
             {isCompleted && (
-              <div className="mt-2 inline-block bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-semibold">
+              <span className="bg-green-100 text-green-800 px-2 py-0.5 rounded-full text-xs font-semibold">
                 Solved!
-              </div>
+              </span>
             )}
           </div>
 
-          <div className="bg-amber-50 rounded-xl p-4 mb-6 border-2 border-amber-200">
-            <p className="text-stone-700 text-center">
-              <strong>Sunday morning:</strong> Uncle Farouk went to brew a pot of Rooibos tea. 
-              When he returned, the last sugary, coconut-covered Koesister was gone!
-            </p>
-          </div>
-
-          <div className="bg-red-50 rounded-xl p-4 mb-6 border-2 border-red-200 flex items-start gap-3">
-            <HelpCircle className="w-6 h-6 text-red-600 flex-shrink-0 mt-0.5" />
-            <div>
-              <p className="text-red-800 font-semibold">The Rule:</p>
-              <p className="text-red-700">
-                Uncle Farouk knows his family well. In every statement they make, 
-                <strong> one part is the Truth, and one part is a Lie!</strong>
+          {/* Compact Story & Rule */}
+          <div className="grid md:grid-cols-2 gap-2 mb-3">
+            <div className="bg-amber-50 rounded-lg p-2 border border-amber-200">
+              <p className="text-stone-700 text-xs text-center">
+                <strong>Story:</strong> Uncle Farouk brewed Rooibos tea. When he returned, the last Koesister was gone!
+              </p>
+            </div>
+            <div className="bg-red-50 rounded-lg p-2 border border-red-200">
+              <p className="text-red-700 text-xs text-center">
+                <strong>Rule:</strong> Each statement has <strong>one Truth</strong> and <strong>one Lie!</strong>
               </p>
             </div>
           </div>
 
-          <h2 className="text-xl font-bold text-amber-800 mb-4 text-center" style={{ fontFamily: 'Fredoka, sans-serif' }}>
-            The Suspects
-          </h2>
-
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-6">
+          {/* Compact Suspects Grid - 5 columns on large screens */}
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2 mb-3">
             {suspects.map((suspect) => (
               <div
                 key={suspect.id}
-                className="bg-white rounded-xl p-4 border-2 border-amber-300 shadow-md"
+                className="bg-white rounded-lg p-2 border border-amber-300 shadow-sm"
               >
-                <div className="flex items-center gap-3 mb-3">
-                  {renderAvatar(suspect.avatarStyle)}
-                  <div>
-                    <h3 className="font-bold text-amber-900">{suspect.name}</h3>
-                    <p className="text-xs text-amber-600">{suspect.role}</p>
+                <div className="flex items-center gap-2 mb-1">
+                  <div className="w-8 h-8 flex-shrink-0">
+                    {renderAvatar(suspect.avatarStyle)}
                   </div>
+                  <h3 className="font-bold text-amber-900 text-xs leading-tight">{suspect.name}</h3>
                 </div>
-                
-                <div className="relative bg-amber-50 rounded-lg p-3 border border-amber-200">
-                  <div className="absolute -top-2 left-4 w-4 h-4 bg-amber-50 border-l border-t border-amber-200 transform rotate-45"></div>
-                  <p className="text-stone-700 text-sm italic">
-                    "{suspect.statement}"
-                  </p>
-                </div>
+                <p className="text-stone-700 text-xs italic leading-snug">
+                  "{suspect.statement}"
+                </p>
               </div>
             ))}
           </div>
 
-          <div className="bg-stone-100 rounded-xl p-4 border-2 border-stone-300">
-            <h3 className="text-lg font-bold text-stone-800 mb-4 text-center" style={{ fontFamily: 'Fredoka, sans-serif' }}>
-              Who ate the Koesister? Click to accuse!
-            </h3>
-            
-            <div className="flex flex-wrap justify-center gap-3">
+          {/* Compact Accusation Section */}
+          <div className="bg-stone-100 rounded-lg p-3 border border-stone-300">
+            <p className="text-sm font-bold text-stone-800 mb-2 text-center">
+              Who ate it? Click to accuse!
+            </p>
+            <div className="flex flex-wrap justify-center gap-2">
               {suspects.map((suspect) => (
                 <Button
                   key={suspect.id}
                   onClick={() => handleAccuse(suspect.id)}
-                  className="bg-amber-600 hover:bg-amber-700 text-white px-6"
+                  size="sm"
+                  className="bg-amber-600 hover:bg-amber-700 text-white text-xs px-3"
                   data-testid={`button-accuse-${suspect.id}`}
                 >
                   {suspect.name}
@@ -444,21 +432,21 @@ export default function KoesisterMysteryGame({ onBack, onComplete, isCompleted }
             </div>
           </div>
 
-          <div className="mt-4 text-center">
+          {/* Compact Hint */}
+          <div className="mt-2 text-center">
             <Button
               variant="ghost"
+              size="sm"
               onClick={() => setShowHint(!showHint)}
-              className="text-amber-600 hover:text-amber-800"
+              className="text-amber-600 hover:text-amber-800 text-xs"
               data-testid="button-hint"
             >
               {showHint ? "Hide Hint" : "Need a hint?"}
             </Button>
-            
             {showHint && (
-              <div className="mt-3 bg-yellow-50 rounded-lg p-3 border border-yellow-300 text-sm text-yellow-800">
-                <strong>Hint:</strong> Start with Uncle Donovan's statement. If one part must be true, 
-                test who it could be. Then check if everyone else's statements work out!
-              </div>
+              <p className="mt-1 text-xs text-yellow-800 bg-yellow-50 rounded p-2 border border-yellow-300">
+                <strong>Hint:</strong> Start with Uncle Donovan. If one part must be true, test who it could be!
+              </p>
             )}
           </div>
         </Card>
