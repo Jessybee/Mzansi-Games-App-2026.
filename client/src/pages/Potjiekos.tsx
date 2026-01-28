@@ -46,7 +46,7 @@ const HINT_COST = 50;
 const POINTS_PER_LETTER = 10;
 const BONUS_POINTS_PER_LETTER = 5;
 const STARTING_POINTS = 200;
-const BOARD_CAPACITY = 8; // Maximum words that fit on the board
+const BOARD_CAPACITY = 12; // Maximum words that fit on the board (supports more 4/5-letter words)
 
 function loadProgress(): SavedProgress | null {
   try {
@@ -787,15 +787,15 @@ export default function Potjiekos() {
 
         {/* Word Board */}
         <div className="p-2" data-testid="word-board">
-          <div className="grid gap-1.5">
+          <div className="grid gap-1">
             {Object.entries(getWordsByLength())
               .sort(([a], [b]) => Number(a) - Number(b))
               .map(([length, words]) => (
-                <div key={length} className="flex flex-wrap gap-1.5 justify-center">
+                <div key={length} className="flex flex-wrap gap-1 justify-center">
                   {[...words].sort().map((word, i) => (
                     <div
                       key={`${word}-${i}`}
-                      className={`flex gap-0.5 p-1 rounded-lg ${
+                      className={`flex gap-px p-0.5 rounded-md ${
                         foundWords.has(word)
                           ? "bg-green-600/90"
                           : hintLetters[word]?.length
@@ -812,7 +812,7 @@ export default function Potjiekos() {
                       ).map((letter, idx) => (
                         <div
                           key={idx}
-                          className={`w-7 h-7 sm:w-8 sm:h-8 rounded flex items-center justify-center text-sm sm:text-base font-bold ${
+                          className={`w-6 h-6 sm:w-7 sm:h-7 rounded flex items-center justify-center text-xs sm:text-sm font-bold ${
                             foundWords.has(word)
                               ? "bg-green-500 text-white"
                               : letter
