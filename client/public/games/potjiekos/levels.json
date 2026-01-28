@@ -44,101 +44,101 @@
     },
     {
       "id": 7,
-      "word": "DURBAN",
-      "meaning": "The warmest city",
-      "targetWords": ["bad", "ban", "bar", "bud", "bun", "ran", "rub", "run", "urn", "band", "barn", "bran", "burn", "drab", "darn", "rand", "urban", "durban"],
-      "difficulty": "medium"
-    },
-    {
-      "id": 8,
-      "word": "LEKKER",
-      "meaning": "Nice, good, great - SA slang",
-      "targetWords": ["eel", "elk", "ere", "keel", "leer", "leek", "reek", "reel", "lekker"],
-      "difficulty": "medium"
-    },
-    {
-      "id": 9,
-      "word": "JOBURG",
-      "meaning": "Affectionate name for Johannesburg",
-      "targetWords": ["bog", "bug", "jog", "jug", "orb", "our", "rob", "rub", "rug", "grub", "jour", "joburg"],
-      "difficulty": "medium"
-    },
-    {
-      "id": 10,
-      "word": "SHEBEEN",
-      "meaning": "Unlicensed bar or tavern",
-      "targetWords": ["bee", "hen", "see", "she", "bees", "been", "hens", "seen", "sheen", "beens", "shebeen"],
-      "difficulty": "medium"
-    },
-    {
-      "id": 11,
-      "word": "PROTEA",
-      "meaning": "South Africa's national flower",
-      "targetWords": ["ape", "apt", "are", "art", "ate", "ear", "eat", "oar", "oat", "par", "pat", "pea", "pet", "pot", "rap", "rat", "tap", "tar", "tea", "toe", "top", "area", "pear", "peat", "poet", "pore", "port", "rape", "rate", "reap", "rope", "tarp", "tear", "trap", "tope", "opera", "taper", "trope", "protea"],
-      "difficulty": "hard"
-    },
-    {
-      "id": 12,
-      "word": "BILTONG",
-      "meaning": "South African dried meat snack",
-      "targetWords": ["bin", "bit", "bog", "got", "lit", "log", "lot", "nil", "nit", "not", "oil", "tin", "tog", "ton", "bingo", "gilt", "into", "lion", "loin", "long", "toil", "bling", "obit", "biltong"],
-      "difficulty": "hard"
-    },
-    {
-      "id": 13,
-      "word": "ROOIBOS",
-      "meaning": "Red bush tea from SA",
-      "targetWords": ["rib", "rob", "sir", "sob", "boo", "orb", "boos", "brio", "ribs", "robs", "orbs", "rooibos"],
-      "difficulty": "medium"
-    },
-    {
-      "id": 14,
-      "word": "MZANSI",
-      "meaning": "Affectionate name for South Africa",
-      "targetWords": ["aim", "man", "sin", "aims", "main", "mans", "mains", "saint", "mzansi"],
-      "difficulty": "medium"
-    },
-    {
-      "id": 15,
-      "word": "VELDSKOEN",
-      "meaning": "Traditional SA leather shoe",
-      "targetWords": ["den", "eel", "elk", "end", "led", "nod", "ode", "old", "one", "see", "desk", "does", "done", "eels", "else", "ends", "keen", "keel", "keen", "knee", "lend", "lens", "node", "nose", "ones", "seed", "seek", "seen", "sled", "sold", "elves", "kneed", "knees", "kneel", "needs", "velds", "veldskoen"],
-      "difficulty": "expert"
-    },
-    {
-      "id": 16,
-      "word": "AMANDLA",
-      "meaning": "Power! - Famous protest cry",
-      "targetWords": ["ala", "dam", "lad", "mad", "man", "and", "lama", "land", "mana", "alma", "llama", "nasal", "amandla"],
-      "difficulty": "medium"
-    },
-    {
-      "id": 17,
-      "word": "SPRINGBOK",
-      "meaning": "SA national animal and rugby team",
-      "targetWords": ["bin", "bog", "bop", "gin", "ink", "ion", "kin", "nip", "nob", "orb", "pig", "pin", "pro", "rib", "rig", "rob", "sob", "born", "grin", "grip", "iron", "king", "pigs", "pink", "pork", "ring", "skip", "spin", "brings", "spring", "springbok"],
-      "difficulty": "expert"
-    },
-    {
-      "id": 18,
       "word": "UBUNTU",
       "meaning": "I am because we are - African philosophy",
       "targetWords": ["bun", "but", "nub", "nut", "tub", "tun", "unto", "bunt", "ubuntu"],
       "difficulty": "easy"
     },
     {
+      "id": 8,
+      "word": "DURBAN",
+      "meaning": "The warmest city",
+      "targetWords": ["bad", "ban", "bar", "bud", "bun", "ran", "rub", "run", "urn", "band", "barn", "bran", "burn", "drab", "darn", "rand", "urban", "durban"],
+      "difficulty": "medium"
+    },
+    {
+      "id": 9,
+      "word": "LEKKER",
+      "meaning": "Nice, good, great - SA slang",
+      "targetWords": ["eel", "elk", "ere", "keel", "leer", "leek", "reek", "reel", "lekker"],
+      "difficulty": "medium"
+    },
+    {
+      "id": 10,
+      "word": "JOBURG",
+      "meaning": "Affectionate name for Johannesburg",
+      "targetWords": ["bog", "bug", "jog", "jug", "orb", "our", "rob", "rub", "rug", "grub", "jour", "joburg"],
+      "difficulty": "medium"
+    },
+    {
+      "id": 11,
+      "word": "SHEBEEN",
+      "meaning": "Unlicensed bar or tavern",
+      "targetWords": ["bee", "hen", "see", "she", "bees", "been", "hens", "seen", "sheen", "beens", "shebeen"],
+      "difficulty": "medium"
+    },
+    {
+      "id": 12,
+      "word": "ROOIBOS",
+      "meaning": "Red bush tea from SA",
+      "targetWords": ["rib", "rob", "sir", "sob", "boo", "orb", "boos", "brio", "ribs", "robs", "orbs", "rooibos"],
+      "difficulty": "medium"
+    },
+    {
+      "id": 13,
+      "word": "MZANSI",
+      "meaning": "Affectionate name for South Africa",
+      "targetWords": ["aim", "man", "sin", "aims", "main", "mans", "mains", "saint", "mzansi"],
+      "difficulty": "medium"
+    },
+    {
+      "id": 14,
+      "word": "AMANDLA",
+      "meaning": "Power! - Famous protest cry",
+      "targetWords": ["ala", "dam", "lad", "mad", "man", "and", "lama", "land", "mana", "alma", "llama", "nasal", "amandla"],
+      "difficulty": "medium"
+    },
+    {
+      "id": 15,
+      "word": "NELSON",
+      "meaning": "Mandela's first name",
+      "targetWords": ["eel", "one", "son", "eels", "else", "lens", "lone", "lose", "noel", "nose", "ones", "seen", "sole", "lemon", "melon", "noels", "soles", "nelson"],
+      "difficulty": "medium"
+    },
+    {
+      "id": 16,
+      "word": "PROTEA",
+      "meaning": "South Africa's national flower",
+      "targetWords": ["ape", "apt", "are", "art", "ate", "ear", "eat", "oar", "oat", "par", "pat", "pea", "pet", "pot", "rap", "rat", "tap", "tar", "tea", "toe", "top", "area", "pear", "peat", "poet", "pore", "port", "rape", "rate", "reap", "rope", "tarp", "tear", "trap", "tope", "opera", "taper", "trope", "protea"],
+      "difficulty": "hard"
+    },
+    {
+      "id": 17,
+      "word": "BILTONG",
+      "meaning": "South African dried meat snack",
+      "targetWords": ["bin", "bit", "bog", "got", "lit", "log", "lot", "nil", "nit", "not", "oil", "tin", "tog", "ton", "bingo", "gilt", "into", "lion", "loin", "long", "toil", "bling", "obit", "biltong"],
+      "difficulty": "hard"
+    },
+    {
+      "id": 18,
+      "word": "VELDSKOEN",
+      "meaning": "Traditional SA leather shoe",
+      "targetWords": ["den", "eel", "elk", "end", "led", "nod", "ode", "old", "one", "see", "desk", "does", "done", "eels", "else", "ends", "keen", "keel", "knee", "lend", "lens", "node", "nose", "ones", "seed", "seek", "seen", "sled", "sold", "elves", "kneed", "knees", "kneel", "needs", "velds", "veldskoen"],
+      "difficulty": "expert"
+    },
+    {
       "id": 19,
-      "word": "TOWNSHIP",
-      "meaning": "Urban residential area",
-      "targetWords": ["hip", "his", "hit", "hop", "hot", "how", "ion", "nip", "nit", "not", "now", "own", "pin", "pit", "pot", "sip", "sit", "sow", "tin", "tip", "top", "tow", "two", "who", "win", "wit", "won", "hint", "hits", "hops", "host", "into", "ions", "pint", "pits", "post", "pots", "shin", "ship", "shop", "shot", "show", "snip", "spit", "spot", "spin", "stop", "swim", "this", "tips", "tops", "town", "twin", "whip", "wish", "wits", "hints", "pinto", "pints", "piston", "point", "posit", "snowy", "stow", "towns", "twins", "whips", "township"],
+      "word": "SPRINGBOK",
+      "meaning": "SA national animal and rugby team",
+      "targetWords": ["bin", "bog", "bop", "gin", "ink", "ion", "kin", "nip", "nob", "orb", "pig", "pin", "pro", "rib", "rig", "rob", "sob", "born", "grin", "grip", "iron", "king", "pigs", "pink", "pork", "ring", "skip", "spin", "brings", "spring", "springbok"],
       "difficulty": "expert"
     },
     {
       "id": 20,
-      "word": "NELSON",
-      "meaning": "Mandela's first name",
-      "targetWords": ["eel", "one", "son", "eels", "else", "lens", "lone", "lose", "noel", "nose", "ones", "seen", "sole", "nose", "lemon", "melon", "noels", "soles", "nelson"],
-      "difficulty": "medium"
+      "word": "TOWNSHIP",
+      "meaning": "Urban residential area",
+      "targetWords": ["hip", "his", "hit", "hop", "hot", "how", "ion", "nip", "nit", "not", "now", "own", "pin", "pit", "pot", "sip", "sit", "sow", "tin", "tip", "top", "tow", "two", "who", "win", "wit", "won", "hint", "hits", "hops", "host", "into", "ions", "pint", "pits", "post", "pots", "shin", "ship", "shop", "shot", "show", "snip", "spit", "spot", "spin", "stop", "swim", "this", "tips", "tops", "town", "twin", "whip", "wish", "wits", "hints", "pinto", "pints", "piston", "point", "posit", "snowy", "stow", "towns", "twins", "whips", "township"],
+      "difficulty": "expert"
     }
   ]
 }
