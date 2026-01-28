@@ -890,7 +890,7 @@ export default function Potjiekos() {
         
         {/* LAYER 1: POT VISUAL (Image only - no game logic) */}
         <div 
-          id="pot-visual-layer"
+          id="pot-visual-final"
           style={{ 
             position: "fixed",
             left: "50%",
@@ -901,7 +901,7 @@ export default function Potjiekos() {
             zIndex: 1,
             pointerEvents: "none",
           }}
-          data-testid="pot-visual-layer"
+          data-testid="pot-visual-final"
         >
           <img 
             id="pot-image"
@@ -919,7 +919,7 @@ export default function Potjiekos() {
         
         {/* LAYER 2: GAME WHEEL (Independent - can move freely) */}
         <div 
-          id="game-wheel-layer"
+          id="game-wheel-final"
           style={{
             position: "fixed",
             left: "57%",
@@ -929,8 +929,9 @@ export default function Potjiekos() {
             height: "48vmin",
             borderRadius: "50%",
             zIndex: 9999,
+            border: "3px solid #FF00FF",
           }}
-          data-testid="game-wheel-layer"
+          data-testid="game-wheel-final"
         >
           
           {/* Letters orbit inside game wheel */}
