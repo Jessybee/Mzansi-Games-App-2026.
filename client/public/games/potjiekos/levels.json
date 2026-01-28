@@ -46,7 +46,7 @@
       "id": 7,
       "word": "UBUNTU",
       "meaning": "I am because we are - African philosophy",
-      "targetWords": ["bun", "but", "nub", "nut", "tub", "tun", "unto", "bunt", "ubuntu"],
+      "targetWords": ["bun", "but", "nub", "nut", "tub", "tun", "bunt", "ubuntu"],
       "difficulty": "easy"
     },
     {
@@ -88,28 +88,28 @@
       "id": 13,
       "word": "MZANSI",
       "meaning": "Affectionate name for South Africa",
-      "targetWords": ["aim", "man", "sin", "aims", "main", "mans", "mains", "saint", "mzansi"],
+      "targetWords": ["aim", "man", "sin", "aims", "main", "mans", "mains", "mzansi"],
       "difficulty": "medium"
     },
     {
       "id": 14,
       "word": "AMANDLA",
       "meaning": "Power! - Famous protest cry",
-      "targetWords": ["ala", "dam", "lad", "mad", "man", "and", "lama", "land", "mana", "alma", "llama", "nasal", "amandla"],
+      "targetWords": ["ala", "dam", "lad", "mad", "man", "and", "lama", "land", "mana", "alma", "amandla"],
       "difficulty": "medium"
     },
     {
       "id": 15,
       "word": "NELSON",
       "meaning": "Mandela's first name",
-      "targetWords": ["eel", "one", "son", "eels", "else", "lens", "lone", "lose", "noel", "nose", "ones", "seen", "sole", "lemon", "melon", "noels", "soles", "nelson"],
+      "targetWords": ["one", "son", "lens", "lone", "lose", "noel", "nose", "ones", "sole", "noels", "nelson"],
       "difficulty": "medium"
     },
     {
       "id": 16,
       "word": "PROTEA",
       "meaning": "South Africa's national flower",
-      "targetWords": ["ape", "apt", "are", "art", "ate", "ear", "eat", "oar", "oat", "par", "pat", "pea", "pet", "pot", "rap", "rat", "tap", "tar", "tea", "toe", "top", "area", "pear", "peat", "poet", "pore", "port", "rape", "rate", "reap", "rope", "tarp", "tear", "trap", "tope", "opera", "taper", "trope", "protea"],
+      "targetWords": ["ape", "apt", "are", "art", "ate", "ear", "eat", "oar", "oat", "par", "pat", "pea", "pet", "pot", "rap", "rat", "tap", "tar", "tea", "toe", "top", "pear", "peat", "poet", "pore", "port", "rape", "rate", "reap", "rope", "tarp", "tear", "trap", "tope", "opera", "taper", "trope", "protea"],
       "difficulty": "hard"
     },
     {
@@ -137,7 +137,7 @@
       "id": 20,
       "word": "TOWNSHIP",
       "meaning": "Urban residential area",
-      "targetWords": ["hip", "his", "hit", "hop", "hot", "how", "ion", "nip", "nit", "not", "now", "own", "pin", "pit", "pot", "sip", "sit", "sow", "tin", "tip", "top", "tow", "two", "who", "win", "wit", "won", "hint", "hits", "hops", "host", "into", "ions", "pint", "pits", "post", "pots", "shin", "ship", "shop", "shot", "show", "snip", "spit", "spot", "spin", "stop", "swim", "this", "tips", "tops", "town", "twin", "whip", "wish", "wits", "hints", "pinto", "pints", "piston", "point", "posit", "snowy", "stow", "towns", "twins", "whips", "township"],
+      "targetWords": ["hip", "his", "hit", "hop", "hot", "how", "ion", "nip", "nit", "not", "now", "own", "pin", "pit", "pot", "sip", "sit", "sow", "tin", "tip", "top", "tow", "two", "who", "win", "wit", "won", "hint", "hits", "hops", "host", "into", "ions", "pint", "pits", "post", "pots", "shin", "ship", "shop", "shot", "show", "snip", "spit", "spot", "spin", "stop", "this", "tips", "tops", "town", "twin", "whip", "wish", "wits", "hints", "pinto", "pints", "point", "posit", "stow", "towns", "twins", "whips", "township"],
       "difficulty": "expert"
     }
   ]
