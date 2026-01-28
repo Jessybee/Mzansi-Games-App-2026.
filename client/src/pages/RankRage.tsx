@@ -10,7 +10,7 @@ import { rankRageLevels, Vehicle, RankRageLevel } from "@/data/rankRageLevels";
 const GRID_SIZE = 6;
 const CELL_SIZE = 55;
 
-type GameState = "menu" | "playing" | "won";
+type GameState = "menu" | "playing" | "exiting" | "won";
 
 export default function RankRage() {
   const [gameState, setGameState] = useState<GameState>("menu");
@@ -24,6 +24,7 @@ export default function RankRage() {
   const [draggedVehicle, setDraggedVehicle] = useState<string | null>(null);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+  const [heroExitX, setHeroExitX] = useState(0);
 
   const startLevel = (level: RankRageLevel) => {
     setCurrentLevel(level);
@@ -156,19 +157,30 @@ export default function RankRage() {
         setMoves(m => m + 1);
 
         if (vehicle.type === 'hero' && checkWin(newVehicles)) {
-          setTimeout(() => {
-            setGameState("won");
-            if (currentLevel && !completedLevels.includes(currentLevel.id)) {
-              const newCompleted = [...completedLevels, currentLevel.id];
-              setCompletedLevels(newCompleted);
-              localStorage.setItem("rankrage-completed", JSON.stringify(newCompleted));
-            }
-            confetti({
-              particleCount: 100,
-              spread: 70,
-              origin: { y: 0.6 }
-            });
-          }, 300);
+          const hero = newVehicles.find(v => v.type === 'hero');
+          if (hero) {
+            setHeroExitX(hero.x * CELL_SIZE);
+            setGameState("exiting");
+            
+            setTimeout(() => {
+              setHeroExitX(GRID_SIZE * CELL_SIZE + 100);
+            }, 50);
+            
+            setTimeout(() => {
+              setGameState("won");
+              if (currentLevel && !completedLevels.includes(currentLevel.id)) {
+                const newCompleted = [...completedLevels, currentLevel.id];
+                setCompletedLevels(newCompleted);
+                localStorage.setItem("rankrage-completed", JSON.stringify(newCompleted));
+              }
+              confetti({
+                particleCount: 150,
+                spread: 90,
+                origin: { y: 0.6 },
+                colors: ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#8b5cf6']
+              });
+            }, 800);
+          }
         }
       }
     }
@@ -198,6 +210,16 @@ export default function RankRage() {
     let x = vehicle.x * CELL_SIZE;
     let y = vehicle.y * CELL_SIZE;
 
+    if (vehicle.type === 'hero' && gameState === 'exiting') {
+      return {
+        left: heroExitX,
+        top: y,
+        width: vehicle.width * CELL_SIZE - 4,
+        height: vehicle.height * CELL_SIZE - 4,
+        transition: 'left 0.7s ease-in',
+      };
+    }
+
     if (isDragging) {
       if (vehicle.orientation === 'horizontal') {
         x += dragOffset.x;
@@ -217,11 +239,11 @@ export default function RankRage() {
   const getVehicleColor = (vehicle: Vehicle) => {
     switch (vehicle.type) {
       case 'hero':
-        return 'bg-gradient-to-br from-red-500 to-red-700 border-red-800';
+        return 'bg-gradient-to-br from-red-400 via-red-500 to-red-700 border-red-900 shadow-lg shadow-red-500/40';
       case 'taxi':
-        return 'bg-gradient-to-br from-white to-gray-200 border-gray-400';
+        return 'bg-gradient-to-br from-yellow-100 via-white to-gray-100 border-gray-300 shadow-md';
       case 'bus':
-        return 'bg-gradient-to-br from-blue-500 to-blue-700 border-blue-800';
+        return 'bg-gradient-to-br from-yellow-400 via-yellow-500 to-yellow-600 border-yellow-700 shadow-md shadow-yellow-500/30';
       case 'obstacle':
         return 'bg-gradient-to-br from-gray-600 to-gray-800 border-gray-900';
       default:
@@ -407,27 +429,34 @@ export default function RankRage() {
           {vehicles.map((vehicle) => (
             <motion.div
               key={vehicle.id}
-              className={`absolute rounded-md border-2 flex items-center justify-center cursor-grab active:cursor-grabbing select-none ${getVehicleColor(vehicle)} ${
-                draggedVehicle === vehicle.id ? 'z-20 shadow-lg' : 'z-10'
+              className={`absolute rounded-lg border-2 flex items-center justify-center cursor-grab active:cursor-grabbing select-none ${getVehicleColor(vehicle)} ${
+                draggedVehicle === vehicle.id ? 'z-20 scale-105' : 'z-10'
               }`}
               style={getVehicleStyle(vehicle)}
-              onMouseDown={(e) => handleDragStart(e, vehicle.id)}
-              onTouchStart={(e) => handleDragStart(e, vehicle.id)}
+              onMouseDown={(e) => gameState === 'playing' && handleDragStart(e, vehicle.id)}
+              onTouchStart={(e) => gameState === 'playing' && handleDragStart(e, vehicle.id)}
               data-testid={`vehicle-${vehicle.id}`}
               animate={draggedVehicle === vehicle.id ? {} : { 
                 x: 0, 
                 y: 0,
               }}
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              whileHover={gameState === 'playing' ? { scale: 1.02 } : {}}
             >
               {vehicle.type === 'hero' && (
-                <Car className="w-6 h-6 text-white drop-shadow-md" />
+                <div className="flex items-center gap-1">
+                  <Car className="w-7 h-7 text-white drop-shadow-lg" />
+                </div>
               )}
               {vehicle.type === 'taxi' && (
-                <div className="text-xs font-bold text-gray-700">TAXI</div>
+                <div className="flex flex-col items-center">
+                  <span className="text-[10px] font-black text-gray-600 tracking-tight">TAXI</span>
+                </div>
               )}
               {vehicle.type === 'bus' && (
-                <Bus className="w-6 h-6 text-white drop-shadow-md" />
+                <div className="flex items-center">
+                  <Bus className="w-5 h-5 text-white drop-shadow-md" />
+                </div>
               )}
             </motion.div>
           ))}
@@ -481,7 +510,7 @@ export default function RankRage() {
   return (
     <AnimatePresence mode="wait">
       {gameState === "menu" && renderMenu()}
-      {gameState === "playing" && renderGame()}
+      {(gameState === "playing" || gameState === "exiting") && renderGame()}
       {gameState === "won" && renderWon()}
     </AnimatePresence>
   );

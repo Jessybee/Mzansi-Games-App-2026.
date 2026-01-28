@@ -52,28 +52,6 @@ export const rankRageLevels: RankRageLevel[] = [
   },
   {
     id: 2,
-    name: "Sunday Stroll",
-    subtitle: "Easy does it",
-    difficulty: "kids",
-    par: 6,
-    exitRow: 3,
-    vehicles: [
-      { id: 'hero', type: 'hero', x: 0, y: 3, ...h(2) },
-      { id: 't1', type: 'taxi', x: 0, y: 0, ...v(2) },
-      { id: 't2', type: 'taxi', x: 1, y: 0, ...h(2) },
-      { id: 't3', type: 'taxi', x: 3, y: 0, ...h(2) },
-      { id: 't4', type: 'taxi', x: 3, y: 1, ...v(2) },
-      { id: 't5', type: 'taxi', x: 4, y: 1, ...h(2) },
-      { id: 't6', type: 'taxi', x: 0, y: 4, ...v(2) },
-      { id: 't7', type: 'taxi', x: 1, y: 4, ...v(2) },
-      { id: 't8', type: 'taxi', x: 2, y: 4, ...v(2) },
-      { id: 't9', type: 'taxi', x: 4, y: 3, ...v(2) },
-      { id: 't10', type: 'taxi', x: 5, y: 3, ...v(2) },
-      { id: 't11', type: 'taxi', x: 2, y: 5, ...h(2) },
-    ]
-  },
-  {
-    id: 3,
     name: "Quick Slide",
     subtitle: "Simple moves",
     difficulty: "kids",
@@ -94,7 +72,7 @@ export const rankRageLevels: RankRageLevel[] = [
     ]
   },
   {
-    id: 4,
+    id: 3,
     name: "Baby Steps",
     subtitle: "You got this",
     difficulty: "kids",
@@ -114,7 +92,7 @@ export const rankRageLevels: RankRageLevel[] = [
     ]
   },
   {
-    id: 5,
+    id: 4,
     name: "Warm Up",
     subtitle: "Getting started",
     difficulty: "kids",
@@ -133,7 +111,7 @@ export const rankRageLevels: RankRageLevel[] = [
     ]
   },
   {
-    id: 6,
+    id: 5,
     name: "Training Day",
     subtitle: "Almost there",
     difficulty: "kids",
@@ -155,7 +133,7 @@ export const rankRageLevels: RankRageLevel[] = [
   // EASY (7-11)
   // ==========================================
   {
-    id: 7,
+    id: 6,
     name: "Sunday Morning",
     subtitle: "Light traffic",
     difficulty: "easy",
@@ -175,7 +153,7 @@ export const rankRageLevels: RankRageLevel[] = [
     ]
   },
   {
-    id: 8,
+    id: 7,
     name: "Early Bird",
     subtitle: "Beat the rush",
     difficulty: "easy",
@@ -197,7 +175,7 @@ export const rankRageLevels: RankRageLevel[] = [
     ]
   },
   {
-    id: 9,
+    id: 8,
     name: "Quick Escape",
     subtitle: "Find the gap",
     difficulty: "easy",
@@ -218,7 +196,7 @@ export const rankRageLevels: RankRageLevel[] = [
     ]
   },
   {
-    id: 10,
+    id: 9,
     name: "Rookie Route",
     subtitle: "Clear the path",
     difficulty: "easy",
@@ -236,7 +214,7 @@ export const rankRageLevels: RankRageLevel[] = [
     ]
   },
   {
-    id: 11,
+    id: 10,
     name: "First Steps",
     subtitle: "Easy does it",
     difficulty: "easy",
@@ -258,7 +236,7 @@ export const rankRageLevels: RankRageLevel[] = [
   // MEDIUM (12-14)
   // ==========================================
   {
-    id: 12,
+    id: 11,
     name: "School Run",
     subtitle: "Taxis and buses",
     difficulty: "medium",
@@ -280,7 +258,7 @@ export const rankRageLevels: RankRageLevel[] = [
     ]
   },
   {
-    id: 13,
+    id: 12,
     name: "Taxi Jam",
     subtitle: "Getting crowded",
     difficulty: "medium",
@@ -302,7 +280,7 @@ export const rankRageLevels: RankRageLevel[] = [
     ]
   },
   {
-    id: 14,
+    id: 13,
     name: "Rush Hour",
     subtitle: "Think ahead",
     difficulty: "medium",
@@ -330,7 +308,7 @@ export const rankRageLevels: RankRageLevel[] = [
   // HARD (15-19)
   // ==========================================
   {
-    id: 15,
+    id: 14,
     name: "Durban July",
     subtitle: "Event traffic",
     difficulty: "hard",
@@ -352,7 +330,7 @@ export const rankRageLevels: RankRageLevel[] = [
     ]
   },
   {
-    id: 16,
+    id: 15,
     name: "Bree Street",
     subtitle: "Inner city madness",
     difficulty: "hard",
@@ -373,7 +351,7 @@ export const rankRageLevels: RankRageLevel[] = [
     ]
   },
   {
-    id: 17,
+    id: 16,
     name: "Taxi Rank Mayhem",
     subtitle: "Deep in the rank",
     difficulty: "hard",
@@ -395,7 +373,7 @@ export const rankRageLevels: RankRageLevel[] = [
     ]
   },
   {
-    id: 18,
+    id: 17,
     name: "Sandton Gridlock",
     subtitle: "Rich people problems",
     difficulty: "hard",
@@ -419,7 +397,7 @@ export const rankRageLevels: RankRageLevel[] = [
     ]
   },
   {
-    id: 19,
+    id: 18,
     name: "M1 Madness",
     subtitle: "Highway nightmare",
     difficulty: "hard",
@@ -445,7 +423,7 @@ export const rankRageLevels: RankRageLevel[] = [
   // EXPERT (20-24)
   // ==========================================
   {
-    id: 20,
+    id: 19,
     name: "Soccer City",
     subtitle: "Match day traffic",
     difficulty: "expert",
@@ -467,7 +445,7 @@ export const rankRageLevels: RankRageLevel[] = [
     ]
   },
   {
-    id: 21,
+    id: 20,
     name: "Minibus Wars",
     subtitle: "Territory dispute",
     difficulty: "expert",
@@ -489,7 +467,7 @@ export const rankRageLevels: RankRageLevel[] = [
     ]
   },
   {
-    id: 22,
+    id: 21,
     name: "Long Street Chaos",
     subtitle: "Party night traffic",
     difficulty: "expert",
@@ -511,7 +489,7 @@ export const rankRageLevels: RankRageLevel[] = [
     ]
   },
   {
-    id: 23,
+    id: 22,
     name: "Bellville Backlog",
     subtitle: "Western Cape woes",
     difficulty: "expert",
@@ -534,7 +512,7 @@ export const rankRageLevels: RankRageLevel[] = [
     ]
   },
   {
-    id: 24,
+    id: 23,
     name: "Gautrain Gridlock",
     subtitle: "Rush hour expert",
     difficulty: "expert",
@@ -560,7 +538,7 @@ export const rankRageLevels: RankRageLevel[] = [
   // CRAZY (25-29)
   // ==========================================
   {
-    id: 25,
+    id: 24,
     name: "N1 Nightmare",
     subtitle: "Ben Schoeman at 6pm",
     difficulty: "crazy",
@@ -583,7 +561,7 @@ export const rankRageLevels: RankRageLevel[] = [
     ]
   },
   {
-    id: 26,
+    id: 25,
     name: "Menlyn Madness",
     subtitle: "Christmas shopping",
     difficulty: "crazy",
@@ -606,7 +584,7 @@ export const rankRageLevels: RankRageLevel[] = [
     ]
   },
   {
-    id: 27,
+    id: 26,
     name: "Taxi Boss",
     subtitle: "Own the rank",
     difficulty: "crazy",
@@ -628,7 +606,7 @@ export const rankRageLevels: RankRageLevel[] = [
     ]
   },
   {
-    id: 28,
+    id: 27,
     name: "Soweto Shuffle",
     subtitle: "Township tactics",
     difficulty: "crazy",
@@ -651,7 +629,7 @@ export const rankRageLevels: RankRageLevel[] = [
     ]
   },
   {
-    id: 29,
+    id: 28,
     name: "The Impossible",
     subtitle: "Legends only",
     difficulty: "crazy",
