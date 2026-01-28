@@ -170,12 +170,12 @@ export default function Potjiekos() {
     }
     
     // Use percentage-based positioning relative to pot-wrapper container
-    // The pot is 90vw wide, and the letters need to orbit AROUND the pot (outside the pot)
-    // Center is at 50% X, 50% Y (center of pot-wrapper)
-    // Radius is 30% to position letters inside the pot rim
+    // The pot image has handle at top, bowl opening is around 55% from top
+    // Center is at 50% X, 55% Y (center of pot bowl, accounting for handle)
+    // Radius is 22% to position letters well INSIDE the pot rim
     const centerX = 50;
-    const centerY = 50;  // Center of pot-wrapper
-    const radius = 30;   // 30% radius keeps letters inside pot rim
+    const centerY = 55;  // Pot bowl center (handle is at top of image)
+    const radius = 22;   // 22% radius keeps letters comfortably inside pot
     
     const newLetters: LetterTile[] = letterArray.map((letter, index) => {
       const angle = (2 * Math.PI * index) / letterArray.length - Math.PI / 2; // Start from top
@@ -858,10 +858,11 @@ export default function Potjiekos() {
       {/* Zone B - The Kitchen (bottom 55%) */}
       <div 
         id="zone-kitchen"
-        className="relative"
+        className="relative overflow-hidden"
         style={{ 
           height: "55%",
-          border: "2px solid red", // DEBUG: red border for zone-kitchen
+          outline: "3px solid red", // DEBUG: red outline for zone-kitchen
+          outlineOffset: "-3px",
         }}
         data-testid="zone-b-pot"
       >
@@ -897,7 +898,9 @@ export default function Potjiekos() {
             bottom: "20px",
             left: "50%",
             transform: "translateX(-50%)",
-            border: "2px solid lime", // DEBUG: green border for pot-wrapper
+            outline: "3px solid lime", // DEBUG: green outline for pot-wrapper
+            outlineOffset: "-3px",
+            zIndex: 10,
           }}
           data-testid="pot-wrapper"
         >
