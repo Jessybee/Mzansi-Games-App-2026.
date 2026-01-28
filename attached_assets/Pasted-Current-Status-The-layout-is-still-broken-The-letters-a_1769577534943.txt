@@ -1,0 +1,67 @@
+Current Status: The layout is still broken. The letters are floating above the pot because they are centered on the container div, but the pot image is sitting at the bottom of that div.
+
+STRICT CSS OVERRIDE INSTRUCTIONS:
+
+1. Force the Pot Wrapper to be a Square Anchor Update #pot-wrapper with these exact rules. This creates a rigid coordinate system at the bottom of the screen.
+
+CSS
+
+#pot-wrapper {
+    position: absolute;
+    bottom: 2%;            /* Anchor near bottom */
+    left: 50%;
+    transform: translateX(-50%);
+    width: 95vw;           /* Make it WIDE to fill screen like Word Cookies */
+    max-width: 500px;      /* Cap max size for tablets */
+    aspect-ratio: 1 / 1;   /* Force perfect square */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 5;
+}
+2. Force the Pot Image to Fill the Wrapper We must ensure the pot image stretches to the edges of our wrapper so our math works.
+
+CSS
+
+#pot-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;   /* Ensure entire pot is visible */
+    display: block;
+}
+3. The "Visual Center" Adjustment (CRITICAL) The pot has legs, so the "opening" is slightly higher than the true center of the image. We need to offset the letter container. Update #letter-wheel-overlay:
+
+CSS
+
+#letter-wheel-overlay {
+    position: absolute;
+    top: 45%;             /* SHIFT UP: Move center to 45% (visual opening) instead of 50% */
+    left: 50%;
+    width: 0px;           /* Zero width so it acts as a single point */
+    height: 0px;
+    visible: visible;     /* Ensure overflow is visible */
+}
+4. Update the JavaScript Radius (The "Tight Fit") The current radius is too wide. The letters are hitting the metal rim.
+
+Logic: The #pot-wrapper width is our reference (100%).
+
+New Radius: Set radius to 28% of the wrapper width.
+
+JS Update:
+
+JavaScript
+
+// Center is (0,0) because overlay is at the anchor point
+const radius = containerWidth * 0.28; 
+
+// Calculate pos relative to the center anchor
+const x = radius * Math.cos(angle);
+const y = radius * Math.sin(angle);
+
+// Apply transform to center the letter button itself
+btn.style.transform = `translate(calc(${x}px - 50%), calc(${y}px - 50%))`;
+5. Clean Up
+
+Remove the green and red debug borders.
+
+Check Z-Index: Ensure #letter-wheel-overlay has z-index: 10 and #pot-image has z-index: 1.

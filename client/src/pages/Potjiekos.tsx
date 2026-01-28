@@ -169,21 +169,22 @@ export default function Potjiekos() {
       [letterArray[i], letterArray[j]] = [letterArray[j], letterArray[i]];
     }
     
-    // Use percentage-based positioning relative to pot-wrapper container
-    // The pot image has handle at top, bowl opening is around 55% from top
-    // Center is at 50% X, 55% Y (center of pot bowl, accounting for handle)
-    // Radius is 22% to position letters well INSIDE the pot rim
-    const centerX = 50;
-    const centerY = 55;  // Pot bowl center (handle is at top of image)
-    const radius = 22;   // 22% radius keeps letters comfortably inside pot
+    // Letters orbit around the center anchor point (which is now at 0,0 of the overlay)
+    // The overlay is positioned at the visual center of pot opening (45% from top, 50% from left)
+    // Radius is 28% of container width for a tight fit inside the pot rim
+    // We use percentage values that will be converted to calc() in the style
+    const radius = 28;  // 28% of pot-wrapper width
     
     const newLetters: LetterTile[] = letterArray.map((letter, index) => {
       const angle = (2 * Math.PI * index) / letterArray.length - Math.PI / 2; // Start from top
+      // Calculate position as percentage offset from center
+      const xPercent = radius * Math.cos(angle);
+      const yPercent = radius * Math.sin(angle);
       return {
         letter,
         index,
-        left: centerX + radius * Math.cos(angle),
-        top: centerY + radius * Math.sin(angle),
+        left: xPercent,  // Offset from center in percentage units
+        top: yPercent,   // Offset from center in percentage units
       };
     });
     
@@ -861,8 +862,6 @@ export default function Potjiekos() {
         className="relative overflow-hidden"
         style={{ 
           height: "55%",
-          outline: "3px solid red", // DEBUG: red outline for zone-kitchen
-          outlineOffset: "-3px",
         }}
         data-testid="zone-b-pot"
       >
@@ -890,34 +889,48 @@ export default function Potjiekos() {
         {/* Pot wrapper - HUGE pot, absolute positioned at bottom center */}
         <div 
           id="pot-wrapper"
-          className="absolute"
+          className="absolute flex justify-center items-center"
           style={{ 
-            width: "90vw",
-            maxWidth: "600px",
-            aspectRatio: "1 / 1",
-            bottom: "20px",
+            position: "absolute",
+            bottom: "2%",
             left: "50%",
             transform: "translateX(-50%)",
-            outline: "3px solid lime", // DEBUG: green outline for pot-wrapper
-            outlineOffset: "-3px",
-            zIndex: 10,
+            width: "95vw",
+            maxWidth: "500px",
+            aspectRatio: "1 / 1",
+            zIndex: 5,
           }}
           data-testid="pot-wrapper"
         >
-          {/* Pot image - the pot has transparent background, handle at top */}
+          {/* Pot image - fills the wrapper */}
           <img 
+            id="pot-image"
             src={potImage} 
             alt="Potjie Pot" 
-            className="absolute inset-0 w-full h-full object-contain pointer-events-none"
+            className="pointer-events-none"
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "contain",
+              display: "block",
+              zIndex: 1,
+            }}
             data-testid="pot-image"
           />
           
-          {/* Letter wheel overlay - letters orbit at 30% radius around center */}
+          {/* Letter wheel overlay - covers pot wrapper, letters positioned relative to visual center */}
           <div 
-            className="absolute inset-0"
+            id="letter-wheel-overlay"
+            style={{
+              position: "absolute",
+              inset: 0,
+              overflow: "visible",
+              zIndex: 10,
+            }}
             data-testid="letter-wheel-overlay"
           >
-            {/* Letters positioned as percentage of pot container */}
+            {/* Letters orbit around visual center (50% X, 45% Y - pot opening) */}
+            {/* Radius is 28% of container, so letters at 50 +/- 28 on each axis */}
             {letters.map((tile, index) => (
               <motion.button
                 key={`${tile.letter}-${index}`}
@@ -931,8 +944,10 @@ export default function Potjiekos() {
                     : "bg-gradient-to-b from-amber-400 to-amber-500 text-amber-900 border-2 border-amber-600"
                 }`}
                 style={{
-                  left: `${tile.left}%`,
-                  top: `${tile.top}%`,
+                  // tile.left/top are offsets from center (can be negative)
+                  // Add 50% for X center, 45% for Y center (pot opening is higher due to legs)
+                  left: `${50 + tile.left}%`,
+                  top: `${45 + tile.top}%`,
                   transform: "translate(-50%, -50%)",
                   boxShadow: selectedIndices.includes(index)
                     ? "0 0 20px rgba(250,204,21,0.9), 0 6px 12px rgba(0,0,0,0.4)"
