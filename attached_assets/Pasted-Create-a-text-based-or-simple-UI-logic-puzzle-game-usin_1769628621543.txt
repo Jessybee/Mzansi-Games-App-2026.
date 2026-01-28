@@ -1,0 +1,36 @@
+Create a text-based or simple UI logic puzzle game using HTML, CSS, and JavaScript.
+
+### 1. THEME: "The Commission of Inquiry" (Truths & Lies)
+* **The Setting:** A high-stakes government inquiry into corruption.
+* **The Characters:** Three Politicians (Politician A, Politician B, Politician C).
+* **The Goal:** The player is the "Chief Investigator" and must deduce who is the Guilty Party based on their statements.
+* **The Twist:** Corrupt politicians always lie. Honest politicians always tell the truth. (Or some variation, see Logic below).
+
+### 2. PUZZLE LOGIC (Example Level 1)
+Implement this specific logic scenario:
+* **Premise:** There are two politicians, "Mr. X" and "Mr. Y". One is wearing a Blue Tie, the other a Red Tie. We don't know who is who.
+* **The Rule:** At least one of them is lying.
+* **Statement 1 (Blue Tie says):** "I am Mr. X."
+* **Statement 2 (Red Tie says):** "I am Mr. Y."
+* **The Question:** What color tie is Mr. X wearing?
+* **Solution Logic:** * If Blue is telling the truth ("I am X"), then X is Blue.
+    * If Red is telling the truth ("I am Y"), then Y is Red.
+    * This would mean X=Blue and Y=Red. Both told the truth.
+    * BUT the rule says "At least one lied".
+    * Therefore, this scenario is impossible. They can't both be truth-tellers.
+    * Let's test the opposite: If Blue is lying, he is NOT Mr. X (so he is Mr. Y).
+    * If Red is lying, he is NOT Mr. Y (so he is Mr. X).
+    * If both lie: Blue=Y, Red=X. 
+    * Does this fit "At least one lied"? Yes (both did).
+    * **Answer:** Mr. X is wearing the **Red Tie**.
+
+### 3. GAMEPLAY FEATURES
+* **Scenario Generator:** Display the statements clearly in speech bubbles.
+* **Choices:** Provide multiple-choice buttons for the answer (e.g., "Mr. X is Red", "Mr. X is Blue", "Not enough info").
+* **Result:** * If correct: Show "CASE CLOSED: You caught them!"
+    * If wrong: Show "OBJECTION! Your logic is flawed." and explain the correct deduction step-by-step.
+
+### 4. VISUAL STYLE
+* **Style:** Noir / Detective file aesthetic.
+* **Colors:** Dark grey, file-folder beige, and red stamps.
+* **Images:** Use simple icons or emojis for the politicians (👔).
