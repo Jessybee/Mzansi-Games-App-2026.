@@ -79,3 +79,29 @@
   transform: rotateY(180deg);
 }
 
+/* TARGET EVERYTHING TO ENSURE WE CATCH IT */
+#game-wheel-layer, 
+#game-wheel-final,
+#bowl-zone,
+.game-wheel-container {
+    position: fixed !important;
+    left: 57% !important;
+    bottom: 19vh !important;
+    transform: translateX(-50%) !important;
+    width: 48vmin !important;
+    height: 48vmin !important;
+    border: 4px solid #FF00FF !important;
+    z-index: 9999 !important;
+}
+
+/* GROUND THE POT */
+#pot-visual-layer, 
+#pot-visual-final {
+    position: fixed !important;
+    left: 50% !important;
+    bottom: 12vh !important;
+    transform: translateX(-50%) !important;
+    width: 70vmin !important;
+    height: 70vmin !important;
+}
+

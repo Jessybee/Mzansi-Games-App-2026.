@@ -1,0 +1,48 @@
+Prompt for Replit: Return to Global CSS (The Method That Worked)
+The Diagnosis: The "Pink Border" did not appear. This proves that modifying the HTML/JSX inline styles is useless because the script.js logic completely overwrites the container every time the game loads. The Fix: We must put the rules back into index.css (or App.css) using !important. This is the only way to persist the styles even when JS regenerates the elements.
+
+1. Restore Global CSS Rules Go to index.css and add this block. I am including both ID names (old and new) to be absolutely sure we catch the element.
+
+CSS
+
+/* TARGET EVERYTHING TO ENSURE WE CATCH IT */
+#game-wheel-layer, 
+#game-wheel-final,
+#bowl-zone,
+.game-wheel-container {
+    
+    /* 1. FORCE POSITIONING SCHEME */
+    position: fixed !important;
+    
+    /* 2. THE SWEET SPOT COORDINATES */
+    left: 57% !important;   /* The "Sweet Spot" we wanted */
+    bottom: 19vh !important; /* Synced with Pot lift */
+    
+    /* 3. CENTER ON COORDINATE */
+    transform: translateX(-50%) !important;
+    
+    /* 4. SIZING */
+    width: 48vmin !important;
+    height: 48vmin !important;
+    
+    /* 5. DEBUG VISUALS (PINK BORDER CHECK) */
+    /* We need to see this to know the file updated */
+    border: 4px solid #FF00FF !important; /* HOT PINK */
+    z-index: 9999 !important;
+}
+
+/* GROUND THE POT */
+#pot-visual-layer, 
+#pot-visual-final {
+    position: fixed !important;
+    left: 50% !important;
+    bottom: 12vh !important;
+    transform: translateX(-50%) !important;
+    width: 70vmin !important;
+    height: 70vmin !important;
+}
+2. Hard Restart (Crucial) "The previous update clearly didn't build. Please Stop and Start the process manually to force these new CSS rules to load."
+
+3. What I expect to see: "I want to see the Hot Pink Border. If I see that pink border, I know we have control again. If the border is missing, the CSS file isn't linking."
+
+Summary: "Abandon inline styles. Write the left: 57% !important and border: pink !important rules into index.css. Target multiple IDs to be safe. Restart the server."
