@@ -785,37 +785,37 @@ export default function Potjiekos() {
         backgroundRepeat: "no-repeat",
       }}
     >
-      {/* Zone A - The Board (top 45%) */}
+      {/* Header - Fixed at top */}
+      <div className="flex items-center justify-between px-2 pt-2 pb-1">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => setLocation("/")}
+          className="text-white drop-shadow-lg"
+          data-testid="button-back"
+        >
+          <ArrowLeft className="w-5 h-5" />
+        </Button>
+        
+        <div className="text-center flex-1">
+          <h1 className="text-xl font-bold text-white drop-shadow-lg" style={{ fontFamily: "'Fredoka', sans-serif", textShadow: "2px 2px 4px rgba(0,0,0,0.5)" }} data-testid="text-title">
+            Level {currentLevel?.id || 1}
+          </h1>
+        </div>
+        
+        <div className="flex items-center gap-1 bg-amber-950/70 rounded-full px-2 py-1 shadow-lg">
+          <Star className="w-4 h-4 text-yellow-400" />
+          <span className="font-bold text-yellow-400 text-sm" data-testid="text-points">{points}</span>
+        </div>
+      </div>
+
+      {/* Zone A - The Board (top area below header) */}
       <div 
         id="zone-board"
-        className="flex flex-col justify-end pb-3 px-2"
-        style={{ height: "45%" }}
+        className="flex flex-col justify-end pb-2 px-2"
+        style={{ height: "42%" }}
         data-testid="zone-a-board"
       >
-        {/* Header */}
-        <div className="flex items-center justify-between mb-2">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setLocation("/")}
-            className="text-white drop-shadow-lg"
-            data-testid="button-back"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </Button>
-          
-          <div className="text-center flex-1">
-            <h1 className="text-2xl font-bold text-white drop-shadow-lg" style={{ fontFamily: "'Fredoka', sans-serif", textShadow: "2px 2px 4px rgba(0,0,0,0.5)" }} data-testid="text-title">
-              Level {currentLevel?.id || 1}
-            </h1>
-          </div>
-          
-          <div className="flex items-center gap-1 bg-amber-950/70 rounded-full px-2 py-1 shadow-lg">
-            <Star className="w-4 h-4 text-yellow-400" />
-            <span className="font-bold text-yellow-400 text-sm" data-testid="text-points">{points}</span>
-          </div>
-        </div>
-
         {/* Word Board */}
         <div className="p-2" data-testid="word-board">
           <div className="grid gap-1">
