@@ -61,7 +61,7 @@ A South African-themed gaming platform featuring multiple games that celebrate S
        - Guide Pango the Pangolin to the termite mound
        - Can only move forward or turn right (90°)
        - No left turns! No reversing!
-       - Plan ahead - turn right 3 times to go left
+       - Only ONE right turn per move - must move forward to reset turn ability
    - **The Braaibroodjie Dash**: Braai-themed cycle logic maze
      - Navigate a maze while following the braai cycle
      - RED (Coals) → YELLOW (Braaibroodjie) → BLUE (Cooler Box) → repeat
@@ -73,6 +73,13 @@ A South African-themed gaming platform featuring multiple games that celebrate S
      - Jump over cows to remove them (horizontal/vertical only)
      - Win: End with exactly 1 cow in the center
      - Lose: No valid moves remaining with more than 1 cow
+   - **Commission of Inquiry** (Truths & Lies): Noir detective deduction puzzles
+     - Play as Chief Investigator at a government corruption inquiry
+     - Politicians make statements - some lie, some tell truth
+     - Deduce who is guilty based on logical analysis
+     - 5 puzzles: Easy to Hard difficulty
+     - Step-by-step explanations for incorrect answers
+     - Dark noir aesthetic with file folder/detective theme
    - **Custom Themes**: Load shedding uses dark background with bridge instead of river/boat
    - **Ferryman System**: Characters with `staysOnBoat: true` remain on boat permanently
    - **Progress Tracking**: Shows "X/Y solved" badges on each puzzle category
