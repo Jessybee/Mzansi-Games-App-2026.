@@ -949,6 +949,8 @@ export default function Potjiekos() {
         </div>
         
         {/* LAYER 2: GAME WHEEL (Independent - can move freely) */}
+        {/* Hide when level complete modal is showing */}
+        {!levelComplete && (
         <div 
           id="game-wheel-final"
           style={{
@@ -997,6 +999,7 @@ export default function Potjiekos() {
             </motion.button>
           ))}
         </div>
+        )}
 
         {/* Left buttons - positioned at bottom 10px of zone-kitchen */}
         <div 
