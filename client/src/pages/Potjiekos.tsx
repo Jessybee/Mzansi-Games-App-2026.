@@ -955,7 +955,7 @@ export default function Potjiekos() {
           id="game-wheel-final"
           style={{
             position: "fixed",
-            left: "53%",
+            left: "52%",
             bottom: "19vh",
             transform: "translateX(-50%)",
             width: "48vmin",
@@ -986,8 +986,8 @@ export default function Potjiekos() {
                 padding: 0,
                 overflow: "hidden",
                 fontSize: "1.5rem",
-                left: `${50 + tile.left}%`,
-                top: `${50 + tile.top}%`,
+                left: `${47 + tile.left}%`,
+                top: `${47 + tile.top}%`,
                 transform: "translate(-50%, -50%)",
                 boxShadow: selectedIndices.includes(index)
                   ? "0 0 20px rgba(250,204,21,0.9), 0 6px 12px rgba(0,0,0,0.4)"

@@ -85,7 +85,7 @@
 #bowl-zone,
 .game-wheel-container {
     position: fixed !important;
-    left: 53% !important;
+    left: 52% !important;
     bottom: 19vh !important;
     transform: translateX(-50%) !important;
     width: 48vmin !important;
