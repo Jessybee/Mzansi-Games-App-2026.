@@ -892,7 +892,7 @@ export default function Potjiekos() {
           id="pot-wrapper"
           style={{ 
             position: "absolute",
-            top: "50%",
+            top: "42%", // Lifted up to avoid button clash
             left: "50%",
             transform: "translate(-50%, -50%)",
             // THE FIX: Use vmin for indestructible square
@@ -929,8 +929,8 @@ export default function Potjiekos() {
             id="bowl-zone"
             style={{
               position: "absolute",
-              top: "51%", // Drop slightly deeper into pot
-              left: "55%", // Aggressive nudge right (heavy left handle offset)
+              top: "52%", // Settled deeper in the soup
+              left: "58%", // Big shift right to counter heavy left handle
               transform: "translate(-50%, -50%)",
               width: "72%",
               height: "72%", // Safe now because parent is fixed vmin square
