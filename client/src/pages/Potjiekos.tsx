@@ -955,14 +955,14 @@ export default function Potjiekos() {
           id="game-wheel-final"
           style={{
             position: "fixed",
-            left: "57%",
+            left: "53%",
             bottom: "19vh",
             transform: "translateX(-50%)",
             width: "48vmin",
             height: "48vmin",
             borderRadius: "50%",
             zIndex: 9999,
-            border: "3px solid #FF00FF",
+            border: "2px solid #FF00FF",
           }}
           data-testid="game-wheel-final"
         >
