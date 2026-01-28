@@ -86,12 +86,12 @@ const CLUES = [
   "15. The Meerkat owner lives in the last house.",
 ];
 
-const HOUSE_COLORS = [
-  "bg-yellow-400 border-yellow-500",
-  "bg-blue-400 border-blue-500",
-  "bg-red-400 border-red-500",
-  "bg-green-400 border-green-500",
-  "bg-gray-100 border-gray-300",
+const HOUSE_HEADER_STYLES = [
+  "bg-stone-600 border-stone-700",
+  "bg-stone-600 border-stone-700",
+  "bg-stone-600 border-stone-700",
+  "bg-stone-600 border-stone-700",
+  "bg-stone-600 border-stone-700",
 ];
 
 const createEmptyGrid = (): Grid => ({
@@ -341,7 +341,7 @@ export function GaljeoPuzzle({ onBack, onComplete }: GaljeoPuzzleProps) {
                     {[1, 2, 3, 4, 5].map(num => (
                       <div 
                         key={num}
-                        className={`p-2 text-center font-bold text-white rounded-t-lg ${HOUSE_COLORS[num - 1].split(' ')[0]} border-2 ${HOUSE_COLORS[num - 1].split(' ')[1]}`}
+                        className={`p-2 text-center font-bold text-white rounded-t-lg ${HOUSE_HEADER_STYLES[num - 1].split(' ')[0]} border-2 ${HOUSE_HEADER_STYLES[num - 1].split(' ')[1]}`}
                       >
                         House {num}
                       </div>
