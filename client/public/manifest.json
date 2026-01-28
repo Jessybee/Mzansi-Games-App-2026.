@@ -63,17 +63,24 @@
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
     },
     {
-      "name": "Mzansi Quiz",
-      "short_name": "Quiz",
-      "description": "Test your SA knowledge",
-      "url": "/mzansi-quiz",
-      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
-    },
-    {
       "name": "Logic Puzzles",
       "short_name": "Puzzles",
       "description": "Brain-teasing SA puzzles",
       "url": "/logic-puzzles",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Bushveld Mastermind",
+      "short_name": "Mastermind",
+      "description": "Crack the animal code",
+      "url": "/bushveld-mastermind",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Mzansi Quiz",
+      "short_name": "Quiz",
+      "description": "Test your SA knowledge",
+      "url": "/mzansi-quiz",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
     }
   ],

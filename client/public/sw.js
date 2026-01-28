@@ -1,9 +1,9 @@
-const CACHE_VERSION = 'v8';
+const CACHE_VERSION = 'v9';
 const STATIC_CACHE = `mzansi-static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE = `mzansi-dynamic-${CACHE_VERSION}`;
 const FONT_CACHE = 'mzansi-fonts-v1';
 
-const STATIC_ASSETS = [
+const CORE_ASSETS = [
   '/',
   '/manifest.json',
   '/icon-512.png',
@@ -11,9 +11,12 @@ const STATIC_ASSETS = [
   '/favicon.png'
 ];
 
-const GAME_ASSETS = [
+const GAME_DATA = [
   '/games/eish-kom/words.json',
-  '/games/potjiekos/levels.json',
+  '/games/potjiekos/levels.json'
+];
+
+const FLAPPY_HADEDA_ASSETS = [
   '/games/flappy-hadeda/beetle.png',
   '/games/flappy-hadeda/boulder-floor.png',
   '/games/flappy-hadeda/boulders_left.png',
@@ -36,7 +39,12 @@ const GAME_ASSETS = [
   '/games/flappy-hadeda/wall.svg'
 ];
 
-const IMAGE_ASSETS = [
+const POTJIEKOS_ASSETS = [
+  '/games/potjiekos/pot_isolated.png',
+  '/games/potjiekos/table_bg.png'
+];
+
+const BACKGROUND_ASSETS = [
   '/images/backgrounds/bg-beach.webp',
   '/images/backgrounds/bg-drakensberg.jpg',
   '/images/backgrounds/bg-safari.jpg',
@@ -44,6 +52,52 @@ const IMAGE_ASSETS = [
   '/images/backgrounds/bg-tablemountain.jpg',
   '/images/backgrounds/bg-township.webp',
   '/images/backgrounds/card-back.jpg'
+];
+
+const CARD_ASSETS = [
+  '/images/cards/mixed/amagwinya.png',
+  '/images/cards/mixed/amapiano.png',
+  '/images/cards/mixed/baboon.png',
+  '/images/cards/mixed/bokaap.png',
+  '/images/cards/mixed/boulders_beach.png',
+  '/images/cards/mixed/braai.png',
+  '/images/cards/mixed/cape_point.png',
+  '/images/cards/mixed/cederberg.png',
+  '/images/cards/mixed/chakalaka.png',
+  '/images/cards/mixed/cheetah.png',
+  '/images/cards/mixed/drakensberg.png',
+  '/images/cards/mixed/dungbeetle.png',
+  '/images/cards/mixed/giraffe.png',
+  '/images/cards/mixed/hadeda.png',
+  '/images/cards/mixed/hippo.png',
+  '/images/cards/mixed/karoo.png',
+  '/images/cards/mixed/koo_beans.png',
+  '/images/cards/mixed/lion.png',
+  '/images/cards/mixed/pilchards.png',
+  '/images/cards/mixed/puff_adder.png',
+  '/images/cards/mixed/sanipass.png',
+  '/images/cards/mixed/shweshwe.png',
+  '/images/cards/mixed/soweto.png',
+  '/images/cards/mixed/spaza.png',
+  '/images/cards/mixed/sunlight.png',
+  '/images/cards/mixed/table_mountain.png',
+  '/images/cards/mixed/taxi.png',
+  '/images/cards/mixed/wildebeest.png',
+  '/images/cards/mixed/zebra.png'
+];
+
+const OTHER_ASSETS = [
+  '/images/rankrage-bg.png'
+];
+
+const ALL_STATIC_ASSETS = [
+  ...CORE_ASSETS,
+  ...GAME_DATA,
+  ...FLAPPY_HADEDA_ASSETS,
+  ...POTJIEKOS_ASSETS,
+  ...BACKGROUND_ASSETS,
+  ...CARD_ASSETS,
+  ...OTHER_ASSETS
 ];
 
 const APP_ROUTES = [
@@ -54,27 +108,24 @@ const APP_ROUTES = [
   '/potjiekos',
   '/mzansi-quiz',
   '/logic-puzzles',
-  '/rank-rage'
+  '/rank-rage',
+  '/bushveld-mastermind'
 ];
 
 self.addEventListener('install', (event) => {
   console.log(`[SW] Installing MzansiGames ${CACHE_VERSION}...`);
   event.waitUntil(
-    Promise.all([
-      caches.open(STATIC_CACHE).then((cache) => {
-        console.log('[SW] Caching core assets...');
-        return cache.addAll(STATIC_ASSETS);
-      }),
-      caches.open(DYNAMIC_CACHE).then((cache) => {
-        console.log('[SW] Caching game assets...');
-        const allAssets = [...GAME_ASSETS, ...IMAGE_ASSETS];
-        return Promise.allSettled(
-          allAssets.map(asset => 
-            cache.add(asset).catch(err => console.log(`[SW] Optional asset skipped: ${asset}`))
-          )
-        );
-      })
-    ]).then(() => {
+    caches.open(STATIC_CACHE).then((cache) => {
+      console.log('[SW] Caching all assets...');
+      return Promise.allSettled(
+        ALL_STATIC_ASSETS.map(asset => 
+          cache.add(asset).catch(err => {
+            console.log(`[SW] Asset skipped: ${asset}`);
+            return null;
+          })
+        )
+      );
+    }).then(() => {
       console.log('[SW] Install complete');
       return self.skipWaiting();
     })
