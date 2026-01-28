@@ -893,7 +893,7 @@ export default function Potjiekos() {
           id="pot-visual-layer"
           style={{ 
             position: "fixed",
-            bottom: "15vh",
+            bottom: "8vh",
             left: "50vw",
             transform: "translateX(-50%)",
             width: "70vmin",
@@ -924,8 +924,8 @@ export default function Potjiekos() {
           id="game-wheel-layer"
           style={{
             position: "fixed",
-            left: "56vw",
-            bottom: "22vh",
+            left: "60vw",
+            bottom: "15vh",
             transform: "translate(-50%, 0)",
             width: "45vmin",
             height: "45vmin",
