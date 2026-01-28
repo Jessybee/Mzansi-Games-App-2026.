@@ -2,8 +2,7 @@ import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Slider } from "@/components/ui/slider";
-import { ArrowLeft, RotateCcw, MapPin, Package, Truck, ChevronRight, HelpCircle, Trophy, Award, Medal } from "lucide-react";
+import { ArrowLeft, RotateCcw, MapPin, Package, Truck, ChevronRight, HelpCircle, Trophy, Award, Medal, ArrowDown, ArrowUp, Minus, Plus } from "lucide-react";
 
 interface Camp {
   id: number;
@@ -86,7 +85,7 @@ export default function GreatTrekGame({ onBack, onComplete }: GreatTrekGameProps
   const [feedback, setFeedback] = useState("Welcome to the Great Trek! Load your wagon and begin.");
   const [gameOver, setGameOver] = useState(false);
   const [showInstructions, setShowInstructions] = useState(true);
-  const [sliderValue, setSliderValue] = useState(0);
+  const [loadAmount, setLoadAmount] = useState(100);
   const [isAnimating, setIsAnimating] = useState(false);
   const [moveCount, setMoveCount] = useState(0);
 
@@ -95,8 +94,8 @@ export default function GreatTrekGame({ onBack, onComplete }: GreatTrekGameProps
   const isStranded = wagon.cargo === 0 && currentCamp.stock === 0 && wagon.locationId !== 6;
 
   const getMedal = (bags: number): { type: string; color: string; icon: typeof Trophy } | null => {
-    if (bags >= 533) return { type: "Gold", color: "text-yellow-500", icon: Trophy };
-    if (bags >= 300) return { type: "Silver", color: "text-gray-400", icon: Award };
+    if (bags >= 500) return { type: "Gold", color: "text-yellow-500", icon: Trophy };
+    if (bags >= 201) return { type: "Silver", color: "text-gray-400", icon: Award };
     if (bags >= 1) return { type: "Bronze", color: "text-amber-600", icon: Medal };
     return null;
   };
@@ -121,31 +120,34 @@ export default function GreatTrekGame({ onBack, onComplete }: GreatTrekGameProps
         cargo: prev.cargo - cost
       }));
       setFeedback(`Trek successful! The oxen ate ${cost} bags. (${distance}km traveled)`);
-      setSliderValue(0);
       setIsAnimating(false);
     }, 800);
   }, [camps, currentCamp, wagon.cargo]);
 
-  const handleLoadUnload = useCallback((newCargoAmount: number) => {
-    const diff = newCargoAmount - wagon.cargo;
-    
-    if (diff > 0) {
-      if (currentCamp.stock < diff) {
-        setFeedback("Not enough bags at this camp!");
-        return;
-      }
-      setCamps(prev => prev.map(c => 
-        c.id === currentCamp.id ? { ...c, stock: c.stock - diff } : c
-      ));
-      setWagon(prev => ({ ...prev, cargo: newCargoAmount }));
-      setFeedback(`Loaded ${diff} bags onto the wagon.`);
-    } else if (diff < 0) {
-      setCamps(prev => prev.map(c => 
-        c.id === currentCamp.id ? { ...c, stock: c.stock + Math.abs(diff) } : c
-      ));
-      setWagon(prev => ({ ...prev, cargo: newCargoAmount }));
-      setFeedback(`Unloaded ${Math.abs(diff)} bags at ${currentCamp.name}.`);
+  const handleLoad = useCallback((amount: number) => {
+    const actualAmount = Math.min(amount, currentCamp.stock, wagon.maxCapacity - wagon.cargo);
+    if (actualAmount <= 0) {
+      setFeedback("Nothing to load!");
+      return;
     }
+    setCamps(prev => prev.map(c => 
+      c.id === currentCamp.id ? { ...c, stock: c.stock - actualAmount } : c
+    ));
+    setWagon(prev => ({ ...prev, cargo: prev.cargo + actualAmount }));
+    setFeedback(`Loaded ${actualAmount} bags onto the wagon.`);
+  }, [wagon.cargo, wagon.maxCapacity, currentCamp]);
+
+  const handleUnload = useCallback((amount: number) => {
+    const actualAmount = Math.min(amount, wagon.cargo);
+    if (actualAmount <= 0) {
+      setFeedback("Wagon is empty!");
+      return;
+    }
+    setCamps(prev => prev.map(c => 
+      c.id === currentCamp.id ? { ...c, stock: c.stock + actualAmount } : c
+    ));
+    setWagon(prev => ({ ...prev, cargo: prev.cargo - actualAmount }));
+    setFeedback(`Unloaded ${actualAmount} bags at ${currentCamp.name}.`);
   }, [wagon.cargo, currentCamp]);
 
   const resetGame = useCallback(() => {
@@ -153,7 +155,7 @@ export default function GreatTrekGame({ onBack, onComplete }: GreatTrekGameProps
     setWagon({ locationId: 0, cargo: 0, maxCapacity: 1000 });
     setFeedback("Trek reset! Load your wagon and try again.");
     setGameOver(false);
-    setSliderValue(0);
+    setLoadAmount(100);
     setMoveCount(0);
   }, []);
 
@@ -170,7 +172,8 @@ export default function GreatTrekGame({ onBack, onComplete }: GreatTrekGameProps
     return Math.abs(destination.km - currentCamp.km);
   }, [camps, currentCamp]);
 
-  const maxLoadable = Math.min(currentCamp.stock + wagon.cargo, wagon.maxCapacity);
+  const canLoad = currentCamp.stock > 0 && wagon.cargo < wagon.maxCapacity;
+  const canUnload = wagon.cargo > 0;
 
   if (showInstructions) {
     return (
@@ -230,15 +233,15 @@ export default function GreatTrekGame({ onBack, onComplete }: GreatTrekGameProps
                 <div className="flex justify-around text-sm">
                   <div className="text-center">
                     <Trophy className="w-6 h-6 text-yellow-500 mx-auto" />
-                    <p className="font-medium">Gold: 533+</p>
+                    <p className="font-medium">Gold: 500+</p>
                   </div>
                   <div className="text-center">
                     <Award className="w-6 h-6 text-gray-400 mx-auto" />
-                    <p className="font-medium">Silver: 300-532</p>
+                    <p className="font-medium">Silver: 201-500</p>
                   </div>
                   <div className="text-center">
                     <Medal className="w-6 h-6 text-amber-600 mx-auto" />
-                    <p className="font-medium">Bronze: 1-299</p>
+                    <p className="font-medium">Bronze: 1-200</p>
                   </div>
                 </div>
               </div>
@@ -476,46 +479,107 @@ export default function GreatTrekGame({ onBack, onComplete }: GreatTrekGameProps
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
-          <Card className="bg-white/95">
+          <Card className="bg-white/95 border-2 border-amber-200">
             <CardContent className="p-4">
               <h3 className="font-bold text-gray-800 mb-3 flex items-center gap-2">
                 <Truck className="w-5 h-5 text-amber-600" />
-                Wagon Status
+                Your Wagon
               </h3>
               
-              <div className="space-y-3">
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-600">Cargo:</span>
-                  <span className="font-bold text-amber-700">{wagon.cargo} / {wagon.maxCapacity} bags</span>
+              <div className="bg-gradient-to-r from-amber-100 to-orange-100 p-4 rounded-xl mb-4">
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-amber-800 font-medium">Wagon Cargo:</span>
+                  <span className="font-bold text-2xl text-amber-700">{wagon.cargo}</span>
                 </div>
-                <div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
+                <div className="w-full h-4 bg-amber-200 rounded-full overflow-hidden shadow-inner">
                   <motion.div 
-                    className="h-full bg-amber-500"
+                    className="h-full bg-gradient-to-r from-amber-500 to-orange-500"
                     initial={{ width: 0 }}
                     animate={{ width: `${(wagon.cargo / wagon.maxCapacity) * 100}%` }}
                   />
                 </div>
-                <div className="flex justify-between items-center text-sm">
-                  <span className="text-gray-600">Camp Stock:</span>
-                  <span className="font-medium text-green-700">{currentCamp.stock} bags</span>
+                <div className="flex justify-between text-xs text-amber-600 mt-1">
+                  <span>0</span>
+                  <span>Max: {wagon.maxCapacity} bags</span>
                 </div>
               </div>
 
-              <div className="mt-4 pt-4 border-t">
-                <p className="text-sm text-gray-600 mb-2">Load/Unload:</p>
-                <Slider
-                  value={[wagon.cargo]}
-                  min={0}
-                  max={maxLoadable}
-                  step={1}
-                  onValueChange={(value) => setSliderValue(value[0])}
-                  onValueCommit={(value) => handleLoadUnload(value[0])}
-                  className="mb-2"
-                  data-testid="slider-cargo"
-                />
-                <div className="flex justify-between text-xs text-gray-500">
-                  <span>Empty</span>
-                  <span>Full ({maxLoadable} max)</span>
+              <div className="bg-green-50 p-3 rounded-lg mb-4 border border-green-200">
+                <div className="flex justify-between items-center">
+                  <span className="text-green-700 font-medium flex items-center gap-2">
+                    <Package className="w-4 h-4" />
+                    Camp Stock:
+                  </span>
+                  <span className="font-bold text-xl text-green-700">{currentCamp.stock}</span>
+                </div>
+              </div>
+
+              <div className="border-t pt-4">
+                <div className="flex items-center justify-center gap-2 mb-3">
+                  <Button
+                    size="icon"
+                    variant="outline"
+                    onClick={() => setLoadAmount(Math.max(10, loadAmount - 100))}
+                    data-testid="button-amount-decrease"
+                  >
+                    <Minus className="w-4 h-4" />
+                  </Button>
+                  <div className="px-4 py-2 bg-gray-100 rounded-lg min-w-24 text-center">
+                    <span className="font-bold text-lg">{loadAmount}</span>
+                    <span className="text-gray-500 text-sm ml-1">bags</span>
+                  </div>
+                  <Button
+                    size="icon"
+                    variant="outline"
+                    onClick={() => setLoadAmount(Math.min(1000, loadAmount + 100))}
+                    data-testid="button-amount-increase"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </Button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <Button
+                    className="bg-green-600 hover:bg-green-700 flex-col h-auto py-3"
+                    onClick={() => handleLoad(loadAmount)}
+                    disabled={!canLoad}
+                    data-testid="button-load"
+                  >
+                    <ArrowUp className="w-5 h-5 mb-1" />
+                    <span>Load Wagon</span>
+                  </Button>
+                  <Button
+                    className="bg-blue-600 hover:bg-blue-700 flex-col h-auto py-3"
+                    onClick={() => handleUnload(loadAmount)}
+                    disabled={!canUnload}
+                    data-testid="button-unload"
+                  >
+                    <ArrowDown className="w-5 h-5 mb-1" />
+                    <span>Unload Here</span>
+                  </Button>
+                </div>
+                
+                <div className="flex justify-center gap-2 mt-2">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-green-700 text-xs"
+                    onClick={() => handleLoad(currentCamp.stock)}
+                    disabled={!canLoad}
+                    data-testid="button-load-all"
+                  >
+                    Load All
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-blue-700 text-xs"
+                    onClick={() => handleUnload(wagon.cargo)}
+                    disabled={!canUnload}
+                    data-testid="button-unload-all"
+                  >
+                    Unload All
+                  </Button>
                 </div>
               </div>
             </CardContent>
