@@ -899,7 +899,7 @@ export default function Potjiekos() {
       {/* Zone A - The Board (top area below header) */}
       <div 
         id="zone-board"
-        className="flex flex-col justify-end pb-2 px-2"
+        className="flex flex-col justify-start pt-1 pb-1 px-2 overflow-y-auto"
         style={{ height: "42%" }}
         data-testid="zone-a-board"
       >
