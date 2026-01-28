@@ -347,7 +347,6 @@ export default function RankRage() {
         backgroundImage: 'url(/images/rankrage-bg.png)',
         backgroundSize: 'cover',
         backgroundPosition: 'center',
-        paddingTop: '15vh',
       }}
     >
       <div className="w-full max-w-lg">
@@ -379,6 +378,7 @@ export default function RankRage() {
         <div 
           className="relative mx-auto rounded-lg overflow-hidden shadow-2xl"
           style={{ 
+            marginTop: '12vh',
             width: GRID_SIZE * CELL_SIZE + 20,
             height: GRID_SIZE * CELL_SIZE,
             background: 'rgba(55, 65, 81, 0.85)',
