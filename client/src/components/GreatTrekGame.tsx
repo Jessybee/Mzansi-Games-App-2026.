@@ -515,24 +515,41 @@ export default function GreatTrekGame({ onBack, onComplete }: GreatTrekGameProps
               </div>
 
               <div className="border-t pt-4">
+                <p className="text-xs text-gray-500 mb-2 text-center">Choose amount to load/unload:</p>
+                
+                <div className="flex flex-wrap justify-center gap-1 mb-3">
+                  {[10, 50, 100, 200, 500].map(amt => (
+                    <Button
+                      key={amt}
+                      size="sm"
+                      variant={loadAmount === amt ? "default" : "outline"}
+                      onClick={() => setLoadAmount(amt)}
+                      className="min-w-12"
+                      data-testid={`button-amount-${amt}`}
+                    >
+                      {amt}
+                    </Button>
+                  ))}
+                </div>
+
                 <div className="flex items-center justify-center gap-2 mb-3">
                   <Button
                     size="icon"
                     variant="outline"
-                    onClick={() => setLoadAmount(Math.max(10, loadAmount - 100))}
-                    data-testid="button-amount-decrease"
+                    onClick={() => setLoadAmount(Math.max(1, loadAmount - 10))}
+                    data-testid="button-amount-decrease-10"
                   >
                     <Minus className="w-4 h-4" />
                   </Button>
-                  <div className="px-4 py-2 bg-gray-100 rounded-lg min-w-24 text-center">
-                    <span className="font-bold text-lg">{loadAmount}</span>
-                    <span className="text-gray-500 text-sm ml-1">bags</span>
+                  <div className="px-4 py-2 bg-amber-100 rounded-lg min-w-28 text-center border-2 border-amber-300">
+                    <span className="font-bold text-xl text-amber-800">{loadAmount}</span>
+                    <span className="text-amber-600 text-sm ml-1">bags</span>
                   </div>
                   <Button
                     size="icon"
                     variant="outline"
-                    onClick={() => setLoadAmount(Math.min(1000, loadAmount + 100))}
-                    data-testid="button-amount-increase"
+                    onClick={() => setLoadAmount(Math.min(1000, loadAmount + 10))}
+                    data-testid="button-amount-increase-10"
                   >
                     <Plus className="w-4 h-4" />
                   </Button>
@@ -546,7 +563,7 @@ export default function GreatTrekGame({ onBack, onComplete }: GreatTrekGameProps
                     data-testid="button-load"
                   >
                     <ArrowUp className="w-5 h-5 mb-1" />
-                    <span>Load Wagon</span>
+                    <span>Load {loadAmount}</span>
                   </Button>
                   <Button
                     className="bg-blue-600 hover:bg-blue-700 flex-col h-auto py-3"
@@ -555,25 +572,25 @@ export default function GreatTrekGame({ onBack, onComplete }: GreatTrekGameProps
                     data-testid="button-unload"
                   >
                     <ArrowDown className="w-5 h-5 mb-1" />
-                    <span>Unload Here</span>
+                    <span>Unload {loadAmount}</span>
                   </Button>
                 </div>
                 
                 <div className="flex justify-center gap-2 mt-2">
                   <Button
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
-                    className="text-green-700 text-xs"
-                    onClick={() => handleLoad(currentCamp.stock)}
+                    className="text-green-700 border-green-300"
+                    onClick={() => handleLoad(Math.min(currentCamp.stock, wagon.maxCapacity - wagon.cargo))}
                     disabled={!canLoad}
-                    data-testid="button-load-all"
+                    data-testid="button-load-max"
                   >
-                    Load All
+                    Load Max
                   </Button>
                   <Button
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
-                    className="text-blue-700 text-xs"
+                    className="text-blue-700 border-blue-300"
                     onClick={() => handleUnload(wagon.cargo)}
                     disabled={!canUnload}
                     data-testid="button-unload-all"
