@@ -29,24 +29,57 @@ interface PangolinsPathGameProps {
 
 const levelData: LevelData = {
   grid: [
-    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-    [1, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
-    [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-    [1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1],
-    [1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1],
-    [1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1],
-    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1],
-    [0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1],
-    [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1],
-    [0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
-    [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-    [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0],
-    [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0]
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], // Row 0: sum=15
+    [1, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], // Row 1: sum=5
+    [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], // Row 2: sum=14
+    [1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1], // Row 3: sum=5
+    [1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1], // Row 4: sum=12
+    [1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1], // Row 5: sum=6
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1], // Row 6: sum=13
+    [0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1], // Row 7: sum=3
+    [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1], // Row 8: sum=12
+    [0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], // Row 9: sum=3
+    [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], // Row 10: sum=13
+    [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0], // Row 11: sum=2
+    [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0]  // Row 12: sum=2
   ],
   start: { r: 12, c: 12 },
   startDir: { dr: -1, dc: 0 },
   exit: { r: 12, c: 2 }
 };
+
+const EXPECTED_ROW_SUMS = [15, 5, 14, 5, 12, 6, 13, 3, 12, 3, 13, 2, 2];
+
+function verifyGridIntegrity(): boolean {
+  console.log("Running Pango Grid Integrity Check...");
+  let errors = false;
+
+  if (levelData.grid.length !== 13) {
+    console.error(`CRITICAL ERROR: Grid has ${levelData.grid.length} rows, expected 13.`);
+    errors = true;
+  }
+
+  levelData.grid.forEach((row, index) => {
+    const currentSum = row.reduce((a, b) => a + b, 0);
+    const expected = EXPECTED_ROW_SUMS[index];
+
+    if (currentSum !== expected) {
+      console.error(`Row ${index} Mismatch! Found ${currentSum} paths, expected ${expected}.`);
+      console.error(`   -> Your Row: [${row}]`);
+      errors = true;
+    }
+  });
+
+  if (!errors) {
+    console.log("SUCCESS: Grid matches the South African Master Chart perfectly.");
+  } else {
+    console.error("GRID GENERATION ERROR: Check Console for details.");
+  }
+  
+  return !errors;
+}
+
+const gridIsValid = verifyGridIntegrity();
 
 const TILE_SIZE = 28;
 const COLORS = {
@@ -83,6 +116,23 @@ export default function PangolinsPathGame({ onBack, onComplete }: PangolinsPathG
   const [message, setMessage] = useState("Help Pango reach the termites!");
   const [hasWon, setHasWon] = useState(false);
   const [showInstructions, setShowInstructions] = useState(true);
+
+  if (!gridIsValid) {
+    return (
+      <div className="min-h-screen bg-red-900 p-4 flex items-center justify-center">
+        <Card className="p-6 max-w-md bg-white">
+          <CardContent className="text-center">
+            <h2 className="text-2xl font-bold text-red-600 mb-4">Grid Integrity Error</h2>
+            <p className="text-gray-700 mb-4">
+              The Pango's Path grid failed integrity verification. 
+              Check the browser console for details.
+            </p>
+            <Button onClick={onBack}>Go Back</Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   const canvasWidth = levelData.grid[0].length * TILE_SIZE;
   const canvasHeight = levelData.grid.length * TILE_SIZE;
