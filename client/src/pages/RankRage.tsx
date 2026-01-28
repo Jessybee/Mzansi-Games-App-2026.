@@ -163,7 +163,7 @@ export default function RankRage() {
             setGameState("exiting");
             
             setTimeout(() => {
-              setHeroExitX(GRID_SIZE * CELL_SIZE + 100);
+              setHeroExitX(window.innerWidth);
             }, 50);
             
             setTimeout(() => {
@@ -179,7 +179,7 @@ export default function RankRage() {
                 origin: { y: 0.6 },
                 colors: ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#8b5cf6']
               });
-            }, 800);
+            }, 1000);
           }
         }
       }
@@ -216,7 +216,8 @@ export default function RankRage() {
         top: y,
         width: vehicle.width * CELL_SIZE - 4,
         height: vehicle.height * CELL_SIZE - 4,
-        transition: 'left 0.7s ease-in',
+        transition: 'left 0.9s ease-in',
+        zIndex: 100,
       };
     }
 
@@ -341,11 +342,12 @@ export default function RankRage() {
 
   const renderGame = () => (
     <div 
-      className="min-h-screen p-4 flex flex-col items-center"
+      className="min-h-screen p-4 flex flex-col items-center overflow-hidden"
       style={{
         backgroundImage: 'url(/images/rankrage-bg.png)',
         backgroundSize: 'cover',
         backgroundPosition: 'center',
+        paddingTop: '15vh',
       }}
     >
       <div className="w-full max-w-lg">
