@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, Puzzle, Anchor, RotateCcw, Ship, AlertTriangle, CheckCircle, Clock, HelpCircle, Zap, Scale, ShoppingBag, Timer, Droplets, Layers, Target, Trophy } from "lucide-react";
+import { ArrowLeft, Puzzle, Anchor, RotateCcw, Ship, AlertTriangle, CheckCircle, Clock, HelpCircle, Zap, Scale, ShoppingBag, Timer, Droplets, Layers, Target, Trophy, Mountain } from "lucide-react";
 import { riverCrossingScenarios, getScenarioById, type RiverCrossingScenario, type Character } from "@/data/riverCrossingScenarios";
 import { scaleLevels, getScaleLevelById, type ScaleLevel } from "@/data/scalePuzzleLevels";
 import { liquidLevels, type LiquidLevel } from "@/data/liquidPuzzleLevels";
@@ -15,6 +15,7 @@ import PotjieTimerGame from "@/components/PotjieTimerGame";
 import LiquidLogicGame from "@/components/LiquidLogicGame";
 import KotaBuilderGame from "@/components/KotaBuilderGame";
 import KraalSolitaireGame from "@/components/KraalSolitaireGame";
+import GreatTrekGame from "@/components/GreatTrekGame";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 
@@ -34,6 +35,7 @@ interface LogicPuzzleProgress {
   liquidPuzzles: PuzzleProgress;
   kotaBuilder: PuzzleProgress;
   theKraal: PuzzleProgress;
+  greatTrek: PuzzleProgress;
 }
 
 const STORAGE_KEY = "mzansi_logic_puzzles_progress";
@@ -55,6 +57,7 @@ function getStoredProgress(): LogicPuzzleProgress {
     liquidPuzzles: {},
     kotaBuilder: {},
     theKraal: {},
+    greatTrek: {},
   };
 }
 
@@ -66,7 +69,7 @@ function saveProgress(progress: LogicPuzzleProgress) {
   }
 }
 
-type GameState = "menu" | "river-menu" | "scale-menu" | "liquid-menu" | "scale-playing" | "spaza-playing" | "potjie-playing" | "liquid-playing" | "kota-playing" | "kraal-playing" | "playing" | "failed" | "victory" | "leaderboard";
+type GameState = "menu" | "river-menu" | "scale-menu" | "liquid-menu" | "scale-playing" | "spaza-playing" | "potjie-playing" | "liquid-playing" | "kota-playing" | "kraal-playing" | "trek-playing" | "playing" | "failed" | "victory" | "leaderboard";
 
 interface GameData {
   leftBank: string[];
@@ -465,6 +468,7 @@ export default function LogicPuzzles() {
     const liquidProgress = getProgressCount("liquidPuzzles", liquidLevels.length);
     const kotaProgress = getProgressCount("kotaBuilder", 1);
     const kraalProgress = getProgressCount("theKraal", 1);
+    const trekProgress = getProgressCount("greatTrek", 1);
     
     return (
       <div className="min-h-screen bg-gradient-to-br from-teal-900 via-cyan-800 to-teal-900 p-4">
@@ -727,6 +731,37 @@ export default function LogicPuzzles() {
                     </span>
                   </div>
                   <ArrowLeft className="w-6 h-6 rotate-180 text-amber-500" />
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.7 }}
+            >
+              <Card 
+                className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-orange-500"
+                onClick={() => setGameState("trek-playing")}
+                data-testid="button-great-trek"
+              >
+                <CardContent className="p-6 flex items-center gap-4">
+                  <div className="p-4 rounded-xl bg-gradient-to-br from-orange-600 to-amber-700 text-white shadow-lg">
+                    <Mountain className="w-8 h-8" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center flex-wrap gap-1">
+                      <h3 className="font-bold text-xl text-gray-800">The Great Trek</h3>
+                      {renderProgressBadge(trekProgress.solved, trekProgress.total)}
+                    </div>
+                    <p className="text-gray-600">Transport mielies across the Drakensberg!</p>
+                    <span className={`text-xs px-2 py-1 rounded-full font-medium mt-2 inline-block ${
+                      trekProgress.solved > 0 ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'
+                    }`}>
+                      {trekProgress.solved > 0 ? 'Solved!' : 'Resource Transport Puzzle'}
+                    </span>
+                  </div>
+                  <ArrowLeft className="w-6 h-6 rotate-180 text-orange-500" />
                 </CardContent>
               </Card>
             </motion.div>
@@ -1018,6 +1053,17 @@ export default function LogicPuzzles() {
         onBack={() => setGameState("menu")}
         onComplete={(moves: number) => {
           handlePuzzleComplete("theKraal", "the-kraal", "The Kraal", moves);
+        }}
+      />
+    );
+  }
+
+  if (gameState === "trek-playing") {
+    return (
+      <GreatTrekGame
+        onBack={() => setGameState("menu")}
+        onComplete={(bagsDelivered: number) => {
+          handlePuzzleComplete("greatTrek", "the-great-trek", "The Great Trek", bagsDelivered);
         }}
       />
     );

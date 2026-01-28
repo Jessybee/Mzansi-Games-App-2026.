@@ -1,0 +1,125 @@
+Replit Instruction Prompt: The Great Trek Puzzle
+Task: Create a React component called GreatTrekGame for our "Logic Puzzles" section.
+
+1. The Theme & Story
+
+Setting: 1838, The Drakensberg Mountains.
+
+Goal: Transport as many bags of Mielies (Corn) as possible from the Farm to the Settlement across the mountains.
+
+The "Vehicle": An Ox Wagon (Ossewa) drawn by a team of oxen.
+
+The Constraint: The wagon holds 1,000 bags max. The oxen eat 1 bag per km to survive.
+
+Total Distance: 1,000 km (scaled for gameplay).
+
+Total Supply: 3,000 bags at the start.
+
+2. Visual Assets & UI
+
+Background: A parallax background showing rolling hills and the jagged Drakensberg peaks.
+
+The Wagon: An SVG or Icon of a traditional covered wagon.
+
+The Cargo: Stacks of sacks/bags in the back of the wagon.
+
+The Trail: A horizontal line connecting 4 distinct "Campsites" (Nodes).
+
+3. State Management
+
+wagon: Object tracking the player's status.
+
+{ locationId: 0, cargo: 0, maxCapacity: 1000 }
+
+camps: Array of objects defining the map nodes.
+
+Start (Farm): { id: 0, km: 0, stock: 3000, name: "The Farm" }
+
+Camp A: { id: 1, km: 200, stock: 0, name: "Baobab Outspan" }
+
+Camp B: { id: 2, km: 533, stock: 0, name: "River Crossing" }
+
+End (Settlement): { id: 3, km: 1000, stock: 0, name: "New Settlement" }
+
+message: String for game feedback (e.g., "The oxen are hungry!").
+
+4. The Core Logic Functions
+
+A. Movement (Travel) The player can only move to adjacent camps.
+
+Input: User clicks "Travel to [Next Camp]".
+
+Calculation: distance = abs(nextCamp.km - currentCamp.km).
+
+Cost: cost = distance * 1 (1 bag per km).
+
+Validation:
+
+IF wagon.cargo < cost: Prevent move. Show error: "Not enough feed for the oxen to make this trip!".
+
+Execution:
+
+wagon.cargo -= cost
+
+wagon.locationId = nextCamp.id
+
+Animation: Slide wagon icon along the trail.
+
+B. Logistics (Load/Unload) When stopped at a Camp, show a "Camp Management" panel.
+
+Slider: Allow user to move bags between wagon.cargo and currentCamp.stock.
+
+Constraint: wagon.cargo cannot exceed 1000.
+
+5. Win/Loss Logic
+
+Win: Player reaches "New Settlement" (Camp 3).
+
+Score: wagon.cargo (Bags delivered).
+
+Gold Medal: 533 bags.
+
+Silver Medal: 300-532 bags.
+
+Bronze Medal: 1-299 bags.
+
+Lose (Stranded):
+
+wagon.cargo is 0 AND currentCamp.stock is 0.
+
+Message: "Ag nee! You are stranded in the veld. The oxen have refused to move."
+
+6. Helper Features (Crucial for UX)
+
+"Oxen Hunger" Indicator: When hovering over a destination button, show a preview: "Cost: 200 bags".
+
+Reset Button: This is a puzzle; players will mess up the sequence. Add a "Restart Trek" button.
+
+Specific React Logic Snippet
+Please use this logic for the "Travel Check" to ensure the math is robust:
+
+JavaScript
+
+const handleTravel = (destinationId) => {
+  const destination = camps.find(c => c.id === destinationId);
+  const currentCamp = camps.find(c => c.id === wagon.locationId);
+  
+  const distance = Math.abs(destination.km - currentCamp.km);
+  const cost = distance; // 1 bag per km
+  
+  if (wagon.cargo < cost) {
+    setFeedback(`Too far! You need ${cost} bags of feed, but only have ${wagon.cargo}.`);
+    return;
+  }
+  
+  // Update State
+  setWagon(prev => ({
+    ...prev,
+    locationId: destinationId,
+    cargo: prev.cargo - cost
+  }));
+  
+  setFeedback(`Trek successful. The oxen ate ${cost} bags.`);
+};
+Design Note for the Developer
+Make the "Camps" look like safe havens. Use a "Campfire" icon for the depots. The path between them should look rough/mountainous to emphasize the journey cost.

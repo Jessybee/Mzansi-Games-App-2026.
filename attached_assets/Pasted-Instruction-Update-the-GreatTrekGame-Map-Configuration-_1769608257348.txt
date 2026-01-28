@@ -1,0 +1,82 @@
+Instruction: Update the GreatTrekGame Map Configuration
+Task: Replace the camps array with this expanded "7 Landmarks" version.
+
+1. The Logic Change: With more stops, the player might get confused. Please update the UI to show the Distance to Next Camp clearly on the travel buttons (e.g., "Travel to Giant's Castle (150km)").
+
+2. The New Configuration Object:
+
+JavaScript
+
+// The Map: 7 Historical Landmarks across the Drakensberg
+// The optimal strategy involves using Camp 1 (200km) and Camp 3 (533km).
+// Other camps are valid stops but might be less efficient.
+
+const camps = [
+  { 
+    id: 0, 
+    km: 0, 
+    name: "The Farm", 
+    description: "Your journey begins here.",
+    stock: 3000, 
+    isStart: true 
+  },
+  { 
+    id: 1, 
+    km: 200, 
+    name: "Bushman's River", 
+    description: "A good place to water the oxen.",
+    stock: 0 
+  },
+  { 
+    id: 2, 
+    km: 350, 
+    name: "Giant's Castle", 
+    description: "The peaks loom high above.",
+    stock: 0 
+  },
+  { 
+    id: 3, 
+    km: 533, 
+    name: "Spion Kop", 
+    description: "A strategic vantage point.",
+    stock: 0 
+  },
+  { 
+    id: 4, 
+    km: 650, 
+    name: "Tugela Ferry", 
+    description: "The river runs deep here.",
+    stock: 0 
+  },
+  { 
+    id: 5, 
+    km: 850, 
+    name: "Valley of 1000 Hills", 
+    description: "Almost at the coast.",
+    stock: 0 
+  },
+  { 
+    id: 6, 
+    km: 1000, 
+    name: "Port Natal", 
+    description: "The settlement! You have arrived.",
+    stock: 0, 
+    isEnd: true 
+  }
+];
+3. UI Additions for the Map: Since there are now 7 stops, a simple straight line might feel cramped.
+
+Visuals: Render the map as a winding path (SVG or curved line) down the screen (Start at top-left, End at bottom-right).
+
+Oxen Fatigue: Add a "Rest" mechanic? (Optional, but adds flavor). For now, keep it simple: Fuel = Food.
+
+4. The "Distractor" Trap Logic:
+
+If a player stops at Camp 2 (350km) to stash goods, they will waste "fuel" (oxen feed) by driving the extra 150km back and forth from Camp 1 unnecessarily.
+
+Hint System: If the player fails (runs out of feed), the "Game Over" screen should give a subtle hint: "Maybe try to push the oxen further before your first stop? The Bushman's River looks like a better depot."
+
+Why this is better
+It mimics a real expedition. You pass many potential campsites, but stopping at every single one is inefficient (too much loading/unloading/travel overhead). The player has to look at the numbers (200km vs 350km) and decide: "I can make it to 200km easily... should I push for 350? No, that's too far for a return trip."
+
+This creates the "Aha!" moment naturally.
