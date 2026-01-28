@@ -919,28 +919,36 @@ export default function Potjiekos() {
           });
           
           // Determine density tier based on word count
-          let tileSize = "w-5 h-5 sm:w-6 sm:h-6";
-          let fontSize = "text-[10px] sm:text-xs";
+          // Mobile uses vw-based sizing for maximum readability
+          // Desktop uses fixed rem-based sizing
+          const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+          
+          let tileSize: string;
+          let fontSize: string;
           let containerGap = "gap-2";
           let letterGap = "gap-0.5";
           
           if (wordCount > 30) {
-            // High density (Level 20 with 36 words) - INCREASED sizes
-            tileSize = "w-4 h-4 sm:w-5 sm:h-5";
-            fontSize = "text-[9px] sm:text-[10px]";
+            // High density (Level 20 with 36 words)
+            tileSize = isMobile ? "w-[10vw] h-[10vw]" : "w-5 h-5";
+            fontSize = isMobile ? "text-[3vw]" : "text-[10px]";
             containerGap = "gap-1";
             letterGap = "gap-px";
           } else if (wordCount > 20) {
-            // Medium-high density - INCREASED sizes
-            tileSize = "w-4.5 h-4.5 sm:w-5 sm:h-5";
-            fontSize = "text-[9px] sm:text-[11px]";
+            // Medium-high density
+            tileSize = isMobile ? "w-[11vw] h-[11vw]" : "w-5 h-5";
+            fontSize = isMobile ? "text-[3.5vw]" : "text-[11px]";
             containerGap = "gap-1.5";
             letterGap = "gap-0.5";
           } else if (wordCount > 12) {
-            // Medium density - INCREASED sizes
-            tileSize = "w-5 h-5 sm:w-6 sm:h-6";
-            fontSize = "text-[10px] sm:text-xs";
+            // Medium density
+            tileSize = isMobile ? "w-[13vw] h-[13vw]" : "w-6 h-6";
+            fontSize = isMobile ? "text-[4vw]" : "text-xs";
             containerGap = "gap-1.5";
+          } else {
+            // Low density (easy levels with few words) - HUGE on mobile
+            tileSize = isMobile ? "w-[16vw] h-[16vw]" : "w-6 h-6";
+            fontSize = isMobile ? "text-[5vw]" : "text-xs";
           }
           
           return (

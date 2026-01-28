@@ -1,0 +1,66 @@
+Prompt for Replit: Mobile Layout Fix (Maximize & Magnify)
+The Diagnosis: On mobile, the layout is broken.
+
+Wasted Space: The word grid stops halfway down the board, leaving a huge empty gap above the target bar.
+
+Microscopic Text: The letter boxes are calculated using desktop-scale vw units, making them tiny on a phone.
+
+Floating Bar: The Target Word bar is floating too low, disconnected from the board.
+
+1. CSS: The Mobile Override (Media Query) Add a dedicated mobile section at the bottom of index.css to force the grid to fill the board.
+
+CSS
+
+@media (max-width: 768px) {
+    /* 1. FORCE THE BOARD TO FILL THE WOOD VERTICALLY */
+    .word-board-container {
+        min-height: 55vh !important; /* Force it to act tall */
+        max-height: 60vh !important; /* Stop before hitting the pot */
+        align-content: flex-start !important; /* Pack words from top */
+        padding-bottom: 20px !important;
+    }
+
+    /* 2. PIN THE TARGET BAR UPWARDS */
+    /* Adjust the selector to match your target bar class/ID */
+    .target-word-display, .current-word-bar {
+        margin-top: -15px !important; /* Pull it UP towards the board */
+        position: relative;
+        z-index: 10;
+    }
+    
+    /* 3. ADJUST TITLES */
+    h1.level-title {
+        margin-bottom: 2px !important;
+    }
+    .level-subtitle {
+        margin-bottom: 10px !important;
+    }
+}
+2. JAVASCRIPT: Mobile-Specific Sizing Logic The current sizing math (7.5vw etc.) is too small for portrait mode. We need a multiplier for mobile.
+
+Update the updateBoard() / Sizing function: Check if the device is mobile (window.innerWidth < 600) and apply Aggressive Sizing:
+
+JavaScript
+
+const isMobile = window.innerWidth < 768;
+
+// LOW DENSITY (Level 1-5): Huge boxes
+if (density === 'low') {
+    // Desktop: 13vw | Mobile: 18vw (Much bigger!)
+    boxSize = isMobile ? '18vw' : '13vw'; 
+}
+
+// MEDIUM DENSITY (Level 5-15)
+if (density === 'medium') {
+    // Desktop: 11.5vw | Mobile: 14vw
+    boxSize = isMobile ? '14vw' : '11.5vw';
+}
+
+// HIGH DENSITY (Level 20+)
+if (density === 'high') {
+    // Desktop: 9vw | Mobile: 10.5vw (Still readable)
+    boxSize = isMobile ? '10.5vw' : '9vw';
+}
+3. VERIFICATION "After applying these changes, check the mobile view. The letters for 'KAROO' should be significantly larger (nearly 20% of the screen width each), and the brown target bar should be sitting snugly just below the board, not floating near the pot."
+
+Summary: "Add a @media query to force .word-board-container to min-height: 55vh on mobile. Update the JS sizing logic to use much larger vw values (18vw, 14vw, 10.5vw) when window.innerWidth < 768. Pull the target bar up with negative margins."

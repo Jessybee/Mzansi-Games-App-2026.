@@ -104,3 +104,26 @@
     height: 70vmin !important;
 }
 
+/* ===== MOBILE LAYOUT FIXES FOR POTJIEKOS ===== */
+@media (max-width: 768px) {
+    /* 1. FORCE THE BOARD TO FILL VERTICALLY */
+    #zone-board {
+        min-height: 50vh !important;
+        max-height: 55vh !important;
+        align-content: flex-start !important;
+        padding-bottom: 10px !important;
+    }
+
+    /* 2. PIN THE TARGET BAR UPWARDS */
+    [data-testid="current-word-display"] {
+        margin-top: -5px !important;
+        position: relative;
+        z-index: 10;
+    }
+    
+    /* 3. WORD BOARD - ensure it fills container */
+    [data-testid="word-board"] {
+        min-height: 100% !important;
+    }
+}
+
