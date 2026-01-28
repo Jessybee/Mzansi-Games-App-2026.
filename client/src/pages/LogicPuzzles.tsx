@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Puzzle, Anchor, RotateCcw, Ship, AlertTriangle, CheckCircle, Clock, HelpCircle, Zap, Scale, ShoppingBag, Timer, Droplets, Layers, Target, Trophy, Mountain, Flame } from "lucide-react";
+import { ArrowLeft, Puzzle, Anchor, RotateCcw, Ship, AlertTriangle, CheckCircle, Clock, HelpCircle, Zap, Scale, ShoppingBag, Timer, Droplets, Layers, Target, Trophy, Mountain, Flame, Gavel } from "lucide-react";
 import { riverCrossingScenarios, getScenarioById, type RiverCrossingScenario, type Character } from "@/data/riverCrossingScenarios";
 import { scaleLevels, getScaleLevelById, type ScaleLevel } from "@/data/scalePuzzleLevels";
 import { liquidLevels, type LiquidLevel } from "@/data/liquidPuzzleLevels";
@@ -20,6 +20,8 @@ import GreatTrekGame from "@/components/GreatTrekGame";
 import SpringbokStrategyGame from "@/components/SpringbokStrategyGame";
 import PangolinsPathGame from "@/components/PangolinsPathGame";
 import BraaibroodjieDashGame from "@/components/BraaibroodjieDashGame";
+import CommissionOfInquiryGame from "@/components/CommissionOfInquiryGame";
+import { commissionPuzzles } from "@/data/commissionOfInquiryPuzzles";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 
@@ -41,6 +43,7 @@ interface LogicPuzzleProgress {
   theKraal: PuzzleProgress;
   greatTrek: PuzzleProgress;
   mazes: PuzzleProgress;
+  commissionOfInquiry: PuzzleProgress;
 }
 
 const STORAGE_KEY = "mzansi_logic_puzzles_progress";
@@ -56,6 +59,7 @@ function getStoredProgress(): LogicPuzzleProgress {
     theKraal: {},
     greatTrek: {},
     mazes: {},
+    commissionOfInquiry: {},
   };
   
   try {
@@ -79,7 +83,7 @@ function saveProgress(progress: LogicPuzzleProgress) {
   }
 }
 
-type GameState = "menu" | "river-menu" | "scale-menu" | "liquid-menu" | "mazes-menu" | "scale-playing" | "spaza-playing" | "potjie-playing" | "liquid-playing" | "kota-playing" | "kraal-playing" | "trek-playing" | "springbok-playing" | "pangolin-playing" | "braai-playing" | "playing" | "failed" | "victory" | "leaderboard";
+type GameState = "menu" | "river-menu" | "scale-menu" | "liquid-menu" | "mazes-menu" | "scale-playing" | "spaza-playing" | "potjie-playing" | "liquid-playing" | "kota-playing" | "kraal-playing" | "trek-playing" | "springbok-playing" | "pangolin-playing" | "braai-playing" | "commission-playing" | "playing" | "failed" | "victory" | "leaderboard";
 
 interface GameData {
   leftBank: string[];
@@ -480,6 +484,7 @@ export default function LogicPuzzles() {
     const kraalProgress = getProgressCount("theKraal", 1);
     const trekProgress = getProgressCount("greatTrek", 1);
     const mazesProgress = getProgressCount("mazes", 3);
+    const commissionProgress = getProgressCount("commissionOfInquiry", commissionPuzzles.length);
     
     return (
       <div className="min-h-screen bg-gradient-to-br from-teal-900 via-cyan-800 to-teal-900 p-4">
@@ -804,6 +809,45 @@ export default function LogicPuzzles() {
                     </span>
                   </div>
                   <ArrowLeft className="w-6 h-6 rotate-180 text-amber-500" />
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.9 }}
+            >
+              <Card 
+                className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-gray-500"
+                onClick={() => setGameState("commission-playing")}
+                data-testid="button-commission-of-inquiry"
+              >
+                <CardContent className="p-6 flex items-center gap-4">
+                  <div className="p-4 rounded-xl bg-gradient-to-br from-gray-700 to-gray-900 text-white shadow-lg">
+                    <Gavel className="w-8 h-8" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center flex-wrap gap-1">
+                      <h3 className="font-bold text-xl text-gray-800">Commission of Inquiry</h3>
+                      {renderProgressBadge(commissionProgress.solved, commissionProgress.total)}
+                    </div>
+                    <p className="text-gray-600">Deduce truth from lies at the corruption inquiry!</p>
+                    <span className={`text-xs px-2 py-1 rounded-full font-medium mt-2 inline-block ${
+                      commissionProgress.solved > 0 
+                        ? commissionProgress.solved === commissionProgress.total
+                          ? 'bg-green-100 text-green-700'
+                          : 'bg-gray-100 text-gray-700'
+                        : 'bg-gray-100 text-gray-700'
+                    }`}>
+                      {commissionProgress.solved > 0 
+                        ? commissionProgress.solved === commissionProgress.total
+                          ? `All ${commissionProgress.total} solved!`
+                          : `${commissionProgress.solved}/${commissionProgress.total} solved`
+                        : `${commissionPuzzles.length} cases available`}
+                    </span>
+                  </div>
+                  <ArrowLeft className="w-6 h-6 rotate-180 text-gray-500" />
                 </CardContent>
               </Card>
             </motion.div>
@@ -1251,6 +1295,24 @@ export default function LogicPuzzles() {
         onComplete={(moves: number) => {
           handlePuzzleComplete("mazes", "braaibroodjie-dash", "The Braaibroodjie Dash", moves);
         }}
+      />
+    );
+  }
+
+  if (gameState === "commission-playing") {
+    const completedPuzzleIds = new Set(
+      Object.entries(progress.commissionOfInquiry)
+        .filter(([_, p]) => p.completed)
+        .map(([id]) => id)
+    );
+    
+    return (
+      <CommissionOfInquiryGame
+        onBack={() => setGameState("menu")}
+        onComplete={(puzzleId: string, puzzleName: string) => {
+          handlePuzzleComplete("commissionOfInquiry", puzzleId, puzzleName);
+        }}
+        completedPuzzles={completedPuzzleIds}
       />
     );
   }
