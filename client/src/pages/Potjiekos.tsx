@@ -85,6 +85,7 @@ export default function Potjiekos() {
   const [foundWordsByLevel, setFoundWordsByLevel] = useState<{ [levelIndex: number]: string[] }>({});
   const [bonusWordsByLevel, setBonusWordsByLevel] = useState<{ [levelIndex: number]: string[] }>({});
   const [hintLetters, setHintLetters] = useState<{ [word: string]: string[] }>({});
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
 
   const currentLevel = levels[currentLevelIndex];
 
@@ -1091,16 +1092,7 @@ export default function Potjiekos() {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => {
-              if (confirm("Start over from Level 1? This will reset your progress and points.")) {
-                setCurrentLevelIndex(0);
-                setFoundWords(new Set());
-                setBonusWords(new Set());
-                setPoints(200);
-                setHintLetters({});
-                setSelectedIndices([]);
-              }
-            }}
+            onClick={() => setShowResetConfirm(true)}
             className="bg-red-950/60 text-red-300 text-xs shadow"
             data-testid="button-restart"
           >
@@ -1236,6 +1228,81 @@ export default function Potjiekos() {
                 >
                   Close
                 </Button>
+              </motion.div>
+            </motion.div>
+          )}
+
+          {/* Reset Confirmation Modal */}
+          {showResetConfirm && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/80 flex items-center justify-center z-[100] p-4"
+              data-testid="reset-confirm-modal"
+            >
+              <motion.div
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.8, opacity: 0 }}
+                className="bg-gradient-to-b from-red-900 to-red-950 rounded-2xl p-6 max-w-sm text-center border-4 border-red-600 shadow-2xl"
+              >
+                <div className="text-5xl mb-4">⚠️</div>
+                <h2 className="text-2xl font-bold text-red-100 mb-3">Start Over?</h2>
+                <p className="text-red-200 mb-2">
+                  This will <span className="font-bold text-red-100">erase ALL your progress</span>:
+                </p>
+                <ul className="text-red-300 text-sm mb-4 text-left pl-4">
+                  <li>• All words found across all levels</li>
+                  <li>• Your current level progress</li>
+                  <li>• Your points (reset to 200)</li>
+                </ul>
+                <p className="text-red-100 font-bold mb-6">
+                  You will start completely fresh at Level 1.
+                </p>
+                <div className="flex gap-3">
+                  <Button
+                    variant="outline"
+                    onClick={() => setShowResetConfirm(false)}
+                    className="flex-1 border-red-400 text-red-100 hover:bg-red-800"
+                    data-testid="button-cancel-reset"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={() => {
+                      // Full reset - clear EVERYTHING
+                      setCurrentLevelIndex(0);
+                      setFoundWords(new Set());
+                      setBonusWords(new Set());
+                      setFoundWordsByLevel({});
+                      setBonusWordsByLevel({});
+                      setPoints(STARTING_POINTS);
+                      setHintLetters({});
+                      setSelectedIndices([]);
+                      setLevelComplete(false);
+                      
+                      // Clear saved progress
+                      const freshProgress: SavedProgress = {
+                        currentLevelIndex: 0,
+                        points: STARTING_POINTS,
+                        foundWordsByLevel: {},
+                        bonusWordsByLevel: {},
+                        playerName,
+                      };
+                      saveProgress(freshProgress);
+                      
+                      setShowResetConfirm(false);
+                      setMessage("Game reset! Starting fresh.");
+                      setMessageType("info");
+                      setTimeout(() => setMessage(""), 2000);
+                    }}
+                    className="flex-1 bg-red-600 hover:bg-red-500 text-white font-bold"
+                    data-testid="button-confirm-reset"
+                  >
+                    Yes, Reset All
+                  </Button>
+                </div>
               </motion.div>
             </motion.div>
           )}
