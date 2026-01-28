@@ -929,13 +929,12 @@ export default function Potjiekos() {
             id="bowl-zone"
             style={{
               position: "absolute",
-              top: "49%", // Nudge slightly up
-              left: "52%", // Nudge slightly right (compensate for asymmetric handles)
+              top: "51%", // Drop slightly deeper into pot
+              left: "55%", // Aggressive nudge right (heavy left handle offset)
               transform: "translate(-50%, -50%)",
               width: "72%",
               height: "72%", // Safe now because parent is fixed vmin square
               borderRadius: "50%",
-              border: "2px dashed cyan", // DEBUG: final alignment check
               zIndex: 10,
               overflow: "visible",
             }}
