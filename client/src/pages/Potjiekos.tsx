@@ -928,27 +928,23 @@ export default function Potjiekos() {
           let containerGap = "gap-2";
           let letterGap = "gap-0.5";
           
-          if (wordCount > 30) {
-            // High density (Level 20 with 36 words)
-            tileSize = isMobile ? "w-[10vw] h-[10vw]" : "w-5 h-5";
-            fontSize = isMobile ? "text-[3vw]" : "text-[10px]";
-            containerGap = "gap-1";
+          if (wordCount > 20) {
+            // High density (20+ words) - 13vw on mobile
+            tileSize = isMobile ? "w-[13vw] h-[13vw]" : "w-5 h-5";
+            fontSize = isMobile ? "text-[4vw]" : "text-[10px]";
+            containerGap = isMobile ? "gap-[15px]" : "gap-1";
             letterGap = "gap-px";
-          } else if (wordCount > 20) {
-            // Medium-high density
-            tileSize = isMobile ? "w-[11vw] h-[11vw]" : "w-5 h-5";
-            fontSize = isMobile ? "text-[3.5vw]" : "text-[11px]";
-            containerGap = "gap-1.5";
+          } else if (wordCount > 10) {
+            // Medium density (10-20 words) - 18vw on mobile
+            tileSize = isMobile ? "w-[18vw] h-[18vw]" : "w-6 h-6";
+            fontSize = isMobile ? "text-[5.5vw]" : "text-xs";
+            containerGap = isMobile ? "gap-[15px]" : "gap-1.5";
             letterGap = "gap-0.5";
-          } else if (wordCount > 12) {
-            // Medium density
-            tileSize = isMobile ? "w-[13vw] h-[13vw]" : "w-6 h-6";
-            fontSize = isMobile ? "text-[4vw]" : "text-xs";
-            containerGap = "gap-1.5";
           } else {
-            // Low density (easy levels with few words) - HUGE on mobile
-            tileSize = isMobile ? "w-[16vw] h-[16vw]" : "w-6 h-6";
-            fontSize = isMobile ? "text-[5vw]" : "text-xs";
+            // Low density (< 10 words) - MEGA 25vw on mobile!
+            tileSize = isMobile ? "w-[25vw] h-[25vw]" : "w-6 h-6";
+            fontSize = isMobile ? "text-[8vw]" : "text-xs";
+            containerGap = isMobile ? "gap-[15px]" : "gap-2";
           }
           
           return (

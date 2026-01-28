@@ -1,0 +1,45 @@
+Prompt for Replit: Mobile Mega-Sizing & Layout Fix
+The Diagnosis: On mobile, the "Low Density" setting (levels with few words) is rendering boxes at 18vw, which is visually too small. It looks like 10% usage. The board is mostly empty wood. The Fix: We will aggressively boost the box sizes for mobile users and force the container to expand vertically.
+
+1. JAVASCRIPT: AGGRESSIVE MOBILE SCALING "Update the updateBoard() sizing logic. We need to drastically increase the values for mobile screens (window.innerWidth < 768)."
+
+Low Density (< 10 words): Increase from 18vw to 25vw.
+
+(Reasoning: This makes each letter taking up 1/4 of the screen width. OAK will span 75% of the screen width. Much better).
+
+Medium Density (10-20 words): Increase from 14vw to 18vw.
+
+High Density (> 20 words): Increase from 10.5vw to 13vw.
+
+2. CSS: FORCE FULL HEIGHT (Fill the Wood) "The board container is collapsing. Force it to stay tall." Update .word-board-container in the @media (max-width: 768px) block:
+
+CSS
+
+.word-board-container {
+    /* FORCE it to occupy the wood area */
+    min-height: 50vh !important; 
+    
+    /* Center the word clump vertically if it's small, 
+       OR pack to top if you prefer. 
+       Let's use 'center' for Low Density so OAK/KAROO sit in the middle of the wood?
+       Actually, user asked to use space. Let's keep flex-start but add a gap. */
+    align-content: flex-start !important;
+    gap: 15px !important; /* Increase gap between rows on mobile */
+    width: 98% !important; /* Use full width */
+}
+3. TARGET BAR PLACEMENT "The target bar is floating in the middle. Pin it to the bottom of the visual board area." Update the mobile CSS for the target bar:
+
+CSS
+
+.current-word-bar {
+    margin-top: 0 !important;
+    position: absolute !important;
+    bottom: 22vh !important; /* Pin it just above the pot (approx 22vh up) */
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: 90% !important;
+    z-index: 10;
+}
+(Note: If absolute positioning is risky, stick to margin-top: -20px but ensure the container min-height pushes it down).
+
+Summary: "Update JS to set mobile box sizes to 25vw (Low), 18vw (Med), and 13vw (High). In CSS mobile query, set .word-board-container to min-height: 50vh and increase the row gap to 15px. This will make Level 2 look big, bold, and filled."
