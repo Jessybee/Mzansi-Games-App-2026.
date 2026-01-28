@@ -85,12 +85,12 @@
 #bowl-zone,
 .game-wheel-container {
     position: fixed !important;
-    left: 52% !important;
+    left: 51% !important;
     bottom: 19vh !important;
     transform: translateX(-50%) !important;
     width: 48vmin !important;
     height: 48vmin !important;
-    border: 2px solid #FF00FF !important;
+    border: 2px solid #00FFFF !important;
     z-index: 9999 !important;
 }
 
