@@ -29,27 +29,15 @@ interface PangolinsPathGameProps {
 
 const levelData: LevelData = {
   grid: [
-    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], // Row 0: sum=15
-    [1, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], // Row 1: sum=5
-    [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], // Row 2: sum=14
-    [1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1], // Row 3: sum=5
-    [1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1], // Row 4: sum=12
-    [1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1], // Row 5: sum=6
-    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1], // Row 6: sum=13
-    [0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1], // Row 7: sum=3
-    [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1], // Row 8: sum=12
-    [0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], // Row 9: sum=3
-    [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], // Row 10: sum=13
-    [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0], // Row 11: sum=2
-    [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0]  // Row 12: sum=2
+    // PASTE NEW GRID HERE
   ],
-  start: { r: 12, c: 12 },
-  startDir: { dr: -1, dc: 0 },
-  exit: { r: 12, c: 2 }
+  start: { r: 0, c: 0 },
+  startDir: { dr: 0, dc: 0 },
+  exit: { r: 0, c: 0 }
 };
 
-const EXPECTED_ROW_SUMS = [15, 5, 14, 5, 12, 6, 13, 3, 12, 3, 13, 2, 2];
-const EXPECTED_COL_SUMS = [7, 2, 13, 5, 8, 6, 6, 7, 7, 8, 7, 5, 10, 3, 11];
+const EXPECTED_ROW_SUMS: number[] = [];
+const EXPECTED_COL_SUMS: number[] = [];
 
 function verifyGridIntegrity(): boolean {
   console.log("Verifying 15x13 Grid Integrity...");
