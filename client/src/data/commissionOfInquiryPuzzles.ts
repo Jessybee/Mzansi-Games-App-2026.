@@ -209,36 +209,36 @@ export const commissionPuzzles: CommissionPuzzle[] = [
     id: "puzzle-5",
     title: "The Load Shedding Blame Game",
     difficulty: "easy",
-    premise: "Two Eskom executives, Mr. Light and Mr. Dark, are questioned about rolling blackouts. One always tells the truth, the other always lies.",
+    premise: "Two Eskom executives, Johannes and Jakobus, are questioned about rolling blackouts. One always tells the truth, the other always lies.",
     rule: "One always tells the truth, one always lies.",
     politicians: [
       {
-        id: "mr-light",
-        name: "Mr. Light",
+        id: "johannes",
+        name: "Johannes",
         tieColor: "yellow",
-        statement: "Mr. Dark always lies."
+        statement: "Jakobus always lies."
       },
       {
-        id: "mr-dark",
-        name: "Mr. Dark",
+        id: "jakobus",
+        name: "Jakobus",
         tieColor: "purple",
-        statement: "Mr. Light always lies."
+        statement: "Johannes always lies."
       }
     ],
     question: "Can you determine who is the liar?",
-    choices: ["Mr. Light is the liar", "Mr. Dark is the liar", "Cannot be determined"],
+    choices: ["Johannes is the liar", "Jakobus is the liar", "Cannot be determined"],
     correctAnswer: 2,
     solutionExplanation: [
       "This is a classic paradox! Let's analyse:",
       "",
-      "CASE 1: Mr. Light is the truth-teller",
-      "- Mr. Light says 'Mr. Dark always lies' - TRUE",
-      "- Mr. Dark says 'Mr. Light always lies' - FALSE (he's the liar)",
+      "CASE 1: Johannes is the truth-teller",
+      "- Johannes says 'Jakobus always lies' - TRUE",
+      "- Jakobus says 'Johannes always lies' - FALSE (he's the liar)",
       "- This is internally consistent!",
       "",
-      "CASE 2: Mr. Dark is the truth-teller",
-      "- Mr. Dark says 'Mr. Light always lies' - TRUE",
-      "- Mr. Light says 'Mr. Dark always lies' - FALSE (he's the liar)",
+      "CASE 2: Jakobus is the truth-teller",
+      "- Jakobus says 'Johannes always lies' - TRUE",
+      "- Johannes says 'Jakobus always lies' - FALSE (he's the liar)",
       "- This is also internally consistent!",
       "",
       "Both scenarios work perfectly. When two people make",
