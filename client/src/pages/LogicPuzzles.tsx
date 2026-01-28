@@ -41,7 +41,6 @@ interface LogicPuzzleProgress {
   theKraal: PuzzleProgress;
   greatTrek: PuzzleProgress;
   mazes: PuzzleProgress;
-  braaibroodjieDash: PuzzleProgress;
 }
 
 const STORAGE_KEY = "mzansi_logic_puzzles_progress";
@@ -57,7 +56,6 @@ function getStoredProgress(): LogicPuzzleProgress {
     theKraal: {},
     greatTrek: {},
     mazes: {},
-    braaibroodjieDash: {},
   };
   
   try {
@@ -481,8 +479,7 @@ export default function LogicPuzzles() {
     const kotaProgress = getProgressCount("kotaBuilder", 1);
     const kraalProgress = getProgressCount("theKraal", 1);
     const trekProgress = getProgressCount("greatTrek", 1);
-    const mazesProgress = getProgressCount("mazes", 2);
-    const braaiProgress = getProgressCount("braaibroodjieDash", 1);
+    const mazesProgress = getProgressCount("mazes", 3);
     
     return (
       <div className="min-h-screen bg-gradient-to-br from-teal-900 via-cyan-800 to-teal-900 p-4">
@@ -601,41 +598,10 @@ export default function LogicPuzzles() {
                     <span className={`text-xs px-2 py-1 rounded-full font-medium mt-2 inline-block ${
                       mazesProgress.solved > 0 ? 'bg-green-100 text-green-700' : 'bg-green-100 text-green-700'
                     }`}>
-                      {mazesProgress.solved > 0 ? `${mazesProgress.solved}/2 solved` : '2 puzzles'}
+                      {mazesProgress.solved > 0 ? `${mazesProgress.solved}/3 solved` : '3 puzzles'}
                     </span>
                   </div>
                   <ArrowLeft className="w-6 h-6 rotate-180 text-green-500" />
-                </CardContent>
-              </Card>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.25 }}
-            >
-              <Card 
-                className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-orange-500"
-                onClick={() => setGameState("braai-playing")}
-                data-testid="button-braaibroodjie-dash"
-              >
-                <CardContent className="p-6 flex items-center gap-4">
-                  <div className="p-4 rounded-xl bg-gradient-to-br from-red-500 via-orange-500 to-yellow-500 text-white shadow-lg">
-                    <Flame className="w-8 h-8" />
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center flex-wrap gap-1">
-                      <h3 className="font-bold text-xl text-gray-800">The Braaibroodjie Dash</h3>
-                      {renderProgressBadge(braaiProgress.solved, braaiProgress.total)}
-                    </div>
-                    <p className="text-gray-600">Follow the braai cycle: Fire → Broodjie → Cooler!</p>
-                    <span className={`text-xs px-2 py-1 rounded-full font-medium mt-2 inline-block ${
-                      braaiProgress.solved > 0 ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'
-                    }`}>
-                      {braaiProgress.solved > 0 ? 'Solved!' : 'Cycle Logic Maze'}
-                    </span>
-                  </div>
-                  <ArrowLeft className="w-6 h-6 rotate-180 text-orange-500" />
                 </CardContent>
               </Card>
             </motion.div>
@@ -1148,6 +1114,7 @@ export default function LogicPuzzles() {
   if (gameState === "mazes-menu") {
     const springbokComplete = progress.mazes["springbok-strategy"]?.completed;
     const pangoComplete = progress.mazes["pangolins-path"]?.completed;
+    const braaiComplete = progress.mazes["braaibroodjie-dash"]?.completed;
     
     return (
       <div className="min-h-screen bg-gradient-to-br from-green-900 via-green-800 to-yellow-900 p-4">
@@ -1220,6 +1187,35 @@ export default function LogicPuzzles() {
                 </CardContent>
               </Card>
             </motion.div>
+
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
+              <Card 
+                className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-orange-500"
+                onClick={() => setGameState("braai-playing")}
+                data-testid="button-braaibroodjie-dash"
+              >
+                <CardContent className="p-6 flex items-center gap-4">
+                  <div className="p-4 rounded-xl bg-gradient-to-br from-red-500 via-orange-500 to-yellow-500 text-white shadow-lg">
+                    <Flame className="w-8 h-8" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center flex-wrap gap-2">
+                      <h3 className="font-bold text-xl text-gray-800">The Braaibroodjie Dash</h3>
+                      {braaiComplete && (
+                        <Badge className="bg-green-100 text-green-700 no-default-hover-elevate no-default-active-elevate">
+                          <CheckCircle className="w-3 h-3 mr-1" /> Solved
+                        </Badge>
+                      )}
+                    </div>
+                    <p className="text-gray-600">Follow the braai cycle: Fire → Broodjie → Cooler!</p>
+                    <span className="text-xs px-2 py-1 rounded-full font-medium mt-2 inline-block bg-orange-100 text-orange-700">
+                      Braai Theme
+                    </span>
+                  </div>
+                  <ArrowLeft className="w-6 h-6 rotate-180 text-orange-500" />
+                </CardContent>
+              </Card>
+            </motion.div>
           </div>
         </div>
       </div>
@@ -1251,9 +1247,9 @@ export default function LogicPuzzles() {
   if (gameState === "braai-playing") {
     return (
       <BraaibroodjieDashGame
-        onBack={() => setGameState("menu")}
+        onBack={() => setGameState("mazes-menu")}
         onComplete={(moves: number) => {
-          handlePuzzleComplete("braaibroodjieDash", "braaibroodjie-dash", "The Braaibroodjie Dash", moves);
+          handlePuzzleComplete("mazes", "braaibroodjie-dash", "The Braaibroodjie Dash", moves);
         }}
       />
     );
