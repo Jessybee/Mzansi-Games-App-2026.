@@ -60,6 +60,50 @@ export const commissionPuzzles: CommissionPuzzle[] = [
   },
   {
     id: "puzzle-2",
+    title: "The Load Shedding Blame Game",
+    difficulty: "easy",
+    premise: "Two Eskom executives, Johannes and Jakobus, are questioned about rolling blackouts. One always tells the truth, the other always lies.",
+    rule: "One always tells the truth, one always lies.",
+    politicians: [
+      {
+        id: "johannes",
+        name: "Johannes",
+        tieColor: "yellow",
+        statement: "Jakobus always lies."
+      },
+      {
+        id: "jakobus",
+        name: "Jakobus",
+        tieColor: "purple",
+        statement: "Johannes always lies."
+      }
+    ],
+    question: "Can you determine who is the liar?",
+    choices: ["Johannes is the liar", "Jakobus is the liar", "Cannot be determined"],
+    correctAnswer: 2,
+    solutionExplanation: [
+      "This is a classic paradox! Let's analyse:",
+      "",
+      "CASE 1: Johannes is the truth-teller",
+      "- Johannes says 'Jakobus always lies' - TRUE",
+      "- Jakobus says 'Johannes always lies' - FALSE (he's the liar)",
+      "- This is internally consistent!",
+      "",
+      "CASE 2: Jakobus is the truth-teller",
+      "- Jakobus says 'Johannes always lies' - TRUE",
+      "- Johannes says 'Jakobus always lies' - FALSE (he's the liar)",
+      "- This is also internally consistent!",
+      "",
+      "Both scenarios work perfectly. When two people make",
+      "opposite claims about each other being liars,",
+      "you cannot determine who is telling the truth",
+      "without additional information.",
+      "",
+      "VERDICT: Cannot be determined from the given information."
+    ]
+  },
+  {
+    id: "puzzle-3",
     title: "The Three Suspects",
     difficulty: "medium",
     premise: "Three politicians appear: A, B, and C. Exactly one of them stole the funds. Corrupt politicians always lie, honest ones always tell the truth.",
@@ -112,7 +156,7 @@ export const commissionPuzzles: CommissionPuzzle[] = [
     ]
   },
   {
-    id: "puzzle-3",
+    id: "puzzle-4",
     title: "The Tender Scandal",
     difficulty: "medium",
     premise: "Two officials, Sipho and Thabo, are questioned about a dodgy tender. One is corrupt (always lies), one is honest (always tells truth). You don't know which is which.",
@@ -153,7 +197,7 @@ export const commissionPuzzles: CommissionPuzzle[] = [
     ]
   },
   {
-    id: "puzzle-4",
+    id: "puzzle-5",
     title: "The Missing Millions",
     difficulty: "hard",
     premise: "Three ministers appear: Nomvula, Pravin, and Zweli. R500 million has vanished. Exactly one of them stole it. The guilty one always lies, the innocent ones always tell the truth.",
@@ -203,50 +247,6 @@ export const commissionPuzzles: CommissionPuzzle[] = [
       "- Pravin didn't steal (Zweli did). All statements are consistent!",
       "",
       "VERDICT: Zweli stole the R500 million."
-    ]
-  },
-  {
-    id: "puzzle-5",
-    title: "The Load Shedding Blame Game",
-    difficulty: "easy",
-    premise: "Two Eskom executives, Johannes and Jakobus, are questioned about rolling blackouts. One always tells the truth, the other always lies.",
-    rule: "One always tells the truth, one always lies.",
-    politicians: [
-      {
-        id: "johannes",
-        name: "Johannes",
-        tieColor: "yellow",
-        statement: "Jakobus always lies."
-      },
-      {
-        id: "jakobus",
-        name: "Jakobus",
-        tieColor: "purple",
-        statement: "Johannes always lies."
-      }
-    ],
-    question: "Can you determine who is the liar?",
-    choices: ["Johannes is the liar", "Jakobus is the liar", "Cannot be determined"],
-    correctAnswer: 2,
-    solutionExplanation: [
-      "This is a classic paradox! Let's analyse:",
-      "",
-      "CASE 1: Johannes is the truth-teller",
-      "- Johannes says 'Jakobus always lies' - TRUE",
-      "- Jakobus says 'Johannes always lies' - FALSE (he's the liar)",
-      "- This is internally consistent!",
-      "",
-      "CASE 2: Jakobus is the truth-teller",
-      "- Jakobus says 'Johannes always lies' - TRUE",
-      "- Johannes says 'Jakobus always lies' - FALSE (he's the liar)",
-      "- This is also internally consistent!",
-      "",
-      "Both scenarios work perfectly. When two people make",
-      "opposite claims about each other being liars,",
-      "you cannot determine who is telling the truth",
-      "without additional information.",
-      "",
-      "VERDICT: Cannot be determined from the given information."
     ]
   }
 ];
