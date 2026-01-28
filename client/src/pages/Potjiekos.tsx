@@ -886,109 +886,102 @@ export default function Potjiekos() {
           )}
         </AnimatePresence>
 
-        {/* Pot wrapper - HUGE pot, absolute positioned at bottom center */}
-        {/* POT-WRAPPER: The anchor for the entire pot system */}
+        {/* ===== DECOUPLED LAYERS: Pot Visual and Game Wheel are SIBLINGS ===== */}
+        
+        {/* LAYER 1: POT VISUAL (Image only - no game logic) */}
         <div 
-          id="pot-wrapper"
+          id="pot-visual-layer"
           style={{ 
             position: "absolute",
-            top: "42%", // Lifted up to avoid button clash
+            bottom: "5%",
             left: "50%",
-            transform: "translate(-50%, -50%)",
-            // Shrunk for more button room
+            transform: "translateX(-50%)",
             width: "70vmin",
             height: "70vmin",
             maxWidth: "450px",
             maxHeight: "450px",
-            display: "block", // FLEX LOCK BROKEN - now absolute positioning works
-            zIndex: 5,
+            zIndex: 1,
+            pointerEvents: "none",
           }}
-          data-testid="pot-wrapper"
+          data-testid="pot-visual-layer"
         >
-          {/* Pot image - fills the wrapper */}
           <img 
             id="pot-image"
             src={potImage} 
             alt="Potjie Pot" 
-            className="pointer-events-none"
             style={{
-              position: "absolute",
               width: "100%",
               height: "100%",
               objectFit: "contain",
               display: "block",
-              zIndex: 1,
             }}
             data-testid="pot-image"
           />
+        </div>
+        
+        {/* LAYER 2: GAME WHEEL (Independent - can move freely) */}
+        <div 
+          id="game-wheel-layer"
+          style={{
+            position: "absolute",
+            left: "52%",
+            bottom: "15%",
+            transform: "translateX(-50%)",
+            width: "45vmin",
+            height: "45vmin",
+            maxWidth: "320px",
+            maxHeight: "320px",
+            borderRadius: "50%",
+            zIndex: 100,
+            outline: "3px solid #00FF00",
+          }}
+          data-testid="game-wheel-layer"
+        >
+          {/* CALIBRATION: Red center crosshair */}
+          <div style={{
+            position: "absolute",
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            fontSize: "40px",
+            color: "#FF0000",
+            fontWeight: "bold",
+            zIndex: 10000,
+            textShadow: "0 0 5px #000",
+            pointerEvents: "none",
+          }}>+</div>
           
-          {/* BOWL-ZONE: The inner cooking area (72% of wrapper to exclude handles) */}
-          <div 
-            id="bowl-zone"
-            style={{
-              position: "absolute",
-              top: "52%", // Bullseye vertical center
-              left: "60%", // Bullseye horizontal center
-              transform: "translate(-50%, -50%)",
-              width: "72%",
-              height: "72%", // Safe now because parent is fixed vmin square
-              borderRadius: "50%",
-              // NUCLEAR VISIBILITY FIX
-              zIndex: 9999,
-              outline: "3px solid #00FF00",
-              boxShadow: "0 0 0 1000px rgba(0,0,0,0.3)",
-              overflow: "visible",
-            }}
-            data-testid="bowl-zone"
-          >
-            {/* CALIBRATION: Red center crosshair - REINFORCED */}
-            <div style={{
-              position: "absolute",
-              top: "50%",
-              left: "50%",
-              transform: "translate(-50%, -50%)",
-              fontSize: "40px",
-              color: "#FF0000",
-              fontWeight: "bold",
-              zIndex: 10000,
-              textShadow: "0 0 5px #000",
-              pointerEvents: "none",
-            }}>+</div>
-            {/* Letters orbit inside bowl-zone at 33% radius */}
-            {/* Letter size is 22% of bowl-zone width */}
-            {letters.map((tile, index) => (
-              <motion.button
-                key={`${tile.letter}-${index}`}
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                whileTap={{ scale: 0.9 }}
-                onClick={() => handleLetterClick(index)}
-                className={`absolute rounded-full flex items-center justify-center font-bold cursor-pointer select-none touch-manipulation transition-colors ${
-                  selectedIndices.includes(index)
-                    ? "bg-yellow-400 text-amber-900 ring-2 ring-yellow-300 z-10"
-                    : "bg-gradient-to-b from-amber-400 to-amber-500 text-amber-900 border-2 border-amber-600"
-                }`}
-                style={{
-                  // Letter size: 24% of bowl-zone (elegant sizing)
-                  width: "24%",
-                  height: "24%", // Force height to match width %
-                  padding: 0,
-                  overflow: "hidden", // Prevent text from stretching container
-                  fontSize: "1.5rem",
-                  // Position: 50% + offset (offset is calculated as 30% of bowl-zone)
-                  left: `${50 + tile.left}%`,
-                  top: `${50 + tile.top}%`,
-                  transform: "translate(-50%, -50%)",
-                  boxShadow: selectedIndices.includes(index)
-                    ? "0 0 20px rgba(250,204,21,0.9), 0 6px 12px rgba(0,0,0,0.4)"
-                    : "0 6px 12px rgba(0,0,0,0.5), inset 0 2px 0 rgba(255,255,255,0.3)",
-                }}
-                data-testid={`letter-${tile.letter}-${index}`}
-              >
-                {tile.letter}
-              </motion.button>
-            ))}
-          </div>
+          {/* Letters orbit inside game wheel */}
+          {letters.map((tile, index) => (
+            <motion.button
+              key={`${tile.letter}-${index}`}
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              whileTap={{ scale: 0.9 }}
+              onClick={() => handleLetterClick(index)}
+              className={`absolute rounded-full flex items-center justify-center font-bold cursor-pointer select-none touch-manipulation transition-colors ${
+                selectedIndices.includes(index)
+                  ? "bg-yellow-400 text-amber-900 ring-2 ring-yellow-300 z-10"
+                  : "bg-gradient-to-b from-amber-400 to-amber-500 text-amber-900 border-2 border-amber-600"
+              }`}
+              style={{
+                width: "24%",
+                height: "24%",
+                padding: 0,
+                overflow: "hidden",
+                fontSize: "1.5rem",
+                left: `${50 + tile.left}%`,
+                top: `${50 + tile.top}%`,
+                transform: "translate(-50%, -50%)",
+                boxShadow: selectedIndices.includes(index)
+                  ? "0 0 20px rgba(250,204,21,0.9), 0 6px 12px rgba(0,0,0,0.4)"
+                  : "0 6px 12px rgba(0,0,0,0.5), inset 0 2px 0 rgba(255,255,255,0.3)",
+              }}
+              data-testid={`letter-${tile.letter}-${index}`}
+            >
+              {tile.letter}
+            </motion.button>
+          ))}
         </div>
 
         {/* Left buttons - positioned at bottom 10px of zone-kitchen */}

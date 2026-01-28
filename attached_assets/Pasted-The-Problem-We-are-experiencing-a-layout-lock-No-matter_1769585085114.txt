@@ -1,0 +1,60 @@
+The Problem: We are experiencing a "layout lock." No matter what coordinates we set, the letter wheel refuses to move significantly. This is likely because the letters are nested inside the #pot-wrapper, which has conflicting parent-child constraints (flexbox, padding, etc.).
+
+The Solution: Decouple the Layers Please refactor the HTML structure to separate the Visuals from the Game Logic.
+
+1. New HTML Structure (Siblings, not Parent/Child) Move the #bowl-zone (which holds the letters) OUTSIDE of the #pot-wrapper. They should be siblings inside the main kitchen container.
+
+HTML
+
+<div id="zone-kitchen" style="position: relative;">
+
+    <div id="pot-visual-layer" style="
+        position: absolute;
+        bottom: 5%; 
+        left: 50%; 
+        transform: translateX(-50%);
+        width: 70vmin; 
+        height: 70vmin;
+        z-index: 1; 
+        pointer-events: none;">
+        <img src="Potnew.png" style="width: 100%; height: 100%; object-fit: contain;">
+    </div>
+
+    <div id="game-wheel-layer" style="
+        position: absolute;
+        /* Start with the coordinates we calculated */
+        left: 50%; 
+        top: 55%; 
+        transform: translate(-50%, -50%);
+        width: 45vmin; /* Width of the actual SOUP opening only */
+        height: 45vmin;
+        z-index: 100;
+        /* Debug: Keep green border so we can see it */
+        border: 2px solid #00FF00;">
+        
+        </div>
+
+</div>
+2. Why this is different
+
+Before: Bowl Zone was a child of Pot Wrapper. The parent's flex rules trapped it.
+
+Now: Game Wheel is independent. We can move it anywhere on the screen (pixel by pixel) and nothing can stop it.
+
+3. Alignment Instructions
+
+Target: #game-wheel-layer
+
+Coordinate A (Horizontal): left: 52% (Since the pot image is centered at 50%, 52% should nudge it right).
+
+Coordinate B (Vertical): bottom: 15% (Align it visually with the bottom pot area).
+
+Size: 45vmin (This represents just the circle of the soup, not the whole pot).
+
+4. Calibration Mode
+
+Keep the Neon Green Border on #game-wheel-layer.
+
+Important: If the green circle doesn't line up with the soup, I will tell you "move game layer up 10px". Because it is independent, it will move.
+
+Summary: "Refactor the HTML to make the Pot Image and the Letter Wheel separate sibling divs. Do not nest them. Use the game-wheel-layer logic above."
