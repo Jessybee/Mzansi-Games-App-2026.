@@ -949,8 +949,8 @@ export default function Potjiekos() {
         </div>
         
         {/* LAYER 2: GAME WHEEL (Independent - can move freely) */}
-        {/* Hide when level complete modal is showing */}
-        {!levelComplete && (
+        {/* Hide when modals are showing */}
+        {!levelComplete && !showResetConfirm && (
         <div 
           id="game-wheel-final"
           style={{
