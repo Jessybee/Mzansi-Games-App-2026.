@@ -514,8 +514,38 @@ export default function Potjiekos() {
     };
     setHintLetters(newHintLetters);
     setPoints((p) => p - HINT_COST);
-    setMessage(`Hint: ${randomWord.slice(0, nextHintIndex + 1).toUpperCase()}... (-${HINT_COST} pts)`);
-    setMessageType("info");
+    
+    // If this hint reveals the last letter, auto-complete the word
+    if (nextHintIndex + 1 >= randomWord.length) {
+      // Word is fully revealed by hints - add to found words
+      const newFound = new Set(foundWords);
+      newFound.add(randomWord);
+      setFoundWords(newFound);
+      
+      // Update saved progress
+      const newFoundByLevel = {
+        ...foundWordsByLevel,
+        [currentLevelIndex]: [...(foundWordsByLevel[currentLevelIndex] || []), randomWord],
+      };
+      setFoundWordsByLevel(newFoundByLevel);
+      
+      // Check level completion
+      const sorted = [...currentLevel!.targetWords].sort((a, b) => {
+        if (a.length !== b.length) return a.length - b.length;
+        return a.localeCompare(b);
+      });
+      const boardWords = sorted.slice(0, BOARD_CAPACITY);
+      const allBoardFound = boardWords.every((w) => newFound.has(w));
+      if (allBoardFound) {
+        setLevelComplete(true);
+      }
+      
+      setMessage(`${randomWord.toUpperCase()} revealed! (-${HINT_COST} pts)`);
+      setMessageType("success");
+    } else {
+      setMessage(`Hint: ${randomWord.slice(0, nextHintIndex + 1).toUpperCase()}... (-${HINT_COST} pts)`);
+      setMessageType("info");
+    }
     setTimeout(() => setMessage(""), 3000);
   };
 
