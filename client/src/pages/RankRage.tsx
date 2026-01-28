@@ -298,13 +298,12 @@ export default function RankRage() {
                       <p className="text-gray-400 text-sm">{level.subtitle}</p>
                     </div>
                     <span className={`text-xs px-2 py-1 rounded-full font-medium ${
-                      level.difficulty === 'easy' ? 'bg-green-500/20 text-green-400'
+                      level.difficulty === 'kids' ? 'bg-cyan-500/20 text-cyan-400'
+                      : level.difficulty === 'easy' ? 'bg-green-500/20 text-green-400'
                       : level.difficulty === 'medium' ? 'bg-yellow-500/20 text-yellow-400'
                       : level.difficulty === 'hard' ? 'bg-orange-500/20 text-orange-400'
                       : level.difficulty === 'expert' ? 'bg-red-500/20 text-red-400'
-                      : level.difficulty === 'grandmaster' ? 'bg-purple-500/20 text-purple-400'
-                      : level.difficulty === 'legend' ? 'bg-pink-500/20 text-pink-400'
-                      : 'bg-gradient-to-r from-red-500/30 to-purple-500/30 text-white'
+                      : 'bg-purple-500/20 text-purple-400'
                     }`}>
                       {level.difficulty}
                     </span>
