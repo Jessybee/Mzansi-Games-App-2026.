@@ -1,0 +1,54 @@
+Prompt for Replit: Fix Letter Shape & Orbit
+The Issue:
+
+Distortion: The letter buttons are appearing "elliptic" (squashed into ovals). They must be perfectly round.
+
+Positioning: The layout feels slightly off-center.
+
+Implementation Fixes:
+
+1. Force Perfect Circles (The aspect-ratio Lock) Update the CSS for the letter buttons (.game-btn or .letter-tile). Do not rely on width/height equality hacks.
+
+Rule:
+
+CSS
+
+.letter-btn {
+    width: 30%;            /* Keep responsive sizing */
+    height: auto;          /* Let height be determined by width */
+    aspect-ratio: 1 / 1;   /* CRITICAL: Force perfectly square box */
+    border-radius: 50%;    /* Make it a perfect circle */
+
+    /* Centering Text */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0;            /* Remove padding that might distort it */
+}
+2. Ensure the "Bowl Zone" is a Perfect Square The container holding the letters (#bowl-zone) might be getting squashed by the flexbox layout, which distorts the orbit.
+
+Update #bowl-zone CSS:
+
+CSS
+
+#bowl-zone {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 72%;            /* Adjust based on handles */
+    aspect-ratio: 1 / 1;   /* FORCE SQUARE. Do not use height: 72% */
+    border-radius: 50%;
+    /* Debug border can stay for now */
+}
+3. Verify Center Alignment Because the pot image (Potnew.png) has handles on the left and right, the "Visual Center" of the cooking area is the exact geometric center of the image.
+
+JS Math: Ensure you are using a standard circle formula with no squash factors.
+
+JavaScript
+
+// Radius should be constant for X and Y
+const radius = element.offsetWidth * 0.5; // Use 50% of the square container
+const x = radius * Math.cos(angle);
+const y = radius * Math.sin(angle); // No multiplier here!
+Summary: By adding aspect-ratio: 1 / 1 to both the Bowl Zone container and the Letter Buttons themselves, it is mathematically impossible for them to be elliptic. They will remain perfect circles even if the screen is stretched.

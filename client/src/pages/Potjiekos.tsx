@@ -932,7 +932,7 @@ export default function Potjiekos() {
               left: "50%",
               transform: "translate(-50%, -50%)",
               width: "72%",
-              height: "72%",
+              aspectRatio: "1 / 1", // FORCE SQUARE - prevents elliptic distortion
               borderRadius: "50%",
               border: "2px dashed cyan", // DEBUG: verify it circles the rim
               zIndex: 10,
@@ -957,9 +957,11 @@ export default function Potjiekos() {
                 style={{
                   // Letter size: 30% of bowl-zone (compensate for smaller pot)
                   width: "30%",
-                  height: "30%",
+                  height: "auto", // Let height be determined by width
+                  aspectRatio: "1 / 1", // FORCE PERFECT CIRCLE
+                  padding: 0, // Remove padding that might distort
                   fontSize: "1.75rem",
-                  // Position: 50% + offset (offset is calculated as 33% of bowl-zone)
+                  // Position: 50% + offset (offset is calculated as 30% of bowl-zone)
                   left: `${50 + tile.left}%`,
                   top: `${50 + tile.top}%`,
                   transform: "translate(-50%, -50%)",
