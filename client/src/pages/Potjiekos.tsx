@@ -924,7 +924,7 @@ export default function Potjiekos() {
           id="game-wheel-layer"
           style={{
             position: "absolute",
-            left: "63%",
+            left: "64%",
             bottom: "22%",
             transform: "translateX(-50%)",
             width: "48vmin",
