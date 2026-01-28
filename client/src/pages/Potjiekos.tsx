@@ -929,8 +929,8 @@ export default function Potjiekos() {
             }}
             data-testid="letter-wheel-overlay"
           >
-            {/* Letters orbit around visual center (50% X, 45% Y - pot opening) */}
-            {/* Radius is 28% of container, so letters at 50 +/- 28 on each axis */}
+            {/* Letters orbit around center (50% X, 50% Y - pot opening is centered in new image) */}
+            {/* Radius is 28% of container for tight fit inside pot rim */}
             {letters.map((tile, index) => (
               <motion.button
                 key={`${tile.letter}-${index}`}
@@ -945,9 +945,9 @@ export default function Potjiekos() {
                 }`}
                 style={{
                   // tile.left/top are offsets from center (can be negative)
-                  // Add 50% for X center, 45% for Y center (pot opening is higher due to legs)
+                  // New pot image has centered opening, so use 50% for both X and Y
                   left: `${50 + tile.left}%`,
-                  top: `${45 + tile.top}%`,
+                  top: `${50 + tile.top}%`,
                   transform: "translate(-50%, -50%)",
                   boxShadow: selectedIndices.includes(index)
                     ? "0 0 20px rgba(250,204,21,0.9), 0 6px 12px rgba(0,0,0,0.4)"
