@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, RotateCcw, ArrowUp, ArrowDown, ArrowLeft as Left, ArrowRight } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { ArrowLeft, RotateCcw, ChevronUp, ChevronDown, ChevronLeft, ChevronRight, MapPin, Footprints, Target } from "lucide-react";
 
 interface BraaibroodjieDashGameProps {
   onBack: () => void;
@@ -11,23 +12,19 @@ const GRID_STRING = "00000000100000000000000000200000000000000000100000000011111
 
 const COLS = 18;
 const ROWS = 23;
-const CELL_SIZE = 28;
-
-const COLORS = {
-  wall: "#2D5A27",
-  path: "#90EE90",
-  red: "#FF4444",
-  yellow: "#FFD700",
-  blue: "#4169E1",
-  player: "#8B4513",
-  exit: "#00FF00"
-};
+const CELL_SIZE = 24;
 
 type CellType = 0 | 1 | 2 | 3 | 4;
 
 interface Position {
   row: number;
   col: number;
+}
+
+interface MoveHistory {
+  position: Position;
+  action: string;
+  collected?: string;
 }
 
 function parseGrid(): CellType[][] {
@@ -67,13 +64,16 @@ function findStartAndExit(grid: CellType[][]): { start: Position; exit: Position
 export default function BraaibroodjieDashGame({ onBack, onComplete }: BraaibroodjieDashGameProps) {
   const [grid] = useState<CellType[][]>(parseGrid);
   const [collected, setCollected] = useState<Set<string>>(new Set());
+  const [visitedPath, setVisitedPath] = useState<Set<string>>(new Set());
   const [playerPos, setPlayerPos] = useState<Position>({ row: ROWS - 1, col: 8 });
   const [currentPhase, setCurrentPhase] = useState<'red' | 'yellow' | 'blue'>('red');
   const [moves, setMoves] = useState(0);
   const [gameOver, setGameOver] = useState(false);
   const [won, setWon] = useState(false);
   const [failMessage, setFailMessage] = useState<string | null>(null);
-  const [showInstructions, setShowInstructions] = useState(true);
+  const [showInstructions, setShowInstructions] = useState(false);
+  const [lastAction, setLastAction] = useState<string>("Game started - find the red coals!");
+  const [moveHistory, setMoveHistory] = useState<MoveHistory[]>([]);
   
   const { start, exit } = findStartAndExit(grid);
   
@@ -107,33 +107,75 @@ export default function BraaibroodjieDashGame({ onBack, onComplete }: Braaibrood
   const resetGame = useCallback(() => {
     setPlayerPos(start);
     setCollected(new Set());
+    setVisitedPath(new Set([`${start.row},${start.col}`]));
     setCurrentPhase('red');
     setMoves(0);
     setGameOver(false);
     setWon(false);
     setFailMessage(null);
+    setLastAction("Game started - find the red coals!");
+    setMoveHistory([{ position: start, action: "Started at entrance" }]);
   }, [start]);
   
   useEffect(() => {
     resetGame();
   }, [resetGame]);
+
+  const getDirectionName = (dr: number, dc: number): string => {
+    if (dr === -1) return "up";
+    if (dr === 1) return "down";
+    if (dc === -1) return "left";
+    if (dc === 1) return "right";
+    return "";
+  };
+
+  const getNextTask = useCallback(() => {
+    const counts = getCollectedCounts();
+    if (currentPhase === 'red') {
+      const remaining = dotCounts.red - counts.red;
+      if (remaining > 0) return `Collect ${remaining} more RED coals`;
+      return "All coals ready! Find YELLOW broodjies";
+    }
+    if (currentPhase === 'yellow') {
+      const remaining = dotCounts.yellow - counts.yellow;
+      if (remaining > 0) return `Turn ${remaining} more YELLOW broodjies`;
+      return "Broodjies done! Grab BLUE drinks";
+    }
+    if (currentPhase === 'blue') {
+      const remaining = dotCounts.blue - counts.blue;
+      if (remaining > 0) return `Grab ${remaining} more BLUE drinks`;
+      return "Head to the EXIT (green square at top)!";
+    }
+    return "";
+  }, [currentPhase, getCollectedCounts, dotCounts]);
   
   const movePlayer = useCallback((dr: number, dc: number) => {
     if (gameOver) return;
     
     const newRow = playerPos.row + dr;
     const newCol = playerPos.col + dc;
+    const direction = getDirectionName(dr, dc);
     
-    if (newRow < 0 || newRow >= ROWS || newCol < 0 || newCol >= COLS) return;
+    if (newRow < 0 || newRow >= ROWS || newCol < 0 || newCol >= COLS) {
+      setLastAction(`Can't move ${direction} - edge of map`);
+      return;
+    }
     
     const cell = grid[newRow][newCol];
-    if (cell === 0) return;
+    if (cell === 0) {
+      setLastAction(`Can't move ${direction} - wall blocking`);
+      return;
+    }
     
     const cellKey = `${newRow},${newCol}`;
     const isCollected = collected.has(cellKey);
     
+    let actionDescription = `Moved ${direction}`;
+    let collectedItem: string | undefined;
+    
     if (!isCollected && (cell === 2 || cell === 3 || cell === 4)) {
       const dotType = cell === 2 ? 'red' : cell === 4 ? 'yellow' : 'blue';
+      const dotName = cell === 2 ? 'coals' : cell === 4 ? 'braaibroodjie' : 'drink';
       
       if (currentPhase === 'red' && dotType !== 'red') {
         const messages = [
@@ -143,6 +185,7 @@ export default function BraaibroodjieDashGame({ onBack, onComplete }: Braaibrood
         ];
         setFailMessage(messages[Math.floor(Math.random() * messages.length)]);
         setGameOver(true);
+        setLastAction(`FAIL: Tried to grab ${dotName} before coals!`);
         return;
       }
       
@@ -154,12 +197,14 @@ export default function BraaibroodjieDashGame({ onBack, onComplete }: Braaibrood
         ];
         setFailMessage(messages[Math.floor(Math.random() * messages.length)]);
         setGameOver(true);
+        setLastAction(`FAIL: Grabbed drink before flipping broodjie!`);
         return;
       }
       
       if (currentPhase === 'yellow' && dotType === 'red') {
         setFailMessage("The fire is already going! Turn the broodjie!");
         setGameOver(true);
+        setLastAction(`FAIL: Fire already stoked!`);
         return;
       }
       
@@ -171,12 +216,16 @@ export default function BraaibroodjieDashGame({ onBack, onComplete }: Braaibrood
         ];
         setFailMessage(messages[Math.floor(Math.random() * messages.length)]);
         setGameOver(true);
+        setLastAction(`FAIL: Should grab a drink now!`);
         return;
       }
       
       const newCollected = new Set(collected);
       newCollected.add(cellKey);
       setCollected(newCollected);
+      
+      collectedItem = dotName;
+      actionDescription = `Collected ${dotName}!`;
       
       const newCounts = {
         red: collectedCounts.red + (dotType === 'red' ? 1 : 0),
@@ -186,13 +235,25 @@ export default function BraaibroodjieDashGame({ onBack, onComplete }: Braaibrood
       
       if (currentPhase === 'red' && newCounts.red >= dotCounts.red) {
         setCurrentPhase('yellow');
+        actionDescription = "All coals ready! Now find broodjies!";
       } else if (currentPhase === 'yellow' && newCounts.yellow >= dotCounts.yellow) {
         setCurrentPhase('blue');
+        actionDescription = "Broodjies flipped! Time for drinks!";
       }
     }
     
+    const newVisited = new Set(visitedPath);
+    newVisited.add(cellKey);
+    setVisitedPath(newVisited);
+    
     setPlayerPos({ row: newRow, col: newCol });
     setMoves(m => m + 1);
+    setLastAction(actionDescription);
+    setMoveHistory(prev => [...prev.slice(-9), { 
+      position: { row: newRow, col: newCol }, 
+      action: actionDescription,
+      collected: collectedItem
+    }]);
     
     if (newRow === exit.row && newCol === exit.col) {
       const totalCollected = collected.size + (!isCollected && (cell === 2 || cell === 3 || cell === 4) ? 1 : 0);
@@ -201,10 +262,13 @@ export default function BraaibroodjieDashGame({ onBack, onComplete }: Braaibrood
       if (totalCollected >= totalDots) {
         setWon(true);
         setGameOver(true);
+        setLastAction("Victory! Guests served!");
         onComplete(moves + 1);
+      } else {
+        setLastAction(`At exit but need ${totalDots - totalCollected} more items!`);
       }
     }
-  }, [playerPos, grid, collected, currentPhase, gameOver, exit, moves, collectedCounts, dotCounts, onComplete]);
+  }, [playerPos, grid, collected, visitedPath, currentPhase, gameOver, exit, moves, collectedCounts, dotCounts, onComplete]);
   
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -247,9 +311,15 @@ export default function BraaibroodjieDashGame({ onBack, onComplete }: Braaibrood
     const cellKey = `${row},${col}`;
     const isPlayer = playerPos.row === row && playerPos.col === col;
     const isExit = exit.row === row && exit.col === col;
+    const isStart = start.row === row && start.col === col;
     const isCollected = collected.has(cellKey);
+    const isVisited = visitedPath.has(cellKey);
     
-    let bgColor = cell === 0 ? COLORS.wall : COLORS.path;
+    let bgColor = cell === 0 ? "#1a472a" : "#7CCD7C";
+    
+    if (cell !== 0 && isVisited && !isPlayer) {
+      bgColor = "#B8E6B8";
+    }
     
     return (
       <div
@@ -258,200 +328,321 @@ export default function BraaibroodjieDashGame({ onBack, onComplete }: Braaibrood
           width: CELL_SIZE,
           height: CELL_SIZE,
           backgroundColor: bgColor,
-          border: '1px solid rgba(0,0,0,0.2)',
+          border: cell === 0 ? '1px solid #0d2818' : '1px solid #5cb85c',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          position: 'relative'
+          position: 'relative',
+          transition: 'background-color 0.2s'
         }}
       >
+        {isStart && !isPlayer && (
+          <div style={{
+            position: 'absolute',
+            width: '100%',
+            height: '100%',
+            backgroundColor: 'rgba(255,165,0,0.3)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: 10,
+            color: '#8B4513',
+            fontWeight: 'bold'
+          }}>
+            IN
+          </div>
+        )}
+        
         {isExit && !isPlayer && (
           <div style={{
-            width: CELL_SIZE - 6,
-            height: CELL_SIZE - 6,
-            backgroundColor: COLORS.exit,
-            borderRadius: 4,
-            opacity: 0.7
-          }} />
+            width: CELL_SIZE - 4,
+            height: CELL_SIZE - 4,
+            backgroundColor: '#00FF00',
+            borderRadius: 3,
+            opacity: 0.8,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: 8,
+            color: '#006400',
+            fontWeight: 'bold',
+            animation: 'pulse 1.5s infinite'
+          }}>
+            EXIT
+          </div>
         )}
         
-        {!isCollected && cell === 2 && (
-          <div style={{
-            width: 18,
-            height: 18,
-            backgroundColor: COLORS.red,
-            borderRadius: '50%',
-            boxShadow: '0 0 8px rgba(255,0,0,0.6)'
-          }} />
-        )}
-        
-        {!isCollected && cell === 4 && (
+        {!isCollected && cell === 2 && !isPlayer && (
           <div style={{
             width: 16,
             height: 16,
-            backgroundColor: COLORS.yellow,
-            borderRadius: 2,
-            background: `linear-gradient(45deg, ${COLORS.yellow} 25%, #FFA500 50%, ${COLORS.yellow} 75%)`,
-            boxShadow: '0 0 6px rgba(255,215,0,0.6)'
+            background: 'radial-gradient(circle, #FF6B6B 0%, #FF0000 50%, #CC0000 100%)',
+            borderRadius: '50%',
+            boxShadow: '0 0 8px rgba(255,0,0,0.8), inset 0 -2px 4px rgba(0,0,0,0.3)',
+            animation: 'glow-red 1s infinite alternate'
           }} />
         )}
         
-        {!isCollected && cell === 3 && (
+        {!isCollected && cell === 4 && !isPlayer && (
           <div style={{
-            width: 16,
-            height: 12,
-            backgroundColor: COLORS.blue,
+            width: 14,
+            height: 14,
+            background: 'linear-gradient(135deg, #FFD700 0%, #FFA500 50%, #FF8C00 100%)',
             borderRadius: 2,
-            boxShadow: '0 0 6px rgba(65,105,225,0.6)'
+            boxShadow: '0 0 6px rgba(255,215,0,0.8), inset 0 1px 2px rgba(255,255,255,0.5)',
+            border: '1px solid #CC8800'
+          }} />
+        )}
+        
+        {!isCollected && cell === 3 && !isPlayer && (
+          <div style={{
+            width: 14,
+            height: 10,
+            background: 'linear-gradient(180deg, #6495ED 0%, #4169E1 50%, #0000CD 100%)',
+            borderRadius: 2,
+            boxShadow: '0 0 6px rgba(65,105,225,0.8), inset 0 1px 2px rgba(255,255,255,0.5)',
+            border: '1px solid #0000AA'
+          }} />
+        )}
+        
+        {isCollected && (cell === 2 || cell === 3 || cell === 4) && !isPlayer && (
+          <div style={{
+            width: 8,
+            height: 8,
+            backgroundColor: 'rgba(0,0,0,0.2)',
+            borderRadius: '50%'
           }} />
         )}
         
         {isPlayer && (
           <div style={{
-            width: 20,
-            height: 20,
-            backgroundColor: COLORS.player,
+            width: 18,
+            height: 18,
+            background: 'radial-gradient(circle, #FFD700 0%, #FFA500 50%, #8B4513 100%)',
             borderRadius: '50%',
-            border: '3px solid #FFD700',
-            boxShadow: '0 0 10px rgba(255,215,0,0.8)',
-            zIndex: 10
+            border: '2px solid #FFD700',
+            boxShadow: '0 0 12px rgba(255,215,0,1), 0 0 20px rgba(255,165,0,0.6)',
+            zIndex: 10,
+            animation: 'player-pulse 0.8s infinite alternate'
           }} />
         )}
       </div>
     );
   };
   
-  const phaseColors = {
-    red: { bg: '#FF4444', text: 'Fire/Coals', emoji: '🔥' },
-    yellow: { bg: '#FFD700', text: 'Braaibroodjie', emoji: '🥪' },
-    blue: { bg: '#4169E1', text: 'Cooler Box', emoji: '🧊' }
+  const phaseInfo = {
+    red: { bg: 'from-red-500 to-orange-500', text: 'Coals', icon: '🔥', desc: 'Stoke the fire!' },
+    yellow: { bg: 'from-yellow-400 to-orange-400', text: 'Broodjie', icon: '🥪', desc: 'Flip the sandwiches!' },
+    blue: { bg: 'from-blue-400 to-cyan-400', text: 'Cooler', icon: '🧊', desc: 'Grab a cold one!' }
   };
+
+  const allCollected = collectedCounts.red >= dotCounts.red && 
+                       collectedCounts.yellow >= dotCounts.yellow && 
+                       collectedCounts.blue >= dotCounts.blue;
   
   return (
-    <div className="flex flex-col items-center gap-4 p-4">
-      <div className="flex items-center justify-between w-full max-w-lg">
-        <Button variant="ghost" size="sm" onClick={onBack} data-testid="button-back">
-          <ArrowLeft className="w-4 h-4 mr-1" /> Back
-        </Button>
-        <h2 className="text-xl font-bold text-orange-600">The Braaibroodjie Dash</h2>
-        <Button variant="ghost" size="sm" onClick={resetGame} data-testid="button-reset">
-          <RotateCcw className="w-4 h-4" />
-        </Button>
-      </div>
+    <div className="min-h-screen bg-gradient-to-br from-orange-900 via-red-900 to-yellow-900 p-2 sm:p-4">
+      <style>{`
+        @keyframes glow-red {
+          from { box-shadow: 0 0 8px rgba(255,0,0,0.6); }
+          to { box-shadow: 0 0 16px rgba(255,0,0,1); }
+        }
+        @keyframes player-pulse {
+          from { transform: scale(1); }
+          to { transform: scale(1.1); }
+        }
+        @keyframes pulse {
+          0%, 100% { opacity: 0.8; }
+          50% { opacity: 1; }
+        }
+      `}</style>
       
-      <button
-        onClick={() => setShowInstructions(!showInstructions)}
-        className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1"
-        data-testid="button-toggle-instructions"
-      >
-        {showInstructions ? '▼' : '▶'} How to Play
-      </button>
-      
-      {showInstructions && (
-        <div className="bg-orange-50 dark:bg-orange-900/20 rounded-lg p-3 text-sm max-w-lg">
-          <p className="font-semibold text-orange-700 dark:text-orange-300 mb-2">The Braai Cycle:</p>
-          <div className="space-y-1 text-orange-600 dark:text-orange-400">
-            <p>🔥 <strong>RED (Coals)</strong> - Stoke the fire first!</p>
-            <p>🥪 <strong>YELLOW (Broodjie)</strong> - Turn the sandwiches!</p>
-            <p>🧊 <strong>BLUE (Cooler)</strong> - Grab a cold one!</p>
+      <div className="max-w-4xl mx-auto">
+        <div className="flex items-center justify-between mb-3">
+          <Button variant="ghost" size="sm" onClick={onBack} className="text-white hover:bg-white/20" data-testid="button-back">
+            <ArrowLeft className="w-4 h-4 mr-1" /> Back
+          </Button>
+          <h1 className="text-lg sm:text-2xl font-bold text-white drop-shadow-lg">The Braaibroodjie Dash</h1>
+          <Button variant="ghost" size="sm" onClick={resetGame} className="text-white hover:bg-white/20" data-testid="button-reset">
+            <RotateCcw className="w-4 h-4" />
+          </Button>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+          <div className="lg:col-span-2 flex flex-col items-center">
+            <Card className={`mb-3 p-3 w-full bg-gradient-to-r ${phaseInfo[currentPhase].bg} text-white`}>
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-2xl">{phaseInfo[currentPhase].icon}</span>
+                  <div>
+                    <div className="font-bold text-lg">Current: {phaseInfo[currentPhase].text}</div>
+                    <div className="text-sm opacity-90">{phaseInfo[currentPhase].desc}</div>
+                  </div>
+                </div>
+                <div className="flex gap-3 text-sm">
+                  <div className="flex items-center gap-1 bg-white/20 px-2 py-1 rounded">
+                    <div className="w-3 h-3 rounded-full bg-red-500 border border-white" />
+                    <span className="font-mono">{collectedCounts.red}/{dotCounts.red}</span>
+                  </div>
+                  <div className="flex items-center gap-1 bg-white/20 px-2 py-1 rounded">
+                    <div className="w-3 h-3 rounded bg-yellow-400 border border-white" />
+                    <span className="font-mono">{collectedCounts.yellow}/{dotCounts.yellow}</span>
+                  </div>
+                  <div className="flex items-center gap-1 bg-white/20 px-2 py-1 rounded">
+                    <div className="w-3 h-3 rounded bg-blue-500 border border-white" />
+                    <span className="font-mono">{collectedCounts.blue}/{dotCounts.blue}</span>
+                  </div>
+                </div>
+              </div>
+            </Card>
+
+            {gameOver && !won && failMessage && (
+              <Card className="mb-3 p-4 w-full bg-red-600 text-white text-center">
+                <div className="text-xl font-bold mb-2">{failMessage}</div>
+                <Button onClick={resetGame} className="bg-white text-red-600 hover:bg-gray-100">
+                  <RotateCcw className="w-4 h-4 mr-2" /> Try Again
+                </Button>
+              </Card>
+            )}
+            
+            {won && (
+              <Card className="mb-3 p-4 w-full bg-green-600 text-white text-center">
+                <div className="text-xl font-bold">Lekker! Guests served in {moves} moves!</div>
+              </Card>
+            )}
+
+            <div 
+              className="border-4 border-orange-400 rounded-lg overflow-hidden shadow-2xl"
+              style={{ 
+                display: 'grid',
+                gridTemplateColumns: `repeat(${COLS}, ${CELL_SIZE}px)`,
+                gridTemplateRows: `repeat(${ROWS}, ${CELL_SIZE}px)`,
+                background: '#1a472a'
+              }}
+            >
+              {grid.map((row, r) => row.map((_, c) => renderCell(r, c)))}
+            </div>
+
+            <div className="mt-4 grid grid-cols-3 gap-1 sm:gap-2">
+              <div />
+              <Button 
+                size="lg"
+                className="w-14 h-14 sm:w-16 sm:h-16 bg-white/90 hover:bg-white text-gray-800 shadow-lg"
+                onClick={() => movePlayer(-1, 0)}
+                disabled={gameOver}
+                data-testid="button-move-up"
+              >
+                <ChevronUp className="w-8 h-8" />
+              </Button>
+              <div />
+              <Button 
+                size="lg"
+                className="w-14 h-14 sm:w-16 sm:h-16 bg-white/90 hover:bg-white text-gray-800 shadow-lg"
+                onClick={() => movePlayer(0, -1)}
+                disabled={gameOver}
+                data-testid="button-move-left"
+              >
+                <ChevronLeft className="w-8 h-8" />
+              </Button>
+              <Button 
+                size="lg"
+                className="w-14 h-14 sm:w-16 sm:h-16 bg-white/90 hover:bg-white text-gray-800 shadow-lg"
+                onClick={() => movePlayer(1, 0)}
+                disabled={gameOver}
+                data-testid="button-move-down"
+              >
+                <ChevronDown className="w-8 h-8" />
+              </Button>
+              <Button 
+                size="lg"
+                className="w-14 h-14 sm:w-16 sm:h-16 bg-white/90 hover:bg-white text-gray-800 shadow-lg"
+                onClick={() => movePlayer(0, 1)}
+                disabled={gameOver}
+                data-testid="button-move-right"
+              >
+                <ChevronRight className="w-8 h-8" />
+              </Button>
+            </div>
           </div>
-          <p className="mt-2 text-orange-500">
-            Collect ALL dots of each color in order: Red → Yellow → Blue.
-            Use arrow keys or WASD to move. Reach the exit after collecting all dots!
-          </p>
-        </div>
-      )}
-      
-      <div className="flex items-center gap-4 text-sm">
-        <div className="flex items-center gap-2">
-          <span>Current:</span>
-          <div 
-            className="px-3 py-1 rounded-full font-bold text-white"
-            style={{ backgroundColor: phaseColors[currentPhase].bg }}
-          >
-            {phaseColors[currentPhase].emoji} {phaseColors[currentPhase].text}
+
+          <div className="space-y-3">
+            <Card className="p-3 bg-white/95">
+              <div className="flex items-center gap-2 mb-2 text-orange-600">
+                <MapPin className="w-5 h-5" />
+                <span className="font-bold">Current Position</span>
+              </div>
+              <div className="text-sm text-gray-600">
+                Row {playerPos.row + 1}, Column {playerPos.col + 1}
+              </div>
+              <div className="text-xs text-gray-400 mt-1">
+                Moves: {moves}
+              </div>
+            </Card>
+
+            <Card className="p-3 bg-white/95">
+              <div className="flex items-center gap-2 mb-2 text-blue-600">
+                <Footprints className="w-5 h-5" />
+                <span className="font-bold">Last Action</span>
+              </div>
+              <div className="text-sm text-gray-700 font-medium">
+                {lastAction}
+              </div>
+            </Card>
+
+            <Card className={`p-3 ${allCollected ? 'bg-green-100 border-green-400' : 'bg-yellow-50 border-yellow-400'} border-2`}>
+              <div className="flex items-center gap-2 mb-2 text-green-700">
+                <Target className="w-5 h-5" />
+                <span className="font-bold">Next Task</span>
+              </div>
+              <div className={`text-sm font-medium ${allCollected ? 'text-green-700' : 'text-yellow-700'}`}>
+                {getNextTask()}
+              </div>
+            </Card>
+
+            <Card className="p-3 bg-white/95">
+              <div className="flex items-center justify-between mb-2">
+                <span className="font-bold text-gray-700">Move History</span>
+                <span className="text-xs text-gray-400">(last 5)</span>
+              </div>
+              <div className="space-y-1 text-xs max-h-32 overflow-y-auto">
+                {moveHistory.slice(-5).reverse().map((move, i) => (
+                  <div 
+                    key={i} 
+                    className={`p-1.5 rounded ${i === 0 ? 'bg-orange-100 text-orange-800' : 'bg-gray-50 text-gray-600'}`}
+                  >
+                    {move.action}
+                  </div>
+                ))}
+              </div>
+            </Card>
+
+            <button
+              onClick={() => setShowInstructions(!showInstructions)}
+              className="w-full text-sm text-white/80 hover:text-white flex items-center justify-center gap-1 py-2"
+              data-testid="button-toggle-instructions"
+            >
+              {showInstructions ? '▼' : '▶'} How to Play
+            </button>
+            
+            {showInstructions && (
+              <Card className="p-3 bg-orange-50">
+                <div className="space-y-2 text-sm text-orange-800">
+                  <p className="font-semibold">The Braai Cycle:</p>
+                  <div className="space-y-1">
+                    <p>🔥 <strong>RED</strong> - Collect all coals first</p>
+                    <p>🥪 <strong>YELLOW</strong> - Then flip broodjies</p>
+                    <p>🧊 <strong>BLUE</strong> - Finally grab drinks</p>
+                  </div>
+                  <p className="text-xs text-orange-600 pt-2 border-t border-orange-200">
+                    Use arrow keys, WASD, or tap the buttons. 
+                    Light green = visited path.
+                    Reach the EXIT after collecting all items!
+                  </p>
+                </div>
+              </Card>
+            )}
           </div>
         </div>
-        <div className="text-muted-foreground">Moves: {moves}</div>
-      </div>
-      
-      <div className="flex gap-4 text-sm">
-        <div className="flex items-center gap-1">
-          <div className="w-4 h-4 rounded-full" style={{ backgroundColor: COLORS.red }} />
-          <span>{collectedCounts.red}/{dotCounts.red}</span>
-        </div>
-        <div className="flex items-center gap-1">
-          <div className="w-4 h-4 rounded" style={{ backgroundColor: COLORS.yellow }} />
-          <span>{collectedCounts.yellow}/{dotCounts.yellow}</span>
-        </div>
-        <div className="flex items-center gap-1">
-          <div className="w-4 h-4 rounded" style={{ backgroundColor: COLORS.blue }} />
-          <span>{collectedCounts.blue}/{dotCounts.blue}</span>
-        </div>
-      </div>
-      
-      {gameOver && !won && failMessage && (
-        <div className="bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 px-4 py-2 rounded-lg font-bold">
-          {failMessage}
-        </div>
-      )}
-      
-      {won && (
-        <div className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 px-4 py-2 rounded-lg font-bold">
-          Lekker! You served the guests in {moves} moves!
-        </div>
-      )}
-      
-      <div 
-        className="border-4 border-orange-600 rounded-lg overflow-hidden"
-        style={{ 
-          display: 'grid',
-          gridTemplateColumns: `repeat(${COLS}, ${CELL_SIZE}px)`,
-          gridTemplateRows: `repeat(${ROWS}, ${CELL_SIZE}px)`
-        }}
-      >
-        {grid.map((row, r) => row.map((_, c) => renderCell(r, c)))}
-      </div>
-      
-      <div className="grid grid-cols-3 gap-2 mt-2">
-        <div />
-        <Button 
-          variant="outline" 
-          size="icon" 
-          onClick={() => movePlayer(-1, 0)}
-          disabled={gameOver}
-          data-testid="button-move-up"
-        >
-          <ArrowUp className="w-5 h-5" />
-        </Button>
-        <div />
-        <Button 
-          variant="outline" 
-          size="icon" 
-          onClick={() => movePlayer(0, -1)}
-          disabled={gameOver}
-          data-testid="button-move-left"
-        >
-          <Left className="w-5 h-5" />
-        </Button>
-        <Button 
-          variant="outline" 
-          size="icon" 
-          onClick={() => movePlayer(1, 0)}
-          disabled={gameOver}
-          data-testid="button-move-down"
-        >
-          <ArrowDown className="w-5 h-5" />
-        </Button>
-        <Button 
-          variant="outline" 
-          size="icon" 
-          onClick={() => movePlayer(0, 1)}
-          disabled={gameOver}
-          data-testid="button-move-right"
-        >
-          <ArrowRight className="w-5 h-5" />
-        </Button>
       </div>
     </div>
   );
