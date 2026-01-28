@@ -171,9 +171,9 @@ export default function Potjiekos() {
     
     // Letters orbit around the center anchor point (which is now at 0,0 of the overlay)
     // The overlay is positioned at the visual center of pot opening (45% from top, 50% from left)
-    // Radius is 28% of container width for a tight fit inside the pot rim
+    // Radius is 40% of container width to push letters out to the rim (like Word Cookies reference)
     // We use percentage values that will be converted to calc() in the style
-    const radius = 30;  // 30% of bowl-zone (safer gap from rim)
+    const radius = 40;  // 40% of bowl-zone (expanded to rim)
     
     const newLetters: LetterTile[] = letterArray.map((letter, index) => {
       const angle = (2 * Math.PI * index) / letterArray.length - Math.PI / 2; // Start from top
