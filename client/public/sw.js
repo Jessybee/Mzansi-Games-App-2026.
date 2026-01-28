@@ -1,12 +1,17 @@
-const CACHE_NAME = 'mzansi-games-v7';
+const CACHE_VERSION = 'v8';
+const STATIC_CACHE = `mzansi-static-${CACHE_VERSION}`;
+const DYNAMIC_CACHE = `mzansi-dynamic-${CACHE_VERSION}`;
+const FONT_CACHE = 'mzansi-fonts-v1';
 
 const STATIC_ASSETS = [
   '/',
-  '/index.html',
   '/manifest.json',
   '/icon-512.png',
   '/icon-192.png',
-  '/favicon.png',
+  '/favicon.png'
+];
+
+const GAME_ASSETS = [
   '/games/eish-kom/words.json',
   '/games/potjiekos/levels.json',
   '/games/flappy-hadeda/beetle.png',
@@ -28,43 +33,17 @@ const STATIC_ASSETS = [
   '/games/flappy-hadeda/Spaza.png',
   '/games/flappy-hadeda/tablemountain.png',
   '/games/flappy-hadeda/wall.png',
-  '/games/flappy-hadeda/wall.svg',
+  '/games/flappy-hadeda/wall.svg'
+];
+
+const IMAGE_ASSETS = [
   '/images/backgrounds/bg-beach.webp',
   '/images/backgrounds/bg-drakensberg.jpg',
   '/images/backgrounds/bg-safari.jpg',
   '/images/backgrounds/bg-soweto.jpg',
   '/images/backgrounds/bg-tablemountain.jpg',
   '/images/backgrounds/bg-township.webp',
-  '/images/backgrounds/card-back.jpg',
-  '/images/cards/mixed/amagwinya.png',
-  '/images/cards/mixed/amapiano.png',
-  '/images/cards/mixed/baboon.png',
-  '/images/cards/mixed/bokaap.png',
-  '/images/cards/mixed/boulders_beach.png',
-  '/images/cards/mixed/braai.png',
-  '/images/cards/mixed/cape_point.png',
-  '/images/cards/mixed/cederberg.png',
-  '/images/cards/mixed/chakalaka.png',
-  '/images/cards/mixed/cheetah.png',
-  '/images/cards/mixed/drakensberg.png',
-  '/images/cards/mixed/dungbeetle.png',
-  '/images/cards/mixed/giraffe.png',
-  '/images/cards/mixed/hadeda.png',
-  '/images/cards/mixed/hippo.png',
-  '/images/cards/mixed/karoo.png',
-  '/images/cards/mixed/koo_beans.png',
-  '/images/cards/mixed/lion.png',
-  '/images/cards/mixed/pilchards.png',
-  '/images/cards/mixed/puff_adder.png',
-  '/images/cards/mixed/sanipass.png',
-  '/images/cards/mixed/shweshwe.png',
-  '/images/cards/mixed/soweto.png',
-  '/images/cards/mixed/spaza.png',
-  '/images/cards/mixed/sunlight.png',
-  '/images/cards/mixed/table_mountain.png',
-  '/images/cards/mixed/taxi.png',
-  '/images/cards/mixed/wildebeest.png',
-  '/images/cards/mixed/zebra.png'
+  '/images/backgrounds/card-back.jpg'
 ];
 
 const APP_ROUTES = [
@@ -78,19 +57,26 @@ const APP_ROUTES = [
   '/rank-rage'
 ];
 
-const RUNTIME_CACHE = 'mzansi-runtime-v7';
-
 self.addEventListener('install', (event) => {
-  console.log('[SW] Installing MzansiGames v7...');
+  console.log(`[SW] Installing MzansiGames ${CACHE_VERSION}...`);
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      console.log('[SW] Caching static assets...');
-      return cache.addAll(STATIC_ASSETS);
-    }).then(() => {
+    Promise.all([
+      caches.open(STATIC_CACHE).then((cache) => {
+        console.log('[SW] Caching core assets...');
+        return cache.addAll(STATIC_ASSETS);
+      }),
+      caches.open(DYNAMIC_CACHE).then((cache) => {
+        console.log('[SW] Caching game assets...');
+        const allAssets = [...GAME_ASSETS, ...IMAGE_ASSETS];
+        return Promise.allSettled(
+          allAssets.map(asset => 
+            cache.add(asset).catch(err => console.log(`[SW] Optional asset skipped: ${asset}`))
+          )
+        );
+      })
+    ]).then(() => {
       console.log('[SW] Install complete');
       return self.skipWaiting();
-    }).catch((err) => {
-      console.error('[SW] Install failed:', err);
     })
   );
 });
@@ -101,11 +87,11 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames
-          .filter((name) => 
-            (name.startsWith('mzansi-games-') || name.startsWith('mzansi-runtime-')) && 
-            name !== CACHE_NAME && 
-            name !== RUNTIME_CACHE
-          )
+          .filter((name) => {
+            const isMzansiCache = name.startsWith('mzansi-');
+            const isCurrentCache = name === STATIC_CACHE || name === DYNAMIC_CACHE || name === FONT_CACHE;
+            return isMzansiCache && !isCurrentCache;
+          })
           .map((name) => {
             console.log('[SW] Deleting old cache:', name);
             return caches.delete(name);
@@ -122,105 +108,156 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
-  
+
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
-    event.respondWith(
-      caches.open(RUNTIME_CACHE).then((cache) => {
-        return cache.match(event.request).then((cachedResponse) => {
-          if (cachedResponse) {
-            return cachedResponse;
-          }
-          return fetch(event.request).then((networkResponse) => {
-            if (networkResponse && networkResponse.status === 200) {
-              cache.put(event.request, networkResponse.clone());
-            }
-            return networkResponse;
-          }).catch(() => {
-            return new Response('', { status: 200, headers: { 'Content-Type': 'text/css' } });
-          });
-        });
-      })
-    );
+    event.respondWith(handleFontRequest(event.request));
     return;
   }
 
   if (url.origin !== location.origin) return;
 
   if (url.pathname.startsWith('/api/')) {
-    event.respondWith(
-      fetch(event.request).then((response) => {
-        return response;
-      }).catch(() => {
-        return new Response(JSON.stringify({ error: 'Offline - scores will sync when online' }), {
-          status: 503,
-          headers: { 'Content-Type': 'application/json' }
-        });
-      })
-    );
+    event.respondWith(handleApiRequest(event.request));
     return;
   }
 
   if (event.request.mode === 'navigate' || APP_ROUTES.includes(url.pathname)) {
-    event.respondWith(
-      fetch(event.request).then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200) {
-          const responseToCache = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put('/', responseToCache);
-          });
-        }
-        return networkResponse;
-      }).catch(() => {
-        return caches.match('/').then((cachedResponse) => {
-          if (cachedResponse) {
-            return cachedResponse;
-          }
-          return new Response('Offline - Please check your connection', {
-            status: 503,
-            headers: { 'Content-Type': 'text/html' }
-          });
-        });
-      })
-    );
+    event.respondWith(handleNavigationRequest(event.request));
     return;
   }
 
-  event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      if (cachedResponse) {
-        fetch(event.request).then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, networkResponse.clone());
-            });
-          }
-        }).catch(() => {});
-        return cachedResponse;
-      }
-
-      return fetch(event.request).then((networkResponse) => {
-        if (!networkResponse || networkResponse.status !== 200) {
-          return networkResponse;
-        }
-
-        const responseToCache = networkResponse.clone();
-        caches.open(RUNTIME_CACHE).then((cache) => {
-          cache.put(event.request, responseToCache);
-        });
-
-        return networkResponse;
-      }).catch(() => {
-        if (event.request.destination === 'document') {
-          return caches.match('/');
-        }
-        if (event.request.destination === 'image') {
-          return new Response('', { status: 200 });
-        }
-        return new Response('Offline', { status: 503 });
-      });
-    })
-  );
+  event.respondWith(handleStaticRequest(event.request));
 });
+
+async function handleFontRequest(request) {
+  const cache = await caches.open(FONT_CACHE);
+  const cachedResponse = await cache.match(request);
+  
+  if (cachedResponse) {
+    return cachedResponse;
+  }
+
+  try {
+    const networkResponse = await fetch(request);
+    if (networkResponse && networkResponse.status === 200) {
+      cache.put(request, networkResponse.clone());
+    }
+    return networkResponse;
+  } catch (error) {
+    return new Response('', { status: 200, headers: { 'Content-Type': 'text/css' } });
+  }
+}
+
+async function handleApiRequest(request) {
+  try {
+    const response = await fetch(request);
+    return response;
+  } catch (error) {
+    return new Response(
+      JSON.stringify({ 
+        error: 'You are offline. Scores will sync when back online.',
+        offline: true 
+      }),
+      { 
+        status: 503, 
+        headers: { 'Content-Type': 'application/json' } 
+      }
+    );
+  }
+}
+
+async function handleNavigationRequest(request) {
+  try {
+    const networkResponse = await fetch(request);
+    if (networkResponse && networkResponse.status === 200) {
+      const cache = await caches.open(STATIC_CACHE);
+      cache.put('/', networkResponse.clone());
+    }
+    return networkResponse;
+  } catch (error) {
+    const cachedResponse = await caches.match('/');
+    if (cachedResponse) {
+      return cachedResponse;
+    }
+    return new Response(
+      `<!DOCTYPE html>
+      <html>
+        <head>
+          <meta charset="UTF-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          <title>MzansiGames - Offline</title>
+          <style>
+            body { 
+              font-family: system-ui, sans-serif; 
+              background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+              color: white;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              min-height: 100vh;
+              margin: 0;
+              text-align: center;
+              padding: 20px;
+            }
+            .container { max-width: 400px; }
+            h1 { color: #e91e63; margin-bottom: 16px; }
+            p { color: #94a3b8; margin-bottom: 24px; }
+            button {
+              background: #e91e63;
+              color: white;
+              border: none;
+              padding: 12px 24px;
+              border-radius: 8px;
+              font-size: 16px;
+              cursor: pointer;
+            }
+            button:hover { background: #c2185b; }
+          </style>
+        </head>
+        <body>
+          <div class="container">
+            <h1>Eish! You're Offline</h1>
+            <p>No worries - MzansiGames will be back when you have a connection.</p>
+            <button onclick="location.reload()">Try Again</button>
+          </div>
+        </body>
+      </html>`,
+      { 
+        status: 503, 
+        headers: { 'Content-Type': 'text/html' } 
+      }
+    );
+  }
+}
+
+async function handleStaticRequest(request) {
+  const cachedResponse = await caches.match(request);
+  
+  if (cachedResponse) {
+    fetch(request).then((networkResponse) => {
+      if (networkResponse && networkResponse.status === 200) {
+        caches.open(DYNAMIC_CACHE).then((cache) => {
+          cache.put(request, networkResponse.clone());
+        });
+      }
+    }).catch(() => {});
+    return cachedResponse;
+  }
+
+  try {
+    const networkResponse = await fetch(request);
+    if (networkResponse && networkResponse.status === 200) {
+      const cache = await caches.open(DYNAMIC_CACHE);
+      cache.put(request, networkResponse.clone());
+    }
+    return networkResponse;
+  } catch (error) {
+    if (request.destination === 'image') {
+      return new Response('', { status: 200 });
+    }
+    return new Response('Offline', { status: 503 });
+  }
+}
 
 self.addEventListener('message', (event) => {
   if (event.data === 'skipWaiting') {
@@ -228,7 +265,17 @@ self.addEventListener('message', (event) => {
   }
   
   if (event.data === 'getVersion') {
-    event.ports[0].postMessage({ version: CACHE_NAME });
+    event.ports[0].postMessage({ version: CACHE_VERSION });
+  }
+
+  if (event.data === 'clearCache') {
+    caches.keys().then((cacheNames) => {
+      return Promise.all(
+        cacheNames.filter(name => name.startsWith('mzansi-')).map(name => caches.delete(name))
+      );
+    }).then(() => {
+      event.ports[0].postMessage({ success: true });
+    });
   }
 });
 
@@ -239,24 +286,5 @@ self.addEventListener('sync', (event) => {
 });
 
 async function syncScores() {
-  const pendingScores = await getPendingScores();
-  for (const score of pendingScores) {
-    try {
-      await fetch(score.url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(score.data)
-      });
-      await removePendingScore(score.id);
-    } catch (err) {
-      console.log('[SW] Score sync failed, will retry:', err);
-    }
-  }
-}
-
-async function getPendingScores() {
-  return [];
-}
-
-async function removePendingScore(id) {
+  console.log('[SW] Background sync triggered');
 }

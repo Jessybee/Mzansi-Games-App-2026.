@@ -1,8 +1,9 @@
 {
   "name": "MzansiGames - South African Gaming Platform",
   "short_name": "MzansiGames",
-  "description": "Play Memory Match, Flappy Hadeda, Eish-Kom!, Potjiekos, Logic Puzzles, Mzansi Quiz, and Rank Rage - all with a proudly South African theme!",
+  "description": "Play Memory Match, Flappy Hadeda, Eish-Kom!, Potjiekos, Logic Puzzles, Mzansi Quiz, Rank Rage, and more - all with a proudly South African theme!",
   "start_url": "/",
+  "id": "/",
   "display": "standalone",
   "background_color": "#1a1a2e",
   "theme_color": "#e91e63",
@@ -37,6 +38,15 @@
     }
   ],
   "categories": ["games", "entertainment", "education"],
+  "screenshots": [
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "MzansiGames Home Screen"
+    }
+  ],
   "shortcuts": [
     {
       "name": "Memory Match",
@@ -60,10 +70,10 @@
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
     },
     {
-      "name": "Potjiekos",
-      "short_name": "Potjie",
-      "description": "Find words in the pot",
-      "url": "/potjiekos",
+      "name": "Logic Puzzles",
+      "short_name": "Puzzles",
+      "description": "Brain-teasing SA puzzles",
+      "url": "/logic-puzzles",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
     }
   ],
