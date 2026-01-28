@@ -86,6 +86,7 @@ export default function Potjiekos() {
   const [bonusWordsByLevel, setBonusWordsByLevel] = useState<{ [levelIndex: number]: string[] }>({});
   const [hintLetters, setHintLetters] = useState<{ [word: string]: string[] }>({});
   const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [showLevelPicker, setShowLevelPicker] = useState(false);
 
   const currentLevel = levels[currentLevelIndex];
 
@@ -191,6 +192,18 @@ export default function Potjiekos() {
     
     setLetters(newLetters);
   }, [currentLevel]);
+
+  // CHEAT MODE: Jump to any level
+  const jumpToLevel = (levelIndex: number) => {
+    setCurrentLevelIndex(levelIndex);
+    setFoundWords(new Set(foundWordsByLevel[levelIndex] || []));
+    setBonusWords(new Set(bonusWordsByLevel[levelIndex] || []));
+    setSelectedIndices([]);
+    setHintLetters({});
+    setLevelComplete(false);
+    setShowLevelPicker(false);
+    setMessage("");
+  };
 
   useEffect(() => {
     if (currentLevel) {
@@ -798,8 +811,13 @@ export default function Potjiekos() {
         </Button>
         
         <div className="text-center flex-1">
-          <h1 className="text-xl font-bold text-white drop-shadow-lg" style={{ fontFamily: "'Fredoka', sans-serif", textShadow: "2px 2px 4px rgba(0,0,0,0.5)" }} data-testid="text-title">
-            Level {currentLevel?.id || 1}
+          <h1 
+            className="text-xl font-bold text-white drop-shadow-lg cursor-pointer hover:text-yellow-300 transition-colors" 
+            style={{ fontFamily: "'Fredoka', sans-serif", textShadow: "2px 2px 4px rgba(0,0,0,0.5)" }} 
+            onClick={() => setShowLevelPicker(true)}
+            data-testid="text-title"
+          >
+            Level {currentLevel?.id || 1} ▼
           </h1>
         </div>
         
@@ -1313,6 +1331,68 @@ export default function Potjiekos() {
                     Yes, Reset All
                   </Button>
                 </div>
+              </motion.div>
+            </motion.div>
+          )}
+
+          {/* CHEAT MODE: Level Picker Modal */}
+          {showLevelPicker && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/80 flex items-center justify-center z-[100] p-4"
+              onClick={() => setShowLevelPicker(false)}
+              data-testid="level-picker-modal"
+            >
+              <motion.div
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.8, opacity: 0 }}
+                className="bg-gradient-to-b from-amber-800 to-amber-950 rounded-2xl p-4 max-w-md w-full border-4 border-amber-600 shadow-2xl max-h-[80vh] overflow-y-auto"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <h2 className="text-xl font-bold text-amber-100 mb-4 text-center" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+                  🎮 Jump to Level (Cheat Mode)
+                </h2>
+                <div className="grid grid-cols-4 gap-2">
+                  {levels.map((level, index) => (
+                    <Button
+                      key={level.id}
+                      variant="outline"
+                      size="sm"
+                      onClick={() => jumpToLevel(index)}
+                      className={`text-sm font-bold ${
+                        index === currentLevelIndex 
+                          ? "bg-yellow-400 text-amber-900 border-yellow-500" 
+                          : level.difficulty === "easy" 
+                            ? "bg-green-600/50 text-green-100 border-green-500 hover:bg-green-500"
+                            : level.difficulty === "medium"
+                              ? "bg-blue-600/50 text-blue-100 border-blue-500 hover:bg-blue-500"
+                              : level.difficulty === "hard"
+                                ? "bg-orange-600/50 text-orange-100 border-orange-500 hover:bg-orange-500"
+                                : "bg-red-600/50 text-red-100 border-red-500 hover:bg-red-500"
+                      }`}
+                      data-testid={`button-jump-level-${level.id}`}
+                    >
+                      {level.id}
+                    </Button>
+                  ))}
+                </div>
+                <div className="mt-4 text-xs text-amber-300 text-center space-y-1">
+                  <div><span className="inline-block w-3 h-3 bg-green-600 rounded mr-1"></span> Easy</div>
+                  <div><span className="inline-block w-3 h-3 bg-blue-600 rounded mr-1"></span> Medium</div>
+                  <div><span className="inline-block w-3 h-3 bg-orange-600 rounded mr-1"></span> Hard</div>
+                  <div><span className="inline-block w-3 h-3 bg-red-600 rounded mr-1"></span> Expert</div>
+                </div>
+                <Button
+                  variant="ghost"
+                  onClick={() => setShowLevelPicker(false)}
+                  className="w-full mt-4 text-amber-200 hover:text-white"
+                  data-testid="button-close-level-picker"
+                >
+                  Close
+                </Button>
               </motion.div>
             </motion.div>
           )}
