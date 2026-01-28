@@ -900,9 +900,7 @@ export default function Potjiekos() {
             height: "70vmin",
             maxWidth: "450px",
             maxHeight: "450px",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
+            display: "block", // FLEX LOCK BROKEN - now absolute positioning works
             zIndex: 5,
           }}
           data-testid="pot-wrapper"
@@ -929,8 +927,8 @@ export default function Potjiekos() {
             id="bowl-zone"
             style={{
               position: "absolute",
-              top: "53%", // Settled deeper in the soup
-              left: "62%", // Aggressive right shift for heavy left handle
+              top: "54%", // Deeper in the soup
+              left: "64%", // Firm right shift for heavy left handle
               transform: "translate(-50%, -50%)",
               width: "72%",
               height: "72%", // Safe now because parent is fixed vmin square
