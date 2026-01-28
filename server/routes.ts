@@ -120,5 +120,30 @@ export async function registerRoutes(
     }
   });
 
+  app.get(api.rankRageScores.list.path, async (req, res) => {
+    const scores = await storage.getRankRageScores();
+    res.json(scores);
+  });
+
+  app.get(api.rankRageScores.leaderboard.path, async (req, res) => {
+    const leaderboard = await storage.getRankRageLeaderboard();
+    res.json(leaderboard);
+  });
+
+  app.post(api.rankRageScores.create.path, async (req, res) => {
+    try {
+      const input = api.rankRageScores.create.input.parse(req.body);
+      const score = await storage.createOrUpdateRankRageScore(input);
+      res.status(201).json(score);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({
+          message: err.errors[0].message,
+        });
+      }
+      throw err;
+    }
+  });
+
   return httpServer;
 }

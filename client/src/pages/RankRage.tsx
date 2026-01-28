@@ -2,15 +2,27 @@ import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft, RotateCcw, Car, Bus, Trophy, Lock } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ArrowLeft, RotateCcw, Car, Bus, Trophy, Lock, Medal } from "lucide-react";
 import { Link } from "wouter";
 import confetti from "canvas-confetti";
 import { rankRageLevels, Vehicle, RankRageLevel } from "@/data/rankRageLevels";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 const GRID_SIZE = 6;
 const CELL_SIZE = 55;
 
-type GameState = "menu" | "playing" | "exiting" | "won";
+type GameState = "menu" | "playing" | "exiting" | "won" | "leaderboard";
+
+interface LeaderboardEntry {
+  playerName: string;
+  levelsCompleted: number;
+  totalMoves: number;
+  totalPar: number;
+  efficiency: number;
+}
 
 export default function RankRage() {
   const [gameState, setGameState] = useState<GameState>("menu");
@@ -25,6 +37,26 @@ export default function RankRage() {
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const [heroExitX, setHeroExitX] = useState(0);
+  const [showNicknameDialog, setShowNicknameDialog] = useState(false);
+  const [nickname, setNickname] = useState("");
+  const [pendingScore, setPendingScore] = useState<{ levelId: number; levelName: string; moves: number; par: number } | null>(null);
+
+  const { data: leaderboard = [] } = useQuery<LeaderboardEntry[]>({
+    queryKey: ['/api/rank-rage-leaderboard'],
+  });
+
+  const saveScoreMutation = useMutation({
+    mutationFn: async (data: { playerName: string; levelId: number; levelName: string; moves: number; par: number }) => {
+      return apiRequest('/api/rank-rage-scores', {
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: { 'Content-Type': 'application/json' },
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/rank-rage-leaderboard'] });
+    },
+  });
 
   const startLevel = (level: RankRageLevel) => {
     setCurrentLevel(level);
@@ -42,6 +74,20 @@ export default function RankRage() {
 
   const isLevelUnlocked = (_levelId: number) => {
     return true; // All levels unlocked
+  };
+
+  const handleNicknameSubmit = () => {
+    if (nickname.trim() && pendingScore) {
+      saveScoreMutation.mutate({
+        playerName: nickname.trim(),
+        levelId: pendingScore.levelId,
+        levelName: pendingScore.levelName,
+        moves: pendingScore.moves,
+        par: pendingScore.par,
+      });
+      setShowNicknameDialog(false);
+      setPendingScore(null);
+    }
   };
 
   const checkWin = useCallback((vehicleList: Vehicle[]) => {
@@ -173,6 +219,15 @@ export default function RankRage() {
                 setCompletedLevels(newCompleted);
                 localStorage.setItem("rankrage-completed", JSON.stringify(newCompleted));
               }
+              if (currentLevel) {
+                setPendingScore({
+                  levelId: currentLevel.id,
+                  levelName: currentLevel.name,
+                  moves: moves + 1,
+                  par: currentLevel.par,
+                });
+                setShowNicknameDialog(true);
+              }
               confetti({
                 particleCount: 150,
                 spread: 90,
@@ -261,10 +316,19 @@ export default function RankRage() {
               <ArrowLeft className="w-6 h-6" />
             </Button>
           </Link>
-          <div>
+          <div className="flex-1">
             <h1 className="text-3xl font-bold text-white font-display">Rank Rage</h1>
             <p className="text-gray-400">Escape the taxi rank!</p>
           </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="text-white hover:bg-white/20"
+            onClick={() => setGameState("leaderboard")}
+            data-testid="button-leaderboard"
+          >
+            <Trophy className="w-6 h-6" />
+          </Button>
         </div>
 
         <Card className="bg-gray-700/50 border-gray-600 mb-6">
@@ -335,6 +399,85 @@ export default function RankRage() {
               </motion.div>
             );
           })}
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderLeaderboard = () => (
+    <div className="min-h-screen bg-gradient-to-b from-gray-800 to-gray-900 p-4">
+      <div className="max-w-lg mx-auto">
+        <div className="flex items-center gap-4 mb-6">
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            className="text-white" 
+            onClick={() => setGameState("menu")}
+            data-testid="button-back-to-menu"
+          >
+            <ArrowLeft className="w-6 h-6" />
+          </Button>
+          <div>
+            <h1 className="text-3xl font-bold text-white font-display">Leaderboard</h1>
+            <p className="text-gray-400">Top Taxi Drivers</p>
+          </div>
+        </div>
+
+        <Card className="bg-gray-700/50 border-gray-600 mb-6">
+          <CardContent className="p-4">
+            <p className="text-gray-300 text-sm">
+              Players are ranked by levels completed, then by efficiency (par ÷ moves ratio).
+            </p>
+          </CardContent>
+        </Card>
+
+        <div className="space-y-3">
+          {leaderboard.length === 0 ? (
+            <Card className="bg-gray-700/50 border-gray-600">
+              <CardContent className="p-6 text-center">
+                <Trophy className="w-12 h-12 text-gray-500 mx-auto mb-3" />
+                <p className="text-gray-400">No scores yet!</p>
+                <p className="text-gray-500 text-sm">Be the first to complete a level.</p>
+              </CardContent>
+            </Card>
+          ) : (
+            leaderboard.map((entry, index) => (
+              <motion.div
+                key={entry.playerName}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.05 }}
+              >
+                <Card className={`border ${
+                  index === 0 ? 'bg-gradient-to-r from-yellow-500/20 to-yellow-600/10 border-yellow-500/50' :
+                  index === 1 ? 'bg-gradient-to-r from-gray-400/20 to-gray-500/10 border-gray-400/50' :
+                  index === 2 ? 'bg-gradient-to-r from-orange-500/20 to-orange-600/10 border-orange-500/50' :
+                  'bg-gray-700/50 border-gray-600'
+                }`}>
+                  <CardContent className="p-4 flex items-center gap-4">
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold ${
+                      index === 0 ? 'bg-yellow-500 text-black' :
+                      index === 1 ? 'bg-gray-400 text-black' :
+                      index === 2 ? 'bg-orange-600 text-white' :
+                      'bg-gray-600 text-white'
+                    }`}>
+                      {index < 3 ? <Medal className="w-5 h-5" /> : index + 1}
+                    </div>
+                    <div className="flex-1">
+                      <p className="font-bold text-white">{entry.playerName}</p>
+                      <p className="text-gray-400 text-sm">
+                        {entry.levelsCompleted} level{entry.levelsCompleted !== 1 ? 's' : ''} • {Math.round(entry.efficiency * 100)}% efficiency
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-white font-mono">{entry.totalMoves} moves</p>
+                      <p className="text-gray-500 text-xs">par: {entry.totalPar}</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))
+          )}
         </div>
       </div>
     </div>
@@ -510,10 +653,57 @@ export default function RankRage() {
   );
 
   return (
-    <AnimatePresence mode="wait">
-      {gameState === "menu" && renderMenu()}
-      {(gameState === "playing" || gameState === "exiting") && renderGame()}
-      {gameState === "won" && renderWon()}
-    </AnimatePresence>
+    <>
+      <AnimatePresence mode="wait">
+        {gameState === "menu" && renderMenu()}
+        {gameState === "leaderboard" && renderLeaderboard()}
+        {(gameState === "playing" || gameState === "exiting") && renderGame()}
+        {gameState === "won" && renderWon()}
+      </AnimatePresence>
+
+      <Dialog open={showNicknameDialog} onOpenChange={setShowNicknameDialog}>
+        <DialogContent className="bg-gray-800 border-gray-700 text-white">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold text-center">
+              Level Complete! 🎉
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 pt-4">
+            <p className="text-center text-gray-300">
+              Enter your nickname to save your score to the leaderboard.
+            </p>
+            <Input
+              placeholder="Your nickname..."
+              value={nickname}
+              onChange={(e) => setNickname(e.target.value)}
+              className="bg-gray-700 border-gray-600 text-white"
+              maxLength={20}
+              onKeyDown={(e) => e.key === 'Enter' && handleNicknameSubmit()}
+              data-testid="input-nickname"
+            />
+            <div className="flex gap-3 justify-end">
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setShowNicknameDialog(false);
+                  setPendingScore(null);
+                }}
+                data-testid="button-skip-save"
+              >
+                Skip
+              </Button>
+              <Button
+                onClick={handleNicknameSubmit}
+                disabled={!nickname.trim() || saveScoreMutation.isPending}
+                className="bg-gradient-to-r from-yellow-500 to-yellow-600"
+                data-testid="button-save-score"
+              >
+                {saveScoreMutation.isPending ? 'Saving...' : 'Save Score'}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

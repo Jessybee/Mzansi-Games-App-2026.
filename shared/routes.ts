@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { insertScoreSchema, scores, insertFlappyScoreSchema, flappyScores, insertQuizScoreSchema, quizScores, insertPotjiekosScoreSchema, potjiekosScores, insertLogicPuzzleCompletionSchema, logicPuzzleCompletions } from './schema';
+import { insertScoreSchema, scores, insertFlappyScoreSchema, flappyScores, insertQuizScoreSchema, quizScores, insertPotjiekosScoreSchema, potjiekosScores, insertLogicPuzzleCompletionSchema, logicPuzzleCompletions, insertRankRageScoreSchema, rankRageScores } from './schema';
 
 export const api = {
   scores: {
@@ -111,6 +111,37 @@ export const api = {
       input: insertLogicPuzzleCompletionSchema,
       responses: {
         201: z.custom<typeof logicPuzzleCompletions.$inferSelect>(),
+        400: z.object({ message: z.string() }),
+      },
+    },
+  },
+  rankRageScores: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/rank-rage-scores',
+      responses: {
+        200: z.array(z.custom<typeof rankRageScores.$inferSelect>()),
+      },
+    },
+    leaderboard: {
+      method: 'GET' as const,
+      path: '/api/rank-rage-leaderboard',
+      responses: {
+        200: z.array(z.object({
+          playerName: z.string(),
+          levelsCompleted: z.number(),
+          totalMoves: z.number(),
+          totalPar: z.number(),
+          efficiency: z.number(),
+        })),
+      },
+    },
+    create: {
+      method: 'POST' as const,
+      path: '/api/rank-rage-scores',
+      input: insertRankRageScoreSchema,
+      responses: {
+        201: z.custom<typeof rankRageScores.$inferSelect>(),
         400: z.object({ message: z.string() }),
       },
     },

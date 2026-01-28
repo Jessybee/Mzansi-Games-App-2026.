@@ -1,5 +1,5 @@
 import { db } from "./db";
-import { scores, flappyScores, quizScores, potjiekosScores, logicPuzzleCompletions, type InsertScore, type Score, type InsertFlappyScore, type FlappyScore, type InsertQuizScore, type QuizScore, type InsertPotjiekosScore, type PotjiekosScore, type InsertLogicPuzzleCompletion, type LogicPuzzleCompletion } from "@shared/schema";
+import { scores, flappyScores, quizScores, potjiekosScores, logicPuzzleCompletions, rankRageScores, type InsertScore, type Score, type InsertFlappyScore, type FlappyScore, type InsertQuizScore, type QuizScore, type InsertPotjiekosScore, type PotjiekosScore, type InsertLogicPuzzleCompletion, type LogicPuzzleCompletion, type InsertRankRageScore, type RankRageScore } from "@shared/schema";
 import { desc, asc, eq, and, sql } from "drizzle-orm";
 
 export interface LogicPuzzleLeaderboardEntry {
@@ -11,6 +11,14 @@ export interface LogicPuzzleLeaderboardEntry {
     puzzleName: string;
     moves: number | null;
   }>;
+}
+
+export interface RankRageLeaderboardEntry {
+  playerName: string;
+  levelsCompleted: number;
+  totalMoves: number;
+  totalPar: number;
+  efficiency: number;
 }
 
 export interface IStorage {
@@ -26,6 +34,9 @@ export interface IStorage {
   getLogicPuzzleCompletions(): Promise<LogicPuzzleCompletion[]>;
   getLogicPuzzleLeaderboard(): Promise<LogicPuzzleLeaderboardEntry[]>;
   createLogicPuzzleCompletion(completion: InsertLogicPuzzleCompletion): Promise<LogicPuzzleCompletion>;
+  getRankRageScores(): Promise<RankRageScore[]>;
+  getRankRageLeaderboard(): Promise<RankRageLeaderboardEntry[]>;
+  createOrUpdateRankRageScore(score: InsertRankRageScore): Promise<RankRageScore>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -174,6 +185,87 @@ export class DatabaseStorage implements IStorage {
       .values(insertCompletion)
       .returning();
     return completion;
+  }
+
+  async getRankRageScores(): Promise<RankRageScore[]> {
+    return await db.select()
+      .from(rankRageScores)
+      .orderBy(asc(rankRageScores.moves))
+      .limit(100);
+  }
+
+  async getRankRageLeaderboard(): Promise<RankRageLeaderboardEntry[]> {
+    const result = await db.execute(sql`
+      SELECT DISTINCT ON (player_name, level_id)
+        player_name as "playerName",
+        level_id as "levelId",
+        moves,
+        par
+      FROM rank_rage_scores
+      ORDER BY player_name, level_id, moves ASC, id DESC
+    `);
+
+    const rows = result.rows as Array<{
+      playerName: string;
+      levelId: number;
+      moves: number;
+      par: number;
+    }>;
+
+    const playerMap = new Map<string, RankRageLeaderboardEntry>();
+    
+    for (const row of rows) {
+      if (!playerMap.has(row.playerName)) {
+        playerMap.set(row.playerName, {
+          playerName: row.playerName,
+          levelsCompleted: 0,
+          totalMoves: 0,
+          totalPar: 0,
+          efficiency: 0,
+        });
+      }
+      const entry = playerMap.get(row.playerName)!;
+      entry.levelsCompleted++;
+      entry.totalMoves += row.moves;
+      entry.totalPar += row.par;
+    }
+
+    for (const entry of playerMap.values()) {
+      entry.efficiency = entry.totalPar > 0 
+        ? Math.round((entry.totalPar / entry.totalMoves) * 100) 
+        : 0;
+    }
+
+    return Array.from(playerMap.values())
+      .sort((a, b) => b.levelsCompleted - a.levelsCompleted || b.efficiency - a.efficiency)
+      .slice(0, 10);
+  }
+
+  async createOrUpdateRankRageScore(insertScore: InsertRankRageScore): Promise<RankRageScore> {
+    const existing = await db.select()
+      .from(rankRageScores)
+      .where(and(
+        eq(rankRageScores.playerName, insertScore.playerName),
+        eq(rankRageScores.levelId, insertScore.levelId)
+      ))
+      .limit(1);
+
+    if (existing.length > 0 && existing[0].moves <= insertScore.moves) {
+      return existing[0];
+    }
+
+    if (existing.length > 0) {
+      const [updated] = await db.update(rankRageScores)
+        .set({ moves: insertScore.moves })
+        .where(eq(rankRageScores.id, existing[0].id))
+        .returning();
+      return updated;
+    }
+
+    const [score] = await db.insert(rankRageScores)
+      .values(insertScore)
+      .returning();
+    return score;
   }
 }
 

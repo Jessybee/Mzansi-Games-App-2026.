@@ -48,6 +48,16 @@ export const logicPuzzleCompletions = pgTable("logic_puzzle_completions", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const rankRageScores = pgTable("rank_rage_scores", {
+  id: serial("id").primaryKey(),
+  playerName: text("player_name").notNull(),
+  levelId: integer("level_id").notNull(),
+  levelName: text("level_name").notNull(),
+  moves: integer("moves").notNull(),
+  par: integer("par").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const insertScoreSchema = createInsertSchema(scores).omit({ 
   id: true, 
   createdAt: true 
@@ -73,6 +83,11 @@ export const insertLogicPuzzleCompletionSchema = createInsertSchema(logicPuzzleC
   createdAt: true 
 });
 
+export const insertRankRageScoreSchema = createInsertSchema(rankRageScores).omit({ 
+  id: true, 
+  createdAt: true 
+});
+
 export type Score = typeof scores.$inferSelect;
 export type InsertScore = z.infer<typeof insertScoreSchema>;
 
@@ -87,3 +102,6 @@ export type InsertPotjiekosScore = z.infer<typeof insertPotjiekosScoreSchema>;
 
 export type LogicPuzzleCompletion = typeof logicPuzzleCompletions.$inferSelect;
 export type InsertLogicPuzzleCompletion = z.infer<typeof insertLogicPuzzleCompletionSchema>;
+
+export type RankRageScore = typeof rankRageScores.$inferSelect;
+export type InsertRankRageScore = z.infer<typeof insertRankRageScoreSchema>;
