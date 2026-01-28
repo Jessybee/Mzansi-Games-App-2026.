@@ -1,0 +1,591 @@
+const puzzleData = [
+  // ==========================================
+  // PACK: EASY
+  // ==========================================
+  {
+    id: "easy_1",
+    difficulty: "Easy",
+    original_number: 1,
+    par: 13,
+    blocks: [
+      { id: "hero", x: 0, y: 2, len: 2, dir: "h" }, //
+      { x: 2, y: 0, len: 2, dir: "h" },
+      { x: 4, y: 0, len: 2, dir: "v" },
+      { x: 2, y: 1, len: 2, dir: "v" },
+      { x: 3, y: 1, len: 2, dir: "v" },
+      { x: 3, y: 3, len: 2, dir: "v" },
+      { x: 4, y: 3, len: 2, dir: "v" },
+      { x: 0, y: 4, len: 2, dir: "v" },
+      { x: 2, y: 4, len: 2, dir: "v" },
+      { x: 4, y: 5, len: 2, dir: "h" }
+    ]
+  },
+  {
+    id: "easy_2",
+    difficulty: "Easy",
+    original_number: 2,
+    par: 13,
+    blocks: [
+      { id: "hero", x: 0, y: 2, len: 2, dir: "h" }, //
+      { x: 0, y: 0, len: 2, dir: "v" },
+      { x: 1, y: 0, len: 2, dir: "h" },
+      { x: 3, y: 0, len: 2, dir: "h" },
+      { x: 5, y: 0, len: 3, dir: "v" },
+      { x: 2, y: 1, len: 2, dir: "h" },
+      { x: 2, y: 2, len: 2, dir: "v" },
+      { x: 3, y: 2, len: 2, dir: "v" },
+      { x: 4, y: 2, len: 2, dir: "v" },
+      { x: 0, y: 3, len: 2, dir: "h" },
+      { x: 1, y: 4, len: 2, dir: "h" },
+      { x: 4, y: 4, len: 2, dir: "v" }
+    ]
+  },
+  {
+    id: "easy_3",
+    difficulty: "Easy",
+    original_number: 3,
+    par: 13,
+    blocks: [
+      { id: "hero", x: 1, y: 2, len: 2, dir: "h" }, //
+      { x: 2, y: 0, len: 2, dir: "v" },
+      { x: 3, y: 0, len: 2, dir: "v" },
+      { x: 4, y: 0, len: 2, dir: "h" },
+      { x: 5, y: 1, len: 2, dir: "v" },
+      { x: 0, y: 1, len: 2, dir: "h" },
+      { x: 4, y: 2, len: 2, dir: "v" },
+      { x: 1, y: 3, len: 2, dir: "v" },
+      { x: 2, y: 3, len: 2, dir: "h" },
+      { x: 4, y: 4, len: 2, dir: "v" },
+      { x: 0, y: 5, len: 2, dir: "h" }
+    ]
+  },
+  {
+    id: "easy_4",
+    difficulty: "Easy",
+    original_number: 4,
+    par: 11,
+    blocks: [
+      { id: "hero", x: 1, y: 2, len: 2, dir: "h" }, //
+      { x: 3, y: 1, len: 2, dir: "v" },
+      { x: 4, y: 0, len: 3, dir: "v" },
+      { x: 5, y: 0, len: 3, dir: "v" },
+      { x: 1, y: 3, len: 2, dir: "h" },
+      { x: 2, y: 4, len: 2, dir: "v" },
+      { x: 3, y: 5, len: 2, dir: "h" },
+      { x: 4, y: 4, len: 2, dir: "h" }
+    ]
+  },
+  {
+    id: "easy_5",
+    difficulty: "Easy",
+    original_number: 5,
+    par: 12,
+    blocks: [
+      { id: "hero", x: 0, y: 2, len: 2, dir: "h" }, //
+      { x: 0, y: 0, len: 2, dir: "v" },
+      { x: 2, y: 0, len: 3, dir: "v" },
+      { x: 0, y: 3, len: 3, dir: "v" },
+      { x: 2, y: 3, len: 3, dir: "h" },
+      { x: 5, y: 2, len: 2, dir: "v" },
+      { x: 2, y: 4, len: 3, dir: "h" },
+      { x: 5, y: 4, len: 2, dir: "v" }
+    ]
+  },
+
+  // ==========================================
+  // PACK: MEDIUM
+  // ==========================================
+  {
+    id: "medium_55",
+    difficulty: "Medium",
+    original_number: 55,
+    par: 20,
+    blocks: [
+      { id: "hero", x: 1, y: 2, len: 2, dir: "h" }, //
+      { x: 0, y: 0, len: 2, dir: "h" },
+      { x: 2, y: 0, len: 2, dir: "v" },
+      { x: 3, y: 0, len: 3, dir: "v" },
+      { x: 4, y: 0, len: 2, dir: "h" },
+      { x: 0, y: 1, len: 2, dir: "h" },
+      { x: 4, y: 1, len: 2, dir: "h" },
+      { x: 0, y: 2, len: 2, dir: "v" },
+      { x: 5, y: 2, len: 2, dir: "v" },
+      { x: 1, y: 3, len: 2, dir: "h" },
+      { x: 1, y: 4, len: 2, dir: "h" },
+      { x: 0, y: 5, len: 2, dir: "h" }
+    ]
+  },
+  // Note: Medium 56 is missing
+  {
+    id: "medium_57",
+    difficulty: "Medium",
+    original_number: 57,
+    par: 20,
+    blocks: [
+      { id: "hero", x: 3, y: 2, len: 2, dir: "h" }, //
+      { x: 2, y: 0, len: 2, dir: "v" },
+      { x: 3, y: 0, len: 2, dir: "v" },
+      { x: 4, y: 0, len: 2, dir: "h" },
+      { x: 0, y: 1, len: 2, dir: "h" },
+      { x: 5, y: 1, len: 2, dir: "v" },
+      { x: 0, y: 2, len: 3, dir: "v" },
+      { x: 2, y: 2, len: 2, dir: "v" },
+      { x: 3, y: 3, len: 2, dir: "h" },
+      { x: 5, y: 3, len: 3, dir: "v" },
+      { x: 0, y: 5, len: 3, dir: "h" },
+      { x: 3, y: 5, len: 2, dir: "h" }
+    ]
+  },
+  {
+    id: "medium_58",
+    difficulty: "Medium",
+    original_number: 58,
+    par: 20,
+    blocks: [
+      { id: "hero", x: 0, y: 2, len: 2, dir: "h" }, //
+      { x: 0, y: 0, len: 2, dir: "v" },
+      { x: 1, y: 0, len: 2, dir: "h" },
+      { x: 3, y: 0, len: 2, dir: "h" },
+      { x: 1, y: 1, len: 2, dir: "h" },
+      { x: 3, y: 1, len: 2, dir: "h" },
+      { x: 5, y: 0, len: 2, dir: "v" },
+      { x: 2, y: 2, len: 2, dir: "v" },
+      { x: 3, y: 2, len: 2, dir: "v" },
+      { x: 4, y: 2, len: 2, dir: "v" },
+      { x: 0, y: 3, len: 2, dir: "h" },
+      { x: 1, y: 4, len: 2, dir: "v" },
+      { x: 2, y: 4, len: 3, dir: "h" },
+      { x: 2, y: 5, len: 3, dir: "h" }
+    ]
+  },
+
+  // ==========================================
+  // PACK: HARD
+  // ==========================================
+  {
+    id: "hard_1",
+    difficulty: "Hard",
+    original_number: 1,
+    par: 25,
+    blocks: [
+      { id: "hero", x: 0, y: 2, len: 2, dir: "h" }, //
+      { x: 2, y: 0, len: 2, dir: "v" },
+      { x: 3, y: 0, len: 2, dir: "h" },
+      { x: 5, y: 0, len: 2, dir: "v" },
+      { x: 3, y: 1, len: 2, dir: "v" },
+      { x: 2, y: 3, len: 3, dir: "h" },
+      { x: 5, y: 2, len: 2, dir: "v" },
+      { x: 0, y: 3, len: 2, dir: "v" },
+      { x: 4, y: 4, len: 2, dir: "v" },
+      { x: 0, y: 5, len: 2, dir: "h" },
+      { x: 3, y: 5, len: 2, dir: "v" },
+      { x: 4, y: 5, len: 2, dir: "h" }
+    ]
+  },
+  {
+    id: "hard_2",
+    difficulty: "Hard",
+    original_number: 2,
+    par: 26,
+    blocks: [
+      { id: "hero", x: 2, y: 2, len: 2, dir: "h" }, //
+      { x: 1, y: 0, len: 3, dir: "v" },
+      { x: 2, y: 0, len: 2, dir: "h" },
+      { x: 4, y: 0, len: 2, dir: "h" },
+      { x: 4, y: 1, len: 2, dir: "v" },
+      { x: 0, y: 3, len: 2, dir: "h" },
+      { x: 3, y: 3, len: 2, dir: "v" },
+      { x: 5, y: 3, len: 2, dir: "v" },
+      { x: 0, y: 5, len: 2, dir: "h" },
+      { x: 2, y: 5, len: 2, dir: "h" },
+      { x: 4, y: 4, len: 2, dir: "h" }
+    ]
+  },
+  {
+    id: "hard_3",
+    difficulty: "Hard",
+    original_number: 3,
+    par: 26,
+    blocks: [
+      { id: "hero", x: 0, y: 2, len: 2, dir: "h" }, //
+      { x: 0, y: 0, len: 3, dir: "h" },
+      { x: 3, y: 0, len: 2, dir: "h" },
+      { x: 2, y: 1, len: 2, dir: "v" },
+      { x: 3, y: 1, len: 3, dir: "h" },
+      { x: 4, y: 2, len: 2, dir: "v" },
+      { x: 5, y: 2, len: 2, dir: "v" },
+      { x: 0, y: 3, len: 2, dir: "v" },
+      { x: 1, y: 3, len: 2, dir: "h" },
+      { x: 1, y: 4, len: 2, dir: "h" },
+      { x: 3, y: 3, len: 2, dir: "v" },
+      { x: 5, y: 4, len: 2, dir: "v" }
+    ]
+  },
+  {
+    id: "hard_4",
+    difficulty: "Hard",
+    original_number: 4,
+    par: 27,
+    blocks: [
+      { id: "hero", x: 0, y: 2, len: 2, dir: "h" }, //
+      { x: 0, y: 0, len: 2, dir: "h" },
+      { x: 2, y: 0, len: 2, dir: "h" },
+      { x: 4, y: 0, len: 2, dir: "v" },
+      { x: 0, y: 1, len: 2, dir: "h" },
+      { x: 2, y: 1, len: 2, dir: "h" },
+      { x: 2, y: 2, len: 2, dir: "v" },
+      { x: 3, y: 2, len: 2, dir: "v" },
+      { x: 4, y: 2, len: 2, dir: "v" },
+      { x: 0, y: 3, len: 2, dir: "v" },
+      { x: 5, y: 2, len: 2, dir: "v" },
+      { x: 1, y: 4, len: 2, dir: "h" },
+      { x: 3, y: 4, len: 2, dir: "v" },
+      { x: 3, y: 5, len: 3, dir: "h" }
+    ]
+  },
+  {
+    id: "hard_5",
+    difficulty: "Hard",
+    original_number: 5,
+    par: 27,
+    blocks: [
+      { id: "hero", x: 0, y: 3, len: 2, dir: "h" }, //
+      // Note: Hero is on Row 4 (index 3) here
+      { x: 0, y: 0, len: 2, dir: "v" },
+      { x: 1, y: 0, len: 2, dir: "h" },
+      { x: 3, y: 0, len: 2, dir: "h" },
+      { x: 5, y: 0, len: 2, dir: "v" },
+      { x: 1, y: 1, len: 2, dir: "v" },
+      { x: 3, y: 1, len: 2, dir: "v" },
+      { x: 4, y: 3, len: 2, dir: "v" },
+      { x: 5, y: 3, len: 2, dir: "v" },
+      { x: 0, y: 4, len: 2, dir: "h" },
+      { x: 2, y: 5, len: 2, dir: "h" },
+      { x: 4, y: 5, len: 2, dir: "h" }
+    ]
+  },
+
+  // ==========================================
+  // PACK: EXPERT
+  // ==========================================
+  {
+    id: "expert_1",
+    difficulty: "Expert",
+    original_number: 1,
+    par: 31,
+    blocks: [
+      { id: "hero", x: 1, y: 3, len: 2, dir: "h" }, //
+      { x: 0, y: 0, len: 3, dir: "v" },
+      { x: 2, y: 0, len: 2, dir: "v" },
+      { x: 3, y: 0, len: 2, dir: "v" },
+      { x: 4, y: 0, len: 2, dir: "h" },
+      { x: 4, y: 1, len: 2, dir: "v" },
+      { x: 5, y: 1, len: 2, dir: "v" },
+      { x: 0, y: 3, len: 2, dir: "v" },
+      { x: 1, y: 4, len: 2, dir: "h" },
+      { x: 3, y: 3, len: 2, dir: "h" },
+      { x: 3, y: 4, len: 2, dir: "v" },
+      { x: 0, y: 5, len: 2, dir: "h" }
+    ]
+  },
+  {
+    id: "expert_2",
+    difficulty: "Expert",
+    original_number: 2,
+    par: 30,
+    blocks: [
+      { id: "hero", x: 0, y: 3, len: 2, dir: "h" }, //
+      { x: 0, y: 0, len: 3, dir: "v" },
+      { x: 1, y: 0, len: 2, dir: "h" },
+      { x: 3, y: 0, len: 2, dir: "h" },
+      { x: 1, y: 1, len: 3, dir: "h" },
+      { x: 5, y: 1, len: 2, dir: "v" },
+      { x: 2, y: 2, len: 2, dir: "v" },
+      { x: 3, y: 3, len: 2, dir: "v" },
+      { x: 4, y: 3, len: 2, dir: "v" },
+      { x: 0, y: 4, len: 2, dir: "h" },
+      { x: 2, y: 5, len: 2, dir: "h" },
+      { x: 4, y: 5, len: 2, dir: "h" }
+    ]
+  },
+  {
+    id: "expert_3",
+    difficulty: "Expert",
+    original_number: 3,
+    par: 30,
+    blocks: [
+      { id: "hero", x: 0, y: 3, len: 2, dir: "h" }, //
+      { x: 0, y: 0, len: 3, dir: "v" },
+      { x: 1, y: 0, len: 3, dir: "h" },
+      { x: 3, y: 0, len: 2, dir: "v" },
+      { x: 5, y: 0, len: 2, dir: "v" },
+      { x: 4, y: 3, len: 2, dir: "v" },
+      { x: 0, y: 4, len: 2, dir: "v" },
+      { x: 1, y: 4, len: 2, dir: "h" },
+      { x: 3, y: 3, len: 2, dir: "v" },
+      { x: 5, y: 4, len: 2, dir: "v" },
+      { x: 0, y: 5, len: 2, dir: "h" },
+      { x: 2, y: 5, len: 2, dir: "h" }
+    ]
+  },
+  {
+    id: "expert_4",
+    difficulty: "Expert",
+    original_number: 4,
+    par: 30,
+    blocks: [
+      { id: "hero", x: 0, y: 3, len: 2, dir: "h" }, //
+      { x: 0, y: 0, len: 3, dir: "v" },
+      { x: 1, y: 0, len: 2, dir: "h" },
+      { x: 3, y: 0, len: 2, dir: "h" },
+      { x: 3, y: 1, len: 2, dir: "v" },
+      { x: 4, y: 1, len: 2, dir: "h" },
+      { x: 0, y: 4, len: 2, dir: "v" },
+      { x: 1, y: 4, len: 2, dir: "v" },
+      { x: 2, y: 4, len: 2, dir: "h" },
+      { x: 4, y: 3, len: 2, dir: "h" },
+      { x: 4, y: 4, len: 2, dir: "v" },
+      { x: 5, y: 4, len: 2, dir: "v" },
+      { x: 0, y: 5, len: 3, dir: "h" }
+    ]
+  },
+  {
+    id: "expert_5",
+    difficulty: "Expert",
+    original_number: 5,
+    par: 35,
+    blocks: [
+      { id: "hero", x: 0, y: 3, len: 2, dir: "h" }, //
+      { x: 0, y: 0, len: 3, dir: "h" },
+      { x: 3, y: 0, len: 2, dir: "h" },
+      { x: 5, y: 0, len: 2, dir: "v" },
+      { x: 0, y: 1, len: 2, dir: "h" },
+      { x: 2, y: 1, len: 3, dir: "h" },
+      { x: 0, y: 4, len: 2, dir: "v" },
+      { x: 1, y: 5, len: 2, dir: "h" },
+      { x: 2, y: 3, len: 2, dir: "v" },
+      { x: 3, y: 4, len: 2, dir: "h" },
+      { x: 4, y: 3, len: 2, dir: "v" },
+      { x: 5, y: 4, len: 2, dir: "v" }
+    ]
+  },
+
+  // ==========================================
+  // PACK: CRAZY
+  // ==========================================
+  {
+    id: "crazy_1",
+    difficulty: "Crazy",
+    original_number: 1,
+    par: 42,
+    blocks: [
+      { id: "hero", x: 0, y: 3, len: 2, dir: "h" }, //
+      { x: 0, y: 0, len: 2, dir: "h" },
+      { x: 2, y: 0, len: 2, dir: "v" },
+      { x: 3, y: 0, len: 2, dir: "v" },
+      { x: 4, y: 0, len: 2, dir: "h" },
+      { x: 5, y: 1, len: 2, dir: "v" },
+      { x: 0, y: 4, len: 2, dir: "v" },
+      { x: 1, y: 4, len: 2, dir: "v" },
+      { x: 2, y: 3, len: 2, dir: "v" },
+      { x: 2, y: 5, len: 2, dir: "h" },
+      { x: 4, y: 5, len: 2, dir: "h" },
+      { x: 4, y: 3, len: 2, dir: "h" },
+      { x: 5, y: 4, len: 2, dir: "v" }
+    ]
+  },
+  {
+    id: "crazy_2",
+    difficulty: "Crazy",
+    original_number: 2,
+    par: 38,
+    blocks: [
+      { id: "hero", x: 2, y: 3, len: 2, dir: "h" }, //
+      { x: 0, y: 0, len: 3, dir: "v" },
+      { x: 1, y: 1, len: 2, dir: "v" },
+      { x: 2, y: 0, len: 2, dir: "v" },
+      { x: 3, y: 0, len: 2, dir: "v" },
+      { x: 4, y: 0, len: 2, dir: "h" },
+      { x: 4, y: 1, len: 2, dir: "v" },
+      { x: 0, y: 4, len: 2, dir: "h" },
+      { x: 2, y: 4, len: 2, dir: "v" },
+      { x: 4, y: 3, len: 2, dir: "v" },
+      { x: 5, y: 3, len: 2, dir: "v" },
+      { x: 0, y: 5, len: 2, dir: "h" },
+      { x: 3, y: 5, len: 2, dir: "h" }
+    ]
+  },
+  {
+    id: "crazy_3",
+    difficulty: "Crazy",
+    original_number: 3,
+    par: 45,
+    blocks: [
+      { id: "hero", x: 0, y: 3, len: 2, dir: "h" }, //
+      { x: 0, y: 0, len: 3, dir: "v" },
+      { x: 1, y: 0, len: 3, dir: "h" },
+      { x: 1, y: 1, len: 3, dir: "h" },
+      { x: 4, y: 1, len: 2, dir: "v" },
+      { x: 0, y: 4, len: 2, dir: "h" },
+      { x: 2, y: 3, len: 2, dir: "v" },
+      { x: 3, y: 3, len: 2, dir: "v" },
+      { x: 4, y: 3, len: 2, dir: "v" },
+      { x: 5, y: 3, len: 2, dir: "v" },
+      { x: 1, y: 5, len: 2, dir: "h" },
+      { x: 4, y: 4, len: 2, dir: "h" }
+    ]
+  },
+  {
+    id: "crazy_4",
+    difficulty: "Crazy",
+    original_number: 4,
+    par: 38,
+    blocks: [
+      { id: "hero", x: 0, y: 3, len: 2, dir: "h" }, //
+      { x: 0, y: 0, len: 2, dir: "h" },
+      { x: 2, y: 0, len: 2, dir: "h" },
+      { x: 4, y: 0, len: 2, dir: "v" },
+      { x: 5, y: 0, len: 2, dir: "v" },
+      { x: 0, y: 1, len: 2, dir: "h" },
+      { x: 2, y: 1, len: 2, dir: "h" },
+      { x: 0, y: 4, len: 2, dir: "v" },
+      { x: 1, y: 4, len: 2, dir: "v" },
+      { x: 2, y: 4, len: 2, dir: "h" },
+      { x: 4, y: 3, len: 2, dir: "v" },
+      { x: 5, y: 3, len: 2, dir: "v" },
+      { x: 4, y: 5, len: 2, dir: "h" }
+    ]
+  },
+  {
+    id: "crazy_5",
+    difficulty: "Crazy",
+    original_number: 5,
+    par: 38,
+    blocks: [
+      { id: "hero", x: 1, y: 3, len: 2, dir: "h" }, //
+      { x: 0, y: 0, len: 2, dir: "v" },
+      { x: 2, y: 0, len: 2, dir: "v" },
+      { x: 3, y: 0, len: 2, dir: "h" },
+      { x: 5, y: 0, len: 2, dir: "v" },
+      { x: 3, y: 1, len: 2, dir: "h" },
+      { x: 0, y: 2, len: 2, dir: "v" },
+      { x: 5, y: 2, len: 2, dir: "v" },
+      { x: 0, y: 4, len: 2, dir: "h" },
+      { x: 2, y: 4, len: 2, dir: "h" },
+      { x: 4, y: 3, len: 2, dir: "v" },
+      { x: 5, y: 4, len: 2, dir: "v" }
+    ]
+  },
+
+  // ==========================================
+  // PACK: KIDS
+  // ==========================================
+  {
+    id: "kids_51",
+    difficulty: "Kids",
+    original_number: 51,
+    par: 8,
+    blocks: [
+      { id: "hero", x: 0, y: 3, len: 2, dir: "h" }, //
+      { x: 0, y: 0, len: 2, dir: "h" },
+      { x: 0, y: 1, len: 2, dir: "h" },
+      { x: 0, y: 2, len: 2, dir: "h" },
+      { x: 5, y: 0, len: 3, dir: "v" },
+      { x: 2, y: 4, len: 2, dir: "v" },
+      { x: 3, y: 4, len: 2, dir: "h" },
+      { x: 3, y: 5, len: 2, dir: "h" }
+    ]
+  },
+  {
+    id: "kids_1",
+    difficulty: "Kids",
+    original_number: 1,
+    par: 5,
+    blocks: [
+      { id: "hero", x: 2, y: 3, len: 2, dir: "h" }, //
+      { x: 1, y: 0, len: 2, dir: "v" },
+      { x: 2, y: 0, len: 2, dir: "h" },
+      { x: 4, y: 0, len: 2, dir: "h" },
+      { x: 2, y: 1, len: 2, dir: "h" },
+      { x: 4, y: 1, len: 2, dir: "v" },
+      { x: 2, y: 4, len: 2, dir: "v" },
+      { x: 3, y: 4, len: 2, dir: "h" },
+      { x: 0, y: 5, len: 2, dir: "h" },
+      { x: 2, y: 5, len: 2, dir: "h" }
+    ]
+  },
+  {
+    id: "kids_2",
+    difficulty: "Kids",
+    original_number: 2,
+    par: 6,
+    blocks: [
+      { id: "hero", x: 0, y: 3, len: 2, dir: "h" }, //
+      { x: 0, y: 0, len: 2, dir: "v" },
+      { x: 1, y: 0, len: 2, dir: "h" },
+      { x: 3, y: 0, len: 2, dir: "h" },
+      { x: 3, y: 1, len: 2, dir: "v" },
+      { x: 4, y: 1, len: 2, dir: "h" },
+      { x: 0, y: 4, len: 2, dir: "v" },
+      { x: 1, y: 4, len: 2, dir: "v" },
+      { x: 2, y: 4, len: 2, dir: "v" },
+      { x: 4, y: 3, len: 2, dir: "v" },
+      { x: 5, y: 3, len: 2, dir: "v" },
+      { x: 2, y: 5, len: 2, dir: "h" }
+    ]
+  },
+  {
+    id: "kids_3",
+    difficulty: "Kids",
+    original_number: 3,
+    par: 6,
+    blocks: [
+      { id: "hero", x: 2, y: 3, len: 2, dir: "h" }, //
+      { x: 0, y: 0, len: 2, dir: "h" },
+      { x: 2, y: 0, len: 2, dir: "v" },
+      { x: 3, y: 0, len: 2, dir: "h" },
+      { x: 0, y: 1, len: 2, dir: "v" },
+      { x: 1, y: 1, len: 2, dir: "v" },
+      { x: 4, y: 1, len: 2, dir: "h" },
+      { x: 1, y: 4, len: 2, dir: "v" },
+      { x: 2, y: 4, len: 2, dir: "v" },
+      { x: 3, y: 4, len: 2, dir: "v" },
+      { x: 4, y: 4, len: 2, dir: "h" }
+    ]
+  },
+  {
+    id: "kids_4",
+    difficulty: "Kids",
+    original_number: 4,
+    par: 5,
+    blocks: [
+      { id: "hero", x: 0, y: 3, len: 2, dir: "h" }, //
+      { x: 0, y: 1, len: 2, dir: "h" },
+      { x: 3, y: 1, len: 2, dir: "v" },
+      { x: 5, y: 1, len: 2, dir: "v" },
+      { x: 0, y: 4, len: 2, dir: "v" },
+      { x: 1, y: 4, len: 2, dir: "v" },
+      { x: 2, y: 4, len: 2, dir: "v" },
+      { x: 4, y: 3, len: 2, dir: "h" },
+      { x: 4, y: 4, len: 2, dir: "h" },
+      { x: 1, y: 5, len: 2, dir: "h" }
+    ]
+  },
+  {
+    id: "kids_5",
+    difficulty: "Kids",
+    original_number: 5,
+    par: 8,
+    blocks: [
+      { id: "hero", x: 0, y: 3, len: 2, dir: "h" }, //
+      { x: 1, y: 0, len: 2, dir: "h" },
+      { x: 1, y: 1, len: 2, dir: "h" },
+      { x: 4, y: 0, len: 2, dir: "v" },
+      { x: 5, y: 0, len: 2, dir: "v" },
+      { x: 0, y: 4, len: 2, dir: "v" },
+      { x: 1, y: 4, len: 2, dir: "v" },
+      { x: 2, y: 4, len: 2, dir: "v" },
+      { x: 3, y: 5, len: 2, dir: "h" }
+    ]
+  }
+];
