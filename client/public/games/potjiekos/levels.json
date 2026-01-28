@@ -32,7 +32,7 @@
       "id": 5,
       "word": "MADIBA",
       "meaning": "Clan name of Nelson Mandela",
-      "targetWords": ["aim", "aid", "bad", "bid", "dam", "mad", "amid", "bead", "maid", "madiba"],
+      "targetWords": ["aim", "aid", "bad", "bid", "dam", "mad", "amid", "maid", "dab", "madiba"],
       "difficulty": "easy"
     },
     {
@@ -53,7 +53,7 @@
       "id": 8,
       "word": "LEKKER",
       "meaning": "Nice, good, great - SA slang",
-      "targetWords": ["eel", "elk", "ere", "keel", "keen", "leer", "leek", "reek", "reel", "creek", "lekker"],
+      "targetWords": ["eel", "elk", "ere", "keel", "leer", "leek", "reek", "reel", "lekker"],
       "difficulty": "medium"
     },
     {
