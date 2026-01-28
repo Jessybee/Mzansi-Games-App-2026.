@@ -1275,6 +1275,12 @@ export default function Potjiekos() {
                   <Button
                     onClick={() => {
                       // Full reset - clear EVERYTHING
+                      // First, nuke localStorage completely to ensure clean slate
+                      try {
+                        localStorage.removeItem(STORAGE_KEY);
+                      } catch {}
+                      
+                      // Reset all state to fresh values
                       setCurrentLevelIndex(0);
                       setFoundWords(new Set());
                       setBonusWords(new Set());
@@ -1285,15 +1291,17 @@ export default function Potjiekos() {
                       setSelectedIndices([]);
                       setLevelComplete(false);
                       
-                      // Clear saved progress
-                      const freshProgress: SavedProgress = {
-                        currentLevelIndex: 0,
-                        points: STARTING_POINTS,
-                        foundWordsByLevel: {},
-                        bonusWordsByLevel: {},
-                        playerName,
-                      };
-                      saveProgress(freshProgress);
+                      // Save fresh progress after a brief delay to ensure state is updated
+                      setTimeout(() => {
+                        const freshProgress: SavedProgress = {
+                          currentLevelIndex: 0,
+                          points: STARTING_POINTS,
+                          foundWordsByLevel: {},
+                          bonusWordsByLevel: {},
+                          playerName,
+                        };
+                        saveProgress(freshProgress);
+                      }, 100);
                       
                       setShowResetConfirm(false);
                       setMessage("Game reset! Starting fresh.");
