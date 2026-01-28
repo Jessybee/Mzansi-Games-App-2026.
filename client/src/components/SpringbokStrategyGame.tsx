@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft, RotateCcw, Trophy } from "lucide-react";
+import { ArrowLeft, RotateCcw, Trophy, HelpCircle, ChevronDown, ChevronUp } from "lucide-react";
 import confetti from "canvas-confetti";
 
 interface Node {
@@ -82,9 +82,10 @@ export default function SpringbokStrategyGame({ onBack, onComplete }: SpringbokS
   const [currentNodeId, setCurrentNodeId] = useState(puzzleData.startNodeId);
   const [lastMoveType, setLastMoveType] = useState<0 | 1 | null>(null);
   const [moves, setMoves] = useState(0);
-  const [message, setMessage] = useState("Click a connected player to move the ball!");
+  const [message, setMessage] = useState("Tap a connected player to move the ball!");
   const [hasWon, setHasWon] = useState(false);
   const [path, setPath] = useState<number[]>([puzzleData.startNodeId]);
+  const [showInstructions, setShowInstructions] = useState(true);
 
   const getConnectedEdge = useCallback((fromId: number, toId: number): Edge | null => {
     return puzzleData.edges.find(
@@ -268,7 +269,7 @@ export default function SpringbokStrategyGame({ onBack, onComplete }: SpringbokS
     setCurrentNodeId(puzzleData.startNodeId);
     setLastMoveType(null);
     setMoves(0);
-    setMessage("Click a connected player to move the ball!");
+    setMessage("Tap a connected player to move the ball!");
     setHasWon(false);
     setPath([puzzleData.startNodeId]);
   };
@@ -301,16 +302,81 @@ export default function SpringbokStrategyGame({ onBack, onComplete }: SpringbokS
           </Button>
         </div>
 
+        <Card 
+          className="bg-green-800/50 border-green-700 mb-4 cursor-pointer"
+          onClick={() => setShowInstructions(!showInstructions)}
+          data-testid="instructions-toggle"
+        >
+          <CardContent className="p-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <HelpCircle className="w-5 h-5 text-yellow-400" />
+                <span className="text-yellow-200 font-medium">How to Play</span>
+              </div>
+              {showInstructions ? (
+                <ChevronUp className="w-5 h-5 text-green-300" />
+              ) : (
+                <ChevronDown className="w-5 h-5 text-green-300" />
+              )}
+            </div>
+            
+            <AnimatePresence>
+              {showInstructions && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="overflow-hidden"
+                >
+                  <div className="mt-3 pt-3 border-t border-green-700 space-y-3 text-sm">
+                    <div className="flex items-start gap-2">
+                      <span className="text-yellow-400 font-bold">Goal:</span>
+                      <span className="text-green-200">Move the rugby ball from <span className="text-yellow-300 font-medium">KICK OFF</span> at the bottom to <span className="text-yellow-300 font-medium">TRY LINE</span> at the top.</span>
+                    </div>
+                    
+                    <div className="flex items-start gap-2">
+                      <span className="text-yellow-400 font-bold">The Catch:</span>
+                      <span className="text-green-200">You must <span className="text-white font-medium">alternate</span> between Kicks and Passes. You cannot use the same move twice in a row!</span>
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <p className="text-yellow-400 font-bold">Move Types:</p>
+                      <div className="flex items-center gap-2 ml-2">
+                        <div className="w-8 h-1 rounded" style={{ backgroundColor: KICK_COLOR }}></div>
+                        <span className="text-green-300 font-medium">Green lines = Kicks (K)</span>
+                      </div>
+                      <div className="flex items-center gap-2 ml-2">
+                        <div className="w-8 h-1 rounded" style={{ backgroundColor: PASS_COLOR }}></div>
+                        <span className="text-yellow-300 font-medium">Gold lines = Passes (P)</span>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-start gap-2">
+                      <span className="text-yellow-400 font-bold">How:</span>
+                      <span className="text-green-200">Tap any player (circle) connected to the ball. Your first move can be either type.</span>
+                    </div>
+                    
+                    <div className="bg-green-900/50 rounded p-2 text-center">
+                      <span className="text-yellow-200">Example: Kick → Pass → Kick → Pass...</span>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </CardContent>
+        </Card>
+
         <Card className="bg-green-800/50 border-green-700 mb-4">
           <CardContent className="p-3">
             <div className="flex items-center gap-4 text-sm">
               <div className="flex items-center gap-2">
                 <div className="w-4 h-4 rounded" style={{ backgroundColor: KICK_COLOR }}></div>
-                <span className="text-green-200">Kick (K)</span>
+                <span className="text-green-200">Kick</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-4 h-4 rounded" style={{ backgroundColor: PASS_COLOR }}></div>
-                <span className="text-yellow-200">Pass (P)</span>
+                <span className="text-yellow-200">Pass</span>
               </div>
               <div className="flex-1 text-right text-white font-mono">
                 Moves: {moves}
