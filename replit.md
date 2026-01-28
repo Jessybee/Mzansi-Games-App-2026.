@@ -80,6 +80,12 @@ A South African-themed gaming platform featuring multiple games that celebrate S
      - 5 puzzles: Easy to Hard difficulty
      - Step-by-step explanations for incorrect answers
      - Dark noir aesthetic with file folder/detective theme
+   - **The Missing Koesister**: South African Coloured-themed family mystery
+     - Sunday morning kitchen setting with Uncle Farouk
+     - 5 suspects: Uncle Alie, Uncle Bernie, Cheslyn, Uncle Donovan, Aunty Esme
+     - Each statement has ONE truth and ONE lie
+     - Cape Town slang UI ("Wie is die Skelm?")
+     - Kitchen tablecloth pattern background with character avatars
    - **Custom Themes**: Load shedding uses dark background with bridge instead of river/boat
    - **Ferryman System**: Characters with `staysOnBoat: true` remain on boat permanently
    - **Progress Tracking**: Shows "X/Y solved" badges on each puzzle category
