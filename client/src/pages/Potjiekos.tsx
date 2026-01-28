@@ -939,22 +939,22 @@ export default function Potjiekos() {
           let letterGap = "gap-0.5";
           
           if (wordCount > 20) {
-            // High density (20+ words) - compact but readable
-            tileSize = isMobile ? "w-[8vw] h-[8vw]" : "w-5 h-5";
-            fontSize = isMobile ? "text-[2.5vw]" : "text-[10px]";
-            containerGap = isMobile ? "gap-2" : "gap-1";
+            // High density (20+ words) - 25% smaller for more words
+            tileSize = isMobile ? "w-[6vw] h-[6vw]" : "w-4 h-4";
+            fontSize = isMobile ? "text-[2vw]" : "text-[8px]";
+            containerGap = isMobile ? "gap-1.5" : "gap-1";
             letterGap = "gap-px";
           } else if (wordCount > 10) {
-            // Medium density (10-20 words)
-            tileSize = isMobile ? "w-[10vw] h-[10vw]" : "w-6 h-6";
-            fontSize = isMobile ? "text-[3vw]" : "text-xs";
-            containerGap = isMobile ? "gap-2.5" : "gap-1.5";
-            letterGap = "gap-0.5";
+            // Medium density (10-20 words) - 25% smaller
+            tileSize = isMobile ? "w-[7.5vw] h-[7.5vw]" : "w-4.5 h-4.5";
+            fontSize = isMobile ? "text-[2.5vw]" : "text-[10px]";
+            containerGap = isMobile ? "gap-2" : "gap-1.5";
+            letterGap = "gap-px";
           } else {
-            // Low density (< 10 words) - larger tiles that fit in 40% board
-            tileSize = isMobile ? "w-[12vw] h-[12vw]" : "w-6 h-6";
-            fontSize = isMobile ? "text-[4vw]" : "text-xs";
-            containerGap = isMobile ? "gap-3" : "gap-2";
+            // Low density (< 10 words) - 25% smaller
+            tileSize = isMobile ? "w-[9vw] h-[9vw]" : "w-5 h-5";
+            fontSize = isMobile ? "text-[3vw]" : "text-[10px]";
+            containerGap = isMobile ? "gap-2" : "gap-2";
           }
           
           return (
