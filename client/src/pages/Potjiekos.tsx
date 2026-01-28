@@ -169,13 +169,13 @@ export default function Potjiekos() {
       [letterArray[i], letterArray[j]] = [letterArray[j], letterArray[i]];
     }
     
-    // Use percentage-based positioning relative to pot container
-    // The pot image has handle at top, actual pot bowl is in lower 60% of image
-    // Pot bowl center is approximately at 50% X, 70% Y
-    // Letter radius is ~25% to stay well inside the pot rim
+    // Use percentage-based positioning relative to pot-wrapper container
+    // The pot is 90vw wide, and the letters need to orbit AROUND the pot (outside the pot)
+    // Center is at 50% X, 50% Y (center of pot-wrapper)
+    // Radius is 30% to position letters inside the pot rim
     const centerX = 50;
-    const centerY = 70;  // Pot bowl center is in lower portion of image
-    const radius = 22;   // Smaller radius to keep letters inside pot
+    const centerY = 50;  // Center of pot-wrapper
+    const radius = 30;   // 30% radius keeps letters inside pot rim
     
     const newLetters: LetterTile[] = letterArray.map((letter, index) => {
       const angle = (2 * Math.PI * index) / letterArray.length - Math.PI / 2; // Start from top
@@ -744,6 +744,7 @@ export default function Potjiekos() {
 
   return (
     <div 
+      id="game-screen"
       className="h-screen overflow-hidden flex flex-col"
       style={{
         backgroundImage: `url(${tableBackground})`,
@@ -752,10 +753,11 @@ export default function Potjiekos() {
         backgroundRepeat: "no-repeat",
       }}
     >
-      {/* Zone A - The Board (top ~40%) */}
+      {/* Zone A - The Board (top 45%) */}
       <div 
-        className="flex flex-col justify-end pb-5 px-2"
-        style={{ flex: 4 }}
+        id="zone-board"
+        className="flex flex-col justify-end pb-3 px-2"
+        style={{ height: "45%" }}
         data-testid="zone-a-board"
       >
         {/* Header */}
@@ -853,10 +855,14 @@ export default function Potjiekos() {
       </div>
       {/* End Zone A */}
 
-      {/* Zone B - The Pot (bottom ~60%) */}
+      {/* Zone B - The Kitchen (bottom 55%) */}
       <div 
-        className="flex flex-col items-center justify-start relative px-2 pt-2"
-        style={{ flex: 6 }}
+        id="zone-kitchen"
+        className="relative"
+        style={{ 
+          height: "55%",
+          border: "2px solid red", // DEBUG: red border for zone-kitchen
+        }}
         data-testid="zone-b-pot"
       >
         {/* Message display */}
@@ -866,7 +872,7 @@ export default function Potjiekos() {
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9 }}
-              className={`absolute top-1 text-center py-1.5 px-3 rounded-full text-sm font-bold z-30 ${
+              className={`absolute top-2 left-1/2 -translate-x-1/2 text-center py-1.5 px-3 rounded-full text-sm font-bold z-30 ${
                 messageType === "success"
                   ? "bg-green-500 text-white"
                   : messageType === "error"
@@ -880,67 +886,68 @@ export default function Potjiekos() {
           )}
         </AnimatePresence>
 
-        {/* Pot wrapper - contains pot image and letter wheel overlay */}
-        {/* Pot fills most of Zone B, positioned to overlap with bottom area */}
+        {/* Pot wrapper - HUGE pot, absolute positioned at bottom center */}
         <div 
-          className="relative flex-1 w-full flex items-center justify-center"
+          id="pot-wrapper"
+          className="absolute"
+          style={{ 
+            width: "90vw",
+            maxWidth: "600px",
+            aspectRatio: "1 / 1",
+            bottom: "20px",
+            left: "50%",
+            transform: "translateX(-50%)",
+            border: "2px solid lime", // DEBUG: green border for pot-wrapper
+          }}
           data-testid="pot-wrapper"
         >
-          {/* Pot image container - sized to fill available space */}
+          {/* Pot image - the pot has transparent background, handle at top */}
+          <img 
+            src={potImage} 
+            alt="Potjie Pot" 
+            className="absolute inset-0 w-full h-full object-contain pointer-events-none"
+            data-testid="pot-image"
+          />
+          
+          {/* Letter wheel overlay - letters orbit at 30% radius around center */}
           <div 
-            className="relative"
-            style={{ 
-              width: "100%",
-              maxWidth: "500px",
-              aspectRatio: "1 / 1",
-            }}
+            className="absolute inset-0"
+            data-testid="letter-wheel-overlay"
           >
-            {/* Pot image - the pot has transparent background, handle at top */}
-            <img 
-              src={potImage} 
-              alt="Potjie Pot" 
-              className="absolute inset-0 w-full h-full object-contain pointer-events-none"
-              data-testid="pot-image"
-            />
-            
-            {/* Letter wheel overlay - positioned relative to pot */}
-            {/* Pot bowl center is at ~70% Y (handle takes up top portion) */}
-            <div 
-              className="absolute inset-0"
-              data-testid="letter-wheel-overlay"
-            >
-              {/* Letters positioned as percentage of pot container */}
-              {letters.map((tile, index) => (
-                <motion.button
-                  key={`${tile.letter}-${index}`}
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  whileTap={{ scale: 0.9 }}
-                  onClick={() => handleLetterClick(index)}
-                  className={`absolute w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center text-xl sm:text-2xl font-bold cursor-pointer select-none touch-manipulation transition-colors ${
-                    selectedIndices.includes(index)
-                      ? "bg-yellow-400 text-amber-900 ring-2 ring-yellow-300 z-10"
-                      : "bg-gradient-to-b from-amber-400 to-amber-500 text-amber-900 border-2 border-amber-600"
-                  }`}
-                  style={{
-                    left: `${tile.left}%`,
-                    top: `${tile.top}%`,
-                    transform: "translate(-50%, -50%)",
-                    boxShadow: selectedIndices.includes(index)
-                      ? "0 0 20px rgba(250,204,21,0.9), 0 6px 12px rgba(0,0,0,0.4)"
-                      : "0 6px 12px rgba(0,0,0,0.5), inset 0 2px 0 rgba(255,255,255,0.3)",
-                  }}
-                  data-testid={`letter-${tile.letter}-${index}`}
-                >
-                  {tile.letter}
-                </motion.button>
-              ))}
-            </div>
+            {/* Letters positioned as percentage of pot container */}
+            {letters.map((tile, index) => (
+              <motion.button
+                key={`${tile.letter}-${index}`}
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                whileTap={{ scale: 0.9 }}
+                onClick={() => handleLetterClick(index)}
+                className={`absolute w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center text-xl sm:text-2xl font-bold cursor-pointer select-none touch-manipulation transition-colors ${
+                  selectedIndices.includes(index)
+                    ? "bg-yellow-400 text-amber-900 ring-2 ring-yellow-300 z-10"
+                    : "bg-gradient-to-b from-amber-400 to-amber-500 text-amber-900 border-2 border-amber-600"
+                }`}
+                style={{
+                  left: `${tile.left}%`,
+                  top: `${tile.top}%`,
+                  transform: "translate(-50%, -50%)",
+                  boxShadow: selectedIndices.includes(index)
+                    ? "0 0 20px rgba(250,204,21,0.9), 0 6px 12px rgba(0,0,0,0.4)"
+                    : "0 6px 12px rgba(0,0,0,0.5), inset 0 2px 0 rgba(255,255,255,0.3)",
+                }}
+                data-testid={`letter-${tile.letter}-${index}`}
+              >
+                {tile.letter}
+              </motion.button>
+            ))}
           </div>
         </div>
 
-        {/* Action buttons */}
-        <div className="absolute bottom-16 flex justify-center gap-3">
+        {/* Left buttons - positioned at bottom left of zone-kitchen */}
+        <div 
+          className="absolute flex gap-2 z-20"
+          style={{ bottom: "20px", left: "20px" }}
+        >
           <Button
             variant="outline"
             size="icon"
@@ -963,7 +970,13 @@ export default function Potjiekos() {
           >
             <span className="text-xl">×</span>
           </Button>
-          
+        </div>
+        
+        {/* Center button - Serve! positioned at bottom center */}
+        <div 
+          className="absolute z-20"
+          style={{ bottom: "20px", left: "50%", transform: "translateX(-50%)" }}
+        >
           <Button
             onClick={submitWord}
             disabled={selectedIndices.length < 3}
@@ -973,7 +986,13 @@ export default function Potjiekos() {
           >
             Serve!
           </Button>
-          
+        </div>
+        
+        {/* Right buttons - positioned at bottom right of zone-kitchen */}
+        <div 
+          className="absolute flex gap-2 z-20"
+          style={{ bottom: "20px", right: "20px" }}
+        >
           <Button
             variant="outline"
             size="icon"
@@ -999,8 +1018,11 @@ export default function Potjiekos() {
           </Button>
         </div>
         
-        {/* Secondary buttons */}
-        <div className="absolute bottom-4 flex justify-center gap-4">
+        {/* Secondary buttons - moved to top right of zone-kitchen */}
+        <div 
+          className="absolute flex gap-2 z-20"
+          style={{ top: "10px", right: "20px" }}
+        >
           <Button
             variant="ghost"
             size="sm"
@@ -1009,7 +1031,7 @@ export default function Potjiekos() {
             data-testid="button-leaderboard"
           >
             <Trophy className="w-4 h-4 mr-1" />
-            Leaderboard
+            Scores
           </Button>
           
           <Button
@@ -1029,7 +1051,7 @@ export default function Potjiekos() {
             data-testid="button-restart"
           >
             <RotateCcw className="w-4 h-4 mr-1" />
-            Restart
+            Reset
           </Button>
         </div>
       </div>
