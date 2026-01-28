@@ -49,34 +49,42 @@ const levelData: LevelData = {
 };
 
 const EXPECTED_ROW_SUMS = [15, 5, 14, 5, 12, 6, 13, 3, 12, 3, 13, 2, 2];
+const EXPECTED_COL_SUMS = [7, 2, 13, 5, 8, 6, 6, 7, 7, 8, 7, 5, 10, 3, 11];
 
 function verifyGridIntegrity(): boolean {
-  console.log("Running Pango Grid Integrity Check...");
-  let errors = false;
+  console.log("Verifying 15x13 Grid Integrity...");
+  let isValid = true;
 
   if (levelData.grid.length !== 13) {
     console.error(`CRITICAL ERROR: Grid has ${levelData.grid.length} rows, expected 13.`);
-    errors = true;
+    isValid = false;
   }
 
-  levelData.grid.forEach((row, index) => {
-    const currentSum = row.reduce((a, b) => a + b, 0);
-    const expected = EXPECTED_ROW_SUMS[index];
-
-    if (currentSum !== expected) {
-      console.error(`Row ${index} Mismatch! Found ${currentSum} paths, expected ${expected}.`);
-      console.error(`   -> Your Row: [${row}]`);
-      errors = true;
+  levelData.grid.forEach((row, rIndex) => {
+    const sum = row.reduce((a, b) => a + b, 0);
+    if (sum !== EXPECTED_ROW_SUMS[rIndex]) {
+      console.error(`Row ${rIndex} Fail: Got ${sum}, Expected ${EXPECTED_ROW_SUMS[rIndex]}`);
+      isValid = false;
     }
   });
 
-  if (!errors) {
-    console.log("SUCCESS: Grid matches the South African Master Chart perfectly.");
+  for (let c = 0; c < 15; c++) {
+    let colSum = 0;
+    for (let r = 0; r < 13; r++) colSum += levelData.grid[r][c];
+    
+    if (colSum !== EXPECTED_COL_SUMS[c]) {
+      console.error(`Col ${c} Fail: Got ${colSum}, Expected ${EXPECTED_COL_SUMS[c]}`);
+      isValid = false;
+    }
+  }
+
+  if (isValid) {
+    console.log("GRID VERIFIED: Perfect Match.");
   } else {
-    console.error("GRID GENERATION ERROR: Check Console for details.");
+    console.error("Grid Data Mismatch! Check Console.");
   }
   
-  return !errors;
+  return isValid;
 }
 
 const gridIsValid = verifyGridIntegrity();
