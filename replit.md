@@ -86,12 +86,14 @@ A South African-themed gaming platform featuring multiple games that celebrate S
      - Each statement has ONE truth and ONE lie
      - Cape Town slang UI ("Wie is die Skelm?")
      - Kitchen tablecloth pattern background with character avatars
-   - **Bushveld Mastermind**: Safari-themed code-breaking game
-     - Guess the secret 4-animal code in 10 turns
-     - 6 animal tokens: Lion, Leopard, Giraffe, Elephant, Buffalo, Snake
-     - Black peg = right animal, right position; White peg = right animal, wrong position
-     - Bushveld sunset gradient background with wooden game board
-     - Win: "Lekker! You found the herd!" / Lose: "Ag no man! The animals got away."
+   - **Who Owns the Galjoen?**: Bo-Kaap themed Einstein riddle
+     - 5x5 grid: 5 houses x 5 categories (Color, Resident, Drink, Snack, Pet)
+     - Drag-and-drop mechanics from inventory to grid cells
+     - 15 clues displayed in scrollable sidebar
+     - Check Answers validates placement with green/red highlighting
+     - Bo-Kaap colorful house headers (Yellow, Blue, Red, Green, White)
+     - Emoji-based items (residents, drinks, snacks, pets)
+     - Solution: Taxi Driver in Red house owns the Galjoen
    - **Custom Themes**: Load shedding uses dark background with bridge instead of river/boat
    - **Ferryman System**: Characters with `staysOnBoat: true` remain on boat permanently
    - **Progress Tracking**: Shows "X/Y solved" badges on each puzzle category

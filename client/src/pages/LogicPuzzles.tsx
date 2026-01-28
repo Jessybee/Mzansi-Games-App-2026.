@@ -22,6 +22,7 @@ import PangolinsPathGame from "@/components/PangolinsPathGame";
 import BraaibroodjieDashGame from "@/components/BraaibroodjieDashGame";
 import CommissionOfInquiryGame from "@/components/CommissionOfInquiryGame";
 import KoesisterMysteryGame from "@/components/KoesisterMysteryGame";
+import { GaljeoPuzzle } from "@/components/GaljeoPuzzle";
 import { commissionPuzzles } from "@/data/commissionOfInquiryPuzzles";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -46,6 +47,7 @@ interface LogicPuzzleProgress {
   mazes: PuzzleProgress;
   commissionOfInquiry: PuzzleProgress;
   koesisterMystery: PuzzleProgress;
+  galjeoPuzzle: PuzzleProgress;
 }
 
 const STORAGE_KEY = "mzansi_logic_puzzles_progress";
@@ -63,6 +65,7 @@ function getStoredProgress(): LogicPuzzleProgress {
     mazes: {},
     commissionOfInquiry: {},
     koesisterMystery: {},
+    galjeoPuzzle: {},
   };
   
   try {
@@ -86,7 +89,7 @@ function saveProgress(progress: LogicPuzzleProgress) {
   }
 }
 
-type GameState = "menu" | "river-menu" | "scale-menu" | "liquid-menu" | "mazes-menu" | "scale-playing" | "spaza-playing" | "potjie-playing" | "liquid-playing" | "kota-playing" | "kraal-playing" | "trek-playing" | "springbok-playing" | "pangolin-playing" | "braai-playing" | "commission-playing" | "koesister-playing" | "playing" | "failed" | "victory" | "leaderboard";
+type GameState = "menu" | "river-menu" | "scale-menu" | "liquid-menu" | "mazes-menu" | "scale-playing" | "spaza-playing" | "potjie-playing" | "liquid-playing" | "kota-playing" | "kraal-playing" | "trek-playing" | "springbok-playing" | "pangolin-playing" | "braai-playing" | "commission-playing" | "koesister-playing" | "galjoen-playing" | "playing" | "failed" | "victory" | "leaderboard";
 
 interface GameData {
   leftBank: string[];
@@ -489,6 +492,7 @@ export default function LogicPuzzles() {
     const mazesProgress = getProgressCount("mazes", 3);
     const commissionProgress = getProgressCount("commissionOfInquiry", commissionPuzzles.length);
     const koesisterProgress = getProgressCount("koesisterMystery", 1);
+    const galjeoPuzzleProgress = getProgressCount("galjeoPuzzle", 1);
     
     return (
       <div className="min-h-screen bg-gradient-to-br from-teal-900 via-cyan-800 to-teal-900 p-4">
@@ -886,6 +890,40 @@ export default function LogicPuzzles() {
                         : 'bg-amber-100 text-amber-700'
                     }`}>
                       {koesisterProgress.solved > 0 ? 'Case solved!' : 'Case open'}
+                    </span>
+                  </div>
+                  <ArrowLeft className="w-6 h-6 rotate-180 text-gray-500" />
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            {/* Galjoen Puzzle - Einstein Riddle */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 1.2 }}
+            >
+              <Card 
+                className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-teal-500"
+                onClick={() => setGameState("galjoen-playing")}
+                data-testid="button-galjeon-puzzle"
+              >
+                <CardContent className="p-6 flex items-center gap-4">
+                  <div className="p-4 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 text-white shadow-lg text-2xl">
+                    🐟
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center flex-wrap gap-1">
+                      <h3 className="font-bold text-xl text-gray-800">Who Owns the Galjoen?</h3>
+                      {renderProgressBadge(galjeoPuzzleProgress.solved, galjeoPuzzleProgress.total)}
+                    </div>
+                    <p className="text-gray-600">Bo-Kaap Einstein riddle - deduce who owns the fish!</p>
+                    <span className={`text-xs px-2 py-1 rounded-full font-medium mt-2 inline-block ${
+                      galjeoPuzzleProgress.solved > 0 
+                        ? 'bg-green-100 text-green-700'
+                        : 'bg-teal-100 text-teal-700'
+                    }`}>
+                      {galjeoPuzzleProgress.solved > 0 ? 'Puzzle solved!' : 'Classic logic puzzle'}
                     </span>
                   </div>
                   <ArrowLeft className="w-6 h-6 rotate-180 text-gray-500" />
@@ -1369,6 +1407,17 @@ export default function LogicPuzzles() {
           handlePuzzleComplete("koesisterMystery", puzzleId, "The Missing Koesister");
         }}
         isCompleted={isCompleted}
+      />
+    );
+  }
+
+  if (gameState === "galjoen-playing") {
+    return (
+      <GaljeoPuzzle
+        onBack={() => setGameState("menu")}
+        onComplete={(moves: number, time: number) => {
+          handlePuzzleComplete("galjeoPuzzle", "galjoen-riddle", "Who Owns the Galjoen?", moves, time);
+        }}
       />
     );
   }

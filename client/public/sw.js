@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v9';
+const CACHE_VERSION = 'v10';
 const STATIC_CACHE = `mzansi-static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE = `mzansi-dynamic-${CACHE_VERSION}`;
 const FONT_CACHE = 'mzansi-fonts-v1';
