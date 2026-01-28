@@ -935,33 +935,27 @@ export default function Potjiekos() {
               width: "72%",
               height: "72%", // Safe now because parent is fixed vmin square
               borderRadius: "50%",
-              border: "2px solid #00FF00", // CALIBRATION: Neon green border
-              zIndex: 10,
+              // NUCLEAR VISIBILITY FIX
+              zIndex: 9999,
+              outline: "3px solid #00FF00",
+              boxShadow: "0 0 0 1000px rgba(0,0,0,0.3)",
               overflow: "visible",
             }}
             data-testid="bowl-zone"
           >
-            {/* CALIBRATION: Red center crosshair */}
+            {/* CALIBRATION: Red center crosshair - REINFORCED */}
             <div style={{
               position: "absolute",
               top: "50%",
               left: "50%",
               transform: "translate(-50%, -50%)",
-              width: "20px",
-              height: "2px",
-              backgroundColor: "#FF0000",
-              zIndex: 999,
-            }} />
-            <div style={{
-              position: "absolute",
-              top: "50%",
-              left: "50%",
-              transform: "translate(-50%, -50%)",
-              width: "2px",
-              height: "20px",
-              backgroundColor: "#FF0000",
-              zIndex: 999,
-            }} />
+              fontSize: "40px",
+              color: "#FF0000",
+              fontWeight: "bold",
+              zIndex: 10000,
+              textShadow: "0 0 5px #000",
+              pointerEvents: "none",
+            }}>+</div>
             {/* Letters orbit inside bowl-zone at 33% radius */}
             {/* Letter size is 22% of bowl-zone width */}
             {letters.map((tile, index) => (
