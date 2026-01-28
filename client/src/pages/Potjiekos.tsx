@@ -837,7 +837,7 @@ export default function Potjiekos() {
       }}
     >
       {/* Header - Fixed at top */}
-      <div className="flex items-center justify-between px-2 pt-2 pb-1">
+      <div className="flex items-center justify-between px-2 pt-2 pb-1 relative">
         <Button
           variant="ghost"
           size="icon"
@@ -859,9 +859,40 @@ export default function Potjiekos() {
           </h1>
         </div>
         
-        <div className="flex items-center gap-1 bg-amber-950/70 rounded-full px-2 py-1 shadow-lg">
-          <Star className="w-4 h-4 text-yellow-400" />
-          <span className="font-bold text-yellow-400 text-sm" data-testid="text-points">{points}</span>
+        <div className="flex items-center gap-2">
+          {/* Scores & Reset buttons - Top right corner */}
+          <div 
+            className="flex gap-2 bg-black/30 rounded-full px-2 py-1"
+            style={{ zIndex: 100 }}
+          >
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowLeaderboard(true)}
+              className="bg-amber-950/60 text-amber-300 text-xs shadow h-7 px-2"
+              data-testid="button-leaderboard"
+            >
+              <Trophy className="w-3 h-3 mr-1" />
+              Scores
+            </Button>
+            
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowResetConfirm(true)}
+              className="bg-red-950/60 text-red-300 text-xs shadow h-7 px-2"
+              data-testid="button-restart"
+            >
+              <RotateCcw className="w-3 h-3 mr-1" />
+              Reset
+            </Button>
+          </div>
+          
+          {/* Points display */}
+          <div className="flex items-center gap-1 bg-amber-950/70 rounded-full px-2 py-1 shadow-lg">
+            <Star className="w-4 h-4 text-yellow-400" />
+            <span className="font-bold text-yellow-400 text-sm" data-testid="text-points">{points}</span>
+          </div>
         </div>
       </div>
 
@@ -981,7 +1012,7 @@ export default function Potjiekos() {
           style={{ 
             position: "fixed",
             left: "50%",
-            bottom: "12vh",
+            bottom: "7vh",
             transform: "translateX(-50%)",
             width: "70vmin",
             height: "70vmin",
@@ -1012,7 +1043,7 @@ export default function Potjiekos() {
           style={{
             position: "fixed",
             left: "50.5%",
-            bottom: "20vh",
+            bottom: "15vh",
             transform: "translateX(-50%)",
             width: "48vmin",
             height: "48vmin",
@@ -1131,33 +1162,6 @@ export default function Potjiekos() {
           </Button>
         </div>
         
-        {/* Secondary buttons - moved to top right of zone-kitchen */}
-        <div 
-          className="absolute flex gap-2 z-20"
-          style={{ top: "10px", right: "20px" }}
-        >
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setShowLeaderboard(true)}
-            className="bg-amber-950/60 text-amber-300 text-xs shadow"
-            data-testid="button-leaderboard"
-          >
-            <Trophy className="w-4 h-4 mr-1" />
-            Scores
-          </Button>
-          
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setShowResetConfirm(true)}
-            className="bg-red-950/60 text-red-300 text-xs shadow"
-            data-testid="button-restart"
-          >
-            <RotateCcw className="w-4 h-4 mr-1" />
-            Reset
-          </Button>
-        </div>
       </div>
       {/* End Zone B */}
 

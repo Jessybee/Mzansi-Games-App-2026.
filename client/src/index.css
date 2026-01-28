@@ -86,7 +86,7 @@
 .game-wheel-container {
     position: fixed !important;
     left: 50.5% !important;
-    bottom: 20vh !important;
+    bottom: 15vh !important;
     transform: translateX(-50%) !important;
     width: 48vmin !important;
     height: 48vmin !important;
@@ -98,7 +98,7 @@
 #pot-visual-final {
     position: fixed !important;
     left: 50% !important;
-    bottom: 12vh !important;
+    bottom: 7vh !important;
     transform: translateX(-50%) !important;
     width: 70vmin !important;
     height: 70vmin !important;
