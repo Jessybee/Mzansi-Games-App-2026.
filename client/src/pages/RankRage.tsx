@@ -318,26 +318,33 @@ export default function RankRage() {
   );
 
   const renderGame = () => (
-    <div className="min-h-screen bg-gradient-to-b from-gray-800 to-gray-900 p-4 flex flex-col items-center">
+    <div 
+      className="min-h-screen p-4 flex flex-col items-center"
+      style={{
+        backgroundImage: 'url(/images/rankrage-bg.png)',
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      }}
+    >
       <div className="w-full max-w-lg">
         <div className="flex items-center justify-between mb-4">
           <Button 
             variant="ghost" 
             size="icon" 
-            className="text-white"
+            className="text-white bg-black/30 hover:bg-black/50"
             onClick={() => setGameState("menu")}
             data-testid="button-back-menu"
           >
             <ArrowLeft className="w-6 h-6" />
           </Button>
-          <div className="text-center">
+          <div className="text-center bg-black/50 px-4 py-2 rounded-lg">
             <h2 className="text-xl font-bold text-white">{currentLevel?.name}</h2>
-            <p className="text-gray-400 text-sm">Moves: {moves}</p>
+            <p className="text-gray-300 text-sm">Moves: {moves}{currentLevel?.par ? ` / Par: ${currentLevel.par}` : ''}</p>
           </div>
           <Button 
             variant="ghost" 
             size="icon" 
-            className="text-white"
+            className="text-white bg-black/30 hover:bg-black/50"
             onClick={resetLevel}
             data-testid="button-reset"
           >
@@ -346,11 +353,11 @@ export default function RankRage() {
         </div>
 
         <div 
-          className="relative mx-auto rounded-lg overflow-hidden"
+          className="relative mx-auto rounded-lg overflow-hidden shadow-2xl"
           style={{ 
             width: GRID_SIZE * CELL_SIZE + 20,
             height: GRID_SIZE * CELL_SIZE,
-            background: 'linear-gradient(135deg, #374151 0%, #1f2937 100%)',
+            background: 'rgba(55, 65, 81, 0.85)',
           }}
         >
           {/* Grid lines */}
@@ -358,8 +365,8 @@ export default function RankRage() {
             className="absolute inset-0"
             style={{
               backgroundImage: `
-                linear-gradient(to right, rgba(255,255,255,0.1) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(255,255,255,0.1) 1px, transparent 1px)
+                linear-gradient(to right, rgba(255,255,255,0.15) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,255,255,0.15) 1px, transparent 1px)
               `,
               backgroundSize: `${CELL_SIZE}px ${CELL_SIZE}px`,
             }}
