@@ -895,9 +895,9 @@ export default function Potjiekos() {
             top: "42%", // Lifted up to avoid button clash
             left: "50%",
             transform: "translate(-50%, -50%)",
-            // THE FIX: Use vmin for indestructible square
-            width: "75vmin",
-            height: "75vmin",
+            // Shrunk for more button room
+            width: "70vmin",
+            height: "70vmin",
             maxWidth: "450px",
             maxHeight: "450px",
             display: "flex",
@@ -929,17 +929,39 @@ export default function Potjiekos() {
             id="bowl-zone"
             style={{
               position: "absolute",
-              top: "52%", // Settled deeper in the soup
-              left: "58%", // Big shift right to counter heavy left handle
+              top: "53%", // Settled deeper in the soup
+              left: "62%", // Aggressive right shift for heavy left handle
               transform: "translate(-50%, -50%)",
               width: "72%",
               height: "72%", // Safe now because parent is fixed vmin square
               borderRadius: "50%",
+              border: "2px solid #00FF00", // CALIBRATION: Neon green border
               zIndex: 10,
               overflow: "visible",
             }}
             data-testid="bowl-zone"
           >
+            {/* CALIBRATION: Red center crosshair */}
+            <div style={{
+              position: "absolute",
+              top: "50%",
+              left: "50%",
+              transform: "translate(-50%, -50%)",
+              width: "20px",
+              height: "2px",
+              backgroundColor: "#FF0000",
+              zIndex: 999,
+            }} />
+            <div style={{
+              position: "absolute",
+              top: "50%",
+              left: "50%",
+              transform: "translate(-50%, -50%)",
+              width: "2px",
+              height: "20px",
+              backgroundColor: "#FF0000",
+              zIndex: 999,
+            }} />
             {/* Letters orbit inside bowl-zone at 33% radius */}
             {/* Letter size is 22% of bowl-zone width */}
             {letters.map((tile, index) => (
@@ -979,8 +1001,8 @@ export default function Potjiekos() {
 
         {/* Left buttons - positioned at bottom 10px of zone-kitchen */}
         <div 
-          className="absolute flex gap-2 z-20"
-          style={{ bottom: "10px", left: "20px" }}
+          className="absolute flex gap-2"
+          style={{ bottom: "10px", left: "20px", zIndex: 100 }}
         >
           <Button
             variant="outline"
@@ -1008,8 +1030,8 @@ export default function Potjiekos() {
         
         {/* Center button - Serve! positioned at bottom 10px center */}
         <div 
-          className="absolute z-20"
-          style={{ bottom: "10px", left: "50%", transform: "translateX(-50%)" }}
+          className="absolute"
+          style={{ bottom: "10px", left: "50%", transform: "translateX(-50%)", zIndex: 100 }}
         >
           <Button
             onClick={submitWord}
@@ -1024,8 +1046,8 @@ export default function Potjiekos() {
         
         {/* Right buttons - positioned at bottom 10px of zone-kitchen */}
         <div 
-          className="absolute flex gap-2 z-20"
-          style={{ bottom: "10px", right: "20px" }}
+          className="absolute flex gap-2"
+          style={{ bottom: "10px", right: "20px", zIndex: 100 }}
         >
           <Button
             variant="outline"
