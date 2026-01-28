@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { motion } from "framer-motion";
-import { Gamepad2, Bird, Brain, Dices, Target, Puzzle, Lightbulb, ChefHat, BookOpen, Car } from "lucide-react";
+import { Gamepad2, Bird, Brain, Dices, Target, Puzzle, Lightbulb, ChefHat, BookOpen, Car, Crosshair } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface GameCard {
@@ -71,19 +71,6 @@ const games: GameCard[] = [
     },
   },
   {
-    id: "mzansi-quiz",
-    title: "Mzansi Quiz",
-    description: "Test your knowledge of SA history, geography and culture! Earn Airtime, save your Data Bundle!",
-    icon: <BookOpen className="w-12 h-12" />,
-    path: "/mzansi-quiz",
-    available: true,
-    colors: {
-      bg: "from-blue-500 to-blue-700",
-      border: "border-blue-400",
-      icon: "text-blue-100",
-    },
-  },
-  {
     id: "logic-puzzles",
     title: "Logic Puzzles",
     description: "River crossings and brain teasers with a South African twist! Can you solve them?",
@@ -107,6 +94,32 @@ const games: GameCard[] = [
       bg: "from-red-500 to-orange-700",
       border: "border-red-400",
       icon: "text-red-100",
+    },
+  },
+  {
+    id: "bushveld-mastermind",
+    title: "Bushveld Mastermind",
+    description: "Crack the secret 4-animal code in 10 turns! A safari-themed code-breaking challenge.",
+    icon: <Crosshair className="w-12 h-12" />,
+    path: "/bushveld-mastermind",
+    available: true,
+    colors: {
+      bg: "from-orange-500 to-amber-700",
+      border: "border-orange-400",
+      icon: "text-orange-100",
+    },
+  },
+  {
+    id: "mzansi-quiz",
+    title: "Mzansi Quiz",
+    description: "Test your knowledge of SA history, geography and culture! Earn Airtime, save your Data Bundle!",
+    icon: <BookOpen className="w-12 h-12" />,
+    path: "/mzansi-quiz",
+    available: true,
+    colors: {
+      bg: "from-blue-500 to-blue-700",
+      border: "border-blue-400",
+      icon: "text-blue-100",
     },
   },
 ];

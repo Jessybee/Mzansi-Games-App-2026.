@@ -22,7 +22,6 @@ import PangolinsPathGame from "@/components/PangolinsPathGame";
 import BraaibroodjieDashGame from "@/components/BraaibroodjieDashGame";
 import CommissionOfInquiryGame from "@/components/CommissionOfInquiryGame";
 import KoesisterMysteryGame from "@/components/KoesisterMysteryGame";
-import BushveldMastermindGame from "@/components/BushveldMastermindGame";
 import { commissionPuzzles } from "@/data/commissionOfInquiryPuzzles";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -47,7 +46,6 @@ interface LogicPuzzleProgress {
   mazes: PuzzleProgress;
   commissionOfInquiry: PuzzleProgress;
   koesisterMystery: PuzzleProgress;
-  bushveldMastermind: PuzzleProgress;
 }
 
 const STORAGE_KEY = "mzansi_logic_puzzles_progress";
@@ -65,7 +63,6 @@ function getStoredProgress(): LogicPuzzleProgress {
     mazes: {},
     commissionOfInquiry: {},
     koesisterMystery: {},
-    bushveldMastermind: {},
   };
   
   try {
@@ -89,7 +86,7 @@ function saveProgress(progress: LogicPuzzleProgress) {
   }
 }
 
-type GameState = "menu" | "river-menu" | "scale-menu" | "liquid-menu" | "mazes-menu" | "scale-playing" | "spaza-playing" | "potjie-playing" | "liquid-playing" | "kota-playing" | "kraal-playing" | "trek-playing" | "springbok-playing" | "pangolin-playing" | "braai-playing" | "commission-playing" | "koesister-playing" | "mastermind-playing" | "playing" | "failed" | "victory" | "leaderboard";
+type GameState = "menu" | "river-menu" | "scale-menu" | "liquid-menu" | "mazes-menu" | "scale-playing" | "spaza-playing" | "potjie-playing" | "liquid-playing" | "kota-playing" | "kraal-playing" | "trek-playing" | "springbok-playing" | "pangolin-playing" | "braai-playing" | "commission-playing" | "koesister-playing" | "playing" | "failed" | "victory" | "leaderboard";
 
 interface GameData {
   leftBank: string[];
@@ -492,7 +489,6 @@ export default function LogicPuzzles() {
     const mazesProgress = getProgressCount("mazes", 3);
     const commissionProgress = getProgressCount("commissionOfInquiry", commissionPuzzles.length);
     const koesisterProgress = getProgressCount("koesisterMystery", 1);
-    const mastermindProgress = getProgressCount("bushveldMastermind", 1);
     
     return (
       <div className="min-h-screen bg-gradient-to-br from-teal-900 via-cyan-800 to-teal-900 p-4">
@@ -897,39 +893,6 @@ export default function LogicPuzzles() {
               </Card>
             </motion.div>
 
-            {/* Bushveld Mastermind */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1.2 }}
-            >
-              <Card 
-                className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-orange-500"
-                onClick={() => setGameState("mastermind-playing")}
-                data-testid="button-bushveld-mastermind"
-              >
-                <CardContent className="p-6 flex items-center gap-4">
-                  <div className="p-4 rounded-xl bg-gradient-to-br from-orange-500 to-amber-700 text-white shadow-lg text-2xl">
-                    🦁
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center flex-wrap gap-1">
-                      <h3 className="font-bold text-xl text-gray-800">Bushveld Mastermind</h3>
-                      {renderProgressBadge(mastermindProgress.solved, mastermindProgress.total)}
-                    </div>
-                    <p className="text-gray-600">Crack the secret animal code!</p>
-                    <span className={`text-xs px-2 py-1 rounded-full font-medium mt-2 inline-block ${
-                      mastermindProgress.solved > 0 
-                        ? 'bg-green-100 text-green-700'
-                        : 'bg-orange-100 text-orange-700'
-                    }`}>
-                      {mastermindProgress.solved > 0 ? 'Code cracked!' : 'Can you crack it?'}
-                    </span>
-                  </div>
-                  <ArrowLeft className="w-6 h-6 rotate-180 text-gray-500" />
-                </CardContent>
-              </Card>
-            </motion.div>
           </div>
 
           <p className="text-center text-teal-300 mt-8 text-sm">SA-themed brain teasers!</p>
@@ -1404,20 +1367,6 @@ export default function LogicPuzzles() {
         onBack={() => setGameState("menu")}
         onComplete={(puzzleId: string) => {
           handlePuzzleComplete("koesisterMystery", puzzleId, "The Missing Koesister");
-        }}
-        isCompleted={isCompleted}
-      />
-    );
-  }
-
-  if (gameState === "mastermind-playing") {
-    const isCompleted = progress.bushveldMastermind["bushveld-mastermind"]?.completed || false;
-    
-    return (
-      <BushveldMastermindGame
-        onBack={() => setGameState("menu")}
-        onComplete={(puzzleId: string) => {
-          handlePuzzleComplete("bushveldMastermind", puzzleId, "Bushveld Mastermind");
         }}
         isCompleted={isCompleted}
       />
