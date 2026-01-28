@@ -124,6 +124,7 @@ export default function PangolinsPathGame({ onBack, onComplete }: PangolinsPathG
   const [message, setMessage] = useState("Help Pango reach the termites!");
   const [hasWon, setHasWon] = useState(false);
   const [showInstructions, setShowInstructions] = useState(true);
+  const [hasTurnedRight, setHasTurnedRight] = useState(false);
 
   if (!gridIsValid) {
     return (
@@ -260,6 +261,10 @@ export default function PangolinsPathGame({ onBack, onComplete }: PangolinsPathG
 
   const turnRight = () => {
     if (hasWon) return;
+    if (hasTurnedRight) {
+      setMessage("Already turned! Move forward first.");
+      return;
+    }
     
     const newDir: Direction = {
       dr: direction.dc,
@@ -268,6 +273,7 @@ export default function PangolinsPathGame({ onBack, onComplete }: PangolinsPathG
     
     setDirection(newDir);
     setMoves(m => m + 1);
+    setHasTurnedRight(true);
     setMessage(`Turned right! Now facing ${getDirectionName(newDir)}`);
   };
 
@@ -291,6 +297,7 @@ export default function PangolinsPathGame({ onBack, onComplete }: PangolinsPathG
     const newPos = { r: newR, c: newC };
     setPosition(newPos);
     setMoves(m => m + 1);
+    setHasTurnedRight(false);
 
     if (newR === levelData.exit.r && newC === levelData.exit.c) {
       setHasWon(true);
@@ -313,6 +320,7 @@ export default function PangolinsPathGame({ onBack, onComplete }: PangolinsPathG
     setMoves(0);
     setMessage("Help Pango reach the termites!");
     setHasWon(false);
+    setHasTurnedRight(false);
   };
 
   return (
@@ -411,7 +419,7 @@ export default function PangolinsPathGame({ onBack, onComplete }: PangolinsPathG
                     </div>
                     
                     <div className="bg-amber-950/50 rounded p-2 text-center">
-                      <span className="text-amber-300">Think ahead - sometimes you need to turn right three times to go left!</span>
+                      <span className="text-amber-300">Only ONE right turn per move - plan your path carefully!</span>
                     </div>
                   </div>
                 </motion.div>
