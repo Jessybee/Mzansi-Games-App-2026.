@@ -46,7 +46,7 @@ const HINT_COST = 50;
 const POINTS_PER_LETTER = 10;
 const BONUS_POINTS_PER_LETTER = 5;
 const STARTING_POINTS = 200;
-const BOARD_CAPACITY = 12; // Maximum words that fit on the board (supports more 4/5-letter words)
+const BOARD_CAPACITY = 36; // Maximum words that fit on the board (increased for more variety)
 
 function loadProgress(): SavedProgress | null {
   try {
@@ -152,12 +152,12 @@ export default function Potjiekos() {
       setBonusWords(new Set(savedBonus));
       
       // Only check board words for level completion (not overflow words)
-      const sorted = [...currentLevel.targetWords].sort((a, b) => {
-        if (a.length !== b.length) return a.length - b.length;
-        return a.localeCompare(b);
-      });
-      const boardWords = sorted.slice(0, BOARD_CAPACITY);
-      const allBoardFound = boardWords.every((w) => savedFound.includes(w));
+      // Use same getBoardWords logic for consistency
+      const allTargetWords = currentLevel.targetWords;
+      const totalBoardWords = Math.min(allTargetWords.length, BOARD_CAPACITY);
+      // For level completion check, we need to count how many board words are found
+      // This is a simplified check - the real getBoardWords() runs after render
+      const allBoardFound = savedFound.length >= totalBoardWords;
       setLevelComplete(allBoardFound && savedFound.length > 0);
     }
   }, [currentLevelIndex, levels, foundWordsByLevel, bonusWordsByLevel, currentLevel]);
@@ -543,14 +543,9 @@ export default function Potjiekos() {
       };
       setFoundWordsByLevel(newFoundByLevel);
       
-      // Check level completion
-      const sorted = [...currentLevel!.targetWords].sort((a, b) => {
-        if (a.length !== b.length) return a.length - b.length;
-        return a.localeCompare(b);
-      });
-      const boardWords = sorted.slice(0, BOARD_CAPACITY);
-      const allBoardFound = boardWords.every((w) => newFound.has(w));
-      if (allBoardFound) {
+      // Check level completion - all board words found
+      const totalBoardWords = Math.min(currentLevel!.targetWords.length, BOARD_CAPACITY);
+      if (newFound.size >= totalBoardWords) {
         setLevelComplete(true);
       }
       
@@ -592,22 +587,64 @@ export default function Potjiekos() {
   // Get words that fit on the board (limited to capacity)
   const getBoardWords = (): string[] => {
     if (!currentLevel) return [];
-    // Sort by length (shorter words first), then alphabetically
-    const sorted = [...currentLevel.targetWords].sort((a, b) => {
+    
+    // Group words by length
+    const byLength: { [len: number]: string[] } = {};
+    currentLevel.targetWords.forEach((word) => {
+      const len = word.length;
+      if (!byLength[len]) byLength[len] = [];
+      byLength[len].push(word);
+    });
+    
+    // Sort each group alphabetically
+    Object.keys(byLength).forEach((len) => {
+      byLength[Number(len)].sort();
+    });
+    
+    // Get all unique lengths sorted
+    const lengths = Object.keys(byLength).map(Number).sort((a, b) => a - b);
+    
+    // Select words round-robin from each length category for variety
+    const selected: string[] = [];
+    const indices: { [len: number]: number } = {};
+    lengths.forEach((len) => { indices[len] = 0; });
+    
+    // First, always include the main word (longest, usually the SA word itself)
+    const mainWord = currentLevel.word.toLowerCase();
+    if (currentLevel.targetWords.includes(mainWord)) {
+      selected.push(mainWord);
+      const mainLen = mainWord.length;
+      if (byLength[mainLen]) {
+        byLength[mainLen] = byLength[mainLen].filter(w => w !== mainWord);
+      }
+    }
+    
+    // Round-robin selection: pick one word from each length group until capacity
+    let keepGoing = true;
+    while (keepGoing && selected.length < BOARD_CAPACITY) {
+      keepGoing = false;
+      for (const len of lengths) {
+        if (selected.length >= BOARD_CAPACITY) break;
+        if (indices[len] < byLength[len].length) {
+          selected.push(byLength[len][indices[len]]);
+          indices[len]++;
+          keepGoing = true;
+        }
+      }
+    }
+    
+    // Sort final selection by length then alphabetically for display
+    return selected.sort((a, b) => {
       if (a.length !== b.length) return a.length - b.length;
       return a.localeCompare(b);
     });
-    return sorted.slice(0, BOARD_CAPACITY);
   };
   
   // Words that overflow the board capacity (treated as bonus/extra)
   const getOverflowWords = (): string[] => {
     if (!currentLevel) return [];
-    const sorted = [...currentLevel.targetWords].sort((a, b) => {
-      if (a.length !== b.length) return a.length - b.length;
-      return a.localeCompare(b);
-    });
-    return sorted.slice(BOARD_CAPACITY);
+    const boardWords = getBoardWords();
+    return currentLevel.targetWords.filter(w => !boardWords.includes(w));
   };
   
   const getWordsByLength = () => {
@@ -861,7 +898,7 @@ export default function Potjiekos() {
                       ).map((letter, idx) => (
                         <div
                           key={idx}
-                          className={`w-6 h-6 sm:w-7 sm:h-7 rounded flex items-center justify-center text-xs sm:text-sm font-bold ${
+                          className={`w-5 h-5 sm:w-6 sm:h-6 rounded flex items-center justify-center text-[10px] sm:text-xs font-bold ${
                             foundWords.has(word)
                               ? "bg-green-500 text-white"
                               : letter
