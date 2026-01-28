@@ -894,7 +894,7 @@ export default function Potjiekos() {
           style={{ 
             position: "fixed",
             left: "50%",
-            bottom: "8vh",
+            bottom: "12vh",
             transform: "translateX(-50%)",
             width: "70vmin",
             height: "70vmin",
@@ -922,15 +922,15 @@ export default function Potjiekos() {
           id="game-wheel-layer"
           style={{
             position: "fixed",
-            left: "62%",
-            bottom: "15vh",
+            left: "57%",
+            bottom: "19vh",
             transform: "translateX(-50%)",
             width: "48vmin",
             height: "48vmin",
             borderRadius: "50%",
             zIndex: 9999,
-            border: "3px solid #00FF00",
-            backgroundColor: "rgba(0, 0, 255, 0.2)",
+            border: "2px solid #00FF00",
+            backgroundColor: "transparent",
           }}
           data-testid="game-wheel-layer"
         >
