@@ -57,6 +57,11 @@ A South African-themed gaming platform featuring multiple games that celebrate S
        - Green lines = Kicks, Gold lines = Passes
        - Cannot use the same tactic twice in a row
        - First move can be either type
+     - **Pango's Path**: Safari-themed right-turn-only maze
+       - Guide Pango the Pangolin to the termite mound
+       - Can only move forward or turn right (90°)
+       - No left turns! No reversing!
+       - Plan ahead - turn right 3 times to go left
    - **The Kraal** (Peg Solitaire): Herd 32 cattle down to one prize bull
      - Cross-shaped board (English peg solitaire layout)
      - Jump over cows to remove them (horizontal/vertical only)

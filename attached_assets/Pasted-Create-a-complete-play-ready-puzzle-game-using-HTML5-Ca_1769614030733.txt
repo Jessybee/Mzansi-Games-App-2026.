@@ -1,0 +1,52 @@
+Create a complete, play-ready puzzle game using HTML5 Canvas, CSS, and JavaScript.
+
+### 1. THEME: "Pango's Path" (South African Safari)
+* **The Player:** A Pangolin (Pango) trying to navigate thick bushveld.
+* **The Goal:** Reach the Termite Mound (Exit).
+* **The Obstacles:** Impenetrable Acacia Thorn Bushes.
+
+### 2. CORE MECHANIC: "The Right-Turn Rule"
+* **Grid Movement:** The game is played on a tile grid.
+* **Directional Locking:** The Pangolin has a specific facing direction (North, East, South, or West).
+* **Constraint:** The Pangolin is stiff-jointed. From its current facing direction:
+    * It **CAN** move Forward (1 tile).
+    * It **CAN** turn 90° Right.
+    * It **CANNOT** turn Left.
+    * It **CANNOT** reverse (U-turn).
+* **Collision:** Moving forward into a "Wall" tile does nothing (blocked).
+
+### 3. VISUAL STYLE
+* **Canvas:** Responsive size based on the grid dimensions.
+* **Colors:**
+    * Background (Path): Sandy Beige (#E6D690).
+    * Walls (Thorns): Dark Olive Green (#3B4518).
+    * Player (Pangolin): Bronze/Brown (#8B4513). Indicate the "nose" or direction clearly (e.g., a triangle or eye).
+    * Exit (Termite Mound): Rust Orange (#CD5C00).
+* **UI:**
+    * Title: "Pango's Right-Turn Rescue".
+    * Controls: Two large buttons below the canvas labeled "TRUNDLE FORWARD" and "TURN RIGHT".
+    * Status Text: A text area to show messages like "Path blocked!" or "Lekker! Found the termites!"
+
+### 4. EXACT LEVEL DATA
+You must use this specific 2D array to generate the grid. This matches the specific maze layout required.
+* **1** = Wall (Thorn Bush)
+* **0** = Path (Sand)
+
+```javascript
+const levelData = {
+  // 9 Rows x 11 Columns
+  grid: [
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], // Row 0 (Top Border)
+    [1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1], // Row 1
+    [1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1], // Row 2
+    [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1], // Row 3
+    [1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1], // Row 4
+    [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1], // Row 5
+    [1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1], // Row 6
+    [1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1], // Row 7
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]  // Row 8 (Bottom Border)
+  ],
+  start: { r: 7, c: 9 },         // Start at bottom-right
+  startDir: { dr: -1, dc: 0 },   // Facing North (Up)
+  exit: { r: 7, c: 1 }           // Exit at bottom-left
+};

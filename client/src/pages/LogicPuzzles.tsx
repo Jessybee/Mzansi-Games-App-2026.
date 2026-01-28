@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Puzzle, Anchor, RotateCcw, Ship, AlertTriangle, CheckCircle, Clock, HelpCircle, Zap, Scale, ShoppingBag, Timer, Droplets, Layers, Target, Trophy, Mountain } from "lucide-react";
 import { riverCrossingScenarios, getScenarioById, type RiverCrossingScenario, type Character } from "@/data/riverCrossingScenarios";
 import { scaleLevels, getScaleLevelById, type ScaleLevel } from "@/data/scalePuzzleLevels";
@@ -17,6 +18,7 @@ import KotaBuilderGame from "@/components/KotaBuilderGame";
 import KraalSolitaireGame from "@/components/KraalSolitaireGame";
 import GreatTrekGame from "@/components/GreatTrekGame";
 import SpringbokStrategyGame from "@/components/SpringbokStrategyGame";
+import PangolinsPathGame from "@/components/PangolinsPathGame";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 
@@ -76,7 +78,7 @@ function saveProgress(progress: LogicPuzzleProgress) {
   }
 }
 
-type GameState = "menu" | "river-menu" | "scale-menu" | "liquid-menu" | "scale-playing" | "spaza-playing" | "potjie-playing" | "liquid-playing" | "kota-playing" | "kraal-playing" | "trek-playing" | "springbok-playing" | "playing" | "failed" | "victory" | "leaderboard";
+type GameState = "menu" | "river-menu" | "scale-menu" | "liquid-menu" | "mazes-menu" | "scale-playing" | "spaza-playing" | "potjie-playing" | "liquid-playing" | "kota-playing" | "kraal-playing" | "trek-playing" | "springbok-playing" | "pangolin-playing" | "playing" | "failed" | "victory" | "leaderboard";
 
 interface GameData {
   leftBank: string[];
@@ -476,7 +478,7 @@ export default function LogicPuzzles() {
     const kotaProgress = getProgressCount("kotaBuilder", 1);
     const kraalProgress = getProgressCount("theKraal", 1);
     const trekProgress = getProgressCount("greatTrek", 1);
-    const mazesProgress = getProgressCount("mazes", 1);
+    const mazesProgress = getProgressCount("mazes", 2);
     
     return (
       <div className="min-h-screen bg-gradient-to-br from-teal-900 via-cyan-800 to-teal-900 p-4">
@@ -579,7 +581,7 @@ export default function LogicPuzzles() {
             >
               <Card 
                 className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-green-500"
-                onClick={() => setGameState("springbok-playing")}
+                onClick={() => setGameState("mazes-menu")}
                 data-testid="button-mazes"
               >
                 <CardContent className="p-6 flex items-center gap-4">
@@ -595,7 +597,7 @@ export default function LogicPuzzles() {
                     <span className={`text-xs px-2 py-1 rounded-full font-medium mt-2 inline-block ${
                       mazesProgress.solved > 0 ? 'bg-green-100 text-green-700' : 'bg-green-100 text-green-700'
                     }`}>
-                      {mazesProgress.solved > 0 ? `${mazesProgress.solved}/1 solved` : 'Springbok Strategy'}
+                      {mazesProgress.solved > 0 ? `${mazesProgress.solved}/2 solved` : '2 puzzles'}
                     </span>
                   </div>
                   <ArrowLeft className="w-6 h-6 rotate-180 text-green-500" />
@@ -1108,12 +1110,104 @@ export default function LogicPuzzles() {
     );
   }
 
+  if (gameState === "mazes-menu") {
+    const springbokComplete = progress.mazes["springbok-strategy"]?.completed;
+    const pangoComplete = progress.mazes["pangolins-path"]?.completed;
+    
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-green-900 via-green-800 to-yellow-900 p-4">
+        <div className="max-w-2xl mx-auto">
+          <div className="flex items-center gap-4 mb-8">
+            <Button variant="ghost" size="icon" className="text-white hover:bg-white/20" onClick={() => setGameState("menu")} data-testid="button-back">
+              <ArrowLeft className="w-6 h-6" />
+            </Button>
+            <div className="flex-1">
+              <h1 className="text-3xl font-bold text-white font-display">Mazes</h1>
+              <p className="text-green-200">Navigate tricky paths with special rules!</p>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+              <Card 
+                className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-green-500"
+                onClick={() => setGameState("springbok-playing")}
+                data-testid="button-springbok-strategy"
+              >
+                <CardContent className="p-6 flex items-center gap-4">
+                  <div className="p-4 rounded-xl bg-gradient-to-br from-green-700 to-yellow-600 text-white shadow-lg text-2xl">
+                    🏉
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center flex-wrap gap-2">
+                      <h3 className="font-bold text-xl text-gray-800">Springbok Strategy</h3>
+                      {springbokComplete && (
+                        <Badge className="bg-green-100 text-green-700 no-default-hover-elevate no-default-active-elevate">
+                          <CheckCircle className="w-3 h-3 mr-1" /> Solved
+                        </Badge>
+                      )}
+                    </div>
+                    <p className="text-gray-600">Alternate Kicks & Passes to score a Try!</p>
+                    <span className="text-xs px-2 py-1 rounded-full font-medium mt-2 inline-block bg-green-100 text-green-700">
+                      Rugby Theme
+                    </span>
+                  </div>
+                  <ArrowLeft className="w-6 h-6 rotate-180 text-green-500" />
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
+              <Card 
+                className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-amber-500"
+                onClick={() => setGameState("pangolin-playing")}
+                data-testid="button-pangolins-path"
+              >
+                <CardContent className="p-6 flex items-center gap-4">
+                  <div className="p-4 rounded-xl bg-gradient-to-br from-amber-700 to-orange-600 text-white shadow-lg text-2xl">
+                    🦔
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center flex-wrap gap-2">
+                      <h3 className="font-bold text-xl text-gray-800">Pango's Path</h3>
+                      {pangoComplete && (
+                        <Badge className="bg-green-100 text-green-700 no-default-hover-elevate no-default-active-elevate">
+                          <CheckCircle className="w-3 h-3 mr-1" /> Solved
+                        </Badge>
+                      )}
+                    </div>
+                    <p className="text-gray-600">Guide a stiff-jointed pangolin - right turns only!</p>
+                    <span className="text-xs px-2 py-1 rounded-full font-medium mt-2 inline-block bg-amber-100 text-amber-700">
+                      Safari Theme
+                    </span>
+                  </div>
+                  <ArrowLeft className="w-6 h-6 rotate-180 text-amber-500" />
+                </CardContent>
+              </Card>
+            </motion.div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (gameState === "springbok-playing") {
     return (
       <SpringbokStrategyGame
-        onBack={() => setGameState("menu")}
+        onBack={() => setGameState("mazes-menu")}
         onComplete={(moves: number) => {
           handlePuzzleComplete("mazes", "springbok-strategy", "Springbok Strategy", moves);
+        }}
+      />
+    );
+  }
+
+  if (gameState === "pangolin-playing") {
+    return (
+      <PangolinsPathGame
+        onBack={() => setGameState("mazes-menu")}
+        onComplete={(moves: number) => {
+          handlePuzzleComplete("mazes", "pangolins-path", "Pango's Path", moves);
         }}
       />
     );

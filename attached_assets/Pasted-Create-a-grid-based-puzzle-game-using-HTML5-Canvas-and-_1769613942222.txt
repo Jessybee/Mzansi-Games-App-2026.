@@ -1,0 +1,49 @@
+Create a grid-based puzzle game using HTML5 Canvas and JavaScript.
+
+### THEME: The Pangolin's Path (South African Safari)
+The player controls a Pangolin navigating the dense bushveld to find a termite mound.
+
+### CORE MECHANICS:
+1.  **Grid System:** The map is a 7x9 grid.
+    * **0 = Clear Path** (Sand/Dirt)
+    * **1 = Impenetrable Bush** (Acacia Thorns/Rocks)
+2.  **Movement Rules (The Challenge):**
+    * The Pangolin has a specific facing direction (North, East, South, West).
+    * **Button 1: "Trundle Forward"** -> Moves one square in the current direction. (Only if not blocked).
+    * **Button 2: "Turn Right"** -> Rotates 90 degrees clockwise.
+    * **Constraint:** The Pangolin CANNOT turn left and CANNOT reverse.
+3.  **Win Condition:** Land on the "Exit" tile (The Termite Mound).
+
+### VISUAL STYLE (Safari Theme):
+1.  **Canvas Background:** A sandy soil color (#C2B280).
+2.  **Obstacles (Walls):** Draw them as dark green "Thorn Bushes" or grey "Rocks" (#556B2F).
+3.  **The Player:** A circle representing the Pangolin with a "scale" pattern or a nose marker to show direction. Color: Bronze/Brown (#8B4513).
+4.  **The Goal:** A tall, orange/brown shape representing a Termite Mound.
+5.  **UI Feedback:**
+    * **Move:** "Crunch, crunch..."
+    * **Blocked:** "Eish! Too many thorns there."
+    * **Win:** "Lekker! A feast of termites!"
+
+### DATA STRUCTURE:
+Use this exact map layout for the level:
+
+const levelData = {
+  grid: [
+    [1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 1, 1, 1, 1, 1, 0, 1],
+    [1, 0, 1, 0, 0, 0, 1, 0, 1],
+    [1, 0, 1, 0, 1, 0, 1, 0, 1],
+    [1, 0, 0, 0, 1, 0, 0, 0, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1]
+  ],
+  start: { r: 5, c: 7 }, // Start at bottom-right
+  startDir: { dr: -1, dc: 0 }, // Facing North
+  exit: { r: 5, c: 1 }   // Exit at bottom-left
+};
+
+### IMPLEMENTATION DETAILS:
+* Use HTML5 Canvas for rendering.
+* Draw the grid clearly.
+* Place two large buttons below the canvas: "FORWARD" and "TURN RIGHT".
+* Highlight the Pangolin's current "nose" direction clearly so the player knows which way "Forward" is.
