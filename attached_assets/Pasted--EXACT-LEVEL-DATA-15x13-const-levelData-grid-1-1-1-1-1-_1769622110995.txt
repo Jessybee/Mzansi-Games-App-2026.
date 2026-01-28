@@ -1,0 +1,55 @@
+// --- EXACT LEVEL DATA (15x13) ---
+const levelData = {
+  grid: [
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], // Row 0
+    [1, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], // Row 1
+    [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], // Row 2
+    [1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1], // Row 3
+    [1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1], // Row 4
+    [1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1], // Row 5
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1], // Row 6
+    [0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1], // Row 7
+    [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1], // Row 8
+    [0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1], // Row 9
+    [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], // Row 10
+    [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0], // Row 11
+    [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0]  // Row 12
+  ],
+  start: { r: 12, c: 12 }, // Bottom Right Leg
+  startDir: { dr: -1, dc: 0 }, // North
+  exit: { r: 12, c: 2 }    // Bottom Left Leg
+};
+
+// --- INTEGRITY CHECKER ---
+const EXPECTED_ROW_SUMS = [15, 5, 14, 5, 12, 6, 13, 4, 12, 4, 13, 2, 2];
+const EXPECTED_COL_SUMS = [7, 2, 13, 5, 8, 6, 6, 8, 7, 7, 7, 5, 12, 3, 11];
+
+function verifyGrid() {
+  console.log("🔍 Verifying 15x13 Grid Integrity...");
+  let isValid = true;
+  
+  // 1. Check Row Sums
+  levelData.grid.forEach((row, rIndex) => {
+    const sum = row.reduce((a, b) => a + b, 0);
+    if (sum !== EXPECTED_ROW_SUMS[rIndex]) {
+      console.error(`❌ Row ${rIndex} Fail: Got ${sum}, Expected ${EXPECTED_ROW_SUMS[rIndex]}`);
+      isValid = false;
+    }
+  });
+  
+  // 2. Check Column Sums
+  for (let c = 0; c < 15; c++) {
+    let colSum = 0;
+    for (let r = 0; r < 13; r++) colSum += levelData.grid[r][c];
+    
+    if (colSum !== EXPECTED_COL_SUMS[c]) {
+      console.error(`❌ Col ${c} Fail: Got ${colSum}, Expected ${EXPECTED_COL_SUMS[c]}`);
+      isValid = false;
+    }
+  }
+  
+  if (isValid) console.log("✅ GRID VERIFIED: Perfect Match.");
+  else alert("⚠️ Grid Data Mismatch! Check Console.");
+}
+
+verifyGrid();
