@@ -79,7 +79,7 @@
   transform: rotateY(180deg);
 }
 
-/* TARGET EVERYTHING TO ENSURE WE CATCH IT */
+/* Game wheel container positioning */
 #game-wheel-layer, 
 #game-wheel-final,
 #bowl-zone,
@@ -90,7 +90,6 @@
     transform: translateX(-50%) !important;
     width: 48vmin !important;
     height: 48vmin !important;
-    border: 2px solid #FFFF00 !important;
     z-index: 9999 !important;
 }
 

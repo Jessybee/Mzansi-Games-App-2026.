@@ -962,7 +962,6 @@ export default function Potjiekos() {
             height: "48vmin",
             borderRadius: "50%",
             zIndex: 9999,
-            border: "2px solid #FFFF00",
           }}
           data-testid="game-wheel-final"
         >
