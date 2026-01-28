@@ -1,0 +1,67 @@
+Prompt for Replit: Dynamic Board Layout & Sorting
+The Objective: The current word board overflows on high levels (e.g., Level 20). We need a "Smart Layout" that sorts words by length and shrinks the box sizes dynamically so everything fits on the wooden board without scrolling or overlapping the titles.
+
+1. MODIFY JAVASCRIPT (Sorting & Classification) In the function that renders the word grid (likely inside Game.js or Board.jsx):
+
+Step A: Sort the Words. Before rendering, sort the targetWords array by length, then alphabetically:
+
+JavaScript
+
+const sortedWords = [...targetWords].sort((a, b) => {
+    return a.length - b.length || a.localeCompare(b);
+});
+Step B: Determine Density Tier. Calculate a layout class based on the count:
+
+JavaScript
+
+let densityClass = 'density-low'; // Default (Big boxes)
+if (sortedWords.length > 12) densityClass = 'density-medium';
+if (sortedWords.length > 20) densityClass = 'density-high'; // (Tiny boxes for Lvl 20)
+Step C: Apply the Class. Add this densityClass to the main .word-board-container div.
+
+2. MODIFY CSS (The "Accordion" Grid) Update index.css to handle these tiers. We move from a fixed-size grid to a flexible one.
+
+CSS
+
+/* BASE CONTAINER */
+.word-board-container {
+    display: grid;
+    /* Fill rows first, looks like standard reading order */
+    grid-template-columns: repeat(auto-fill, minmax(var(--cell-size), 1fr));
+    gap: var(--gap-size);
+    padding: 10px;
+    width: 100%;
+    max-height: 45vh; /* Never exceed 45% of screen height */
+    overflow-y: auto; /* Safety scroll if it gets truly insane */
+    align-content: start; /* Pack to top */
+}
+
+/* TIER 1: LOW DENSITY (Standard - Levels 1-5) */
+.density-low {
+    --cell-size: 14vw;  /* Big, chunky boxes */
+    --gap-size: 8px;
+    --font-size: 1.2rem;
+}
+
+/* TIER 2: MEDIUM DENSITY (Levels 6-15) */
+.density-medium {
+    --cell-size: 10vw;  /* Compact */
+    --gap-size: 6px;
+    --font-size: 1rem;
+}
+
+/* TIER 3: HIGH DENSITY (Level 20+ - The "Word Cookies" Mode) */
+.density-high {
+    --cell-size: 7vw;   /* Tiny, tight boxes */
+    --gap-size: 4px;    /* Minimal gap */
+    --font-size: 0.8rem;
+    padding: 5px;       /* Reduce padding to maximize space */
+}
+
+/* CELL STYLING UPDATE */
+.word-slot {
+    font-size: var(--font-size);
+    /* Ensure the boxes shrink properly */
+    width: 100%; 
+    aspect-ratio: 1; /* Keep them square */
+}
