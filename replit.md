@@ -47,6 +47,16 @@ A South African-themed gaming platform featuring multiple games that celebrate S
      - Three pegs: Ingredients (source), Prep Table (helper), Kota Stand (goal)
      - Classic Towers of Hanoi rules - only smaller items on larger items
      - Perfect score: 63 moves (2^6 - 1)
+   - **The Great Trek**: Resource transport optimization puzzle
+     - Transport mielies across the Drakensberg mountains
+     - Medal thresholds: Bronze (1-200), Silver (201-500), Gold (500+)
+     - Preset loading amounts with fine-tune +/- controls
+   - **Mazes**: Navigate tricky paths with special rules
+     - **Springbok Strategy**: Rugby-themed alternating path puzzle
+       - Get the ball from KICK OFF to TRY LINE
+       - Green lines = Kicks, Gold lines = Passes
+       - Cannot use the same tactic twice in a row
+       - First move can be either type
    - **The Kraal** (Peg Solitaire): Herd 32 cattle down to one prize bull
      - Cross-shaped board (English peg solitaire layout)
      - Jump over cows to remove them (horizontal/vertical only)

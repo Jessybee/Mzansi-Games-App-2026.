@@ -16,6 +16,7 @@ import LiquidLogicGame from "@/components/LiquidLogicGame";
 import KotaBuilderGame from "@/components/KotaBuilderGame";
 import KraalSolitaireGame from "@/components/KraalSolitaireGame";
 import GreatTrekGame from "@/components/GreatTrekGame";
+import SpringbokStrategyGame from "@/components/SpringbokStrategyGame";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 
@@ -36,6 +37,7 @@ interface LogicPuzzleProgress {
   kotaBuilder: PuzzleProgress;
   theKraal: PuzzleProgress;
   greatTrek: PuzzleProgress;
+  mazes: PuzzleProgress;
 }
 
 const STORAGE_KEY = "mzansi_logic_puzzles_progress";
@@ -58,6 +60,7 @@ function getStoredProgress(): LogicPuzzleProgress {
     kotaBuilder: {},
     theKraal: {},
     greatTrek: {},
+    mazes: {},
   };
 }
 
@@ -69,7 +72,7 @@ function saveProgress(progress: LogicPuzzleProgress) {
   }
 }
 
-type GameState = "menu" | "river-menu" | "scale-menu" | "liquid-menu" | "scale-playing" | "spaza-playing" | "potjie-playing" | "liquid-playing" | "kota-playing" | "kraal-playing" | "trek-playing" | "playing" | "failed" | "victory" | "leaderboard";
+type GameState = "menu" | "river-menu" | "scale-menu" | "liquid-menu" | "scale-playing" | "spaza-playing" | "potjie-playing" | "liquid-playing" | "kota-playing" | "kraal-playing" | "trek-playing" | "springbok-playing" | "playing" | "failed" | "victory" | "leaderboard";
 
 interface GameData {
   leftBank: string[];
@@ -469,6 +472,7 @@ export default function LogicPuzzles() {
     const kotaProgress = getProgressCount("kotaBuilder", 1);
     const kraalProgress = getProgressCount("theKraal", 1);
     const trekProgress = getProgressCount("greatTrek", 1);
+    const mazesProgress = getProgressCount("mazes", 1);
     
     return (
       <div className="min-h-screen bg-gradient-to-br from-teal-900 via-cyan-800 to-teal-900 p-4">
@@ -570,6 +574,37 @@ export default function LogicPuzzles() {
               transition={{ delay: 0.2 }}
             >
               <Card 
+                className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-green-500"
+                onClick={() => setGameState("springbok-playing")}
+                data-testid="button-mazes"
+              >
+                <CardContent className="p-6 flex items-center gap-4">
+                  <div className="p-4 rounded-xl bg-gradient-to-br from-green-700 to-yellow-600 text-white shadow-lg">
+                    <Puzzle className="w-8 h-8" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center flex-wrap gap-1">
+                      <h3 className="font-bold text-xl text-gray-800">Mazes</h3>
+                      {renderProgressBadge(mazesProgress.solved, mazesProgress.total)}
+                    </div>
+                    <p className="text-gray-600">Navigate tricky paths with special rules!</p>
+                    <span className={`text-xs px-2 py-1 rounded-full font-medium mt-2 inline-block ${
+                      mazesProgress.solved > 0 ? 'bg-green-100 text-green-700' : 'bg-green-100 text-green-700'
+                    }`}>
+                      {mazesProgress.solved > 0 ? `${mazesProgress.solved}/1 solved` : 'Springbok Strategy'}
+                    </span>
+                  </div>
+                  <ArrowLeft className="w-6 h-6 rotate-180 text-green-500" />
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+            >
+              <Card 
                 className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-amber-400"
                 onClick={() => setGameState("scale-menu")}
                 data-testid="button-scale-puzzles"
@@ -606,7 +641,7 @@ export default function LogicPuzzles() {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
+              transition={{ delay: 0.4 }}
             >
               <Card 
                 className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-orange-400"
@@ -637,7 +672,7 @@ export default function LogicPuzzles() {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
+              transition={{ delay: 0.5 }}
             >
               <Card 
                 className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-gray-500"
@@ -668,7 +703,7 @@ export default function LogicPuzzles() {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 }}
+              transition={{ delay: 0.6 }}
             >
               <Card 
                 className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-blue-400"
@@ -707,7 +742,7 @@ export default function LogicPuzzles() {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6 }}
+              transition={{ delay: 0.7 }}
             >
               <Card 
                 className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-orange-400"
@@ -738,7 +773,7 @@ export default function LogicPuzzles() {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.7 }}
+              transition={{ delay: 0.8 }}
             >
               <Card 
                 className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-amber-500"
@@ -1064,6 +1099,17 @@ export default function LogicPuzzles() {
         onBack={() => setGameState("menu")}
         onComplete={(bagsDelivered: number) => {
           handlePuzzleComplete("greatTrek", "the-great-trek", "The Great Trek", bagsDelivered);
+        }}
+      />
+    );
+  }
+
+  if (gameState === "springbok-playing") {
+    return (
+      <SpringbokStrategyGame
+        onBack={() => setGameState("menu")}
+        onComplete={(moves: number) => {
+          handlePuzzleComplete("mazes", "springbok-strategy", "Springbok Strategy", moves);
         }}
       />
     );

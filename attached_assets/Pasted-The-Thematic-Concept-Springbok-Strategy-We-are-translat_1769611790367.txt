@@ -1,0 +1,112 @@
+The Thematic Concept: "Springbok Strategy"
+We are translating the abstract Red/Blue puzzle into rugby terms:
+
+The Goal: Get the ball from kickoff (Start) to the Try Line (Exit).
+
+The Nodes (Black dots): These are players on the field waiting for the ball.
+
+The Red Lines (now GREEN): This represents a KICK upfield.
+
+The Blue Lines (now GOLD): This represents a PASS to a teammate.
+
+The Rule: To break the opposition's defense, you cannot use the same tactic twice in a row. If you just received the ball via a Kick (Green), you must move it via a Pass (Gold) next.
+
+2. The Puzzle Data (The Map)
+I have carefully mapped the nodes and connections from your screenshot (image_12.png) into a JSON format.
+
+Type 0 = GREEN (Kick) (was red)
+
+Type 1 = GOLD (Pass) (was blue)
+
+Copy this data block. You will need to paste it into the Replit prompt below.
+
+JavaScript
+
+const gameData = {
+  // The visual layout roughly matching the screenshot
+  nodes: [
+    { id: 0, x: 100, y: 500, label: "KICK OFF" }, // Bottom Left Start
+    { id: 1, x: 250, y: 500 }, // Bottom Middle
+    { id: 2, x: 400, y: 500 }, // Bottom Right
+    { id: 3, x: 100, y: 350 }, // Middle Left
+    { id: 4, x: 250, y: 350 }, // Center
+    { id: 5, x: 400, y: 350 }, // Middle Right
+    { id: 6, x: 100, y: 200 }, // Top Left
+    { id: 7, x: 250, y: 200 }, // Top Middle
+    { id: 8, x: 400, y: 200 }, // Top Right area
+    { id: 9, x: 250, y: 100 }, // Upper Top Middle
+    { id: 10, x: 400, y: 100, label: "TRY LINE" }, // Exit
+    { id: 11, x: 325, y: 275 }, // The floating node inside the loop
+  ],
+  // 0 = Green (Kick), 1 = Gold (Pass)
+  // Note: Edges are bi-directional
+  edges: [
+    { from: 0, to: 1, type: 0 }, // Bottom red
+    { from: 0, to: 3, type: 1 }, // Left-side blue diagonal
+    { from: 1, to: 2, type: 1 }, // Bottom right blue
+    { from: 1, to: 4, type: 0 }, // Center vertical red
+    { from: 2, to: 5, type: 0 }, // Right vertical red
+    { from: 3, to: 6, type: 1 }, // Top left blue diagonal
+    { from: 3, to: 4, type: 0 }, // Middle-left horizontal red
+    { from: 4, to: 5, type: 1 }, // Middle-right horizontal blue
+    { from: 4, to: 7, type: 0 }, // Center-top vertical red
+    { from: 5, to: 8, type: 0 }, // Right-side vertical red long
+    { from: 6, to: 7, type: 1 }, // Top horizontal blue
+    { from: 7, to: 9, type: 0 }, // Top-most vertical red
+    { from: 8, to: 11, type: 0 }, // The loop internal red
+    { from: 8, to: 10, type: 1 }, // The final blue path to exit
+    { from: 9, to: 10, type: 0 }, // The top red path to exit
+    { from: 5, to: 11, type: 1 }, // The loop internal blue
+  ],
+  startNodeId: 0,
+  endNodeId: 10
+};
+3. The Instruction Prompt for Replit
+Create a new HTML, CSS, JS Repl.
+
+Open the AI Chat pane (or delete the contents of script.js and use Ghostwriter in the file).
+
+Paste the following prompt. Make sure you include the data block from Step 2 above where indicated.
+
+Prompt to paste:
+Plaintext
+
+Build a puzzle game using HTML5 Canvas and JavaScript.
+
+### THEME: Springbok Strategy (Rugby)
+The player needs to get the rugby ball from the "KICK OFF" player to the "TRY LINE". To break the defense, they must alternate their tactics.
+
+### CORE RULES (The Logic):
+1. The game is a graph of nodes (players) connected by edges (paths).
+2. There are two types of paths:
+   - GREEN paths represent a KICK.
+   - GOLD paths represent a PASS.
+3. **The Alternating Constraint:** If the player arrives at a node via a KICK (Green), their next move *must* be a PASS (Gold). If they arrived via a PASS, their next move *must* be a KICK.
+4. The very first move from the start node can be either color.
+
+### VISUAL REQUIREMENTS:
+1.  **Canvas Background:** A dark green field color (like #0a3d0a).
+2.  **Nodes:** Draw them as circles with a Springbok Gold border and dark green fill. Highlight the current node the player is on.
+3.  **Edges:** Draw thick lines.
+    - Type 0 lines must be Springbok Green (e.g., #007A33).
+    - Type 1 lines must be Springbok Gold (e.g., #FFB81C).
+4.  **UI Text:**
+    - At the top, display: "Springbok Strategy: Alternate Kicks (Green) and Passes (Gold)!"
+    - Below the canvas, have a status message area.
+
+### INTERACTION LOGIC:
+1.  The game starts at `startNodeId`.
+2.  The player clicks on another node to move.
+3.  **Validation Check:** When clicked, check two things:
+    - Is the clicked node directly connected to the current node?
+    - Does the connecting edge color fulfill the alternating constraint based on the *last* move used?
+4.  **Feedback Messages (South African Theme):**
+    - If valid move: Update position. Status: "Moved!"
+    - If invalid move (wrong color): Status: "Ag no man! You can't use the same tactic twice. Switch it up!"
+    - If invalid move (not connected): Status: "That player is too far away!"
+    - If they reach the `endNodeId`: Status: "LEKKER! That's a Try! You win!" (and stop further movement).
+
+### DATA SOURCE:
+Use exactly the following JSON data to construct the graph geometry and connections:
+
+[PASTE THE "gameData" JSON BLOCK HERE FROM STEP 2 ABOVE]
