@@ -141,6 +141,7 @@ export default function Potjiekos() {
   const [hintLetters, setHintLetters] = useState<{ [word: string]: string[] }>({});
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [showLevelPicker, setShowLevelPicker] = useState(false);
+  const [lastFoundWord, setLastFoundWord] = useState<string | null>(null);
 
   const currentLevel = levels[currentLevelIndex];
 
@@ -317,12 +318,21 @@ export default function Potjiekos() {
       const newFoundWords = new Set(foundWords);
       newFoundWords.add(word);
       setFoundWords(newFoundWords);
+      setLastFoundWord(word); // Track for scrolling
       
       const pointsEarned = word.length * POINTS_PER_LETTER;
       const newPoints = points + pointsEarned;
       setPoints(newPoints);
       setMessage(`Lekker! +${pointsEarned} points`);
       setMessageType("success");
+      
+      // Scroll to the found word after a brief delay
+      setTimeout(() => {
+        const wordElement = document.querySelector(`[data-testid="word-slot-${word}"]`);
+        if (wordElement) {
+          wordElement.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }, 100);
       
       setFoundWordsByLevel((prev) => ({
         ...prev,
@@ -991,20 +1001,22 @@ export default function Potjiekos() {
                 ))}
               </div>
           
-          {/* Current word being built - pinned close to board */}
-          <div 
-            className="mt-1 bg-amber-950/70 rounded-lg px-4 py-1.5 min-w-32 flex items-center justify-center shadow-lg" 
-            data-testid="current-word-display"
-          >
-            <span className="text-xl sm:text-2xl font-bold text-yellow-400 tracking-widest drop-shadow">
-              {getCurrentWord().toUpperCase() || "\u00A0"}
-            </span>
-          </div>
             </div>
           );
         })()}
       </div>
       {/* End Zone A */}
+      
+      {/* Current word display - FIXED at 35% from top, just under board */}
+      <div 
+        className="fixed left-1/2 -translate-x-1/2 bg-amber-950/90 rounded-lg px-6 py-2 min-w-40 flex items-center justify-center shadow-xl backdrop-blur-sm"
+        style={{ top: "35%", zIndex: 50 }}
+        data-testid="current-word-display"
+      >
+        <span className="text-xl sm:text-2xl font-bold text-yellow-400 tracking-widest drop-shadow">
+          {getCurrentWord().toUpperCase() || "\u00A0"}
+        </span>
+      </div>
 
       {/* Zone B - The Kitchen (bottom 70%) */}
       <div 
