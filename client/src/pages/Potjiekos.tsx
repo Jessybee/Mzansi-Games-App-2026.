@@ -929,24 +929,9 @@ export default function Potjiekos() {
             height: "48vmin",
             borderRadius: "50%",
             zIndex: 9999,
-            border: "2px solid #00FF00",
-            backgroundColor: "transparent",
           }}
           data-testid="game-wheel-layer"
         >
-          {/* CALIBRATION: Red center crosshair */}
-          <div style={{
-            position: "absolute",
-            top: "50%",
-            left: "50%",
-            transform: "translate(-50%, -50%)",
-            fontSize: "40px",
-            color: "#FF0000",
-            fontWeight: "bold",
-            zIndex: 10000,
-            textShadow: "0 0 5px #000",
-            pointerEvents: "none",
-          }}>+</div>
           
           {/* Letters orbit inside game wheel */}
           {letters.map((tile, index) => (

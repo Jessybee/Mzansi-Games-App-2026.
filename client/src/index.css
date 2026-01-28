@@ -79,24 +79,3 @@
   transform: rotateY(180deg);
 }
 
-/* Potjiekos Game - Force positioning with !important */
-#pot-visual-layer {
-  position: fixed !important;
-  left: 50% !important;
-  bottom: 12vh !important;
-  transform: translateX(-50%) !important;
-  pointer-events: none !important;
-}
-
-#game-wheel-layer {
-  position: fixed !important;
-  left: 57% !important;
-  bottom: 19vh !important;
-  width: 48vmin !important;
-  height: 48vmin !important;
-  transform: translateX(-50%) !important;
-  z-index: 9999 !important;
-  background-color: transparent;
-  border: 2px solid #00FF00;
-  border-radius: 50%;
-}
