@@ -850,13 +850,17 @@ export default function Potjiekos() {
         
         <div className="text-center flex-1">
           <h1 
-            className="text-xl font-bold text-white drop-shadow-lg cursor-pointer hover:text-yellow-300 transition-colors" 
+            className="text-xl font-bold text-white drop-shadow-lg cursor-pointer hover:text-yellow-300 transition-colors leading-tight" 
             style={{ fontFamily: "'Fredoka', sans-serif", textShadow: "2px 2px 4px rgba(0,0,0,0.5)" }} 
             onClick={() => setShowLevelPicker(true)}
             data-testid="text-title"
           >
             Level {currentLevel?.id || 1} ▼
           </h1>
+          <p className="text-xs text-white/80 -mt-0.5" data-testid="text-progress-header">
+            {foundWords.size}/{getBoardWords().length} words
+            {bonusWords.size > 0 && <span className="text-green-300 ml-1">+{bonusWords.size}</span>}
+          </p>
         </div>
         
         <div className="flex items-center gap-2">
@@ -896,11 +900,11 @@ export default function Potjiekos() {
         </div>
       </div>
 
-      {/* Zone A - The Board (top area below header) */}
+      {/* Zone A - The Board (expanded to use more vertical space) */}
       <div 
         id="zone-board"
-        className="flex flex-col justify-start pt-1 pb-1 px-2 overflow-y-auto"
-        style={{ height: "42%" }}
+        className="flex flex-col justify-start pt-0 pb-1 px-2 overflow-y-auto"
+        style={{ height: "48%" }}
         data-testid="zone-a-board"
       >
         {/* Word Board - Flex-wrap layout that packs like a paragraph */}
@@ -921,21 +925,21 @@ export default function Potjiekos() {
           let letterGap = "gap-0.5";
           
           if (wordCount > 30) {
-            // High density (Level 20 with 36 words)
-            tileSize = "w-3 h-3 sm:w-3.5 sm:h-3.5";
-            fontSize = "text-[7px] sm:text-[8px]";
+            // High density (Level 20 with 36 words) - INCREASED sizes
+            tileSize = "w-4 h-4 sm:w-5 sm:h-5";
+            fontSize = "text-[9px] sm:text-[10px]";
             containerGap = "gap-1";
             letterGap = "gap-px";
           } else if (wordCount > 20) {
-            // Medium-high density
-            tileSize = "w-3.5 h-3.5 sm:w-4 sm:h-4";
-            fontSize = "text-[8px] sm:text-[9px]";
+            // Medium-high density - INCREASED sizes
+            tileSize = "w-4.5 h-4.5 sm:w-5 sm:h-5";
+            fontSize = "text-[9px] sm:text-[11px]";
             containerGap = "gap-1.5";
-            letterGap = "gap-px";
+            letterGap = "gap-0.5";
           } else if (wordCount > 12) {
-            // Medium density
-            tileSize = "w-4 h-4 sm:w-5 sm:h-5";
-            fontSize = "text-[9px] sm:text-[10px]";
+            // Medium density - INCREASED sizes
+            tileSize = "w-5 h-5 sm:w-6 sm:h-6";
+            fontSize = "text-[10px] sm:text-xs";
             containerGap = "gap-1.5";
           }
           
@@ -983,18 +987,9 @@ export default function Potjiekos() {
                 ))}
               </div>
           
-          <div className="mt-2 flex items-center justify-center text-sm">
-            <span className="text-amber-900 font-bold drop-shadow-sm" data-testid="text-progress">
-              {foundWords.size}/{getBoardWords().length} words
-            </span>
-            {bonusWords.size > 0 && (
-              <span className="text-green-700 font-bold ml-2">+{bonusWords.size} bonus</span>
-            )}
-          </div>
-          
-          {/* Current word being built - displayed at bottom of Zone A */}
+          {/* Current word being built - pinned close to board */}
           <div 
-            className="mt-2 bg-amber-950/70 rounded-lg px-4 py-2 min-w-32 flex items-center justify-center shadow-lg" 
+            className="mt-1 bg-amber-950/70 rounded-lg px-4 py-1.5 min-w-32 flex items-center justify-center shadow-lg" 
             data-testid="current-word-display"
           >
             <span className="text-xl sm:text-2xl font-bold text-yellow-400 tracking-widest drop-shadow">

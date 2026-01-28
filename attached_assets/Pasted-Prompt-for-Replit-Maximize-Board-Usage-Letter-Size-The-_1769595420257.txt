@@ -1,0 +1,44 @@
+Prompt for Replit: Maximize Board Usage & Letter Size
+The Objective: The current layout wastes the bottom half of the board while making the letters too small on high levels. We need to restructure the UI to maximize the letter grid area.
+
+1. RELOCATE "WORDS FOUND" (Clear the Deck) We need to move the "7/36 words" text out of the grid area so it doesn't push the words down.
+
+Action: Move the word count element (e.g., <h3>7/36 words</h3>) to sit directly underneath the <h1>Level 20</h1> title.
+
+Styling: Make it compact.
+
+CSS
+
+.level-subtitle {
+    font-size: 0.9rem;
+    margin-top: -5px; /* Tuck it tight against the title */
+    margin-bottom: 5px;
+    opacity: 0.8;
+}
+2. MAXIMIZE BOARD HEIGHT (Fill the Wood) Now that the obstacle is gone, let the grid expand.
+
+Update .word-board-container:
+
+Height: Increase max-height to 60vh (was ~45vh). This allows the words to flow all the way to the bottom edge of the wood.
+
+Padding: Reduce top/bottom padding to 5px.
+
+Alignment: Ensure align-content: flex-start; is set. This packs words to the top, removing the "floating middle" look.
+
+3. INCREASE LETTER SIZES (The "Magnify" Logic) Since we have more vertical room, we can make the boxes wider. Update the boxSize logic in your JavaScript:
+
+High Density (Level 20+): Change from 7.5vw to 9vw.
+
+(Reasoning: 9vw is significantly larger but will still fit 10-11 columns on a standard phone, perfect for 36 words).
+
+Medium Density: Change from 10vw to 11.5vw.
+
+Low Density: Keep at 13vw or bump to 14vw.
+
+4. PIN THE TARGET BAR (Tighten the Layout) The "Target Word" bar (where typed letters appear) is floating too low.
+
+Action: Remove any large margins between the Board and the Target Bar.
+
+CSS: Give the Target Bar a small margin-top: 10px so it sits effectively "attached" to the bottom of the wooden board, creating a single cohesive unit.
+
+Summary: "Move the 'Words Found' text up to become a subtitle of the Level Title. Increase the .word-board-container max-height to 60vh to use the bottom half of the board. Update the JS logic to increase High Density letter size to 9vw. Pin the Target Bar closer to the bottom of the board."
