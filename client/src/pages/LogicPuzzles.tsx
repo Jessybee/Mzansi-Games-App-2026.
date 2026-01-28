@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Puzzle, Anchor, RotateCcw, Ship, AlertTriangle, CheckCircle, Clock, HelpCircle, Zap, Scale, ShoppingBag, Timer, Droplets, Layers, Target, Trophy, Mountain } from "lucide-react";
+import { ArrowLeft, Puzzle, Anchor, RotateCcw, Ship, AlertTriangle, CheckCircle, Clock, HelpCircle, Zap, Scale, ShoppingBag, Timer, Droplets, Layers, Target, Trophy, Mountain, Flame } from "lucide-react";
 import { riverCrossingScenarios, getScenarioById, type RiverCrossingScenario, type Character } from "@/data/riverCrossingScenarios";
 import { scaleLevels, getScaleLevelById, type ScaleLevel } from "@/data/scalePuzzleLevels";
 import { liquidLevels, type LiquidLevel } from "@/data/liquidPuzzleLevels";
@@ -19,6 +19,7 @@ import KraalSolitaireGame from "@/components/KraalSolitaireGame";
 import GreatTrekGame from "@/components/GreatTrekGame";
 import SpringbokStrategyGame from "@/components/SpringbokStrategyGame";
 import PangolinsPathGame from "@/components/PangolinsPathGame";
+import BraaibroodjieDashGame from "@/components/BraaibroodjieDashGame";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 
@@ -40,6 +41,7 @@ interface LogicPuzzleProgress {
   theKraal: PuzzleProgress;
   greatTrek: PuzzleProgress;
   mazes: PuzzleProgress;
+  braaibroodjieDash: PuzzleProgress;
 }
 
 const STORAGE_KEY = "mzansi_logic_puzzles_progress";
@@ -55,6 +57,7 @@ function getStoredProgress(): LogicPuzzleProgress {
     theKraal: {},
     greatTrek: {},
     mazes: {},
+    braaibroodjieDash: {},
   };
   
   try {
@@ -78,7 +81,7 @@ function saveProgress(progress: LogicPuzzleProgress) {
   }
 }
 
-type GameState = "menu" | "river-menu" | "scale-menu" | "liquid-menu" | "mazes-menu" | "scale-playing" | "spaza-playing" | "potjie-playing" | "liquid-playing" | "kota-playing" | "kraal-playing" | "trek-playing" | "springbok-playing" | "pangolin-playing" | "playing" | "failed" | "victory" | "leaderboard";
+type GameState = "menu" | "river-menu" | "scale-menu" | "liquid-menu" | "mazes-menu" | "scale-playing" | "spaza-playing" | "potjie-playing" | "liquid-playing" | "kota-playing" | "kraal-playing" | "trek-playing" | "springbok-playing" | "pangolin-playing" | "braai-playing" | "playing" | "failed" | "victory" | "leaderboard";
 
 interface GameData {
   leftBank: string[];
@@ -479,6 +482,7 @@ export default function LogicPuzzles() {
     const kraalProgress = getProgressCount("theKraal", 1);
     const trekProgress = getProgressCount("greatTrek", 1);
     const mazesProgress = getProgressCount("mazes", 2);
+    const braaiProgress = getProgressCount("braaibroodjieDash", 1);
     
     return (
       <div className="min-h-screen bg-gradient-to-br from-teal-900 via-cyan-800 to-teal-900 p-4">
@@ -601,6 +605,37 @@ export default function LogicPuzzles() {
                     </span>
                   </div>
                   <ArrowLeft className="w-6 h-6 rotate-180 text-green-500" />
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.25 }}
+            >
+              <Card 
+                className="cursor-pointer hover-elevate bg-white/95 border-2 border-transparent hover:border-orange-500"
+                onClick={() => setGameState("braai-playing")}
+                data-testid="button-braaibroodjie-dash"
+              >
+                <CardContent className="p-6 flex items-center gap-4">
+                  <div className="p-4 rounded-xl bg-gradient-to-br from-red-500 via-orange-500 to-yellow-500 text-white shadow-lg">
+                    <Flame className="w-8 h-8" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center flex-wrap gap-1">
+                      <h3 className="font-bold text-xl text-gray-800">The Braaibroodjie Dash</h3>
+                      {renderProgressBadge(braaiProgress.solved, braaiProgress.total)}
+                    </div>
+                    <p className="text-gray-600">Follow the braai cycle: Fire → Broodjie → Cooler!</p>
+                    <span className={`text-xs px-2 py-1 rounded-full font-medium mt-2 inline-block ${
+                      braaiProgress.solved > 0 ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'
+                    }`}>
+                      {braaiProgress.solved > 0 ? 'Solved!' : 'Cycle Logic Maze'}
+                    </span>
+                  </div>
+                  <ArrowLeft className="w-6 h-6 rotate-180 text-orange-500" />
                 </CardContent>
               </Card>
             </motion.div>
@@ -1208,6 +1243,17 @@ export default function LogicPuzzles() {
         onBack={() => setGameState("mazes-menu")}
         onComplete={(moves: number) => {
           handlePuzzleComplete("mazes", "pangolins-path", "Pango's Path", moves);
+        }}
+      />
+    );
+  }
+
+  if (gameState === "braai-playing") {
+    return (
+      <BraaibroodjieDashGame
+        onBack={() => setGameState("menu")}
+        onComplete={(moves: number) => {
+          handlePuzzleComplete("braaibroodjieDash", "braaibroodjie-dash", "The Braaibroodjie Dash", moves);
         }}
       />
     );

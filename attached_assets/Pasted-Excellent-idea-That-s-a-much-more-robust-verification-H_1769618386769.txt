@@ -1,0 +1,113 @@
+Excellent idea! That's a much more robust verification. Here's the updated instruction:
+Create a maze puzzle game based on the exact grid below. The challenge: navigate from "enter" at the bottom to "exit" at the top, collecting all dots in this order: RED -> YELLOW -> BLUE.
+
+CRITICAL: You must verify the grid is correct before proceeding!
+
+THE EXACT MAZE GRID (18 columns × 23 rows):
+000000001000000000000000002000000000000000001000000000111111411131114110100010001000100010200030002000200020100010001000100010111111411121113110100000001000100010300000003000400040100000001000100010111111111121112110100010001000100010100040004000300040100010001000100010112110001121113110100010001000100010100010003000400020100010001000100010113111111111111110000010000000000000000040000000000000000010000000000000
+
+Grid Legend:
+- 0 = Green wall (impassable)
+- 1 = White path (walkable)
+- 2 = Red dot
+- 3 = Blue dot
+- 4 = Yellow dot
+
+MANDATORY VERIFICATION STEPS:
+1. Parse the string into an 18×23 grid
+2. Count and verify:
+   - Total cells: MUST be exactly 414 (18 × 23)
+   - Red dots (2): MUST be exactly 10
+   - Blue dots (3): MUST be exactly 10
+   - Yellow dots (4): MUST be exactly 10
+   - Green walls (0): Should be present
+   - White paths (1): Should be present
+
+3. **VERIFY ROW SUMS** - Each row must match this exact checksum:
+   Row 0: 1
+   Row 1: 2
+   Row 2: 1
+   Row 3: 25
+   Row 4: 17
+   Row 5: 20
+   Row 6: 24
+   Row 7: 20
+   Row 8: 24
+   Row 9: 20
+   Row 10: 24
+   Row 11: 18
+   Row 12: 24
+   Row 13: 21
+   Row 14: 19
+   Row 15: 19
+   Row 16: 18
+   Row 17: 22
+   Row 18: 18
+   Row 19: 21
+   Row 20: 21
+   Row 21: 18
+   Row 22: 20
+
+4. **VERIFY COLUMN SUMS** - Each column must match this exact checksum:
+   Col 0: 9
+   Col 1: 18
+   Col 2: 19
+   Col 3: 19
+   Col 4: 18
+   Col 5: 19
+   Col 6: 22
+   Col 7: 19
+   Col 8: 20
+   Col 9: 23
+   Col 10: 18
+   Col 11: 20
+   Col 12: 24
+   Col 13: 19
+   Col 14: 19
+   Col 15: 19
+   Col 16: 18
+   Col 17: 19
+
+5. Print verification results BEFORE building the game:
+Grid dimensions: [width] × [height]
+Total cells: [count]
+Red dots found: [count] at positions: [(row,col), ...]
+Blue dots found: [count] at positions: [(row,col), ...]
+Yellow dots found: [count] at positions: [(row,col), ...]
+Green walls found: [count]
+White paths found: [count]
+ROW CHECKSUMS:
+Row 0: [actual] (expected: 1) ✓/✗
+Row 1: [actual] (expected: 2) ✓/✗
+... (all 23 rows)
+COLUMN CHECKSUMS:
+Col 0: [actual] (expected: 9) ✓/✗
+Col 1: [actual] (expected: 18) ✓/✗
+... (all 18 columns)
+
+6. If ANY verification fails, STOP immediately and report which check failed. Do NOT proceed.
+
+7. Display the grid visually to confirm it matches the original before coding gameplay.
+
+GAME REQUIREMENTS (only after ALL verifications pass):
+- Player starts at bottom entrance (row 22, where path opens)
+- Exit is at top (row 0, where path opens)
+- Player can only move on white paths (1) and dots (2,3,4)
+- Cannot move through green walls (0)
+- Must collect dots in order: ALL reds first, then ALL yellows, then ALL blues
+- Track collection state and prevent wrong-order collection
+- Show visual feedback for current required color
+- Win condition: reach exit after collecting all 30 dots in correct order
+
+VISUAL REQUIREMENTS:
+- Cell size: 30×30 pixels minimum
+- Colors: Green walls (#7CCD7C), White paths (#FFFFFF)
+- Dot colors: Red (#FF0000), Blue (#0000FF), Yellow (#FFD700)
+- Dots should be circular, about 18px diameter
+- Show grid lines for clarity
+- Highlight player position
+- Display collection progress (e.g., "Red: 5/10, Yellow: 0/10, Blue: 0/10")
+
+Use arrow keys or WASD for movement.
+
+REMEMBER: All row and column checksums must match exactly BEFORE building anything!

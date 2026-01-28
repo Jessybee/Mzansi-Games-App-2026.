@@ -62,6 +62,12 @@ A South African-themed gaming platform featuring multiple games that celebrate S
        - Can only move forward or turn right (90°)
        - No left turns! No reversing!
        - Plan ahead - turn right 3 times to go left
+   - **The Braaibroodjie Dash**: Braai-themed cycle logic maze
+     - Navigate a maze while following the braai cycle
+     - RED (Coals) → YELLOW (Braaibroodjie) → BLUE (Cooler Box) → repeat
+     - Collect ALL dots of each color in strict order
+     - Wrong order = game over with SA slang messages
+     - 18x23 grid with 10 dots of each color
    - **The Kraal** (Peg Solitaire): Herd 32 cattle down to one prize bull
      - Cross-shaped board (English peg solitaire layout)
      - Jump over cows to remove them (horizontal/vertical only)
