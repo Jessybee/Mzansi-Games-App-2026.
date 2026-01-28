@@ -29,28 +29,34 @@ interface PangolinsPathGameProps {
 
 const levelData: LevelData = {
   grid: [
-    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-    [1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1],
-    [1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1],
-    [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1],
-    [1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1],
-    [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1],
-    [1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1],
-    [1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1],
-    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 
+    [1, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], 
+    [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 
+    [1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1], 
+    [1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1], 
+    [1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1], 
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1], 
+    [0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1], 
+    [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1], 
+    [0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], 
+    [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 
+    [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0], 
+    [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0] 
   ],
-  start: { r: 7, c: 9 },
+  start: { r: 12, c: 12 },
   startDir: { dr: -1, dc: 0 },
-  exit: { r: 7, c: 1 }
+  exit: { r: 12, c: 2 }
 };
 
-const TILE_SIZE = 40;
+const TILE_SIZE = 28;
 const COLORS = {
   path: "#E6D690",
-  wall: "#3B4518",
+  water: "#4A90B8",
+  waterDark: "#3A7098",
   player: "#8B4513",
   exit: "#CD5C00",
   playerOutline: "#5D2E0C",
+  gridLine: "#C9B870",
 };
 
 const getDirectionName = (dir: Direction): string => {
@@ -95,29 +101,34 @@ export default function PangolinsPathGame({ onBack, onComplete }: PangolinsPathG
         const y = r * TILE_SIZE;
         
         if (levelData.grid[r][c] === 1) {
-          ctx.fillStyle = COLORS.wall;
-          ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
-          
-          ctx.strokeStyle = "#2a3310";
-          ctx.lineWidth = 1;
-          for (let i = 0; i < 3; i++) {
-            const tx = x + 5 + (i * 12);
-            const ty = y + TILE_SIZE - 5;
-            ctx.beginPath();
-            ctx.moveTo(tx, ty);
-            ctx.lineTo(tx + 6, ty - 15);
-            ctx.lineTo(tx + 12, ty);
-            ctx.stroke();
-          }
-        } else {
           ctx.fillStyle = COLORS.path;
           ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        } else {
+          ctx.fillStyle = COLORS.water;
+          ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
           
-          ctx.strokeStyle = "#d4c280";
-          ctx.lineWidth = 1;
-          ctx.strokeRect(x, y, TILE_SIZE, TILE_SIZE);
+          ctx.fillStyle = COLORS.waterDark;
+          ctx.beginPath();
+          ctx.arc(x + TILE_SIZE * 0.3, y + TILE_SIZE * 0.4, 3, 0, Math.PI * 2);
+          ctx.arc(x + TILE_SIZE * 0.7, y + TILE_SIZE * 0.6, 2, 0, Math.PI * 2);
+          ctx.fill();
         }
       }
+    }
+
+    ctx.strokeStyle = COLORS.gridLine;
+    ctx.lineWidth = 1;
+    for (let r = 0; r <= levelData.grid.length; r++) {
+      ctx.beginPath();
+      ctx.moveTo(0, r * TILE_SIZE);
+      ctx.lineTo(canvasWidth, r * TILE_SIZE);
+      ctx.stroke();
+    }
+    for (let c = 0; c <= levelData.grid[0].length; c++) {
+      ctx.beginPath();
+      ctx.moveTo(c * TILE_SIZE, 0);
+      ctx.lineTo(c * TILE_SIZE, canvasHeight);
+      ctx.stroke();
     }
 
     const exitX = levelData.exit.c * TILE_SIZE;
@@ -214,8 +225,8 @@ export default function PangolinsPathGame({ onBack, onComplete }: PangolinsPathG
       return;
     }
 
-    if (levelData.grid[newR][newC] === 1) {
-      setMessage("Eina! Thorn bushes block the way!");
+    if (levelData.grid[newR][newC] === 0) {
+      setMessage("Eina! Can't walk on water!");
       return;
     }
 
@@ -335,8 +346,8 @@ export default function PangolinsPathGame({ onBack, onComplete }: PangolinsPathG
                           <span className="text-amber-200">Path</span>
                         </div>
                         <div className="flex items-center gap-1">
-                          <div className="w-4 h-4 rounded" style={{ backgroundColor: COLORS.wall }}></div>
-                          <span className="text-amber-200">Thorns</span>
+                          <div className="w-4 h-4 rounded" style={{ backgroundColor: COLORS.water }}></div>
+                          <span className="text-amber-200">Water</span>
                         </div>
                       </div>
                     </div>
