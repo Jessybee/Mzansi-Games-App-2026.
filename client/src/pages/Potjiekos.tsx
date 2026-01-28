@@ -173,7 +173,7 @@ export default function Potjiekos() {
     // The overlay is positioned at the visual center of pot opening (45% from top, 50% from left)
     // Radius is 28% of container width for a tight fit inside the pot rim
     // We use percentage values that will be converted to calc() in the style
-    const radius = 28;  // 28% of pot-wrapper width
+    const radius = 33;  // 33% of bowl-zone (Golden Ratio ruleset)
     
     const newLetters: LetterTile[] = letterArray.map((letter, index) => {
       const angle = (2 * Math.PI * index) / letterArray.length - Math.PI / 2; // Start from top
@@ -887,16 +887,16 @@ export default function Potjiekos() {
         </AnimatePresence>
 
         {/* Pot wrapper - HUGE pot, absolute positioned at bottom center */}
+        {/* POT-WRAPPER: The anchor for the entire pot system */}
         <div 
           id="pot-wrapper"
-          className="absolute flex justify-center items-center"
           style={{ 
             position: "absolute",
             bottom: "2%",
             left: "50%",
             transform: "translateX(-50%)",
             width: "95vw",
-            maxWidth: "500px",
+            maxWidth: "550px",
             aspectRatio: "1 / 1",
             zIndex: 5,
           }}
@@ -909,6 +909,7 @@ export default function Potjiekos() {
             alt="Potjie Pot" 
             className="pointer-events-none"
             style={{
+              position: "absolute",
               width: "100%",
               height: "100%",
               objectFit: "contain",
@@ -918,19 +919,25 @@ export default function Potjiekos() {
             data-testid="pot-image"
           />
           
-          {/* Letter wheel overlay - covers pot wrapper, letters positioned relative to visual center */}
+          {/* BOWL-ZONE: The inner cooking area (72% of wrapper to exclude handles) */}
           <div 
-            id="letter-wheel-overlay"
+            id="bowl-zone"
             style={{
               position: "absolute",
-              inset: 0,
-              overflow: "visible",
+              top: "50%",
+              left: "50%",
+              transform: "translate(-50%, -50%)",
+              width: "72%",
+              height: "72%",
+              borderRadius: "50%",
+              border: "2px dashed cyan", // DEBUG: verify it circles the rim
               zIndex: 10,
+              overflow: "visible",
             }}
-            data-testid="letter-wheel-overlay"
+            data-testid="bowl-zone"
           >
-            {/* Letters orbit around center (50% X, 50% Y - pot opening is centered in new image) */}
-            {/* Radius is 28% of container for tight fit inside pot rim */}
+            {/* Letters orbit inside bowl-zone at 33% radius */}
+            {/* Letter size is 22% of bowl-zone width */}
             {letters.map((tile, index) => (
               <motion.button
                 key={`${tile.letter}-${index}`}
@@ -938,14 +945,17 @@ export default function Potjiekos() {
                 animate={{ scale: 1 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={() => handleLetterClick(index)}
-                className={`absolute w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center text-xl sm:text-2xl font-bold cursor-pointer select-none touch-manipulation transition-colors ${
+                className={`absolute rounded-full flex items-center justify-center font-bold cursor-pointer select-none touch-manipulation transition-colors ${
                   selectedIndices.includes(index)
                     ? "bg-yellow-400 text-amber-900 ring-2 ring-yellow-300 z-10"
                     : "bg-gradient-to-b from-amber-400 to-amber-500 text-amber-900 border-2 border-amber-600"
                 }`}
                 style={{
-                  // tile.left/top are offsets from center (can be negative)
-                  // New pot image has centered opening, so use 50% for both X and Y
+                  // Letter size: 22% of bowl-zone
+                  width: "22%",
+                  height: "22%",
+                  fontSize: "1.5rem",
+                  // Position: 50% + offset (offset is calculated as 33% of bowl-zone)
                   left: `${50 + tile.left}%`,
                   top: `${50 + tile.top}%`,
                   transform: "translate(-50%, -50%)",
