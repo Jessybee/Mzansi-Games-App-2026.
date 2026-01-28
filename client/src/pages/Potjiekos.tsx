@@ -895,9 +895,9 @@ export default function Potjiekos() {
             top: "50%",
             left: "50%",
             transform: "translate(-50%, -50%)",
-            width: "90vw",
-            maxWidth: "500px",
-            maxHeight: "50vh",
+            width: "75vw",
+            maxWidth: "380px",
+            maxHeight: "38vh",
             aspectRatio: "1 / 1",
             display: "flex",
             justifyContent: "center",
@@ -955,10 +955,10 @@ export default function Potjiekos() {
                     : "bg-gradient-to-b from-amber-400 to-amber-500 text-amber-900 border-2 border-amber-600"
                 }`}
                 style={{
-                  // Letter size: 26% of bowl-zone (chunkier)
-                  width: "26%",
-                  height: "26%",
-                  fontSize: "1.5rem",
+                  // Letter size: 30% of bowl-zone (compensate for smaller pot)
+                  width: "30%",
+                  height: "30%",
+                  fontSize: "1.75rem",
                   // Position: 50% + offset (offset is calculated as 33% of bowl-zone)
                   left: `${50 + tile.left}%`,
                   top: `${50 + tile.top}%`,
@@ -975,10 +975,10 @@ export default function Potjiekos() {
           </div>
         </div>
 
-        {/* Left buttons - positioned at bottom 5% of zone-kitchen */}
+        {/* Left buttons - positioned at bottom 10px of zone-kitchen */}
         <div 
           className="absolute flex gap-2 z-20"
-          style={{ bottom: "5%", left: "20px" }}
+          style={{ bottom: "10px", left: "20px" }}
         >
           <Button
             variant="outline"
@@ -1004,26 +1004,26 @@ export default function Potjiekos() {
           </Button>
         </div>
         
-        {/* Center button - Serve! positioned at bottom 5% center */}
+        {/* Center button - Serve! positioned at bottom 10px center */}
         <div 
           className="absolute z-20"
-          style={{ bottom: "5%", left: "50%", transform: "translateX(-50%)" }}
+          style={{ bottom: "10px", left: "50%", transform: "translateX(-50%)" }}
         >
           <Button
             onClick={submitWord}
             disabled={selectedIndices.length < 3}
-            className="px-8 shadow-xl font-bold text-lg"
-            style={{ boxShadow: "0 4px 12px rgba(0,0,0,0.5)" }}
+            className="shadow-xl font-bold text-lg"
+            style={{ boxShadow: "0 4px 12px rgba(0,0,0,0.5)", width: "160px" }}
             data-testid="button-submit"
           >
             Serve!
           </Button>
         </div>
         
-        {/* Right buttons - positioned at bottom 5% of zone-kitchen */}
+        {/* Right buttons - positioned at bottom 10px of zone-kitchen */}
         <div 
           className="absolute flex gap-2 z-20"
-          style={{ bottom: "5%", right: "20px" }}
+          style={{ bottom: "10px", right: "20px" }}
         >
           <Button
             variant="outline"
