@@ -1,0 +1,72 @@
+The Issue: The visual output contradicts the code. The letters and the orbit path are clearly ovals in the screenshot, despite aspect-ratio: 1/1. This happens because the Flexbox parent is "squashing" the pot wrapper to fit the vertical space, overriding the aspect ratio.
+
+The Solution: Switch to vmin We will size the pot using vmin. This unit ensures the pot is always a perfect square based on the screen's smaller dimension, ignoring all flexbox pressures.
+
+1. CSS Update: The Indestructible Square Replace the #pot-wrapper CSS with this exact block:
+
+CSS
+
+#pot-wrapper {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    
+    /* THE FIX: Use vmin instead of vw/percentage */
+    /* This sets width & height to the same scalar value */
+    width: 75vmin; 
+    height: 75vmin;
+    
+    /* Cap it for tablets/desktop so it doesn't get huge */
+    max-width: 450px;
+    max-height: 450px;
+    
+    /* Flex alignment for children */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 5;
+    
+    /* Remove aspect-ratio (vmin handles it) */
+}
+2. Update the Bowl Zone Since the parent is now guaranteed to be a square, we can simplify the inner zone.
+
+CSS
+
+#bowl-zone {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    
+    /* Keep the scale relative to the pot image handles */
+    width: 72%;  
+    height: 72%; /* Safe to use height% now because parent is fixed square */
+    
+    border-radius: 50%;
+}
+3. Update Letter Buttons (Rigid Sizing) To prevent the letters from ever becoming ovals again, we will use the same vmin logic or explicit squares.
+
+CSS
+
+.letter-btn {
+    width: 30%; /* of the bowl zone */
+    height: 30%; /* Force height to match width % */
+    border-radius: 50%;
+    
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    
+    /* Ensure text doesn't stretch the container */
+    overflow: hidden; 
+}
+4. Update JS Positioning Ensure the math uses the simple circle formula with no squash factors.
+
+JavaScript
+
+// Calculate radius based on the container's width (which is now equal to height)
+const radius = container.offsetWidth * 0.35; // 35% radius orbit
+// Standard circle math
+const x = radius * Math.cos(angle);
+const y = radius * Math.sin(angle);

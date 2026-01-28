@@ -895,10 +895,11 @@ export default function Potjiekos() {
             top: "50%",
             left: "50%",
             transform: "translate(-50%, -50%)",
-            width: "75vw",
-            maxWidth: "380px",
-            maxHeight: "38vh",
-            aspectRatio: "1 / 1",
+            // THE FIX: Use vmin for indestructible square
+            width: "75vmin",
+            height: "75vmin",
+            maxWidth: "450px",
+            maxHeight: "450px",
             display: "flex",
             justifyContent: "center",
             alignItems: "center",
@@ -932,7 +933,7 @@ export default function Potjiekos() {
               left: "50%",
               transform: "translate(-50%, -50%)",
               width: "72%",
-              aspectRatio: "1 / 1", // FORCE SQUARE - prevents elliptic distortion
+              height: "72%", // Safe now because parent is fixed vmin square
               borderRadius: "50%",
               border: "2px dashed cyan", // DEBUG: verify it circles the rim
               zIndex: 10,
@@ -955,11 +956,11 @@ export default function Potjiekos() {
                     : "bg-gradient-to-b from-amber-400 to-amber-500 text-amber-900 border-2 border-amber-600"
                 }`}
                 style={{
-                  // Letter size: 30% of bowl-zone (compensate for smaller pot)
+                  // Letter size: 30% of bowl-zone (rigid sizing)
                   width: "30%",
-                  height: "auto", // Let height be determined by width
-                  aspectRatio: "1 / 1", // FORCE PERFECT CIRCLE
-                  padding: 0, // Remove padding that might distort
+                  height: "30%", // Force height to match width %
+                  padding: 0,
+                  overflow: "hidden", // Prevent text from stretching container
                   fontSize: "1.75rem",
                   // Position: 50% + offset (offset is calculated as 30% of bowl-zone)
                   left: `${50 + tile.left}%`,
