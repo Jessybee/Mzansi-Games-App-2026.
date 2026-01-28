@@ -955,14 +955,14 @@ export default function Potjiekos() {
           id="game-wheel-final"
           style={{
             position: "fixed",
-            left: "51%",
-            bottom: "19vh",
+            left: "50.5%",
+            bottom: "20vh",
             transform: "translateX(-50%)",
             width: "48vmin",
             height: "48vmin",
             borderRadius: "50%",
             zIndex: 9999,
-            border: "2px solid #00FFFF",
+            border: "2px solid #FFFF00",
           }}
           data-testid="game-wheel-final"
         >
@@ -986,8 +986,8 @@ export default function Potjiekos() {
                 padding: 0,
                 overflow: "hidden",
                 fontSize: "1.5rem",
-                left: `${44 + tile.left}%`,
-                top: `${43 + tile.top}%`,
+                left: `${42 + tile.left}%`,
+                top: `${40 + tile.top}%`,
                 transform: "translate(-50%, -50%)",
                 boxShadow: selectedIndices.includes(index)
                   ? "0 0 20px rgba(250,204,21,0.9), 0 6px 12px rgba(0,0,0,0.4)"
