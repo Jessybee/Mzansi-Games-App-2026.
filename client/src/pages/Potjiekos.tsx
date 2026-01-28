@@ -1007,10 +1007,10 @@ export default function Potjiekos() {
       </div>
       {/* End Zone A */}
       
-      {/* Current word display - FIXED at 35% from top, just under board */}
+      {/* Current word display - FIXED at 45% from top, just above pot */}
       <div 
         className="fixed left-1/2 -translate-x-1/2 bg-amber-950/90 rounded-lg px-6 py-2 min-w-40 flex items-center justify-center shadow-xl backdrop-blur-sm"
-        style={{ top: "35%", zIndex: 50 }}
+        style={{ top: "45%", zIndex: 50 }}
         data-testid="current-word-display"
       >
         <span className="text-xl sm:text-2xl font-bold text-yellow-400 tracking-widest drop-shadow">
