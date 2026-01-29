@@ -112,21 +112,29 @@ export default function EishKom() {
   const renderWord = () => {
     if (!currentWord) return null;
     const wordUpper = currentWord.word.toUpperCase();
+    const len = wordUpper.length;
+    // Dynamic sizing: smaller letters for longer words
+    const sizeClass = len <= 6 ? 'w-9 h-10 text-xl' : 
+                      len <= 9 ? 'w-7 h-8 text-lg' : 
+                      len <= 12 ? 'w-6 h-7 text-base' : 
+                      'w-5 h-6 text-sm';
+    const gapClass = len <= 6 ? 'gap-2' : len <= 9 ? 'gap-1.5' : 'gap-1';
+    
     return (
-      <div className="flex gap-2 justify-center flex-wrap" data-testid="word-display">
+      <div className={`flex ${gapClass} justify-center`} data-testid="word-display">
         {wordUpper.split("").map((letter, index) => (
           <motion.div
             key={index}
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
-            transition={{ delay: index * 0.05 }}
-            className={`w-10 h-12 sm:w-12 sm:h-14 flex items-center justify-center border-b-4 ${
+            transition={{ delay: index * 0.03 }}
+            className={`${sizeClass.split(' ').slice(0, 2).join(' ')} flex items-center justify-center border-b-2 ${
               guessedLetters.has(letter)
                 ? "border-yellow-400"
                 : "border-gray-500"
             }`}
           >
-            <span className={`text-2xl sm:text-3xl font-bold ${
+            <span className={`${sizeClass.split(' ').slice(2).join(' ')} font-bold ${
               guessedLetters.has(letter) ? "text-white" : "text-transparent"
             }`}>
               {guessedLetters.has(letter) ? letter : "_"}
@@ -146,7 +154,7 @@ export default function EishKom() {
     const basementOn = wrongGuesses < 7;
 
     return (
-      <div className="flex flex-col items-center gap-2" data-testid="house-container">
+      <div className="flex flex-col items-center gap-1" data-testid="house-container">
         <motion.div
           animate={{ 
             opacity: wrongGuesses >= 8 ? 0.3 : 1,
@@ -154,13 +162,13 @@ export default function EishKom() {
           }}
           className="relative"
         >
-          <div className="text-center mb-2">
-            <span className={`text-lg font-bold ${wrongGuesses >= 8 ? 'text-red-500' : 'text-yellow-400'}`} data-testid="text-stage-status">
+          <div className="text-center mb-1">
+            <span className={`text-sm font-bold ${wrongGuesses >= 8 ? 'text-red-500' : 'text-yellow-400'}`} data-testid="text-stage-status">
               {stageInfo.status}
             </span>
           </div>
           
-          <div className="border-4 border-gray-600 rounded-t-lg bg-gray-800 p-1">
+          <div className="border-2 border-gray-600 rounded-t-lg bg-gray-800 p-1">
             <div className="grid grid-cols-2 gap-1">
               {lightsOn.map((row, rowIdx) => (
                 row.map((isOn, colIdx) => (
@@ -168,14 +176,14 @@ export default function EishKom() {
                     key={`${rowIdx}-${colIdx}`}
                     animate={{ 
                       backgroundColor: isOn ? "#FCD34D" : "#1F2937",
-                      boxShadow: isOn ? "0 0 20px rgba(252, 211, 77, 0.5)" : "none"
+                      boxShadow: isOn ? "0 0 15px rgba(252, 211, 77, 0.5)" : "none"
                     }}
-                    className="w-12 h-10 sm:w-16 sm:h-12 rounded flex items-center justify-center"
+                    className="w-10 h-8 rounded flex items-center justify-center"
                   >
                     {isOn ? (
-                      <Lightbulb className="w-6 h-6 text-yellow-800" />
+                      <Lightbulb className="w-4 h-4 text-yellow-800" />
                     ) : (
-                      <LightbulbOff className="w-6 h-6 text-gray-600" />
+                      <LightbulbOff className="w-4 h-4 text-gray-600" />
                     )}
                   </motion.div>
                 ))
@@ -185,29 +193,29 @@ export default function EishKom() {
             <motion.div
               animate={{ 
                 backgroundColor: basementOn ? "#FCD34D" : "#1F2937",
-                boxShadow: basementOn ? "0 0 20px rgba(252, 211, 77, 0.5)" : "none"
+                boxShadow: basementOn ? "0 0 15px rgba(252, 211, 77, 0.5)" : "none"
               }}
-              className="w-full h-8 sm:h-10 rounded mt-1 flex items-center justify-center"
+              className="w-full h-6 rounded mt-1 flex items-center justify-center"
             >
               {basementOn ? (
-                <Zap className="w-5 h-5 text-yellow-800" />
+                <Zap className="w-4 h-4 text-yellow-800" />
               ) : (
-                <ZapOff className="w-5 h-5 text-gray-600" />
+                <ZapOff className="w-4 h-4 text-gray-600" />
               )}
             </motion.div>
           </div>
           
-          <div className="w-full h-3 bg-gray-700 rounded-b-lg" />
+          <div className="w-full h-2 bg-gray-700 rounded-b-lg" />
         </motion.div>
         
         <div className="text-center">
-          <div className="flex items-center justify-center gap-2">
-            <div className={`h-3 rounded-full transition-all duration-300 ${
+          <div className="flex items-center justify-center gap-1">
+            <div className={`h-2 rounded-full transition-all duration-300 ${
               wrongGuesses >= 8 ? 'bg-red-500' : 'bg-yellow-400'
-            }`} style={{ width: `${stageInfo.power}px` }} />
-            <span className="text-sm text-gray-400" data-testid="text-power">{stageInfo.power}%</span>
+            }`} style={{ width: `${stageInfo.power * 0.8}px` }} />
+            <span className="text-xs text-gray-400" data-testid="text-power">{stageInfo.power}%</span>
           </div>
-          <p className={`text-sm mt-1 ${wrongGuesses >= 6 ? 'text-red-400' : 'text-gray-400'}`} data-testid="text-stage-message">
+          <p className={`text-xs ${wrongGuesses >= 6 ? 'text-red-400' : 'text-gray-400'}`} data-testid="text-stage-message">
             {stageInfo.message}
           </p>
         </div>
@@ -216,7 +224,7 @@ export default function EishKom() {
   };
 
   const renderKeyboard = () => (
-    <div className="grid grid-cols-9 gap-1 max-w-md mx-auto">
+    <div className="grid grid-cols-9 gap-1 max-w-sm mx-auto">
       {ALPHABET.map(letter => {
         const isGuessed = guessedLetters.has(letter);
         const isCorrect = currentWord?.word.toUpperCase().includes(letter);
@@ -231,10 +239,10 @@ export default function EishKom() {
             key={letter}
             onClick={() => handleGuess(letter)}
             disabled={isGuessed || gameOver}
-            size="icon"
+            size="sm"
             variant={variant}
             data-testid={`key-${letter}`}
-            className="font-bold"
+            className="font-bold h-8 w-8 p-0 text-sm"
           >
             {letter}
           </Button>
@@ -261,77 +269,78 @@ export default function EishKom() {
     <div className={`min-h-screen transition-colors duration-500 ${
       wrongGuesses >= 8 ? 'bg-black' : 'bg-gray-900'
     }`}>
-      <div className="container mx-auto px-4 py-4 max-w-2xl">
-        <div className="flex items-center justify-between mb-4">
+      <div className="container mx-auto px-3 py-2 max-w-lg">
+        <div className="flex items-center justify-between mb-2">
           <Link href="/">
-            <Button variant="ghost" size="sm" className="text-gray-400" data-testid="button-back">
-              <ArrowLeft className="w-4 h-4 mr-2" />
+            <Button variant="ghost" size="sm" className="text-gray-400 h-8 px-2" data-testid="button-back">
+              <ArrowLeft className="w-4 h-4 mr-1" />
               Back
             </Button>
           </Link>
           
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-1 text-yellow-400">
-              <Trophy className="w-4 h-4" />
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1 text-yellow-400 text-sm">
+              <Trophy className="w-3.5 h-3.5" />
               <span className="font-bold" data-testid="text-score">{score}</span>
             </div>
-            <div className="flex items-center gap-1 text-green-400">
-              <Zap className="w-4 h-4" />
+            <div className="flex items-center gap-1 text-green-400 text-sm">
+              <Zap className="w-3.5 h-3.5" />
               <span className="font-bold" data-testid="text-streak">{streak}</span>
             </div>
           </div>
         </div>
 
         <motion.h1
-          initial={{ y: -20, opacity: 0 }}
+          initial={{ y: -10, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          className="text-3xl sm:text-4xl font-bold text-center mb-6 text-yellow-400"
+          className="text-2xl font-bold text-center mb-1 text-yellow-400"
           style={{ fontFamily: "'Fredoka', sans-serif" }}
           data-testid="text-title"
         >
           Eish-Kom!
         </motion.h1>
 
-        <p className="text-center text-gray-400 mb-6 text-sm" data-testid="text-instructions">
+        <p className="text-center text-gray-400 mb-3 text-xs" data-testid="text-instructions">
           Guess the SA word before the lights go out!
         </p>
 
-        <div className="space-y-6">
+        <div className="space-y-3">
           {renderHouse()}
           
-          <div className="py-4">
+          <div className="py-2">
             {renderWord()}
           </div>
 
           <AnimatePresence mode="wait">
             {gameOver ? (
               <motion.div
-                initial={{ opacity: 0, scale: 0.8 }}
+                initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.8 }}
-                className={`text-center p-6 rounded-lg ${
+                exit={{ opacity: 0, scale: 0.9 }}
+                className={`text-center p-4 rounded-lg ${
                   won ? 'bg-green-900/50 border border-green-500' : 'bg-red-900/50 border border-red-500'
                 }`}
                 data-testid="game-over-container"
               >
-                <h2 className={`text-2xl font-bold mb-2 ${won ? 'text-green-400' : 'text-red-400'}`} data-testid="text-game-over-title">
+                <h2 className={`text-lg font-bold mb-1 ${won ? 'text-green-400' : 'text-red-400'}`} data-testid="text-game-over-title">
                   {won ? "Yebo! You kept the lights on!" : "EISH! Total Blackout!"}
                 </h2>
                 
-                <p className="text-white text-lg mb-2" data-testid="text-word-reveal">
+                <p className="text-white text-base mb-1" data-testid="text-word-reveal">
                   The word was: <span className="font-bold text-yellow-400">{currentWord?.word.toUpperCase()}</span>
                 </p>
                 
-                <p className="text-gray-300 text-sm mb-4 italic" data-testid="text-word-meaning">
+                <p className="text-gray-300 text-xs mb-3 italic" data-testid="text-word-meaning">
                   {currentWord?.meaning}
                 </p>
                 
                 <Button
                   onClick={startNewGame}
                   variant="default"
+                  size="sm"
                   data-testid="button-play-again"
                 >
-                  <RotateCcw className="w-4 h-4 mr-2" />
+                  <RotateCcw className="w-3.5 h-3.5 mr-1" />
                   Play Again
                 </Button>
               </motion.div>
@@ -345,9 +354,8 @@ export default function EishKom() {
             )}
           </AnimatePresence>
 
-          <div className="text-center text-gray-500 text-xs mt-4">
-            <p data-testid="text-wrong-guesses">Wrong guesses: {wrongGuesses} / {MAX_WRONG}</p>
-            <p className="mt-1">Type letters or tap the keyboard</p>
+          <div className="text-center text-gray-500 text-[10px] mt-2">
+            <p data-testid="text-wrong-guesses">Wrong: {wrongGuesses}/{MAX_WRONG} | Type or tap</p>
           </div>
         </div>
       </div>
