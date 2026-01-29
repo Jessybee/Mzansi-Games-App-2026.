@@ -97,12 +97,14 @@ const WATERFRONT_POLYGON = [
   { x: 0.42, y: 0.05 }, // clock tower spire (tallest point) - shifted right
   { x: 0.46, y: 0.25 }, // clock tower base right - narrower
   { x: 0.52, y: 0.42 }, // cream buildings after tower
-  { x: 0.58, y: 0.45 }, // before ferris wheel area
-  { x: 0.65, y: 0.48 }, // low rooftops (no ferris wheel visible in this frame)
-  { x: 0.75, y: 0.50 }, // continuing rooftops
-  { x: 0.85, y: 0.48 }, // right side buildings
-  { x: 0.92, y: 0.50 }, // right warehouses
-  { x: 1.0, y: 0.52 },  // right edge
+  { x: 0.58, y: 0.45 }, // before ferris wheel
+  { x: 0.64, y: 0.18 }, // ferris wheel top left
+  { x: 0.70, y: 0.12 }, // ferris wheel apex
+  { x: 0.76, y: 0.18 }, // ferris wheel top right
+  { x: 0.82, y: 0.38 }, // ferris wheel descending
+  { x: 0.88, y: 0.45 }, // right side buildings
+  { x: 0.94, y: 0.48 }, // right warehouses
+  { x: 1.0, y: 0.50 },  // right edge
   { x: 1.0, y: 1 },     // bottom right
 ];
 
@@ -832,7 +834,7 @@ export default function FlappyHadeda() {
 
   const getWaterfrontPolygon = useCallback((obsX: number, obsWidth: number, obsHeight: number): {x: number, y: number}[] => {
     const baseY = CANVAS_HEIGHT - 20 + (obsHeight * WATERFRONT_Y_OFFSET);
-    const xOffset = 150; // Shift polygon 150px right to align with image
+    const xOffset = 70; // Shift polygon 70px right to align with image
     return WATERFRONT_POLYGON.map(point => ({
       x: obsX + point.x * obsWidth + xOffset,
       y: baseY - (1 - point.y) * obsHeight,
