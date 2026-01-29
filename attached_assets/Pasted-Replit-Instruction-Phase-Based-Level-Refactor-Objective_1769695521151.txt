@@ -1,0 +1,47 @@
+Replit Instruction: Phase-Based Level Refactor
+Objective: Refactor the FlappyHadeda game logic to support a stage-based progression system with "Cruise" and "Challenge" modes, using placeholders for missing assets.
+
+1. Structural Logic (The "Level Manager")
+Create a Level Schema: In shared/schema.ts (or a new shared/levels.ts), define an array of Stage objects. Each object must include:
+
+id: unique identifier (e.g., "cape-town-waterfront").
+
+displayName: The name shown to the player.
+
+type: 'count' (for Level 1's 16 walls) or 'points' (for subsequent levels).
+
+threshold: The number of walls or points needed to clear the scene.
+
+bgAsset: String path to the image in client/public/images/.
+
+obstacleType: The specific sprite or behavior for that level (e.g., 'spaza', 'penguin').
+
+Sequential Loading: Modify the game loop so that once the threshold is met, the currentStageIndex increments and the next stage's assets and parameters are loaded.
+
+2. Checkpoint & Reset System
+Modify resetGame(): Instead of a full reset to score 0 and Level 1, implement a "Level Start" save state.
+
+Behavior: When the Hadeda dies, the game must read the current activeStage and reset the player to the beginning of that specific stage's first scene.
+
+3. Asset Fallback & Placeholders
+Implement a Loader Guard: Write a function to verify if bgAsset exists.
+
+Placeholder UI: If an image is missing (e.g., "Waterfront"), the game must render a solid color background with a large text overlay: "LANDING IN [SCENE NAME]..." so the game remains playable during development.
+
+4. Mode Selection Menu
+State Injection: In client/src/pages/FlappyHadeda.tsx, add a gameMode state ('cruise' | 'challenge').
+
+Speed Logic:
+
+Cruise: gameSpeed is fixed based on a "Slow" or "Medium" user selection.
+
+Challenge: Use the existing logic where speed increases by 5% every 5 points.
+
+UI: Display this selection screen immediately after the player clicks "Start" but before the Hadeda begins to fall.
+
+Why this avoids "falling apart":
+Modular Logic: By defining the levels in a shared schema first, you aren't "breaking" the game; you are giving it a new set of rules to follow.
+
+Safety First: The placeholder system ensures that even if you haven't uploaded the "Garden Route" images yet, the player can still progress through that level using the "Coming Soon" blocks.
+
+Stability: Using the existing Drizzle/TypeScript structure ensures your high scores and progress remain safe throughout the transition.
