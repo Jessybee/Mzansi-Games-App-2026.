@@ -438,86 +438,73 @@ export default function MzansiQuiz() {
         )}
 
         {gameState === "playing" && currentQuestion && (
-          <div className="space-y-4" data-testid="quiz-playing">
-            <div className="bg-gradient-to-r from-green-800/80 via-black/80 to-blue-800/80 rounded-xl p-4 backdrop-blur-sm border border-white/10 shadow-lg">
+          <div className="space-y-2" data-testid="quiz-playing">
+            <div className="bg-gradient-to-r from-green-800/80 via-black/80 to-blue-800/80 rounded-lg p-2 backdrop-blur-sm border border-white/10 shadow-lg">
               <div className="flex justify-between items-center">
                 <motion.div 
-                  className="flex flex-col items-center gap-1"
+                  className="flex items-center gap-1.5"
                   animate={{ scale: feedback?.isCorrect ? [1, 1.2, 1] : 1 }}
                   transition={{ duration: 0.3 }}
                 >
-                  <div className="flex items-center gap-2 text-green-400">
-                    <div className="p-2 bg-green-500/20 rounded-full">
-                      <Phone className="w-5 h-5" />
-                    </div>
-                    <span className="font-mono font-bold text-xl" data-testid="text-airtime">R{stats.airtime}</span>
+                  <div className="p-1.5 bg-green-500/20 rounded-full">
+                    <Phone className="w-4 h-4 text-green-400" />
                   </div>
-                  <span className="text-xs text-green-300/70">Airtime</span>
+                  <span className="font-mono font-bold text-lg text-green-400" data-testid="text-airtime">R{stats.airtime}</span>
                 </motion.div>
                 
-                <div className="flex flex-col items-center">
-                  <div className="text-white font-bold text-lg" data-testid="text-progress">
-                    {stats.currentQuestion + 1} / {stats.questions.length}
+                <div className="flex items-center gap-2">
+                  <div className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold ${
+                    currentQuestion.level === "Easy" ? "bg-green-500/30 text-green-300" :
+                    currentQuestion.level === "Medium" ? "bg-yellow-500/30 text-yellow-300" :
+                    "bg-red-500/30 text-red-300"
+                  }`} data-testid="text-difficulty">
+                    {currentQuestion.level}
                   </div>
-                  <div className="flex gap-1 mt-1">
-                    {Array.from({ length: stats.questions.length }).map((_, i) => (
-                      <div 
-                        key={i} 
-                        className={`w-2 h-2 rounded-full transition-all ${
-                          i < stats.currentQuestion ? "bg-green-400" :
-                          i === stats.currentQuestion ? "bg-yellow-400 scale-125" :
-                          "bg-white/20"
-                        }`}
-                      />
-                    ))}
+                  <div className="text-white font-bold text-sm" data-testid="text-progress">
+                    {stats.currentQuestion + 1}/{stats.questions.length}
                   </div>
+                  {!feedback && (
+                    <motion.div 
+                      className={`flex items-center gap-1 px-2 py-0.5 rounded-full font-bold text-sm ${
+                        timeLeft <= 5 
+                          ? "bg-red-500/30 text-red-300" 
+                          : timeLeft <= 10 
+                          ? "bg-yellow-500/30 text-yellow-300"
+                          : "bg-white/10 text-white"
+                      }`}
+                      animate={timeLeft <= 5 ? { scale: [1, 1.1, 1] } : {}}
+                      transition={{ duration: 0.5, repeat: timeLeft <= 5 ? Infinity : 0 }}
+                      data-testid="text-timer"
+                    >
+                      <Timer className="w-3 h-3" />
+                      <span className="font-mono">{timeLeft}s</span>
+                    </motion.div>
+                  )}
                 </div>
                 
                 <motion.div 
-                  className="flex flex-col items-center gap-1"
+                  className="flex items-center gap-1.5"
                   animate={{ scale: feedback && !feedback.isCorrect ? [1, 0.8, 1] : 1 }}
                   transition={{ duration: 0.3 }}
                 >
-                  <div className="flex items-center gap-2 text-blue-400">
-                    <span className="font-mono font-bold text-xl" data-testid="text-data">{stats.data}MB</span>
-                    <div className="p-2 bg-blue-500/20 rounded-full">
-                      <Signal className="w-5 h-5" />
-                    </div>
+                  <span className="font-mono font-bold text-lg text-blue-400" data-testid="text-data">{stats.data}MB</span>
+                  <div className="p-1.5 bg-blue-500/20 rounded-full">
+                    <Signal className="w-4 h-4 text-blue-400" />
                   </div>
-                  <span className="text-xs text-blue-300/70">Data Bundle</span>
                 </motion.div>
               </div>
               
-              <div className="mt-3 flex justify-center items-center gap-4">
-                <div className={`flex items-center gap-1 px-3 py-1 rounded-full text-sm font-bold ${
-                  currentQuestion.level === "Easy" ? "bg-green-500/30 text-green-300 border border-green-500/50" :
-                  currentQuestion.level === "Medium" ? "bg-yellow-500/30 text-yellow-300 border border-yellow-500/50" :
-                  "bg-red-500/30 text-red-300 border border-red-500/50"
-                }`} data-testid="text-difficulty">
-                  <Zap className="w-3 h-3" />
-                  {currentQuestion.level}
-                </div>
-                <span className="text-white/50 text-xs">
-                  {stats.currentQuestion < 6 ? "Phase 1" : stats.currentQuestion < 12 ? "Phase 2" : "Final Phase"}
-                </span>
-                
-                {!feedback && (
-                  <motion.div 
-                    className={`flex items-center gap-2 px-3 py-1 rounded-full font-bold ${
-                      timeLeft <= 5 
-                        ? "bg-red-500/30 text-red-300 border border-red-500/50" 
-                        : timeLeft <= 10 
-                        ? "bg-yellow-500/30 text-yellow-300 border border-yellow-500/50"
-                        : "bg-white/10 text-white border border-white/20"
+              <div className="flex justify-center gap-0.5 mt-1">
+                {Array.from({ length: stats.questions.length }).map((_, i) => (
+                  <div 
+                    key={i} 
+                    className={`w-1.5 h-1.5 rounded-full transition-all ${
+                      i < stats.currentQuestion ? "bg-green-400" :
+                      i === stats.currentQuestion ? "bg-yellow-400 scale-125" :
+                      "bg-white/20"
                     }`}
-                    animate={timeLeft <= 5 ? { scale: [1, 1.1, 1] } : {}}
-                    transition={{ duration: 0.5, repeat: timeLeft <= 5 ? Infinity : 0 }}
-                    data-testid="text-timer"
-                  >
-                    <Timer className="w-4 h-4" />
-                    <span className="font-mono text-lg">{timeLeft}s</span>
-                  </motion.div>
-                )}
+                  />
+                ))}
               </div>
             </div>
 
@@ -529,40 +516,35 @@ export default function MzansiQuiz() {
                 exit={{ opacity: 0, x: -50 }}
                 transition={{ duration: 0.3 }}
               >
-                <Card className="bg-gradient-to-br from-white to-gray-50 border-2 border-yellow-500/30 shadow-xl overflow-hidden">
-                  <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-green-500 via-yellow-500 to-red-500" />
-                  <CardContent className="p-6">
-                    <div className="flex items-start gap-3">
-                      <div className="flex-shrink-0 w-10 h-10 rounded-full bg-gradient-to-br from-yellow-400 to-yellow-600 flex items-center justify-center text-black font-bold text-lg shadow-md">
-                        ?
-                      </div>
-                      <p className="text-lg font-medium leading-relaxed text-gray-800" data-testid="text-question">
-                        {currentQuestion.question}
-                      </p>
-                    </div>
+                <Card className="bg-gradient-to-br from-white to-gray-50 border border-yellow-500/30 shadow-lg overflow-hidden">
+                  <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-green-500 via-yellow-500 to-red-500" />
+                  <CardContent className="p-3">
+                    <p className="text-base font-medium leading-snug text-gray-800" data-testid="text-question">
+                      {currentQuestion.question}
+                    </p>
                   </CardContent>
                 </Card>
               </motion.div>
             </AnimatePresence>
 
-            <div className="grid gap-3">
+            <div className="grid gap-2">
               {currentQuestion.options.map((option, index) => {
                 const isSelected = selectedAnswer === option;
                 const isCorrectAnswer = option === currentQuestion.answer;
                 const showResult = showExplanation;
                 
-                let buttonStyle = "bg-white text-gray-800 border-2 border-gray-200 shadow-sm";
+                let buttonStyle = "bg-white text-gray-800 border border-gray-200 shadow-sm";
                 let optionBg = "bg-gray-100";
                 
                 if (showResult) {
                   if (isCorrectAnswer) {
-                    buttonStyle = "bg-gradient-to-r from-green-500 to-green-600 text-white border-2 border-green-400 shadow-lg shadow-green-500/30";
+                    buttonStyle = "bg-gradient-to-r from-green-500 to-green-600 text-white border border-green-400 shadow-md";
                     optionBg = "bg-green-600";
                   } else if (isSelected && !isCorrectAnswer) {
-                    buttonStyle = "bg-gradient-to-r from-red-500 to-red-600 text-white border-2 border-red-400 shadow-lg shadow-red-500/30";
+                    buttonStyle = "bg-gradient-to-r from-red-500 to-red-600 text-white border border-red-400 shadow-md";
                     optionBg = "bg-red-600";
                   } else {
-                    buttonStyle = "bg-gray-100 text-gray-400 border-2 border-gray-200 opacity-60";
+                    buttonStyle = "bg-gray-100 text-gray-400 border border-gray-200 opacity-60";
                     optionBg = "bg-gray-300";
                   }
                 }
@@ -570,40 +552,28 @@ export default function MzansiQuiz() {
                 return (
                   <motion.div
                     key={index}
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3, delay: index * 0.1 }}
+                    transition={{ duration: 0.2, delay: index * 0.05 }}
                   >
                     <Button
                       variant="outline"
-                      className={`w-full p-4 h-auto text-left justify-start text-base rounded-xl transition-all ${buttonStyle} ${
+                      className={`w-full py-2 px-3 h-auto text-left justify-start text-sm rounded-lg transition-all ${buttonStyle} ${
                         !showResult ? "hover-elevate" : ""
                       }`}
                       onClick={() => handleAnswer(option)}
                       disabled={showExplanation}
                       data-testid={`button-option-${index}`}
                     >
-                      <span className={`font-bold mr-3 px-2 py-1 rounded ${optionBg} ${showResult && (isCorrectAnswer || isSelected) ? 'text-white' : 'text-gray-600'}`}>
+                      <span className={`font-bold mr-2 px-1.5 py-0.5 rounded text-xs ${optionBg} ${showResult && (isCorrectAnswer || isSelected) ? 'text-white' : 'text-gray-600'}`}>
                         {String.fromCharCode(65 + index)}
                       </span>
                       <span className="flex-1">{option}</span>
                       {showResult && isCorrectAnswer && (
-                        <motion.div
-                          initial={{ scale: 0 }}
-                          animate={{ scale: 1 }}
-                          transition={{ type: "spring", stiffness: 500, damping: 25 }}
-                        >
-                          <CheckCircle className="w-6 h-6 text-white" />
-                        </motion.div>
+                        <CheckCircle className="w-5 h-5 text-white" />
                       )}
                       {showResult && isSelected && !isCorrectAnswer && (
-                        <motion.div
-                          initial={{ scale: 0 }}
-                          animate={{ scale: 1 }}
-                          transition={{ type: "spring", stiffness: 500, damping: 25 }}
-                        >
-                          <XCircle className="w-6 h-6 text-white" />
-                        </motion.div>
+                        <XCircle className="w-5 h-5 text-white" />
                       )}
                     </Button>
                   </motion.div>
@@ -614,69 +584,45 @@ export default function MzansiQuiz() {
             <AnimatePresence>
               {feedback && (
                 <motion.div 
-                  initial={{ opacity: 0, y: 20, scale: 0.95 }}
+                  initial={{ opacity: 0, y: 10, scale: 0.98 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -20 }}
-                  className={`p-6 rounded-xl text-center backdrop-blur-sm border ${
+                  exit={{ opacity: 0, y: -10 }}
+                  className={`p-3 rounded-lg text-center backdrop-blur-sm border ${
                     feedback.isCorrect 
-                      ? "bg-gradient-to-br from-green-500/95 to-green-700/95 border-green-400/50 shadow-lg shadow-green-500/30" 
-                      : "bg-gradient-to-br from-red-500/95 to-red-700/95 border-red-400/50 shadow-lg shadow-red-500/30"
+                      ? "bg-gradient-to-br from-green-500/95 to-green-700/95 border-green-400/50" 
+                      : "bg-gradient-to-br from-red-500/95 to-red-700/95 border-red-400/50"
                   }`} 
                   data-testid="feedback-message"
                 >
-                  <motion.div
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    transition={{ type: "spring", stiffness: 500, damping: 25 }}
-                    className="mb-3"
-                  >
+                  <div className="flex items-center justify-center gap-2 mb-1">
                     {feedback.isCorrect ? (
-                      <div className="inline-flex items-center gap-2">
-                        <Sparkles className="w-8 h-8 text-yellow-300" />
-                        <span className="text-3xl font-bold text-white">{feedback.message}</span>
-                        <Sparkles className="w-8 h-8 text-yellow-300" />
-                      </div>
+                      <>
+                        <Sparkles className="w-5 h-5 text-yellow-300" />
+                        <span className="text-xl font-bold text-white">{feedback.message}</span>
+                        <span className="text-green-200 text-xs">+R10</span>
+                      </>
                     ) : (
-                      <span className="text-3xl font-bold text-white">{feedback.message}</span>
+                      <>
+                        <span className="text-xl font-bold text-white">{feedback.message}</span>
+                        <span className="text-red-200 text-xs">-50MB</span>
+                      </>
                     )}
-                  </motion.div>
-                  
-                  {feedback.isCorrect && (
-                    <motion.div 
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      className="text-green-200 text-sm mb-2"
-                    >
-                      +R10 Airtime earned!
-                    </motion.div>
-                  )}
-                  {!feedback.isCorrect && (
-                    <motion.div 
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      className="text-red-200 text-sm mb-2"
-                    >
-                      -50MB Data lost!
-                    </motion.div>
-                  )}
+                  </div>
                   
                   {showExplanation && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      className="bg-black/20 rounded-lg p-3 mb-4"
-                    >
-                      <p className="text-white/95 text-sm" data-testid="text-explanation">
+                    <div className="bg-black/20 rounded-md p-2 mb-2 text-left">
+                      <p className="text-white/95 text-xs leading-relaxed" data-testid="text-explanation">
                         {currentQuestion.explanation}
                       </p>
-                    </motion.div>
+                    </div>
                   )}
                   <Button
                     onClick={nextQuestion}
-                    className="bg-white text-gray-800 font-bold shadow-lg"
+                    size="sm"
+                    className="bg-white text-gray-800 font-bold shadow-md"
                     data-testid="button-next"
                   >
-                    {stats.currentQuestion + 1 >= stats.questions.length ? "See Results" : "Next Question"}
+                    {stats.currentQuestion + 1 >= stats.questions.length ? "See Results" : "Next"}
                   </Button>
                 </motion.div>
               )}
