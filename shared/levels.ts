@@ -48,7 +48,7 @@ export const GAME_STAGES: GameStage[] = [
     level: 2,
     sceneIndex: 0,
     type: 'points',
-    threshold: 30,
+    threshold: 15,  // Max 3 passes (3 x 5 points = 15)
     bgAsset: '/images/backgrounds/bg-waterfront.png',
     bgColor: '#0055A4',
     obstacleType: 'waterfront',
