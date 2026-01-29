@@ -1031,12 +1031,12 @@ export default function FlappyHadeda() {
         ctx.save();
         ctx.translate(bird.x, bird.y);
         ctx.rotate(0); // Keep level
-        if (hadedaImageRef.current) {
+        if (hadedaImgRef.current) {
           const spriteWidth = 64;
           const spriteHeight = 64;
           const frameX = 0;
           ctx.drawImage(
-            hadedaImageRef.current,
+            hadedaImgRef.current,
             frameX, 0, spriteWidth, spriteHeight,
             -bird.width / 2, -bird.height / 2, bird.width, bird.height
           );
