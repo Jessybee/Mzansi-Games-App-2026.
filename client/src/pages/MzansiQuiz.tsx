@@ -511,10 +511,10 @@ export default function MzansiQuiz() {
             <AnimatePresence mode="wait">
               <motion.div
                 key={stats.currentQuestion}
-                initial={{ opacity: 0, x: 50 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -50 }}
-                transition={{ duration: 0.3 }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
               >
                 <Card className="bg-gradient-to-br from-white to-gray-50 border border-yellow-500/30 shadow-lg overflow-hidden">
                   <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-green-500 via-yellow-500 to-red-500" />
