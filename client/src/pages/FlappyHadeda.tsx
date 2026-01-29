@@ -141,6 +141,7 @@ export default function FlappyHadeda() {
   const [cheatLevel, setCheatLevel] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const [gameOver, setGameOver] = useState(false);
+  const [debugPaused, setDebugPaused] = useState(false);  // DEBUG: Pause with 'S' key
   const [level, setLevel] = useState(1);
   const [showLevelUp, setShowLevelUp] = useState(false);
   const [currentStage, setCurrentStage] = useState<GameStage>(GAME_STAGES[0]);
@@ -987,6 +988,19 @@ export default function FlappyHadeda() {
       }
 
       if (gameOver || gameOverRef.current) {
+        return;
+      }
+
+      // DEBUG: Pause game when 'S' is pressed - continue rendering but don't update
+      if (debugPaused) {
+        // Draw "PAUSED" indicator
+        ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
+        ctx.fillRect(CANVAS_WIDTH / 2 - 100, 80, 200, 40);
+        ctx.fillStyle = "yellow";
+        ctx.font = "bold 24px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("PAUSED (Press S)", CANVAS_WIDTH / 2, 108);
+        animationRef.current = requestAnimationFrame(gameLoop);
         return;
       }
 
@@ -2035,13 +2049,18 @@ export default function FlappyHadeda() {
     return () => {
       cancelAnimationFrame(animationRef.current);
     };
-  }, [loading, gameStarted, gameOver, showLevelUp, spawnWall, spawnObstacle, checkCollision, drawScrollingGround, getSpeed, level, advanceToNextStage]);
+  }, [loading, gameStarted, gameOver, showLevelUp, spawnWall, spawnObstacle, checkCollision, drawScrollingGround, getSpeed, level, advanceToNextStage, debugPaused]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.code === "Space") {
         e.preventDefault();
         jump();
+      }
+      // DEBUG: Press 'S' to pause/unpause for boundary inspection
+      if (e.code === "KeyS") {
+        e.preventDefault();
+        setDebugPaused(prev => !prev);
       }
     };
 
