@@ -728,8 +728,10 @@ export default function FlappyHadeda() {
     }
     if (!gameStarted) {
       setGameStarted(true);
-      // Dismiss initial welcome after a short delay once game starts
-      setTimeout(() => setShowStageWelcome(false), 2000);
+    }
+    // Dismiss welcome message immediately when player interacts
+    if (showStageWelcome) {
+      setShowStageWelcome(false);
     }
     hasFlappedRef.current = true;
     birdRef.current.velocity = JUMP_FORCE;
@@ -741,7 +743,7 @@ export default function FlappyHadeda() {
     flapTimeoutRef.current = window.setTimeout(() => {
       isFlappingRef.current = false;
     }, 150);
-  }, [gameOver, gameStarted, showOpeningScreen]);
+  }, [gameOver, gameStarted, showOpeningScreen, showStageWelcome]);
 
   const spawnWall = useCallback(() => {
     const gapHeight = GAP_MIN + Math.random() * (GAP_MAX - GAP_MIN);
@@ -1015,6 +1017,86 @@ export default function FlappyHadeda() {
         ctx.font = "bold 24px sans-serif";
         ctx.textAlign = "center";
         ctx.fillText("PAUSED (Press S)", CANVAS_WIDTH / 2, 108);
+        animationRef.current = requestAnimationFrame(gameLoop);
+        return;
+      }
+      
+      // Pause game during stage welcome message
+      if (showStageWelcome && currentStageRef.current.welcomeTitle) {
+        // Draw background and bird at rest position
+        drawScrollingGround(ctx, 0);
+        
+        // Draw bird hovering in place
+        const bird = birdRef.current;
+        ctx.save();
+        ctx.translate(bird.x, bird.y);
+        ctx.rotate(0); // Keep level
+        if (hadedaImageRef.current) {
+          const spriteWidth = 64;
+          const spriteHeight = 64;
+          const frameX = 0;
+          ctx.drawImage(
+            hadedaImageRef.current,
+            frameX, 0, spriteWidth, spriteHeight,
+            -bird.width / 2, -bird.height / 2, bird.width, bird.height
+          );
+        }
+        ctx.restore();
+        
+        // Draw welcome box at top
+        const stage = currentStageRef.current;
+        const boxWidth = 320;
+        const boxHeight = 90;
+        const boxX = CANVAS_WIDTH / 2 - boxWidth / 2;
+        const boxY = 60;
+        
+        const radius = 12;
+        ctx.beginPath();
+        ctx.moveTo(boxX + radius, boxY);
+        ctx.lineTo(boxX + boxWidth - radius, boxY);
+        ctx.quadraticCurveTo(boxX + boxWidth, boxY, boxX + boxWidth, boxY + radius);
+        ctx.lineTo(boxX + boxWidth, boxY + boxHeight - radius);
+        ctx.quadraticCurveTo(boxX + boxWidth, boxY + boxHeight, boxX + boxWidth - radius, boxY + boxHeight);
+        ctx.lineTo(boxX + radius, boxY + boxHeight);
+        ctx.quadraticCurveTo(boxX, boxY + boxHeight, boxX, boxY + boxHeight - radius);
+        ctx.lineTo(boxX, boxY + radius);
+        ctx.quadraticCurveTo(boxX, boxY, boxX + radius, boxY);
+        ctx.closePath();
+        
+        const gradient = ctx.createLinearGradient(boxX, boxY, boxX, boxY + boxHeight);
+        gradient.addColorStop(0, "rgba(30, 60, 40, 0.95)");
+        gradient.addColorStop(1, "rgba(20, 40, 30, 0.95)");
+        ctx.fillStyle = gradient;
+        ctx.fill();
+        
+        ctx.strokeStyle = "#C9A227";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        
+        ctx.fillStyle = "#FFD700";
+        ctx.font = "bold 20px 'Fredoka', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(stage.welcomeTitle || '', CANVAS_WIDTH / 2, boxY + 32);
+        
+        if (stage.welcomeInstructions) {
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font = "15px 'Nunito', sans-serif";
+          const words = stage.welcomeInstructions.split(' ');
+          let line = '';
+          let lineY = boxY + 58;
+          for (const word of words) {
+            const testLine = line + word + ' ';
+            if (ctx.measureText(testLine).width > boxWidth - 40) {
+              ctx.fillText(line.trim(), CANVAS_WIDTH / 2, lineY);
+              line = word + ' ';
+              lineY += 20;
+            } else {
+              line = testLine;
+            }
+          }
+          ctx.fillText(line.trim(), CANVAS_WIDTH / 2, lineY);
+        }
+        
         animationRef.current = requestAnimationFrame(gameLoop);
         return;
       }
@@ -2034,60 +2116,7 @@ export default function FlappyHadeda() {
         ctx.fillText(`Level ${levelRef.current}!`, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 20);
       }
       
-      // Draw stage welcome message with blinking effect
-      if (showStageWelcome && currentStage.welcomeTitle) {
-        stageWelcomeBlinkRef.current += 1;
-        const blinkOn = Math.floor(stageWelcomeBlinkRef.current / 8) % 2 === 0;
-        
-        // Background box with blinking border
-        const boxWidth = 340;
-        const boxHeight = 100;
-        const boxX = CANVAS_WIDTH / 2 - boxWidth / 2;
-        const boxY = CANVAS_HEIGHT / 2 - boxHeight / 2 - 40;
-        
-        // Draw box background
-        ctx.fillStyle = "rgba(0, 0, 0, 0.85)";
-        ctx.fillRect(boxX, boxY, boxWidth, boxHeight);
-        
-        // Blinking border
-        if (blinkOn) {
-          ctx.strokeStyle = "#FFD700";
-          ctx.lineWidth = 4;
-          ctx.strokeRect(boxX, boxY, boxWidth, boxHeight);
-        } else {
-          ctx.strokeStyle = "#FF6B35";
-          ctx.lineWidth = 4;
-          ctx.strokeRect(boxX, boxY, boxWidth, boxHeight);
-        }
-        
-        // Welcome title (blinking color)
-        ctx.fillStyle = blinkOn ? "#FFD700" : "#FF6B35";
-        ctx.font = "bold 22px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(currentStage.welcomeTitle, CANVAS_WIDTH / 2, boxY + 35);
-        
-        // Instructions
-        if (currentStage.welcomeInstructions) {
-          ctx.fillStyle = "white";
-          ctx.font = "16px sans-serif";
-          // Word wrap instructions if too long
-          const words = currentStage.welcomeInstructions.split(' ');
-          let line = '';
-          let lineY = boxY + 60;
-          for (const word of words) {
-            const testLine = line + word + ' ';
-            if (ctx.measureText(testLine).width > boxWidth - 30) {
-              ctx.fillText(line.trim(), CANVAS_WIDTH / 2, lineY);
-              line = word + ' ';
-              lineY += 20;
-            } else {
-              line = testLine;
-            }
-          }
-          ctx.fillText(line.trim(), CANVAS_WIDTH / 2, lineY);
-        }
-      }
-
+      
       animationRef.current = requestAnimationFrame(gameLoop);
     };
 
