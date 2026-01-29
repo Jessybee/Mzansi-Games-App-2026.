@@ -1247,13 +1247,13 @@ export default function FlappyHadeda() {
                 kotaMessageTimeRef.current = Date.now();
               }
               const kotaSize = Math.floor(bird.width / 3);
-              // Launch kota in an arc - random direction left or right
-              const direction = Math.random() > 0.5 ? 1 : -1;
+              // Float across screen like donuts
+              const yPosition = 80 + Math.random() * (CANVAS_HEIGHT - 250);
               kotas.push({
-                x: shop.x + shop.width / 2 - kotaSize / 2,
-                y: CANVAS_HEIGHT - 20 - shop.height - kotaSize,
-                vx: direction * (2 + Math.random() * 2),  // Horizontal velocity for arc
-                vy: -5.5 - Math.random() * 1.5,  // Strong upward launch
+                x: CANVAS_WIDTH + kotaSize,
+                y: yPosition,
+                vx: -getSpeed() * 1.2,  // Same speed as donuts
+                vy: (Math.random() - 0.5) * 0.8,  // Gentle wobble like donuts
                 width: kotaSize,
                 height: kotaSize,
               });
@@ -1314,18 +1314,16 @@ export default function FlappyHadeda() {
             });
           }
           
-          // Spawn flying fish at Boulders Beach
+          // Spawn flying fish at Boulders Beach (same path as donuts)
           const fishes = fishRef.current;
-          if (Date.now() - lastFishSpawnRef.current > 1500 + Math.random() * 1000 && fishes.length < 4) {
+          if (Date.now() - lastFishSpawnRef.current > 1200 + Math.random() * 800 && fishes.length < 4) {
             const fishSize = 30;
-            const direction = Math.random() > 0.5 ? 1 : -1;
-            const startX = direction > 0 ? -fishSize : CANVAS_WIDTH + fishSize;
-            const startY = CANVAS_HEIGHT * 0.6 + Math.random() * (CANVAS_HEIGHT * 0.3);
+            const yPosition = 80 + Math.random() * (CANVAS_HEIGHT - 250);
             fishes.push({
-              x: startX,
-              y: startY,
-              vx: direction * (3 + Math.random() * 2),  // Horizontal velocity
-              vy: -4 - Math.random() * 2,  // Launch upward for arc
+              x: CANVAS_WIDTH + fishSize,
+              y: yPosition,
+              vx: -getSpeed() * 1.2,  // Same speed as donuts
+              vy: (Math.random() - 0.5) * 0.8,  // Gentle wobble like donuts
               width: fishSize,
               height: fishSize * 0.7,
             });
@@ -1619,11 +1617,18 @@ export default function FlappyHadeda() {
       const kotas = kotasRef.current;
       for (let i = kotas.length - 1; i >= 0; i--) {
         const kota = kotas[i];
-        kota.x += kota.vx - currentSpeed;  // Move in arc with horizontal velocity
+        kota.x += kota.vx;
         kota.y += kota.vy;
-        kota.vy += 0.15;  // Gravity for arc motion
         
-        if (kota.y > CANVAS_HEIGHT || kota.x + kota.width < 0) {
+        // Gentle random wobble like donuts
+        kota.vy += (Math.random() - 0.5) * 0.03;
+        kota.vy = Math.max(-1.2, Math.min(1.2, kota.vy));
+        
+        // Bounce off top and bottom like donuts
+        if (kota.y < 50) kota.vy = Math.abs(kota.vy);
+        if (kota.y > CANVAS_HEIGHT - 120) kota.vy = -Math.abs(kota.vy);
+        
+        if (kota.x + kota.width < 0) {
           kotas.splice(i, 1);
           continue;
         }
@@ -1666,16 +1671,23 @@ export default function FlappyHadeda() {
         }
       }
       
-      // Update fish (arc movement and collision)
+      // Update fish (same movement as donuts)
       const fishes = fishRef.current;
       for (let i = fishes.length - 1; i >= 0; i--) {
         const fish = fishes[i];
         fish.x += fish.vx;
         fish.y += fish.vy;
-        fish.vy += 0.12;  // Gravity for arc motion
+        
+        // Gentle random wobble like donuts
+        fish.vy += (Math.random() - 0.5) * 0.03;
+        fish.vy = Math.max(-1.2, Math.min(1.2, fish.vy));
+        
+        // Bounce off top and bottom like donuts
+        if (fish.y < 50) fish.vy = Math.abs(fish.vy);
+        if (fish.y > CANVAS_HEIGHT - 120) fish.vy = -Math.abs(fish.vy);
         
         // Remove if off screen
-        if (fish.y > CANVAS_HEIGHT || fish.x < -fish.width || fish.x > CANVAS_WIDTH + fish.width) {
+        if (fish.x + fish.width < 0) {
           fishes.splice(i, 1);
           continue;
         }
