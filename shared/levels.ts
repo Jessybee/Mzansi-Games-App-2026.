@@ -72,8 +72,8 @@ export const GAME_STAGES: GameStage[] = [
     level: 2,
     sceneIndex: 2,
     type: 'points',
-    threshold: 30,
-    bgAsset: '/images/backgrounds/bg-township.webp',
+    threshold: 8,  // 75% shorter (was 30)
+    bgAsset: null,  // Removed backdrop
     bgColor: '#F4A460',
     obstacleType: 'spaza',
     pointsPerObstacle: 1,
@@ -85,9 +85,9 @@ export const GAME_STAGES: GameStage[] = [
     sceneIndex: 3,
     type: 'points',
     threshold: 30,
-    bgAsset: '/images/backgrounds/bg-beach.webp',
+    bgAsset: null,  // Removed backdrop
     bgColor: '#4A90A4',
-    obstacleType: 'penguin',
+    obstacleType: 'boulders',  // Changed to boulders type
     pointsPerObstacle: 1,
   },
 

@@ -249,8 +249,8 @@ export default function FlappyHadeda() {
   const TABLEMOUNTAIN_WIDTH = 1040;
   const STAGE_TABLEMOUNTAIN_HEIGHT = Math.floor(TABLEMOUNTAIN_HEIGHT * 1.32);
   const STAGE_TABLEMOUNTAIN_WIDTH = Math.floor(TABLEMOUNTAIN_WIDTH * 1.32);
-  const WATERFRONT_WIDTH = 1600;  // Full size waterfront
-  const WATERFRONT_HEIGHT = Math.floor(1600 * (400 / 1024)); // Preserve aspect ratio ~625px
+  const WATERFRONT_WIDTH = 6400;  // 4x bigger waterfront
+  const WATERFRONT_HEIGHT = Math.floor(6400 * (400 / 1024)); // Preserve aspect ratio ~2500px
   const WATERFRONT_Y_OFFSET = 0.20; // Move 20% down (as fraction of height)
   const BAG_SIZE = 48;
   const DONUT_SIZE = 40;
@@ -1128,18 +1128,23 @@ export default function FlappyHadeda() {
             lastDonutSpawnRef.current = Date.now();
           }
         } else if (currentStage.obstacleType === 'boulders') {
-          const boulders = bouldersRef.current;
-          
           const floatingBoulders = floatingBouldersRef.current;
           const lastFloatingX = floatingBoulders.length > 0 ? Math.max(...floatingBoulders.map(f => f.x + f.width)) : 0;
           if (lastFloatingX < CANVAS_WIDTH - 200 && bouldersSpawnedRef.current <= currentStage.threshold) {
-            const boulderCount = 2 + Math.floor(Math.random() * 4);
+            const boulderCount = 3 + Math.floor(Math.random() * 4); // 3-6 boulders
             const singleBoulderWidth = 80;
             const singleBoulderHeight = 50;
-            const boulderFloorTop = CANVAS_HEIGHT - 20 - 180;
-            const minY = CANVAS_HEIGHT * 0.35;
-            const maxY = boulderFloorTop - singleBoulderHeight - 40;
-            const heightOptions = [minY, minY + 60, minY + 120, maxY - 60, maxY];
+            // Heights in bottom 50% of screen (from 50% to 90% of canvas height)
+            const minY = CANVAS_HEIGHT * 0.50;
+            const maxY = CANVAS_HEIGHT * 0.85;
+            const heightRange = maxY - minY;
+            const heightOptions = [
+              minY,
+              minY + heightRange * 0.25,
+              minY + heightRange * 0.50,
+              minY + heightRange * 0.75,
+              maxY
+            ];
             const randomY = heightOptions[Math.floor(Math.random() * heightOptions.length)];
             const floatingX = CANVAS_WIDTH + 50;
             floatingBoulders.push({
@@ -1149,6 +1154,7 @@ export default function FlappyHadeda() {
               width: singleBoulderWidth * boulderCount,
               height: singleBoulderHeight,
             });
+            bouldersSpawnedRef.current++;
             
             const penguinWidth = 50;
             const penguinHeight = 60;
