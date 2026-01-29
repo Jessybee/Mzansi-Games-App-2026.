@@ -6,7 +6,7 @@ import { ArrowLeft, Loader2, Trophy, Volume2, VolumeX, Zap, Ship } from "lucide-
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { FlappyScore } from "@shared/schema";
-import { GAME_STAGES, type GameStage, getFirstStageOfLevel, getNextStage, getLevelDisplayName } from "@shared/levels";
+import { GAME_STAGES, type GameStage, getFirstStageOfLevel, getNextStage, getLevelDisplayName, getTotalLevels } from "@shared/levels";
 
 type GameMode = 'cruise' | 'challenge' | null;
 type CruiseSpeed = 'slow' | 'medium';
@@ -81,6 +81,7 @@ export default function FlappyHadeda() {
   const [gameMode, setGameMode] = useState<GameMode>(null);
   const [cruiseSpeed, setCruiseSpeed] = useState<CruiseSpeed>('medium');
   const [useCheckpointStart, setUseCheckpointStart] = useState(true);
+  const [cheatLevel, setCheatLevel] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const [gameOver, setGameOver] = useState(false);
   const [level, setLevel] = useState(1);
@@ -550,11 +551,54 @@ export default function FlappyHadeda() {
   const startGame = useCallback(() => {
     if (!gameMode) return;
     
-    // Reset the game with selected options
-    resetGame(useCheckpointStart && checkpointLevel > 1);
+    // If cheat level is selected, start at that level
+    if (cheatLevel !== null) {
+      const cheatStage = getFirstStageOfLevel(cheatLevel) || GAME_STAGES[0];
+      const stageIndex = GAME_STAGES.findIndex(s => s.id === cheatStage.id);
+      currentStageIndexRef.current = stageIndex >= 0 ? stageIndex : 0;
+      currentStageRef.current = cheatStage;
+      setCurrentStage(cheatStage);
+      setLevel(cheatLevel);
+      levelRef.current = cheatLevel;
+      scoreRef.current = 0;
+      setScore(0);
+      stageScoreRef.current = 0;
+      setStageScore(0);
+      // Reset all game state
+      birdRef.current = { x: 80, y: 320, velocity: 0, width: 64, height: 45 };
+      wallsRef.current = [];
+      obstaclesRef.current = [];
+      floorDecorRef.current = [];
+      beetlesRef.current = [];
+      kotasRef.current = [];
+      bouldersRef.current = [];
+      floatingBouldersRef.current = [];
+      penguinsRef.current = [];
+      starsRef.current = [];
+      groundOffsetRef.current = 0;
+      wallCountRef.current = 0;
+      wallsNeededRef.current = 2 + Math.floor(Math.random() * 4);
+      graceFramesRef.current = 60;
+      hasFlappedRef.current = false;
+      isFlappingRef.current = false;
+      bouldersSpawnedRef.current = 0;
+      stageObstacleCountRef.current = 0;
+      inTransitionRef.current = false;
+      transitionStartTimeRef.current = 0;
+      stageMountainRef.current = null;
+      setShowLevelUp(false);
+      setDeathReason("");
+      setScoreSubmitted(false);
+      setPlayerName("");
+      gameOverRef.current = false;
+      setGameOver(false);
+    } else {
+      // Normal flow - use checkpoint or fresh start
+      resetGame(useCheckpointStart && checkpointLevel > 1);
+    }
     setShowOpeningScreen(false);
     setGameStarted(true);
-  }, [gameMode, useCheckpointStart, checkpointLevel, resetGame]);
+  }, [gameMode, useCheckpointStart, checkpointLevel, cheatLevel, resetGame]);
 
   const jump = useCallback(() => {
     if (showOpeningScreen) {
@@ -1571,7 +1615,7 @@ export default function FlappyHadeda() {
             variant="ghost"
             size="icon"
             className="text-white/80"
-            data-testid="button-sound-toggle"
+            data-testid="button-sound-toggle-header"
             onClick={() => {
               setSoundEnabled(!soundEnabled);
               soundEnabledRef.current = !soundEnabled;
@@ -1710,6 +1754,55 @@ export default function FlappyHadeda() {
                   </div>
                 </div>
                 
+                <div className="flex gap-3">
+                  <div className="flex-1 bg-white/10 backdrop-blur rounded-xl p-3 border border-white/20">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium text-white">Sound</span>
+                      <Button
+                        onClick={() => {
+                          setSoundEnabled(!soundEnabled);
+                          soundEnabledRef.current = !soundEnabled;
+                        }}
+                        size="icon"
+                        variant="ghost"
+                        className="text-white hover:bg-white/20"
+                        data-testid="button-sound-toggle"
+                      >
+                        {soundEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+                
+                <div className="bg-purple-500/20 backdrop-blur rounded-xl p-4 border border-purple-400/30">
+                  <h3 className="text-lg font-bold text-purple-300 mb-3 flex items-center gap-2">
+                    <Zap className="w-4 h-4" />
+                    Level Select (Dev Mode)
+                  </h3>
+                  <div className="grid grid-cols-4 gap-2">
+                    {Array.from({ length: getTotalLevels() }, (_, i) => i + 1).map((lvl) => (
+                      <Button
+                        key={lvl}
+                        onClick={() => {
+                          setCheatLevel(cheatLevel === lvl ? null : lvl);
+                          setUseCheckpointStart(false);
+                        }}
+                        variant={cheatLevel === lvl ? 'default' : 'outline'}
+                        className={`h-12 flex flex-col ${cheatLevel === lvl ? 'bg-purple-500 hover:bg-purple-600' : 'border-purple-400/50 text-purple-200'}`}
+                        data-testid={`button-cheat-level-${lvl}`}
+                      >
+                        <span className="text-lg font-bold">{lvl}</span>
+                        <span className="text-[10px] opacity-75 truncate">{getLevelDisplayName(lvl).substring(0, 8)}</span>
+                      </Button>
+                    ))}
+                  </div>
+                  {cheatLevel !== null && (
+                    <p className="text-xs text-purple-300 mt-2 text-center">
+                      Will start at Level {cheatLevel}: {getLevelDisplayName(cheatLevel)}
+                    </p>
+                  )}
+                </div>
+                
                 <Button
                   onClick={startGame}
                   disabled={!gameMode}
@@ -1768,6 +1861,7 @@ export default function FlappyHadeda() {
                         gameOverRef.current = false;
                         setGameStarted(false);
                         setShowOpeningScreen(true);
+                        setCheatLevel(null);
                       }}
                       className="w-full bg-green-500 hover:bg-green-600"
                       data-testid="button-play-again"
@@ -1784,6 +1878,7 @@ export default function FlappyHadeda() {
                         gameOverRef.current = false;
                         setGameStarted(false);
                         setShowOpeningScreen(true);
+                        setCheatLevel(null);
                       }}
                       className="w-full bg-green-500"
                       data-testid="button-play-again-saved"
