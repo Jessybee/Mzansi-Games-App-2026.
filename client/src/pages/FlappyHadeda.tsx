@@ -1909,20 +1909,6 @@ export default function FlappyHadeda() {
         for (const wf of waterfrontsRef.current) {
           const wfY = CANVAS_HEIGHT - 20 - wf.height + (wf.height * WATERFRONT_Y_OFFSET);
           ctx.drawImage(waterfrontImgRef.current, wf.x, wfY, wf.width, wf.height);
-          
-          // DEBUG: Draw red boundary polygon
-          const polygon = getWaterfrontPolygon(wf.x, wf.width, wf.height);
-          ctx.strokeStyle = 'red';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          if (polygon.length > 0) {
-            ctx.moveTo(polygon[0].x, polygon[0].y);
-            for (let i = 1; i < polygon.length; i++) {
-              ctx.lineTo(polygon[i].x, polygon[i].y);
-            }
-            ctx.closePath();
-          }
-          ctx.stroke();
         }
       }
       
@@ -1933,10 +1919,6 @@ export default function FlappyHadeda() {
         ctx.rotate(bag.rotation);
         if (wbagImgRef.current) {
           ctx.drawImage(wbagImgRef.current, -bag.width / 2, -bag.height / 2, bag.width, bag.height);
-          // DEBUG: Draw red hitbox around bag
-          ctx.strokeStyle = 'red';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(-bag.width / 2, -bag.height / 2, bag.width, bag.height);
         } else {
           // Fallback: draw a simple bag shape
           ctx.fillStyle = "#1a1a1a";
@@ -2018,10 +2000,6 @@ export default function FlappyHadeda() {
         : hadedaImgRef.current;
       if (activeBirdImg) {
         ctx.drawImage(activeBirdImg, -bird.width / 2, -bird.height / 2, bird.width, bird.height);
-        // DEBUG: Draw red hitbox around bird
-        ctx.strokeStyle = 'red';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(-bird.width / 2, -bird.height / 2, bird.width, bird.height);
       } else {
         ctx.fillStyle = "#5D4E37";
         ctx.fillRect(-bird.width / 2, -bird.height / 2, bird.width, bird.height);

@@ -72,7 +72,7 @@ export const GAME_STAGES: GameStage[] = [
     level: 2,
     sceneIndex: 2,
     type: 'points',
-    threshold: 8,  // 75% shorter (was 30)
+    threshold: 4,  // Max 4 passes
     bgAsset: '/images/backgrounds/bg-township.jpg',
     bgColor: '#F4A460',
     obstacleType: 'spaza',
