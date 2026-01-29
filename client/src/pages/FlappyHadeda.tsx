@@ -249,9 +249,9 @@ export default function FlappyHadeda() {
   const TABLEMOUNTAIN_WIDTH = 1040;
   const STAGE_TABLEMOUNTAIN_HEIGHT = Math.floor(TABLEMOUNTAIN_HEIGHT * 1.32);
   const STAGE_TABLEMOUNTAIN_WIDTH = Math.floor(TABLEMOUNTAIN_WIDTH * 1.32);
-  const WATERFRONT_WIDTH = 6400;  // 4x bigger waterfront
-  const WATERFRONT_HEIGHT = Math.floor(CANVAS_HEIGHT * 0.5); // Cap at 50% of screen height (~300px)
-  const WATERFRONT_Y_OFFSET = 0.05; // Slight offset down
+  const WATERFRONT_WIDTH = 1600;  // Waterfront width
+  const WATERFRONT_HEIGHT = Math.floor(1600 * (400 / 1024)); // Preserve aspect ratio ~625px
+  const WATERFRONT_Y_OFFSET = 0.10; // Slight offset down
   const BAG_SIZE = 48;
   const DONUT_SIZE = 20;  // 50% smaller
   
