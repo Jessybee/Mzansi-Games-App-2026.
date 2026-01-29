@@ -60,7 +60,7 @@ export const GAME_STAGES: GameStage[] = [
     level: 2,
     sceneIndex: 1,
     type: 'points',
-    threshold: 30,
+    threshold: 5,  // Clear once to advance
     bgAsset: '/images/backgrounds/bg-tablemountain.jpg',
     bgColor: '#5BA3C6',
     obstacleType: 'tablemountain',
