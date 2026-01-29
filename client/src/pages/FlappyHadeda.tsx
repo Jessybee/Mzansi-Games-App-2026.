@@ -70,6 +70,18 @@ interface FlyingBag {
   height: number;
 }
 
+interface FlyingDonut {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  rotation: number;
+  rotationSpeed: number;
+  width: number;
+  height: number;
+  collected: boolean;
+}
+
 // Waterfront polygon hitbox (traced skyline - coordinates relative to obstacle, normalized 0-1)
 const WATERFRONT_POLYGON = [
   { x: 0, y: 1 },      // bottom left
@@ -211,6 +223,9 @@ export default function FlappyHadeda() {
   const waterfrontRef = useRef<WaterfrontObstacle | null>(null);
   const flyingBagsRef = useRef<FlyingBag[]>([]);
   const lastBagSpawnRef = useRef(0);
+  const donutImgRef = useRef<HTMLImageElement | null>(null);
+  const flyingDonutsRef = useRef<FlyingDonut[]>([]);
+  const lastDonutSpawnRef = useRef(0);
   
   const currentStageIndexRef = useRef(0);
   const stageObstacleCountRef = useRef(0);
@@ -236,6 +251,7 @@ export default function FlappyHadeda() {
   const WATERFRONT_WIDTH = 1600;
   const WATERFRONT_HEIGHT = Math.floor(1600 * (400 / 1024)); // Preserve aspect ratio ~625px
   const BAG_SIZE = 48;
+  const DONUT_SIZE = 40;
   
   const getSpeed = useCallback(() => {
     // Cruise mode: fixed speed based on user selection
@@ -293,6 +309,9 @@ export default function FlappyHadeda() {
       
       const wbagImg = new Image();
       wbagImg.src = "/images/obstacles/wbag.png";
+      
+      const donutImg = new Image();
+      donutImg.src = "/images/obstacles/donut.png";
       
       await Promise.all([
         new Promise((resolve) => {
@@ -414,6 +433,9 @@ export default function FlappyHadeda() {
       if (wbagImg.complete && wbagImg.naturalWidth > 0) {
         wbagImgRef.current = wbagImg;
       }
+      if (donutImg.complete && donutImg.naturalWidth > 0) {
+        donutImgRef.current = donutImg;
+      }
       
       // Load stage background images
       const stageBgAssets = GAME_STAGES
@@ -465,6 +487,8 @@ export default function FlappyHadeda() {
     waterfrontRef.current = null;
     flyingBagsRef.current = [];
     lastBagSpawnRef.current = 0;
+    flyingDonutsRef.current = [];
+    lastDonutSpawnRef.current = 0;
     groundOffsetRef.current = 0;
     wallCountRef.current = 0;
     wallsNeededRef.current = 2 + Math.floor(Math.random() * 4);
@@ -653,6 +677,8 @@ export default function FlappyHadeda() {
       waterfrontRef.current = null;
       flyingBagsRef.current = [];
       lastBagSpawnRef.current = 0;
+      flyingDonutsRef.current = [];
+      lastDonutSpawnRef.current = 0;
       groundOffsetRef.current = 0;
       wallCountRef.current = 0;
       wallsNeededRef.current = 2 + Math.floor(Math.random() * 4);
@@ -778,6 +804,24 @@ export default function FlappyHadeda() {
       rotationSpeed: randomRotationSpeed,
       width: BAG_SIZE,
       height: BAG_SIZE,
+    });
+  }, [getSpeed]);
+
+  const spawnFlyingDonut = useCallback(() => {
+    const randomAngle = Math.random() * Math.PI * 2; // Full rotation
+    const randomRotationSpeed = (Math.random() - 0.5) * 0.15; // Faster spin than bags
+    const yPosition = 80 + Math.random() * (CANVAS_HEIGHT - 250); // Flying area
+    
+    flyingDonutsRef.current.push({
+      x: CANVAS_WIDTH + DONUT_SIZE,
+      y: yPosition,
+      vx: -getSpeed() * 1.2, // Slightly faster than scroll
+      vy: (Math.random() - 0.5) * 0.8, // More wobble
+      rotation: randomAngle,
+      rotationSpeed: randomRotationSpeed,
+      width: DONUT_SIZE,
+      height: DONUT_SIZE,
+      collected: false,
     });
   }, [getSpeed]);
 
@@ -996,6 +1040,8 @@ export default function FlappyHadeda() {
             };
             flyingBagsRef.current = [];
             lastBagSpawnRef.current = Date.now();
+            flyingDonutsRef.current = [];
+            lastDonutSpawnRef.current = Date.now();
           }
         }
       }
@@ -1073,6 +1119,11 @@ export default function FlappyHadeda() {
           if (Date.now() - lastBagSpawnRef.current > 800 + Math.random() * 600) {
             spawnFlyingBag();
             lastBagSpawnRef.current = Date.now();
+          }
+          // Spawn flying donuts for bonus points
+          if (Date.now() - lastDonutSpawnRef.current > 1200 + Math.random() * 800) {
+            spawnFlyingDonut();
+            lastDonutSpawnRef.current = Date.now();
           }
         } else if (currentStage.obstacleType === 'boulders') {
           const boulders = bouldersRef.current;
@@ -1184,6 +1235,7 @@ export default function FlappyHadeda() {
             advanceToNextStage();
             waterfrontRef.current = null;
             flyingBagsRef.current = [];
+            flyingDonutsRef.current = [];
           }
         }
         if (waterfrontRef.current && waterfrontRef.current.x + waterfrontRef.current.width < 0) {
@@ -1206,6 +1258,24 @@ export default function FlappyHadeda() {
         // Remove if off screen
         if (flyingBags[i].x + flyingBags[i].width < 0) {
           flyingBags.splice(i, 1);
+        }
+      }
+      
+      // Update flying donuts
+      const flyingDonuts = flyingDonutsRef.current;
+      for (let i = flyingDonuts.length - 1; i >= 0; i--) {
+        flyingDonuts[i].x += flyingDonuts[i].vx;
+        flyingDonuts[i].y += flyingDonuts[i].vy;
+        flyingDonuts[i].rotation += flyingDonuts[i].rotationSpeed;
+        // Gentle floating motion
+        flyingDonuts[i].vy += (Math.random() - 0.5) * 0.03;
+        flyingDonuts[i].vy = Math.max(-1.2, Math.min(1.2, flyingDonuts[i].vy));
+        // Keep in bounds
+        if (flyingDonuts[i].y < 50) flyingDonuts[i].vy = Math.abs(flyingDonuts[i].vy);
+        if (flyingDonuts[i].y > CANVAS_HEIGHT - 120) flyingDonuts[i].vy = -Math.abs(flyingDonuts[i].vy);
+        // Remove if off screen or collected
+        if (flyingDonuts[i].x + flyingDonuts[i].width < 0 || flyingDonuts[i].collected) {
+          flyingDonuts.splice(i, 1);
         }
       }
 
@@ -1554,6 +1624,55 @@ export default function FlappyHadeda() {
         }
       }
       
+      // Collision detection for flying donuts (bonus points!)
+      if (hasFlappedRef.current) {
+        const flyingDonuts = flyingDonutsRef.current;
+        const birdPadding = 8;
+        for (const donut of flyingDonuts) {
+          if (donut.collected) continue;
+          
+          const birdLeft = bird.x + birdPadding;
+          const birdRight = bird.x + bird.width - birdPadding;
+          const birdTop = bird.y + birdPadding;
+          const birdBottom = bird.y + bird.height - birdPadding;
+          
+          const donutCenterX = donut.x + donut.width / 2;
+          const donutCenterY = donut.y + donut.height / 2;
+          const donutRadius = donut.width / 2;
+          
+          // Circle-rectangle collision
+          const closestX = Math.max(birdLeft, Math.min(donutCenterX, birdRight));
+          const closestY = Math.max(birdTop, Math.min(donutCenterY, birdBottom));
+          const distX = donutCenterX - closestX;
+          const distY = donutCenterY - closestY;
+          const distSq = distX * distX + distY * distY;
+          
+          if (distSq < donutRadius * donutRadius) {
+            // Collect the donut - bonus points!
+            donut.collected = true;
+            const bonusPoints = 2;
+            scoreRef.current += bonusPoints;
+            stageScoreRef.current += bonusPoints;
+            setScore(scoreRef.current);
+            setStageScore(stageScoreRef.current);
+            playHadedaSound(600, 0.4); // Happy sound for collecting
+            
+            // Spawn a quick star effect
+            for (let s = 0; s < 4; s++) {
+              starsRef.current.push({
+                x: donutCenterX,
+                y: donutCenterY,
+                vx: (Math.random() - 0.5) * 4,
+                vy: (Math.random() - 0.5) * 4,
+                life: 20,
+                size: 4 + Math.random() * 4,
+                color: '#FF69B4', // Pink for donuts
+              });
+            }
+          }
+        }
+      }
+      
       // Only check collision after first flap and grace period
       if (graceFramesRef.current > 0) {
         graceFramesRef.current--;
@@ -1760,6 +1879,34 @@ export default function FlappyHadeda() {
           ctx.font = "bold 12px Arial";
           ctx.textAlign = "center";
           ctx.fillText("W", 0, 4);
+        }
+        ctx.restore();
+      }
+      
+      // Draw flying donuts
+      for (const donut of flyingDonutsRef.current) {
+        if (donut.collected) continue;
+        ctx.save();
+        ctx.translate(donut.x + donut.width / 2, donut.y + donut.height / 2);
+        ctx.rotate(donut.rotation);
+        if (donutImgRef.current) {
+          ctx.drawImage(donutImgRef.current, -donut.width / 2, -donut.height / 2, donut.width, donut.height);
+        } else {
+          // Fallback: draw a simple donut shape
+          ctx.beginPath();
+          ctx.arc(0, 0, donut.width / 2, 0, Math.PI * 2);
+          ctx.fillStyle = "#D2691E"; // Chocolate brown
+          ctx.fill();
+          // Donut hole
+          ctx.beginPath();
+          ctx.arc(0, 0, donut.width / 5, 0, Math.PI * 2);
+          ctx.fillStyle = "#87CEEB"; // Sky blue (see-through)
+          ctx.fill();
+          // Pink frosting on top half
+          ctx.beginPath();
+          ctx.arc(0, 0, donut.width / 2.5, Math.PI, 0);
+          ctx.fillStyle = "#FF69B4";
+          ctx.fill();
         }
         ctx.restore();
       }
