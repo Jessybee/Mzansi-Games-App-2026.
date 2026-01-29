@@ -2,10 +2,14 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, Loader2, Trophy, Volume2, VolumeX } from "lucide-react";
+import { ArrowLeft, Loader2, Trophy, Volume2, VolumeX, Zap, Ship } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { FlappyScore } from "@shared/schema";
+import { GAME_STAGES, type GameStage, getFirstStageOfLevel, getNextStage, getLevelDisplayName } from "@shared/levels";
+
+type GameMode = 'cruise' | 'challenge' | null;
+type CruiseSpeed = 'slow' | 'medium';
 
 interface Bird {
   x: number;
@@ -48,67 +52,40 @@ interface Kota {
   height: number;
 }
 
-interface Stage {
-  name: string;
-  backgroundColor: string;
-  duration: number;
-  pointsPerObstacle: number;
-  spawnType: 'walls' | 'township' | 'tablemountain' | 'boulders';
-}
-
-const STAGES: Stage[] = [
-  {
-    name: 'Walls',
-    backgroundColor: '#87CEEB',
-    duration: 16,
-    pointsPerObstacle: 1,
-    spawnType: 'walls',
-  },
-  {
-    name: 'Township',
-    backgroundColor: '#F4A460',
-    duration: 8,
-    pointsPerObstacle: 1,
-    spawnType: 'township',
-  },
-  {
-    name: 'Table Mountain',
-    backgroundColor: '#5BA3C6',
-    duration: 1,
-    pointsPerObstacle: 5,
-    spawnType: 'tablemountain',
-  },
-  {
-    name: 'Boulders Beach',
-    backgroundColor: '#4A90A4',
-    duration: 10,
-    pointsPerObstacle: 1,
-    spawnType: 'boulders',
-  },
-];
-
 export default function FlappyHadeda() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [loading, setLoading] = useState(true);
   const [gameStarted, setGameStarted] = useState(false);
+  const [showModeSelect, setShowModeSelect] = useState(false);
+  const [gameMode, setGameMode] = useState<GameMode>(null);
+  const [cruiseSpeed, setCruiseSpeed] = useState<CruiseSpeed>('medium');
   const [score, setScore] = useState(0);
   const [gameOver, setGameOver] = useState(false);
   const [level, setLevel] = useState(1);
   const [showLevelUp, setShowLevelUp] = useState(false);
-  const [startingLevel] = useState<number>(1);
+  const [currentStage, setCurrentStage] = useState<GameStage>(GAME_STAGES[0]);
+  const [checkpointLevel, setCheckpointLevel] = useState(1);
+  const [checkpointStageId, setCheckpointStageId] = useState(GAME_STAGES[0].id);
+  const [stageScore, setStageScore] = useState(0);
   const [deathReason, setDeathReason] = useState("");
   const [playerName, setPlayerName] = useState("");
+  const [bgImageLoaded, setBgImageLoaded] = useState<Record<string, boolean>>({});
   const [showLeaderboard, setShowLeaderboard] = useState(false);
   const [scoreSubmitted, setScoreSubmitted] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const soundEnabledRef = useRef(true);
   const scoreRef = useRef(0);
-  const levelRef = useRef(3);
+  const levelRef = useRef(1);
+  const stageScoreRef = useRef(0);
+  const currentStageRef = useRef<GameStage>(GAME_STAGES[0]);
+  const gameModeRef = useRef<GameMode>(null);
+  const cruiseSpeedRef = useRef<CruiseSpeed>('medium');
   const isFlappingRef = useRef(false);
   const flapTimeoutRef = useRef<number | null>(null);
   const hasFlappedRef = useRef(false);
   const gameOverRef = useRef(false);
   const bouldersSpawnedRef = useRef(0);
+  const bgImagesRef = useRef<Record<string, HTMLImageElement>>({});
   
   const { data: leaderboard = [], isLoading: leaderboardLoading } = useQuery<FlappyScore[]>({
     queryKey: ['/api/flappy-scores'],
@@ -185,9 +162,14 @@ export default function FlappyHadeda() {
   const STAGE_TABLEMOUNTAIN_WIDTH = Math.floor(TABLEMOUNTAIN_WIDTH * 1.32);
   
   const getSpeed = useCallback(() => {
-    // Start at 100% speed and continuously increase based on score
-    // Every point adds 2% speed, so by score 25 you're at 150% speed
-    const speedMultiplier = 1.0 + (scoreRef.current * 0.02);
+    // Cruise mode: fixed speed based on user selection
+    if (gameModeRef.current === 'cruise') {
+      const cruiseMultiplier = cruiseSpeedRef.current === 'slow' ? 0.7 : 1.0;
+      return BASE_SPEED * cruiseMultiplier;
+    }
+    // Challenge mode: speed increases by 5% every 5 points
+    const speedIncrements = Math.floor(scoreRef.current / 5);
+    const speedMultiplier = 1.0 + (speedIncrements * 0.05);
     return BASE_SPEED * speedMultiplier;
   }, []);
 
@@ -337,13 +319,37 @@ export default function FlappyHadeda() {
         penguinImgRef.current = penguinImg;
       }
       
+      // Load stage background images
+      const stageBgAssets = GAME_STAGES
+        .filter(s => s.bgAsset)
+        .map(s => s.bgAsset as string);
+      
+      const uniqueAssets = Array.from(new Set(stageBgAssets));
+      const bgLoadPromises = uniqueAssets.map(asset => {
+        return new Promise<void>((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            bgImagesRef.current[asset] = img;
+            setBgImageLoaded(prev => ({ ...prev, [asset]: true }));
+            resolve();
+          };
+          img.onerror = () => {
+            console.warn(`Failed to load background: ${asset}`);
+            resolve();
+          };
+          img.src = asset;
+        });
+      });
+      
+      await Promise.all(bgLoadPromises);
+      
       setLoading(false);
     };
     
     loadAssets();
   }, []);
 
-  const resetGame = useCallback(() => {
+  const resetGame = useCallback((useCheckpoint: boolean = true) => {
     birdRef.current = { x: 80, y: 320, velocity: 0, width: 64, height: 45 };
     wallsRef.current = [];
     obstaclesRef.current = [];
@@ -358,6 +364,7 @@ export default function FlappyHadeda() {
     kotaMessageTimeRef.current = 0;
     bouldersRef.current = [];
     floatingBouldersRef.current = [];
+    penguinsRef.current = [];
     starsRef.current = [];
     groundOffsetRef.current = 0;
     wallCountRef.current = 0;
@@ -366,7 +373,7 @@ export default function FlappyHadeda() {
     graceFramesRef.current = 60;
     hasFlappedRef.current = false;
     isFlappingRef.current = false;
-    currentStageIndexRef.current = 0;
+    bouldersSpawnedRef.current = 0;
     stageObstacleCountRef.current = 0;
     inTransitionRef.current = false;
     transitionStartTimeRef.current = 0;
@@ -375,10 +382,36 @@ export default function FlappyHadeda() {
       clearTimeout(flapTimeoutRef.current);
       flapTimeoutRef.current = null;
     }
-    scoreRef.current = 0;
-    setScore(0);
-    setLevel(startingLevel);
-    levelRef.current = startingLevel;
+    
+    if (useCheckpoint && checkpointLevel > 1) {
+      // Restart at the beginning of the current level (checkpoint)
+      const checkpointStage = getFirstStageOfLevel(checkpointLevel) || GAME_STAGES[0];
+      const stageIndex = GAME_STAGES.findIndex(s => s.id === checkpointStage.id);
+      currentStageIndexRef.current = stageIndex >= 0 ? stageIndex : 0;
+      currentStageRef.current = checkpointStage;
+      setCurrentStage(checkpointStage);
+      setLevel(checkpointLevel);
+      levelRef.current = checkpointLevel;
+      // Reset score to start of level (approximate)
+      scoreRef.current = 0;
+      setScore(0);
+      stageScoreRef.current = 0;
+      setStageScore(0);
+    } else {
+      // Full reset to Level 1
+      currentStageIndexRef.current = 0;
+      currentStageRef.current = GAME_STAGES[0];
+      setCurrentStage(GAME_STAGES[0]);
+      setCheckpointLevel(1);
+      setCheckpointStageId(GAME_STAGES[0].id);
+      scoreRef.current = 0;
+      setScore(0);
+      stageScoreRef.current = 0;
+      setStageScore(0);
+      setLevel(1);
+      levelRef.current = 1;
+    }
+    
     setShowLevelUp(false);
     setDeathReason("");
     setScoreSubmitted(false);
@@ -386,18 +419,66 @@ export default function FlappyHadeda() {
     gameOverRef.current = false;
     setGameOver(false);
     setGameStarted(true);
-  }, [startingLevel]);
+  }, [checkpointLevel]);
 
-  useEffect(() => {
-    const levelsGained = Math.floor(score / 5);
-    const newLevel = startingLevel + levelsGained;
-    if (newLevel > level && score > 0) {
-      setLevel(newLevel);
-      levelRef.current = newLevel;
-      setShowLevelUp(true);
-      setTimeout(() => setShowLevelUp(false), 2000);
+  // Update checkpoint when entering a new level
+  const updateCheckpoint = useCallback((stage: GameStage) => {
+    if (stage.sceneIndex === 0) {
+      // First scene of a new level = checkpoint
+      setCheckpointLevel(stage.level);
+      setCheckpointStageId(stage.id);
     }
-  }, [score, level, startingLevel]);
+  }, []);
+
+  // Handle stage progression
+  const advanceToNextStage = useCallback(() => {
+    const nextStage = getNextStage(currentStageRef.current.id);
+    if (nextStage) {
+      const newIndex = GAME_STAGES.findIndex(s => s.id === nextStage.id);
+      currentStageIndexRef.current = newIndex;
+      currentStageRef.current = nextStage;
+      setCurrentStage(nextStage);
+      stageScoreRef.current = 0;
+      setStageScore(0);
+      stageObstacleCountRef.current = 0;
+      
+      // Update level if entering new level
+      if (nextStage.level !== level) {
+        setLevel(nextStage.level);
+        levelRef.current = nextStage.level;
+        setShowLevelUp(true);
+        setTimeout(() => setShowLevelUp(false), 2000);
+      }
+      
+      // Update checkpoint
+      updateCheckpoint(nextStage);
+      
+      // Start transition
+      inTransitionRef.current = true;
+      transitionStartTimeRef.current = Date.now();
+    }
+  }, [level, updateCheckpoint]);
+  
+  // Check if current stage should advance based on type (count vs points)
+  const checkStageProgress = useCallback((pointsEarned: number) => {
+    const stage = currentStageRef.current;
+    stageScoreRef.current += pointsEarned;
+    setStageScore(stageScoreRef.current);
+    
+    if (stage.type === 'points') {
+      // Points-based: advance when accumulated points reach threshold
+      if (stageScoreRef.current >= stage.threshold) {
+        return true;
+      }
+    } else {
+      // Count-based: advance when obstacle count reaches threshold
+      stageObstacleCountRef.current += 1;
+      if (stageObstacleCountRef.current >= stage.threshold) {
+        return true;
+      }
+    }
+    return false;
+  }, []);
 
   const drawScrollingGround = useCallback((ctx: CanvasRenderingContext2D, speed: number) => {
     const grasslandImg = grasslandImgRef.current;
@@ -435,6 +516,14 @@ export default function FlappyHadeda() {
     if (gameOver) {
       return;
     }
+    if (showModeSelect) {
+      return;
+    }
+    if (!gameStarted && !gameMode) {
+      // First time: show mode selection
+      setShowModeSelect(true);
+      return;
+    }
     if (!gameStarted) {
       setGameStarted(true);
     }
@@ -448,7 +537,7 @@ export default function FlappyHadeda() {
     flapTimeoutRef.current = window.setTimeout(() => {
       isFlappingRef.current = false;
     }, 150);
-  }, [gameOver, gameStarted]);
+  }, [gameOver, gameStarted, gameMode, showModeSelect]);
 
   const spawnWall = useCallback(() => {
     const gapHeight = GAP_MIN + Math.random() * (GAP_MAX - GAP_MIN);
@@ -665,7 +754,7 @@ export default function FlappyHadeda() {
 
       const walls = wallsRef.current;
       const obstacles = obstaclesRef.current;
-      const currentStage = STAGES[currentStageIndexRef.current];
+      const currentStage = currentStageRef.current;
       
       if (inTransitionRef.current) {
         const elapsed = Date.now() - transitionStartTimeRef.current;
@@ -684,7 +773,7 @@ export default function FlappyHadeda() {
           wallsNeededRef.current = 2 + Math.floor(Math.random() * 4);
           bouldersSpawnedRef.current = 0;
           
-          if (currentStage.spawnType === 'boulders') {
+          if (currentStage.obstacleType === 'boulders') {
             const boulderWidth = 480;
             const boulderHeight = 140;
             for (let i = 0; i < 10; i++) {
@@ -695,7 +784,7 @@ export default function FlappyHadeda() {
               });
             }
             bouldersSpawnedRef.current = 10;
-          } else if (currentStage.spawnType === 'tablemountain') {
+          } else if (currentStage.obstacleType === 'tablemountain') {
             stageMountainRef.current = {
               x: CANVAS_WIDTH,
               width: STAGE_TABLEMOUNTAIN_WIDTH,
@@ -707,14 +796,14 @@ export default function FlappyHadeda() {
       }
       
       if (!inTransitionRef.current) {
-        if (currentStage.spawnType === 'walls') {
+        if (currentStage.obstacleType === 'walls') {
           const lastWallX = walls.length > 0 ? Math.max(...walls.map(w => w.x + w.width)) : -999;
           const canSpawn = lastWallX < CANVAS_WIDTH - MIN_WALL_SPACING;
           
           if (canSpawn) {
             spawnWall();
           }
-        } else if (currentStage.spawnType === 'township') {
+        } else if (currentStage.obstacleType === 'spaza') {
           const lastObstacleX = obstacles.length > 0 ? Math.max(...obstacles.map(o => o.x + o.width)) : -999;
           const canSpawn = lastObstacleX < CANVAS_WIDTH - MIN_WALL_SPACING;
           
@@ -770,12 +859,12 @@ export default function FlappyHadeda() {
               lastKotaSpawnRef.current = Date.now();
             }
           }
-        } else if (currentStage.spawnType === 'boulders') {
+        } else if (currentStage.obstacleType === 'boulders') {
           const boulders = bouldersRef.current;
           
           const floatingBoulders = floatingBouldersRef.current;
           const lastFloatingX = floatingBoulders.length > 0 ? Math.max(...floatingBoulders.map(f => f.x + f.width)) : 0;
-          if (lastFloatingX < CANVAS_WIDTH - 200 && bouldersSpawnedRef.current <= currentStage.duration) {
+          if (lastFloatingX < CANVAS_WIDTH - 200 && bouldersSpawnedRef.current <= currentStage.threshold) {
             const boulderCount = 2 + Math.floor(Math.random() * 4);
             const singleBoulderWidth = 80;
             const singleBoulderHeight = 50;
@@ -812,16 +901,14 @@ export default function FlappyHadeda() {
         boulders[i].x -= currentSpeed;
         if (boulders[i].x + boulders[i].width < 0) {
           boulders.splice(i, 1);
-          if (currentStage.spawnType === 'boulders') {
-            stageObstacleCountRef.current += 1;
-            scoreRef.current += currentStage.pointsPerObstacle;
+          if (currentStage.obstacleType === 'boulders') {
+            const pointsEarned = currentStage.pointsPerObstacle;
+            scoreRef.current += pointsEarned;
             setScore(scoreRef.current);
             playHadedaSound(500, 0.3);
             
-            if (stageObstacleCountRef.current >= currentStage.duration) {
-              currentStageIndexRef.current = (currentStageIndexRef.current + 1) % STAGES.length;
-              inTransitionRef.current = true;
-              transitionStartTimeRef.current = Date.now();
+            if (checkStageProgress(pointsEarned)) {
+              advanceToNextStage();
               bouldersRef.current = [];
               floatingBouldersRef.current = [];
               wallCountRef.current = 0;
@@ -853,15 +940,13 @@ export default function FlappyHadeda() {
         stageMountainRef.current.x -= currentSpeed;
         if (!stageMountainRef.current.scored && stageMountainRef.current.x + stageMountainRef.current.width < bird.x) {
           stageMountainRef.current.scored = true;
-          stageObstacleCountRef.current += 1;
-          scoreRef.current += currentStage.pointsPerObstacle;
+          const pointsEarned = currentStage.pointsPerObstacle;
+          scoreRef.current += pointsEarned;
           setScore(scoreRef.current);
           playHadedaSound(800, 0.5);
           
-          if (stageObstacleCountRef.current >= currentStage.duration) {
-            currentStageIndexRef.current = (currentStageIndexRef.current + 1) % STAGES.length;
-            inTransitionRef.current = true;
-            transitionStartTimeRef.current = Date.now();
+          if (checkStageProgress(pointsEarned)) {
+            advanceToNextStage();
             stageMountainRef.current = null;
           }
         }
@@ -875,23 +960,18 @@ export default function FlappyHadeda() {
         
         if (!walls[i].scored && walls[i].x + walls[i].width < bird.x) {
           walls[i].scored = true;
-          scoreRef.current += currentStage.pointsPerObstacle;
+          const pointsEarned = currentStage.pointsPerObstacle;
+          scoreRef.current += pointsEarned;
           setScore(scoreRef.current);
           playHadedaSound(500, 0.3);
           
-          if (currentStage.spawnType === 'walls') {
-            stageObstacleCountRef.current += 1;
-            if (stageObstacleCountRef.current >= currentStage.duration) {
-              currentStageIndexRef.current = (currentStageIndexRef.current + 1) % STAGES.length;
-              inTransitionRef.current = true;
-              transitionStartTimeRef.current = Date.now();
-              wallsRef.current = [];
-              obstaclesRef.current = [];
-              floorDecorRef.current = [];
-              wallCountRef.current = 0;
-              stageObstacleCountRef.current = 0;
-              stageMountainRef.current = null;
-            }
+          if (checkStageProgress(pointsEarned)) {
+            advanceToNextStage();
+            wallsRef.current = [];
+            obstaclesRef.current = [];
+            floorDecorRef.current = [];
+            wallCountRef.current = 0;
+            stageMountainRef.current = null;
           }
         }
         
@@ -905,21 +985,16 @@ export default function FlappyHadeda() {
         
         if (!obstacles[i].scored && obstacles[i].x + obstacles[i].width < bird.x) {
           obstacles[i].scored = true;
-          scoreRef.current += currentStage.pointsPerObstacle;
+          const pointsEarned = currentStage.pointsPerObstacle;
+          scoreRef.current += pointsEarned;
           setScore(scoreRef.current);
           playHadedaSound(500, 0.3);
           
-          if (currentStage.spawnType === 'township') {
-            stageObstacleCountRef.current += 1;
-            if (stageObstacleCountRef.current >= currentStage.duration) {
-              currentStageIndexRef.current = (currentStageIndexRef.current + 1) % STAGES.length;
-              inTransitionRef.current = true;
-              transitionStartTimeRef.current = Date.now();
-              obstaclesRef.current = [];
-              floorDecorRef.current = [];
-              stageObstacleCountRef.current = 0;
-              stageMountainRef.current = null;
-            }
+          if (checkStageProgress(pointsEarned)) {
+            advanceToNextStage();
+            obstaclesRef.current = [];
+            floorDecorRef.current = [];
+            stageMountainRef.current = null;
           }
         }
         
@@ -1077,7 +1152,7 @@ export default function FlappyHadeda() {
         }
       }
       
-      if (currentStage.spawnType === 'boulders' && !inTransitionRef.current) {
+      if (currentStage.obstacleType === 'boulders' && !inTransitionRef.current) {
         const boulderHeight = 180;
         const boulderTop = CANVAS_HEIGHT - 20 - boulderHeight;
         const boulderPadding = 15;
@@ -1180,19 +1255,63 @@ export default function FlappyHadeda() {
         }
       }
 
-      ctx.fillStyle = currentStage.backgroundColor;
+      // Draw background - use image if available, otherwise solid color with placeholder text
+      const bgAsset = currentStage.bgAsset;
+      const bgImage = bgAsset ? bgImagesRef.current[bgAsset] : null;
+      
+      ctx.fillStyle = currentStage.bgColor;
       ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
       
+      if (bgImage) {
+        // Draw background image, cover the canvas
+        const imgRatio = bgImage.width / bgImage.height;
+        const canvasRatio = CANVAS_WIDTH / CANVAS_HEIGHT;
+        let drawWidth, drawHeight, drawX, drawY;
+        
+        if (imgRatio > canvasRatio) {
+          drawHeight = CANVAS_HEIGHT;
+          drawWidth = drawHeight * imgRatio;
+          drawX = (CANVAS_WIDTH - drawWidth) / 2;
+          drawY = 0;
+        } else {
+          drawWidth = CANVAS_WIDTH;
+          drawHeight = drawWidth / imgRatio;
+          drawX = 0;
+          drawY = (CANVAS_HEIGHT - drawHeight) / 2;
+        }
+        
+        ctx.drawImage(bgImage, drawX, drawY, drawWidth, drawHeight);
+      } else if (bgAsset) {
+        // Placeholder: show "[Scene Name] Incoming..." if asset should exist but failed to load
+        ctx.font = "bold 20px Fredoka";
+        ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
+        ctx.textAlign = "center";
+        ctx.fillText(`${currentStage.displayName} Incoming...`, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 - 60);
+      }
+      
       if (inTransitionRef.current) {
-        ctx.fillStyle = "rgba(255, 255, 255, 0.1)";
+        ctx.fillStyle = "rgba(0, 0, 0, 0.4)";
         ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-        ctx.font = "bold 24px Fredoka";
+        ctx.font = "bold 28px Fredoka";
         ctx.fillStyle = "white";
         ctx.textAlign = "center";
-        ctx.fillText(`${STAGES[currentStageIndexRef.current].name}`, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 - 20);
-        ctx.font = "16px Nunito";
-        const stageHint = STAGES[currentStageIndexRef.current].spawnType === 'boulders' ? "Avoid the penguins!" : "Get Ready...";
-        ctx.fillText(stageHint, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 10);
+        ctx.strokeStyle = "#000";
+        ctx.lineWidth = 3;
+        ctx.strokeText(`${currentStageRef.current.displayName}`, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 - 20);
+        ctx.fillText(`${currentStageRef.current.displayName}`, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 - 20);
+        ctx.font = "18px Nunito";
+        const stageHint = currentStageRef.current.obstacleType === 'penguin' ? "Avoid the penguins!" : 
+                          currentStageRef.current.obstacleType === 'spaza' ? "Watch out for the spazas!" :
+                          currentStageRef.current.obstacleType === 'tablemountain' ? "Table Mountain ahead!" : "Get Ready...";
+        ctx.strokeText(stageHint, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 15);
+        ctx.fillText(stageHint, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 15);
+        
+        // Show level name if entering new level
+        if (currentStageRef.current.sceneIndex === 0) {
+          ctx.font = "16px Nunito";
+          ctx.fillStyle = "#FFD700";
+          ctx.fillText(`Level ${currentStageRef.current.level}: ${getLevelDisplayName(currentStageRef.current.level)}`, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 45);
+        }
       }
       
       if (beetleMessageShownRef.current && Date.now() - beetleMessageTimeRef.current < 3000) {
@@ -1378,7 +1497,7 @@ export default function FlappyHadeda() {
     return () => {
       cancelAnimationFrame(animationRef.current);
     };
-  }, [loading, gameStarted, gameOver, showLevelUp, spawnWall, spawnObstacle, checkCollision, drawScrollingGround, getSpeed, level, startingLevel]);
+  }, [loading, gameStarted, gameOver, showLevelUp, spawnWall, spawnObstacle, checkCollision, drawScrollingGround, getSpeed, level, advanceToNextStage]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -1432,11 +1551,11 @@ export default function FlappyHadeda() {
         
         <div className="bg-black/30 rounded-lg p-2 mb-4 text-xs font-mono text-white/90" data-testid="metrics-display">
           <div className="grid grid-cols-2 gap-x-4">
-            <span>Level: {level}</span>
+            <span>Level: {level} ({getLevelDisplayName(level)})</span>
             <span>Speed: {getSpeed().toFixed(2)} px/frame</span>
-            <span>Gravity: {GRAVITY} px/frame²</span>
-            <span>Jump: {Math.abs(JUMP_FORCE)} px/frame</span>
-            <span>Speed %: {90 + (level - startingLevel) * 5}%</span>
+            <span>Stage: {currentStage.displayName}</span>
+            <span>Mode: {gameMode || 'N/A'}</span>
+            <span>Speed %: {Math.round((getSpeed() / BASE_SPEED) * 100)}%</span>
             <span>Gap: {GAP_MIN}-{GAP_MAX}px</span>
           </div>
         </div>
@@ -1447,6 +1566,79 @@ export default function FlappyHadeda() {
               <Loader2 className="w-12 h-12 text-white animate-spin" />
             </div>
           )}
+          
+          {showModeSelect && (
+            <div className="absolute inset-0 bg-gradient-to-b from-sky-600 to-sky-800 flex flex-col items-center justify-center z-40" style={{ width: CANVAS_WIDTH, height: CANVAS_HEIGHT }}>
+              <h2 className="text-2xl font-bold text-white mb-6">Choose Your Mode</h2>
+              
+              <div className="space-y-4 w-full max-w-xs px-4">
+                <Button
+                  onClick={() => {
+                    setGameMode('cruise');
+                    gameModeRef.current = 'cruise';
+                    setShowModeSelect(false);
+                    resetGame(false);
+                  }}
+                  className="w-full bg-green-500 hover:bg-green-600 h-16 text-lg flex flex-col"
+                  data-testid="button-mode-cruise"
+                >
+                  <div className="flex items-center gap-2">
+                    <Ship className="w-5 h-5" />
+                    <span>Cruise Mode</span>
+                  </div>
+                  <span className="text-xs opacity-75">Fixed speed - Enjoy the scenery</span>
+                </Button>
+                
+                {gameMode === 'cruise' && (
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={() => { setCruiseSpeed('slow'); cruiseSpeedRef.current = 'slow'; }}
+                      variant={cruiseSpeed === 'slow' ? 'default' : 'outline'}
+                      className="flex-1"
+                      data-testid="button-speed-slow"
+                    >
+                      Slow
+                    </Button>
+                    <Button
+                      onClick={() => { setCruiseSpeed('medium'); cruiseSpeedRef.current = 'medium'; }}
+                      variant={cruiseSpeed === 'medium' ? 'default' : 'outline'}
+                      className="flex-1"
+                      data-testid="button-speed-medium"
+                    >
+                      Medium
+                    </Button>
+                  </div>
+                )}
+                
+                <Button
+                  onClick={() => {
+                    setGameMode('challenge');
+                    gameModeRef.current = 'challenge';
+                    setShowModeSelect(false);
+                    resetGame(false);
+                  }}
+                  className="w-full bg-orange-500 hover:bg-orange-600 h-16 text-lg flex flex-col"
+                  data-testid="button-mode-challenge"
+                >
+                  <div className="flex items-center gap-2">
+                    <Zap className="w-5 h-5" />
+                    <span>Challenge Mode</span>
+                  </div>
+                  <span className="text-xs opacity-75">Speed increases - Test your skills!</span>
+                </Button>
+              </div>
+              
+              <Button
+                onClick={() => setShowModeSelect(false)}
+                variant="ghost"
+                className="mt-6 text-white/60"
+                data-testid="button-cancel-mode"
+              >
+                Cancel
+              </Button>
+            </div>
+          )}
+          
           {gameOver && deathReason && (
             <div className="absolute bottom-4 left-4 right-4 bg-black/80 text-red-400 text-xs font-mono p-2 rounded z-20" data-testid="death-reason">
               DEBUG: {deathReason}
@@ -1492,23 +1684,31 @@ export default function FlappyHadeda() {
                       {submitScoreMutation.isPending ? "Saving..." : "Save Score"}
                     </Button>
                     <Button
-                      onClick={resetGame}
+                      onClick={() => resetGame(true)}
                       variant="ghost"
                       className="w-full text-gray-400 hover:text-white"
                       data-testid="button-skip"
                     >
-                      Skip & Play Again
+                      Skip & Continue
+                    </Button>
+                    <Button
+                      onClick={() => resetGame(false)}
+                      variant="ghost"
+                      className="w-full text-gray-500 hover:text-white text-xs"
+                      data-testid="button-restart-level1"
+                    >
+                      Restart from Level 1
                     </Button>
                   </div>
                 ) : (
                   <div className="space-y-3">
                     <p className="text-green-400 text-center">Score saved!</p>
                     <Button
-                      onClick={resetGame}
+                      onClick={() => resetGame(true)}
                       className="w-full bg-green-500"
                       data-testid="button-play-again-saved"
                     >
-                      Play Again
+                      Continue
                     </Button>
                   </div>
                 )}
