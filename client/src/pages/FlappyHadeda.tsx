@@ -250,10 +250,10 @@ export default function FlappyHadeda() {
   const STAGE_TABLEMOUNTAIN_HEIGHT = Math.floor(TABLEMOUNTAIN_HEIGHT * 1.32);
   const STAGE_TABLEMOUNTAIN_WIDTH = Math.floor(TABLEMOUNTAIN_WIDTH * 1.32);
   const WATERFRONT_WIDTH = 6400;  // 4x bigger waterfront
-  const WATERFRONT_HEIGHT = Math.floor(6400 * (400 / 1024)); // Preserve aspect ratio ~2500px
-  const WATERFRONT_Y_OFFSET = 0.20; // Move 20% down (as fraction of height)
+  const WATERFRONT_HEIGHT = Math.floor(CANVAS_HEIGHT * 0.5); // Cap at 50% of screen height (~300px)
+  const WATERFRONT_Y_OFFSET = 0.05; // Slight offset down
   const BAG_SIZE = 48;
-  const DONUT_SIZE = 40;
+  const DONUT_SIZE = 20;  // 50% smaller
   
   const getSpeed = useCallback(() => {
     // Cruise mode: fixed speed based on user selection
@@ -1751,7 +1751,8 @@ export default function FlappyHadeda() {
         ctx.strokeText(`${currentStageRef.current.displayName}`, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 - 20);
         ctx.fillText(`${currentStageRef.current.displayName}`, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 - 20);
         ctx.font = "18px Nunito";
-        const stageHint = currentStageRef.current.obstacleType === 'penguin' ? "Avoid the penguins!" : 
+        const stageHint = currentStageRef.current.obstacleType === 'waterfront' ? "Eat the donuts. Avoid the shopping bags!" : 
+                          currentStageRef.current.obstacleType === 'penguin' ? "Avoid the penguins!" : 
                           currentStageRef.current.obstacleType === 'spaza' ? "Watch out for the spazas!" :
                           currentStageRef.current.obstacleType === 'tablemountain' ? "Table Mountain ahead!" : "Get Ready...";
         ctx.strokeText(stageHint, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 15);
