@@ -8,9 +8,9 @@ A South African-themed gaming platform featuring multiple games that celebrate S
 
 2. **Flappy Hadeda** - Guide the famous Hadeda ibis through obstacles. Features a Stage System with four rotating stages:
    - **Walls Stage** (8 obstacles): Walls with varied heights, grass and fynbos decorations
-   - **Township Stage** (8 obstacles): Many spazas of varying heights with fynbos (placeholder for future assets)
+   - **Township Stage** (8 obstacles): Spazas with kota shops side-by-side, plus electric power lines at the top that electrocute on contact!
    - **Table Mountain Stage** (1 obstacle): A 20% bigger Table Mountain challenge worth 5 points
-   - **Boulders Beach Stage** (8 obstacles): Navigate through penguin boulders and floating rock obstacles
+   - **Boulders Beach Stage** (distance-based, 3000px): Penguins jump 2x higher (300px) and 2x slower; fish worth 3 points
    
    Each stage has a 2-second transition gap between themes. Stage cycle: Walls → Township → Table Mountain → Boulders Beach → back to Walls.
 

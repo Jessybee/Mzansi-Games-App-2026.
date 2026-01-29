@@ -228,6 +228,8 @@ export default function FlappyHadeda() {
   const kotasRef = useRef<Kota[]>([]);
   const kotaImgRef = useRef<HTMLImageElement | null>(null);
   const kotaShopImgRef = useRef<HTMLImageElement | null>(null);
+  const powerLinesRef = useRef<Array<{ x: number; y: number; width: number; height: number }>>([]);
+  const lastPowerLineSpawnRef = useRef(0);
   const kotaMessageShownRef = useRef(false);
   const kotaMessageTimeRef = useRef(0);
   const lastKotaSpawnRef = useRef(0);
@@ -517,6 +519,8 @@ export default function FlappyHadeda() {
     kotaMessageTimeRef.current = 0;
     fishRef.current = [];
     lastFishSpawnRef.current = 0;
+    powerLinesRef.current = [];
+    lastPowerLineSpawnRef.current = 0;
     stageDistanceRef.current = 0;
     bouldersRef.current = [];
     floatingBouldersRef.current = [];
@@ -714,6 +718,7 @@ export default function FlappyHadeda() {
       beetlesRef.current = [];
       kotasRef.current = [];
       fishRef.current = [];
+      powerLinesRef.current = [];
       stageDistanceRef.current = 0;
       bouldersRef.current = [];
       floatingBouldersRef.current = [];
@@ -1275,6 +1280,42 @@ export default function FlappyHadeda() {
               lastKotaSpawnRef.current = Date.now();
             }
           }
+          
+          // Spawn power lines at the top of the township stage
+          const powerLines = powerLinesRef.current;
+          if (Date.now() - lastPowerLineSpawnRef.current > 2500 + Math.random() * 1500 && powerLines.length < 3) {
+            const lineWidth = CANVAS_WIDTH * 0.6 + Math.random() * 100;  // Power lines span most of screen
+            const lineHeight = 25;  // Height of danger zone
+            powerLines.push({
+              x: CANVAS_WIDTH,
+              y: 30 + Math.random() * 40,  // Near top of screen (y: 30-70)
+              width: lineWidth,
+              height: lineHeight,
+            });
+            lastPowerLineSpawnRef.current = Date.now();
+          }
+          
+          // Update power lines
+          for (let i = powerLines.length - 1; i >= 0; i--) {
+            powerLines[i].x -= currentSpeed;
+            if (powerLines[i].x + powerLines[i].width < 0) {
+              powerLines.splice(i, 1);
+            }
+          }
+          
+          // Check collision with power lines
+          for (const line of powerLines) {
+            if (bird.x + bird.width * 0.8 > line.x &&
+                bird.x + bird.width * 0.2 < line.x + line.width &&
+                bird.y + bird.height * 0.2 < line.y + line.height &&
+                bird.y + bird.height * 0.8 > line.y) {
+              // Electrocution death!
+              gameOverRef.current = true;
+              setGameOver(true);
+              setDeathReason("Zapped by power lines! ⚡");
+              break;
+            }
+          }
         } else if (currentStage.obstacleType === 'waterfront') {
           // Spawn waterfronts back to back
           spawnWaterfront();
@@ -1389,8 +1430,8 @@ export default function FlappyHadeda() {
         floatingBoulders[i].x -= currentSpeed;
         if (penguins[i]) {
           penguins[i].baseX -= currentSpeed;
-          penguins[i].jumpPhase += 0.04;  // Slower jumping
-          penguins[i].offsetY = Math.sin(penguins[i].jumpPhase) * 150;  // Twice as high jump
+          penguins[i].jumpPhase += 0.02;  // 2x slower jumping
+          penguins[i].offsetY = Math.sin(penguins[i].jumpPhase) * 300;  // 2x higher jump (300px)
         }
         if (floatingBoulders[i].x + floatingBoulders[i].width < 0) {
           floatingBoulders.splice(i, 1);
@@ -1521,6 +1562,8 @@ export default function FlappyHadeda() {
             advanceToNextStage();
             obstaclesRef.current = [];
             floorDecorRef.current = [];
+            kotasRef.current = [];  // Clear flying kotas when leaving township
+            powerLinesRef.current = [];  // Clear power lines
             stageMountainRef.current = null;
           }
         }
@@ -2007,7 +2050,7 @@ export default function FlappyHadeda() {
         ctx.font = "18px Nunito";
         const stageHint = currentStageRef.current.obstacleType === 'waterfront' ? "Eat the donuts. Avoid the shopping bags!" : 
                           currentStageRef.current.obstacleType === 'penguin' ? "Avoid the penguins!" : 
-                          currentStageRef.current.obstacleType === 'spaza' ? "Watch out for the spazas!" :
+                          currentStageRef.current.obstacleType === 'spaza' ? "Avoid spazas & power lines!" :
                           currentStageRef.current.obstacleType === 'tablemountain' ? "Table Mountain ahead!" : "Get Ready...";
         ctx.strokeText(stageHint, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 15);
         ctx.fillText(stageHint, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 15);
@@ -2060,6 +2103,51 @@ export default function FlappyHadeda() {
           ctx.fillStyle = "#D2691E";
           ctx.fillRect(kota.x, kota.y, kota.width, kota.height);
         }
+      }
+      
+      // Draw power lines (township stage)
+      for (const line of powerLinesRef.current) {
+        // Draw power poles on each end
+        const poleWidth = 8;
+        const poleHeight = line.y + line.height + 20;
+        ctx.fillStyle = "#4A3728";  // Brown poles
+        ctx.fillRect(line.x - poleWidth / 2, 0, poleWidth, poleHeight);
+        ctx.fillRect(line.x + line.width - poleWidth / 2, 0, poleWidth, poleHeight);
+        
+        // Draw multiple power lines (wires)
+        ctx.strokeStyle = "#1a1a1a";  // Dark wires
+        ctx.lineWidth = 2;
+        for (let w = 0; w < 3; w++) {
+          const wireY = line.y + (w * line.height / 3) + 3;
+          ctx.beginPath();
+          ctx.moveTo(line.x, wireY);
+          // Slight sag in the middle
+          const midX = line.x + line.width / 2;
+          const sagY = wireY + 8;
+          ctx.quadraticCurveTo(midX, sagY, line.x + line.width, wireY);
+          ctx.stroke();
+        }
+        
+        // Draw electric sparks/glow effect
+        ctx.strokeStyle = "#FFD700";
+        ctx.lineWidth = 1;
+        ctx.globalAlpha = 0.5 + Math.sin(Date.now() / 100) * 0.3;
+        for (let w = 0; w < 3; w++) {
+          const wireY = line.y + (w * line.height / 3) + 3;
+          ctx.beginPath();
+          ctx.moveTo(line.x, wireY);
+          const midX = line.x + line.width / 2;
+          const sagY = wireY + 8;
+          ctx.quadraticCurveTo(midX, sagY, line.x + line.width, wireY);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        
+        // Draw warning sign on pole
+        ctx.fillStyle = "#FFD700";
+        ctx.font = "bold 14px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("⚡", line.x, line.y + line.height + 15);
       }
       
       // Draw fish
