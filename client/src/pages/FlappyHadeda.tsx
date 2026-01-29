@@ -1527,12 +1527,21 @@ export default function FlappyHadeda() {
         }
       }
 
-      // Clamp bird position to safe bounds
+      // Clamp bird position to safe bounds (ceiling only)
       if (bird.y < 20) {
         bird.y = 20;
         bird.velocity = 0;
       }
+      // Ground collision - bird dies when hitting the ground
       if (bird.y + bird.height > CANVAS_HEIGHT - 25) {
+        if (hasFlappedRef.current && graceFramesRef.current <= 0) {
+          console.error(`GAME OVER - HIT GROUND`);
+          setDeathReason("Crashed into the ground!");
+          gameOverRef.current = true;
+          setGameOver(true);
+          playHadedaSound(2000, 1.0, true);
+          return;
+        }
         bird.y = CANVAS_HEIGHT - 25 - bird.height;
       }
       
