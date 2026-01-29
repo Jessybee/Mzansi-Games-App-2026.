@@ -47,11 +47,7 @@ export default function RankRage() {
 
   const saveScoreMutation = useMutation({
     mutationFn: async (data: { playerName: string; levelId: number; levelName: string; moves: number; par: number }) => {
-      return apiRequest('/api/rank-rage-scores', {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers: { 'Content-Type': 'application/json' },
-      });
+      return apiRequest('POST', '/api/rank-rage-scores', data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/rank-rage-leaderboard'] });
