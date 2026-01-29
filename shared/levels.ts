@@ -73,7 +73,7 @@ export const GAME_STAGES: GameStage[] = [
     sceneIndex: 2,
     type: 'points',
     threshold: 8,  // 75% shorter (was 30)
-    bgAsset: null,  // Removed backdrop
+    bgAsset: '/images/backgrounds/bg-township.jpg',
     bgColor: '#F4A460',
     obstacleType: 'spaza',
     pointsPerObstacle: 1,
