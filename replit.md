@@ -127,6 +127,8 @@ A South African-themed gaming platform featuring multiple games that celebrate S
 
 Preferred communication style: Simple, everyday language.
 
+**CRITICAL: Leaderboard data must remain constant throughout ALL updates.** Never modify, reset, or delete existing leaderboard/score data in the database during any code changes or updates. All player scores and rankings are permanent.
+
 ## System Architecture
 
 ### Frontend Architecture
