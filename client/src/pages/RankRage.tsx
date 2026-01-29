@@ -126,6 +126,9 @@ export default function RankRage() {
     const vehicle = vehicles.find(v => v.id === vehicleId);
     if (!vehicle || vehicle.type === 'obstacle') return;
 
+    e.preventDefault();
+    e.stopPropagation();
+
     const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
     const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
 
@@ -136,6 +139,8 @@ export default function RankRage() {
 
   const handleDragMove = useCallback((e: MouseEvent | TouchEvent) => {
     if (!draggedVehicle) return;
+
+    e.preventDefault();
 
     const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
     const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
@@ -248,7 +253,7 @@ export default function RankRage() {
     if (draggedVehicle) {
       window.addEventListener('mousemove', handleDragMove);
       window.addEventListener('mouseup', handleDragEnd);
-      window.addEventListener('touchmove', handleDragMove);
+      window.addEventListener('touchmove', handleDragMove, { passive: false });
       window.addEventListener('touchend', handleDragEnd);
 
       return () => {
@@ -525,6 +530,7 @@ export default function RankRage() {
             width: GRID_SIZE * CELL_SIZE + 20,
             height: GRID_SIZE * CELL_SIZE,
             background: 'rgba(55, 65, 81, 0.85)',
+            touchAction: 'none',
           }}
         >
           {/* Grid lines */}
