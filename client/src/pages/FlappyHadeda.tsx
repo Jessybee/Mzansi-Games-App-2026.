@@ -252,7 +252,7 @@ export default function FlappyHadeda() {
   const WATERFRONT_WIDTH = 1000;  // Waterfront width
   const WATERFRONT_HEIGHT = Math.floor(1000 * (400 / 1024)); // Preserve aspect ratio ~390px
   const WATERFRONT_Y_OFFSET = 0.10; // Slight offset down
-  const BAG_SIZE = 48;
+  const BAG_SIZE = 34;  // 30% smaller
   const DONUT_SIZE = 20;  // 50% smaller
   
   const getSpeed = useCallback(() => {
@@ -1121,7 +1121,7 @@ export default function FlappyHadeda() {
           // Spawn waterfronts back to back
           spawnWaterfront();
           // Spawn flying bags periodically
-          if (Date.now() - lastBagSpawnRef.current > 800 + Math.random() * 600) {
+          if (Date.now() - lastBagSpawnRef.current > 1150 + Math.random() * 850) { // 30% fewer bags
             spawnFlyingBag();
             lastBagSpawnRef.current = Date.now();
           }
