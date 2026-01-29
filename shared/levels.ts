@@ -1,4 +1,4 @@
-export type StageType = 'count' | 'points';
+export type StageType = 'count' | 'points' | 'distance';
 export type ObstacleType = 'walls' | 'spaza' | 'tablemountain' | 'penguin' | 'boulders' | 'waterfront';
 
 export interface GameStage {
@@ -95,8 +95,8 @@ export const GAME_STAGES: GameStage[] = [
     displayName: 'Boulders Beach',
     level: 2,
     sceneIndex: 3,
-    type: 'points',
-    threshold: 30,
+    type: 'distance',
+    threshold: 3000,  // 3000 pixels crossed to reach level 3
     bgAsset: '/images/backgrounds/bg-bouldersbeach.jpg',
     bgColor: '#4A90A4',
     obstacleType: 'boulders',  // Changed to boulders type

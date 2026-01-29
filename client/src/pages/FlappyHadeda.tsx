@@ -53,6 +53,15 @@ interface Kota {
   height: number;
 }
 
+interface Fish {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  width: number;
+  height: number;
+}
+
 interface WaterfrontObstacle {
   x: number;
   width: number;
@@ -221,6 +230,10 @@ export default function FlappyHadeda() {
   const kotaMessageShownRef = useRef(false);
   const kotaMessageTimeRef = useRef(0);
   const lastKotaSpawnRef = useRef(0);
+  const fishRef = useRef<Fish[]>([]);
+  const fishImgRef = useRef<HTMLImageElement | null>(null);
+  const lastFishSpawnRef = useRef(0);
+  const stageDistanceRef = useRef(0);  // Track distance for distance-based stages
   const boulderFloorImgRef = useRef<HTMLImageElement | null>(null);
   const boulderObstacleImgRef = useRef<HTMLImageElement | null>(null);
   const penguinImgRef = useRef<HTMLImageElement | null>(null);
@@ -315,6 +328,9 @@ export default function FlappyHadeda() {
       const penguinImg = new Image();
       penguinImg.src = "/games/flappy-hadeda/penguin.png";
       
+      const fishImg = new Image();
+      fishImg.src = "/games/flappy-hadeda/fish.png";
+      
       const waterfrontImg = new Image();
       waterfrontImg.src = "/images/obstacles/waterfront.png";
       
@@ -386,6 +402,10 @@ export default function FlappyHadeda() {
           penguinImg.onerror = resolve;
         }),
         new Promise((resolve) => {
+          fishImg.onload = resolve;
+          fishImg.onerror = resolve;
+        }),
+        new Promise((resolve) => {
           waterfrontImg.onload = resolve;
           waterfrontImg.onerror = resolve;
         }),
@@ -437,6 +457,9 @@ export default function FlappyHadeda() {
       }
       if (penguinImg.complete && penguinImg.naturalWidth > 0) {
         penguinImgRef.current = penguinImg;
+      }
+      if (fishImg.complete && fishImg.naturalWidth > 0) {
+        fishImgRef.current = fishImg;
       }
       if (waterfrontImg.complete && waterfrontImg.naturalWidth > 0) {
         waterfrontImgRef.current = waterfrontImg;
@@ -491,6 +514,9 @@ export default function FlappyHadeda() {
     lastKotaSpawnRef.current = 0;
     kotaMessageShownRef.current = false;
     kotaMessageTimeRef.current = 0;
+    fishRef.current = [];
+    lastFishSpawnRef.current = 0;
+    stageDistanceRef.current = 0;
     bouldersRef.current = [];
     floatingBouldersRef.current = [];
     penguinsRef.current = [];
@@ -686,6 +712,8 @@ export default function FlappyHadeda() {
       floorDecorRef.current = [];
       beetlesRef.current = [];
       kotasRef.current = [];
+      fishRef.current = [];
+      stageDistanceRef.current = 0;
       bouldersRef.current = [];
       floatingBouldersRef.current = [];
       penguinsRef.current = [];
@@ -1252,9 +1280,9 @@ export default function FlappyHadeda() {
             const boulderCount = 3 + Math.floor(Math.random() * 4); // 3-6 boulders
             const singleBoulderWidth = 80;
             const singleBoulderHeight = 50;
-            // Heights in bottom 50% of screen (from 50% to 90% of canvas height)
-            const minY = CANVAS_HEIGHT * 0.50;
-            const maxY = CANVAS_HEIGHT * 0.85;
+            // Heights in bottom 20% of screen (from 80% to 95% of canvas height)
+            const minY = CANVAS_HEIGHT * 0.80;
+            const maxY = CANVAS_HEIGHT * 0.95;
             const heightRange = maxY - minY;
             const heightOptions = [
               minY,
@@ -1285,6 +1313,37 @@ export default function FlappyHadeda() {
               height: penguinHeight,
             });
           }
+          
+          // Spawn flying fish at Boulders Beach
+          const fishes = fishRef.current;
+          if (Date.now() - lastFishSpawnRef.current > 1500 + Math.random() * 1000 && fishes.length < 4) {
+            const fishSize = 30;
+            const direction = Math.random() > 0.5 ? 1 : -1;
+            const startX = direction > 0 ? -fishSize : CANVAS_WIDTH + fishSize;
+            const startY = CANVAS_HEIGHT * 0.6 + Math.random() * (CANVAS_HEIGHT * 0.3);
+            fishes.push({
+              x: startX,
+              y: startY,
+              vx: direction * (3 + Math.random() * 2),  // Horizontal velocity
+              vy: -4 - Math.random() * 2,  // Launch upward for arc
+              width: fishSize,
+              height: fishSize * 0.7,
+            });
+            lastFishSpawnRef.current = Date.now();
+          }
+        }
+      }
+      
+      // Track distance for distance-based stages
+      if (currentStage.type === 'distance') {
+        stageDistanceRef.current += currentSpeed;
+        if (stageDistanceRef.current >= currentStage.threshold) {
+          advanceToNextStage();
+          stageDistanceRef.current = 0;
+          bouldersRef.current = [];
+          floatingBouldersRef.current = [];
+          penguinsRef.current = [];
+          fishRef.current = [];
         }
       }
       
@@ -1317,8 +1376,8 @@ export default function FlappyHadeda() {
         floatingBoulders[i].x -= currentSpeed;
         if (penguins[i]) {
           penguins[i].baseX -= currentSpeed;
-          penguins[i].jumpPhase += 0.08;
-          penguins[i].offsetY = Math.sin(penguins[i].jumpPhase) * 50;
+          penguins[i].jumpPhase += 0.04;  // Slower jumping
+          penguins[i].offsetY = Math.sin(penguins[i].jumpPhase) * 75;  // 50% higher jump
         }
         if (floatingBoulders[i].x + floatingBoulders[i].width < 0) {
           floatingBoulders.splice(i, 1);
@@ -1607,6 +1666,50 @@ export default function FlappyHadeda() {
         }
       }
       
+      // Update fish (arc movement and collision)
+      const fishes = fishRef.current;
+      for (let i = fishes.length - 1; i >= 0; i--) {
+        const fish = fishes[i];
+        fish.x += fish.vx;
+        fish.y += fish.vy;
+        fish.vy += 0.12;  // Gravity for arc motion
+        
+        // Remove if off screen
+        if (fish.y > CANVAS_HEIGHT || fish.x < -fish.width || fish.x > CANVAS_WIDTH + fish.width) {
+          fishes.splice(i, 1);
+          continue;
+        }
+        
+        // Check collision with bird
+        const birdCenterX = bird.x + bird.width / 2;
+        const birdCenterY = bird.y + bird.height / 2;
+        const fishCenterX = fish.x + fish.width / 2;
+        const fishCenterY = fish.y + fish.height / 2;
+        const dist = Math.sqrt((birdCenterX - fishCenterX) ** 2 + (birdCenterY - fishCenterY) ** 2);
+        
+        if (dist < (bird.width + fish.width) / 2.5) {
+          fishes.splice(i, 1);
+          scoreRef.current += 3;  // Fish worth 3 points
+          setScore(scoreRef.current);
+          playHadedaSound(450, 0.4);
+          
+          // Sparkle effect
+          for (let j = 0; j < 10; j++) {
+            const angle = (j / 10) * Math.PI * 2;
+            const speed = 2 + Math.random() * 2;
+            starsRef.current.push({
+              x: fishCenterX,
+              y: fishCenterY,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              life: 25,
+              size: 3 + Math.random() * 3,
+              color: ['#00CED1', '#40E0D0', '#48D1CC', '#7FFFD4'][Math.floor(Math.random() * 4)],
+            });
+          }
+        }
+      }
+      
       if (currentStage.obstacleType === 'boulders' && !inTransitionRef.current) {
         const boulderHeight = 180;
         const boulderTop = CANVAS_HEIGHT - 20 - boulderHeight;
@@ -1890,7 +1993,7 @@ export default function FlappyHadeda() {
         }
       }
       
-      if (beetleMessageShownRef.current && Date.now() - beetleMessageTimeRef.current < 3000) {
+      if (levelRef.current === 1 && beetleMessageShownRef.current && Date.now() - beetleMessageTimeRef.current < 3000) {
         ctx.font = "bold 20px Fredoka";
         ctx.fillStyle = "#FFD700";
         ctx.textAlign = "center";
@@ -1930,6 +2033,30 @@ export default function FlappyHadeda() {
           ctx.fillStyle = "#D2691E";
           ctx.fillRect(kota.x, kota.y, kota.width, kota.height);
         }
+      }
+      
+      // Draw fish
+      for (const fish of fishRef.current) {
+        ctx.save();
+        // Flip fish based on direction
+        if (fish.vx < 0) {
+          ctx.translate(fish.x + fish.width, fish.y);
+          ctx.scale(-1, 1);
+          if (fishImgRef.current) {
+            ctx.drawImage(fishImgRef.current, 0, 0, fish.width, fish.height);
+          } else {
+            ctx.fillStyle = "#00CED1";
+            ctx.fillRect(0, 0, fish.width, fish.height);
+          }
+        } else {
+          if (fishImgRef.current) {
+            ctx.drawImage(fishImgRef.current, fish.x, fish.y, fish.width, fish.height);
+          } else {
+            ctx.fillStyle = "#00CED1";
+            ctx.fillRect(fish.x, fish.y, fish.width, fish.height);
+          }
+        }
+        ctx.restore();
       }
 
       ctx.fillStyle = "#646464";
