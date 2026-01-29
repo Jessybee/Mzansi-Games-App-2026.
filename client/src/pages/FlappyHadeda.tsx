@@ -835,7 +835,7 @@ export default function FlappyHadeda() {
 
   const getWaterfrontPolygon = useCallback((obsX: number, obsWidth: number, obsHeight: number): {x: number, y: number}[] => {
     const baseY = CANVAS_HEIGHT - 20 + (obsHeight * WATERFRONT_Y_OFFSET);
-    const xOffset = 100; // Shift polygon 100px right to align with image
+    const xOffset = 150; // Shift polygon 150px right to align with image
     return WATERFRONT_POLYGON.map(point => ({
       x: obsX + point.x * obsWidth + xOffset,
       y: baseY - (1 - point.y) * obsHeight,
