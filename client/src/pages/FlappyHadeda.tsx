@@ -248,8 +248,9 @@ export default function FlappyHadeda() {
   const TABLEMOUNTAIN_WIDTH = 1040;
   const STAGE_TABLEMOUNTAIN_HEIGHT = Math.floor(TABLEMOUNTAIN_HEIGHT * 1.32);
   const STAGE_TABLEMOUNTAIN_WIDTH = Math.floor(TABLEMOUNTAIN_WIDTH * 1.32);
-  const WATERFRONT_WIDTH = 800;  // 50% smaller
-  const WATERFRONT_HEIGHT = Math.floor(800 * (400 / 1024)); // Preserve aspect ratio ~312px
+  const WATERFRONT_WIDTH = 400;  // 25% of original
+  const WATERFRONT_HEIGHT = Math.floor(400 * (400 / 1024)); // Preserve aspect ratio ~156px
+  const WATERFRONT_Y_OFFSET = 0.20; // Move 20% down (as fraction of height)
   const BAG_SIZE = 48;
   const DONUT_SIZE = 40;
   
@@ -826,7 +827,7 @@ export default function FlappyHadeda() {
   }, [getSpeed]);
 
   const getWaterfrontPolygon = useCallback((obsX: number, obsWidth: number, obsHeight: number): {x: number, y: number}[] => {
-    const baseY = CANVAS_HEIGHT - 20;
+    const baseY = CANVAS_HEIGHT - 20 + (obsHeight * WATERFRONT_Y_OFFSET);
     return WATERFRONT_POLYGON.map(point => ({
       x: obsX + point.x * obsWidth,
       y: baseY - (1 - point.y) * obsHeight,
@@ -1860,7 +1861,7 @@ export default function FlappyHadeda() {
       // Draw waterfront
       if (waterfrontRef.current && waterfrontImgRef.current && !inTransitionRef.current) {
         const wf = waterfrontRef.current;
-        const wfY = CANVAS_HEIGHT - 20 - wf.height;
+        const wfY = CANVAS_HEIGHT - 20 - wf.height + (wf.height * WATERFRONT_Y_OFFSET);
         ctx.drawImage(waterfrontImgRef.current, wf.x, wfY, wf.width, wf.height);
       }
       
