@@ -88,11 +88,13 @@ A South African-themed gaming platform featuring multiple games that celebrate S
      - Kitchen tablecloth pattern background with character avatars
    - **Who Owns the Galjoen?**: Bo-Kaap themed Einstein riddle
      - 5x5 grid: 5 houses x 5 categories (Color, Resident, Drink, Snack, Pet)
-     - Drag-and-drop mechanics from inventory to grid cells
-     - 15 clues displayed in scrollable sidebar
+     - Drag-and-drop AND tap-to-select/tap-to-place mechanics for mobile
+     - 15 clues displayed in scrollable sidebar with "Done Zone"
+     - Drag clues to Done Zone or tap to mark as solved (with strikethrough)
      - Check Answers validates placement with green/red highlighting
-     - Bo-Kaap colorful house headers (Yellow, Blue, Red, Green, White)
+     - Neutral stone-600 house headers (prevents solution spoilers)
      - Emoji-based items (residents, drinks, snacks, pets)
+     - Progress auto-saves to localStorage (grid, inventory, done clues)
      - Solution: Taxi Driver in Red house owns the Galjoen
    - **Custom Themes**: Load shedding uses dark background with bridge instead of river/boat
    - **Ferryman System**: Characters with `staysOnBoat: true` remain on boat permanently
