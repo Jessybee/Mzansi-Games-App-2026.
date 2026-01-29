@@ -159,6 +159,7 @@ export default function FlappyHadeda() {
   const [debugPaused, setDebugPaused] = useState(false);  // DEBUG: Pause with 'S' key
   const [level, setLevel] = useState(1);
   const [showLevelUp, setShowLevelUp] = useState(false);
+  const levelUpBtnRef = useRef<{ x: number; y: number; width: number; height: number } | null>(null);
   const [showStageWelcome, setShowStageWelcome] = useState(true);  // Show on game start
   const stageWelcomeBlinkRef = useRef(0);  // For blinking effect
   const [currentStage, setCurrentStage] = useState<GameStage>(GAME_STAGES[0]);
@@ -623,7 +624,7 @@ export default function FlappyHadeda() {
         setLevel(nextStage.level);
         levelRef.current = nextStage.level;
         setShowLevelUp(true);
-        setTimeout(() => setShowLevelUp(false), 2000);
+        // Wait for user to click 'Proceed' - no auto-dismiss
       }
       
       // Update checkpoint
@@ -748,13 +749,35 @@ export default function FlappyHadeda() {
     setGameStarted(true);
   }, [gameMode, useCheckpointStart, checkpointLevel, cheatLevel, resetGame]);
 
-  const jump = useCallback(() => {
+  const jump = useCallback((e?: React.MouseEvent<HTMLCanvasElement>) => {
     if (showOpeningScreen) {
       return;
     }
     if (gameOver) {
       return;
     }
+    
+    // Handle level up "Proceed" button click
+    if (showLevelUp && levelUpBtnRef.current && e) {
+      const canvas = canvasRef.current;
+      if (canvas) {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const clickX = (e.clientX - rect.left) * scaleX;
+        const clickY = (e.clientY - rect.top) * scaleY;
+        
+        const btn = levelUpBtnRef.current;
+        if (clickX >= btn.x && clickX <= btn.x + btn.width &&
+            clickY >= btn.y && clickY <= btn.y + btn.height) {
+          setShowLevelUp(false);
+          setShowStageWelcome(true);  // Show welcome for new level
+          return;
+        }
+      }
+      return;  // Don't allow flapping during level up screen
+    }
+    
     if (!gameStarted) {
       setGameStarted(true);
     }
@@ -772,7 +795,7 @@ export default function FlappyHadeda() {
     flapTimeoutRef.current = window.setTimeout(() => {
       isFlappingRef.current = false;
     }, 150);
-  }, [gameOver, gameStarted, showOpeningScreen, showStageWelcome]);
+  }, [gameOver, gameStarted, showOpeningScreen, showStageWelcome, showLevelUp]);
 
   const spawnWall = useCallback(() => {
     const gapHeight = GAP_MIN + Math.random() * (GAP_MAX - GAP_MIN);
@@ -1217,24 +1240,16 @@ export default function FlappyHadeda() {
               scored: false,
             });
             
-            if (Math.random() < 0.5) {
-              floorDecorRef.current.push({
-                x: CANVAS_WIDTH + 120 + Math.random() * 100,
-                type: 'fynbos',
-                width: 200,
-                height: 60,
-              });
-            } else {
-              const kotaShopHeight = 80;
-              const kotaShopAspectRatio = kotaShopImgRef.current ? kotaShopImgRef.current.naturalWidth / kotaShopImgRef.current.naturalHeight : 1.5;
-              const kotaShopWidth = Math.floor(kotaShopHeight * kotaShopAspectRatio);
-              floorDecorRef.current.push({
-                x: CANVAS_WIDTH + 120 + Math.random() * 100,
-                type: 'kota',
-                width: kotaShopWidth,
-                height: kotaShopHeight,
-              });
-            }
+            // Always spawn kota shop next to spaza (side by side, not on top)
+            const kotaShopHeight = 80;
+            const kotaShopAspectRatio = kotaShopImgRef.current ? kotaShopImgRef.current.naturalWidth / kotaShopImgRef.current.naturalHeight : 1.5;
+            const kotaShopWidth = Math.floor(kotaShopHeight * kotaShopAspectRatio);
+            floorDecorRef.current.push({
+              x: CANVAS_WIDTH + spazaWidth + 30 + Math.random() * 50,  // Position next to spaza with gap
+              type: 'kota',
+              width: kotaShopWidth,
+              height: kotaShopHeight,
+            });
           }
           
           const kotas = kotasRef.current;
@@ -1375,7 +1390,7 @@ export default function FlappyHadeda() {
         if (penguins[i]) {
           penguins[i].baseX -= currentSpeed;
           penguins[i].jumpPhase += 0.04;  // Slower jumping
-          penguins[i].offsetY = Math.sin(penguins[i].jumpPhase) * 75;  // 50% higher jump
+          penguins[i].offsetY = Math.sin(penguins[i].jumpPhase) * 150;  // Twice as high jump
         }
         if (floatingBoulders[i].x + floatingBoulders[i].width < 0) {
           floatingBoulders.splice(i, 1);
@@ -2249,14 +2264,66 @@ export default function FlappyHadeda() {
       ctx.fillText(scoreRef.current.toString(), CANVAS_WIDTH / 2, 60);
 
       if (showLevelUp) {
-        ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
-        ctx.fillRect(CANVAS_WIDTH / 2 - 140, CANVAS_HEIGHT / 2 - 50, 280, 80);
+        // Draw semi-transparent overlay
+        ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
+        ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        
+        // Draw level up box
+        const boxWidth = 300;
+        const boxHeight = 160;
+        const boxX = CANVAS_WIDTH / 2 - boxWidth / 2;
+        const boxY = CANVAS_HEIGHT / 2 - boxHeight / 2;
+        
+        // Rounded rectangle background
+        const radius = 12;
+        ctx.beginPath();
+        ctx.moveTo(boxX + radius, boxY);
+        ctx.lineTo(boxX + boxWidth - radius, boxY);
+        ctx.quadraticCurveTo(boxX + boxWidth, boxY, boxX + boxWidth, boxY + radius);
+        ctx.lineTo(boxX + boxWidth, boxY + boxHeight - radius);
+        ctx.quadraticCurveTo(boxX + boxWidth, boxY + boxHeight, boxX + boxWidth - radius, boxY + boxHeight);
+        ctx.lineTo(boxX + radius, boxY + boxHeight);
+        ctx.quadraticCurveTo(boxX, boxY + boxHeight, boxX, boxY + boxHeight - radius);
+        ctx.lineTo(boxX, boxY + radius);
+        ctx.quadraticCurveTo(boxX, boxY, boxX + radius, boxY);
+        ctx.closePath();
+        
+        const gradient = ctx.createLinearGradient(boxX, boxY, boxX, boxY + boxHeight);
+        gradient.addColorStop(0, "rgba(30, 60, 40, 0.98)");
+        gradient.addColorStop(1, "rgba(20, 40, 30, 0.98)");
+        ctx.fillStyle = gradient;
+        ctx.fill();
+        
+        ctx.strokeStyle = "#C9A227";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        
         ctx.fillStyle = "#FFD700";
-        ctx.font = "bold 28px sans-serif";
-        ctx.fillText("Lekker!", CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 - 10);
+        ctx.font = "bold 32px 'Fredoka', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Lekker!", CANVAS_WIDTH / 2, boxY + 45);
+        
         ctx.fillStyle = "white";
-        ctx.font = "bold 20px sans-serif";
-        ctx.fillText(`Level ${levelRef.current}!`, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 20);
+        ctx.font = "bold 22px 'Nunito', sans-serif";
+        ctx.fillText(`Level ${levelRef.current}!`, CANVAS_WIDTH / 2, boxY + 80);
+        
+        // Draw Proceed button
+        const btnWidth = 140;
+        const btnHeight = 40;
+        const btnX = CANVAS_WIDTH / 2 - btnWidth / 2;
+        const btnY = boxY + boxHeight - 55;
+        
+        ctx.fillStyle = "#4CAF50";
+        ctx.beginPath();
+        ctx.roundRect(btnX, btnY, btnWidth, btnHeight, 8);
+        ctx.fill();
+        
+        ctx.fillStyle = "white";
+        ctx.font = "bold 18px 'Fredoka', sans-serif";
+        ctx.fillText("Proceed", CANVAS_WIDTH / 2, btnY + 27);
+        
+        // Store button bounds for click detection
+        levelUpBtnRef.current = { x: btnX, y: btnY, width: btnWidth, height: btnHeight };
       }
       
       
@@ -2274,7 +2341,19 @@ export default function FlappyHadeda() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.code === "Space") {
         e.preventDefault();
+        // If level up screen is showing, space/enter dismisses it
+        if (showLevelUp) {
+          setShowLevelUp(false);
+          setShowStageWelcome(true);  // Show welcome for new level
+          return;
+        }
         jump();
+      }
+      if (e.code === "Enter" && showLevelUp) {
+        e.preventDefault();
+        setShowLevelUp(false);
+        setShowStageWelcome(true);  // Show welcome for new level
+        return;
       }
       // DEBUG: Press 'S' to pause/unpause for boundary inspection
       if (e.code === "KeyS") {
@@ -2285,7 +2364,7 @@ export default function FlappyHadeda() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [jump]);
+  }, [jump, showLevelUp]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-sky-400 via-sky-500 to-sky-600 flex flex-col items-center justify-center p-4">
