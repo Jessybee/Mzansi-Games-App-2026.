@@ -82,7 +82,7 @@ export const GAME_STAGES: GameStage[] = [
     level: 2,
     sceneIndex: 2,
     type: 'points',
-    threshold: 4,  // Max 4 passes
+    threshold: 8,  // Max 8 passes (2x longer)
     bgAsset: '/images/backgrounds/bg-township.jpg',
     bgColor: '#F4A460',
     obstacleType: 'spaza',
@@ -97,7 +97,7 @@ export const GAME_STAGES: GameStage[] = [
     sceneIndex: 3,
     type: 'points',
     threshold: 30,
-    bgAsset: null,  // Removed backdrop
+    bgAsset: '/images/backgrounds/bg-bouldersbeach.jpg',
     bgColor: '#4A90A4',
     obstacleType: 'boulders',  // Changed to boulders type
     pointsPerObstacle: 1,

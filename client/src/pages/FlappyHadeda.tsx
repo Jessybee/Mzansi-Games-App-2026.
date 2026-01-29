@@ -47,6 +47,7 @@ interface Beetle {
 interface Kota {
   x: number;
   y: number;
+  vx: number;  // Horizontal velocity for arc motion
   vy: number;
   width: number;
   height: number;
@@ -1218,10 +1219,13 @@ export default function FlappyHadeda() {
                 kotaMessageTimeRef.current = Date.now();
               }
               const kotaSize = Math.floor(bird.width / 3);
+              // Launch kota in an arc - random direction left or right
+              const direction = Math.random() > 0.5 ? 1 : -1;
               kotas.push({
                 x: shop.x + shop.width / 2 - kotaSize / 2,
                 y: CANVAS_HEIGHT - 20 - shop.height - kotaSize,
-                vy: -4.5 - Math.random() * 1.0,
+                vx: direction * (2 + Math.random() * 2),  // Horizontal velocity for arc
+                vy: -5.5 - Math.random() * 1.5,  // Strong upward launch
                 width: kotaSize,
                 height: kotaSize,
               });
@@ -1465,7 +1469,7 @@ export default function FlappyHadeda() {
       const beetles = beetlesRef.current;
       const beetleSize = Math.floor(bird.width * 0.2);
       
-      if (levelRef.current >= 2 && scoreRef.current - lastBeetleSpawnRef.current >= 3 && beetles.length < 10) {
+      if (levelRef.current === 1 && scoreRef.current - lastBeetleSpawnRef.current >= 3 && beetles.length < 10) {
         if (!beetleMessageShownRef.current) {
           beetleMessageShownRef.current = true;
           beetleMessageTimeRef.current = Date.now();
@@ -1556,9 +1560,9 @@ export default function FlappyHadeda() {
       const kotas = kotasRef.current;
       for (let i = kotas.length - 1; i >= 0; i--) {
         const kota = kotas[i];
-        kota.x -= currentSpeed;
+        kota.x += kota.vx - currentSpeed;  // Move in arc with horizontal velocity
         kota.y += kota.vy;
-        kota.vy += 0.02;
+        kota.vy += 0.15;  // Gravity for arc motion
         
         if (kota.y > CANVAS_HEIGHT || kota.x + kota.width < 0) {
           kotas.splice(i, 1);
