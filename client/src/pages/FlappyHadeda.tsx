@@ -52,6 +52,50 @@ interface Kota {
   height: number;
 }
 
+interface WaterfrontObstacle {
+  x: number;
+  width: number;
+  height: number;
+  scored: boolean;
+}
+
+interface FlyingBag {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  rotation: number;
+  rotationSpeed: number;
+  width: number;
+  height: number;
+}
+
+// Waterfront polygon hitbox (traced skyline - coordinates relative to obstacle, normalized 0-1)
+const WATERFRONT_POLYGON = [
+  { x: 0, y: 1 },      // bottom left
+  { x: 0, y: 0.45 },   // left edge buildings start
+  { x: 0.05, y: 0.35 }, // first dutch house peak
+  { x: 0.08, y: 0.42 },
+  { x: 0.10, y: 0.32 }, // second dutch house peak
+  { x: 0.13, y: 0.42 },
+  { x: 0.18, y: 0.50 }, // lower buildings
+  { x: 0.25, y: 0.52 },
+  { x: 0.32, y: 0.48 },
+  { x: 0.36, y: 0.10 }, // clock tower spire (tallest)
+  { x: 0.40, y: 0.48 },
+  { x: 0.48, y: 0.52 },
+  { x: 0.52, y: 0.45 },
+  { x: 0.58, y: 0.20 }, // ferris wheel top
+  { x: 0.64, y: 0.22 },
+  { x: 0.70, y: 0.38 }, // ferris wheel side
+  { x: 0.75, y: 0.45 },
+  { x: 0.80, y: 0.40 }, // red warehouse roof
+  { x: 0.85, y: 0.48 },
+  { x: 0.92, y: 0.55 },
+  { x: 1.0, y: 0.58 },  // right side lower
+  { x: 1.0, y: 1 },     // bottom right
+];
+
 // Load saved checkpoint from localStorage using lazy initializer
 const getSavedCheckpoint = () => {
   if (typeof window === 'undefined') {
@@ -162,6 +206,11 @@ export default function FlappyHadeda() {
   const floatingBouldersRef = useRef<Array<{ x: number; y: number; count: number; width: number; height: number }>>([]);
   const penguinsRef = useRef<Array<{ baseX: number; baseY: number; offsetY: number; jumpPhase: number; width: number; height: number }>>([]);
   const starsRef = useRef<Array<{ x: number; y: number; vx: number; vy: number; life: number; size: number; color?: string }>>([]);
+  const waterfrontImgRef = useRef<HTMLImageElement | null>(null);
+  const wbagImgRef = useRef<HTMLImageElement | null>(null);
+  const waterfrontRef = useRef<WaterfrontObstacle | null>(null);
+  const flyingBagsRef = useRef<FlyingBag[]>([]);
+  const lastBagSpawnRef = useRef(0);
   
   const currentStageIndexRef = useRef(0);
   const stageObstacleCountRef = useRef(0);
@@ -184,6 +233,9 @@ export default function FlappyHadeda() {
   const TABLEMOUNTAIN_WIDTH = 1040;
   const STAGE_TABLEMOUNTAIN_HEIGHT = Math.floor(TABLEMOUNTAIN_HEIGHT * 1.32);
   const STAGE_TABLEMOUNTAIN_WIDTH = Math.floor(TABLEMOUNTAIN_WIDTH * 1.32);
+  const WATERFRONT_WIDTH = 1600;
+  const WATERFRONT_HEIGHT = Math.floor(1600 * (400 / 1024)); // Preserve aspect ratio ~625px
+  const BAG_SIZE = 48;
   
   const getSpeed = useCallback(() => {
     // Cruise mode: fixed speed based on user selection
@@ -235,6 +287,12 @@ export default function FlappyHadeda() {
       
       const penguinImg = new Image();
       penguinImg.src = "/games/flappy-hadeda/penguin.png";
+      
+      const waterfrontImg = new Image();
+      waterfrontImg.src = "/images/obstacles/waterfront.png";
+      
+      const wbagImg = new Image();
+      wbagImg.src = "/images/obstacles/wbag.png";
       
       await Promise.all([
         new Promise((resolve) => {
@@ -297,6 +355,14 @@ export default function FlappyHadeda() {
           penguinImg.onload = resolve;
           penguinImg.onerror = resolve;
         }),
+        new Promise((resolve) => {
+          waterfrontImg.onload = resolve;
+          waterfrontImg.onerror = resolve;
+        }),
+        new Promise((resolve) => {
+          wbagImg.onload = resolve;
+          wbagImg.onerror = resolve;
+        }),
       ]);
       
       if (hadedaImg.complete && hadedaImg.naturalWidth > 0) {
@@ -341,6 +407,12 @@ export default function FlappyHadeda() {
       }
       if (penguinImg.complete && penguinImg.naturalWidth > 0) {
         penguinImgRef.current = penguinImg;
+      }
+      if (waterfrontImg.complete && waterfrontImg.naturalWidth > 0) {
+        waterfrontImgRef.current = waterfrontImg;
+      }
+      if (wbagImg.complete && wbagImg.naturalWidth > 0) {
+        wbagImgRef.current = wbagImg;
       }
       
       // Load stage background images
@@ -390,6 +462,9 @@ export default function FlappyHadeda() {
     floatingBouldersRef.current = [];
     penguinsRef.current = [];
     starsRef.current = [];
+    waterfrontRef.current = null;
+    flyingBagsRef.current = [];
+    lastBagSpawnRef.current = 0;
     groundOffsetRef.current = 0;
     wallCountRef.current = 0;
     wallsNeededRef.current = 2 + Math.floor(Math.random() * 4);
@@ -575,6 +650,9 @@ export default function FlappyHadeda() {
       floatingBouldersRef.current = [];
       penguinsRef.current = [];
       starsRef.current = [];
+      waterfrontRef.current = null;
+      flyingBagsRef.current = [];
+      lastBagSpawnRef.current = 0;
       groundOffsetRef.current = 0;
       wallCountRef.current = 0;
       wallsNeededRef.current = 2 + Math.floor(Math.random() * 4);
@@ -674,6 +752,41 @@ export default function FlappyHadeda() {
         height: spazaHeight,
       });
     }
+  }, []);
+
+  const spawnWaterfront = useCallback(() => {
+    if (waterfrontRef.current) return; // Only one waterfront at a time
+    waterfrontRef.current = {
+      x: CANVAS_WIDTH,
+      width: WATERFRONT_WIDTH,
+      height: WATERFRONT_HEIGHT,
+      scored: false,
+    };
+  }, []);
+
+  const spawnFlyingBag = useCallback(() => {
+    const randomAngle = (Math.random() - 0.5) * Math.PI / 2; // -45 to +45 degrees
+    const randomRotationSpeed = (Math.random() - 0.5) * 0.1; // Slow rotation
+    const yPosition = 50 + Math.random() * (CANVAS_HEIGHT - 200); // Upper portion of screen
+    
+    flyingBagsRef.current.push({
+      x: CANVAS_WIDTH + BAG_SIZE,
+      y: yPosition,
+      vx: -getSpeed() * 1.5, // Faster than normal scroll
+      vy: (Math.random() - 0.5) * 0.5, // Slight vertical wobble
+      rotation: randomAngle,
+      rotationSpeed: randomRotationSpeed,
+      width: BAG_SIZE,
+      height: BAG_SIZE,
+    });
+  }, [getSpeed]);
+
+  const getWaterfrontPolygon = useCallback((obsX: number, obsWidth: number, obsHeight: number): {x: number, y: number}[] => {
+    const baseY = CANVAS_HEIGHT - 20;
+    return WATERFRONT_POLYGON.map(point => ({
+      x: obsX + point.x * obsWidth,
+      y: baseY - (1 - point.y) * obsHeight,
+    }));
   }, []);
 
   const pointInPolygon = useCallback((px: number, py: number, polygon: {x: number, y: number}[]): boolean => {
@@ -874,6 +987,15 @@ export default function FlappyHadeda() {
               height: STAGE_TABLEMOUNTAIN_HEIGHT,
               scored: false,
             };
+          } else if (currentStage.obstacleType === 'waterfront') {
+            waterfrontRef.current = {
+              x: CANVAS_WIDTH,
+              width: WATERFRONT_WIDTH,
+              height: WATERFRONT_HEIGHT,
+              scored: false,
+            };
+            flyingBagsRef.current = [];
+            lastBagSpawnRef.current = Date.now();
           }
         }
       }
@@ -941,6 +1063,16 @@ export default function FlappyHadeda() {
               });
               lastKotaSpawnRef.current = Date.now();
             }
+          }
+        } else if (currentStage.obstacleType === 'waterfront') {
+          // Respawn waterfront if needed
+          if (!waterfrontRef.current) {
+            spawnWaterfront();
+          }
+          // Spawn flying bags periodically
+          if (Date.now() - lastBagSpawnRef.current > 800 + Math.random() * 600) {
+            spawnFlyingBag();
+            lastBagSpawnRef.current = Date.now();
           }
         } else if (currentStage.obstacleType === 'boulders') {
           const boulders = bouldersRef.current;
@@ -1035,6 +1167,45 @@ export default function FlappyHadeda() {
         }
         if (stageMountainRef.current && stageMountainRef.current.x + stageMountainRef.current.width < 0) {
           stageMountainRef.current = null;
+        }
+      }
+      
+      // Update waterfront
+      if (waterfrontRef.current && !inTransitionRef.current) {
+        waterfrontRef.current.x -= currentSpeed;
+        if (!waterfrontRef.current.scored && waterfrontRef.current.x + waterfrontRef.current.width < bird.x) {
+          waterfrontRef.current.scored = true;
+          const pointsEarned = currentStage.pointsPerObstacle;
+          scoreRef.current += pointsEarned;
+          setScore(scoreRef.current);
+          playHadedaSound(800, 0.5);
+          
+          if (checkStageProgress(pointsEarned)) {
+            advanceToNextStage();
+            waterfrontRef.current = null;
+            flyingBagsRef.current = [];
+          }
+        }
+        if (waterfrontRef.current && waterfrontRef.current.x + waterfrontRef.current.width < 0) {
+          waterfrontRef.current = null;
+        }
+      }
+      
+      // Update flying bags
+      const flyingBags = flyingBagsRef.current;
+      for (let i = flyingBags.length - 1; i >= 0; i--) {
+        flyingBags[i].x += flyingBags[i].vx;
+        flyingBags[i].y += flyingBags[i].vy;
+        flyingBags[i].rotation += flyingBags[i].rotationSpeed;
+        // Slight vertical oscillation
+        flyingBags[i].vy += (Math.random() - 0.5) * 0.02;
+        flyingBags[i].vy = Math.max(-1, Math.min(1, flyingBags[i].vy));
+        // Keep in bounds
+        if (flyingBags[i].y < 30) flyingBags[i].vy = Math.abs(flyingBags[i].vy);
+        if (flyingBags[i].y > CANVAS_HEIGHT - 100) flyingBags[i].vy = -Math.abs(flyingBags[i].vy);
+        // Remove if off screen
+        if (flyingBags[i].x + flyingBags[i].width < 0) {
+          flyingBags.splice(i, 1);
         }
       }
 
@@ -1322,6 +1493,67 @@ export default function FlappyHadeda() {
         }
       }
       
+      // Collision detection for waterfront
+      if (waterfrontRef.current && !inTransitionRef.current && hasFlappedRef.current && graceFramesRef.current <= 0) {
+        const wf = waterfrontRef.current;
+        const polygon = getWaterfrontPolygon(wf.x, wf.width, wf.height);
+        const birdPadding = 18;
+        const birdLeft = bird.x + birdPadding;
+        const birdRight = bird.x + bird.width - birdPadding;
+        const birdTop = bird.y + birdPadding;
+        const birdBottom = bird.y + bird.height - birdPadding;
+        const birdCenterX = (birdLeft + birdRight) / 2;
+        const testPoints = [
+          { x: birdLeft, y: birdTop },
+          { x: birdRight, y: birdTop },
+          { x: birdLeft, y: birdBottom },
+          { x: birdRight, y: birdBottom },
+          { x: birdCenterX, y: birdBottom },
+        ];
+        for (const pt of testPoints) {
+          if (pointInPolygon(pt.x, pt.y, polygon)) {
+            console.error(`GAME OVER - WATERFRONT COLLISION`);
+            setDeathReason("Crashed into the Waterfront!");
+            gameOverRef.current = true;
+            setGameOver(true);
+            playHadedaSound(2000, 1.0, true);
+            return;
+          }
+        }
+      }
+      
+      // Collision detection for flying bags
+      if (hasFlappedRef.current && graceFramesRef.current <= 0) {
+        const flyingBags = flyingBagsRef.current;
+        const birdPadding = 12;
+        for (const bag of flyingBags) {
+          const birdLeft = bird.x + birdPadding;
+          const birdRight = bird.x + bird.width - birdPadding;
+          const birdTop = bird.y + birdPadding;
+          const birdBottom = bird.y + bird.height - birdPadding;
+          
+          const bagCenterX = bag.x + bag.width / 2;
+          const bagCenterY = bag.y + bag.height / 2;
+          const bagRadius = bag.width / 2;
+          
+          // Circle-rectangle collision
+          const closestX = Math.max(birdLeft, Math.min(bagCenterX, birdRight));
+          const closestY = Math.max(birdTop, Math.min(bagCenterY, birdBottom));
+          const distX = bagCenterX - closestX;
+          const distY = bagCenterY - closestY;
+          const distSq = distX * distX + distY * distY;
+          
+          if (distSq < bagRadius * bagRadius) {
+            console.error(`GAME OVER - FLYING BAG COLLISION`);
+            setDeathReason("Hit by a flying Woolies bag!");
+            gameOverRef.current = true;
+            setGameOver(true);
+            playHadedaSound(2000, 1.0, true);
+            return;
+          }
+        }
+      }
+      
       // Only check collision after first flap and grace period
       if (graceFramesRef.current > 0) {
         graceFramesRef.current--;
@@ -1504,6 +1736,32 @@ export default function FlappyHadeda() {
         const sm = stageMountainRef.current;
         const smY = CANVAS_HEIGHT - 20 - sm.height;
         ctx.drawImage(tablemountainImgRef.current, sm.x, smY, sm.width, sm.height);
+      }
+      
+      // Draw waterfront
+      if (waterfrontRef.current && waterfrontImgRef.current && !inTransitionRef.current) {
+        const wf = waterfrontRef.current;
+        const wfY = CANVAS_HEIGHT - 20 - wf.height;
+        ctx.drawImage(waterfrontImgRef.current, wf.x, wfY, wf.width, wf.height);
+      }
+      
+      // Draw flying bags
+      for (const bag of flyingBagsRef.current) {
+        ctx.save();
+        ctx.translate(bag.x + bag.width / 2, bag.y + bag.height / 2);
+        ctx.rotate(bag.rotation);
+        if (wbagImgRef.current) {
+          ctx.drawImage(wbagImgRef.current, -bag.width / 2, -bag.height / 2, bag.width, bag.height);
+        } else {
+          // Fallback: draw a simple bag shape
+          ctx.fillStyle = "#1a1a1a";
+          ctx.fillRect(-bag.width / 2, -bag.height / 2, bag.width, bag.height);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 12px Arial";
+          ctx.textAlign = "center";
+          ctx.fillText("W", 0, 4);
+        }
+        ctx.restore();
       }
 
       for (const beetle of beetlesRef.current) {

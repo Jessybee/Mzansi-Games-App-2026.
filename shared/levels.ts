@@ -1,5 +1,5 @@
 export type StageType = 'count' | 'points';
-export type ObstacleType = 'walls' | 'spaza' | 'tablemountain' | 'penguin' | 'boulders';
+export type ObstacleType = 'walls' | 'spaza' | 'tablemountain' | 'penguin' | 'boulders' | 'waterfront';
 
 export interface GameStage {
   id: string;
@@ -51,8 +51,8 @@ export const GAME_STAGES: GameStage[] = [
     threshold: 30,
     bgAsset: null,
     bgColor: '#0055A4',
-    obstacleType: 'walls',
-    pointsPerObstacle: 1,
+    obstacleType: 'waterfront',
+    pointsPerObstacle: 5,
   },
   {
     id: 'l2-tablemountain',
