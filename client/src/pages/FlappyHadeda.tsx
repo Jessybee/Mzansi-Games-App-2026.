@@ -221,7 +221,7 @@ export default function FlappyHadeda() {
   const starsRef = useRef<Array<{ x: number; y: number; vx: number; vy: number; life: number; size: number; color?: string }>>([]);
   const waterfrontImgRef = useRef<HTMLImageElement | null>(null);
   const wbagImgRef = useRef<HTMLImageElement | null>(null);
-  const waterfrontRef = useRef<WaterfrontObstacle | null>(null);
+  const waterfrontsRef = useRef<WaterfrontObstacle[]>([]);
   const flyingBagsRef = useRef<FlyingBag[]>([]);
   const lastBagSpawnRef = useRef(0);
   const donutImgRef = useRef<HTMLImageElement | null>(null);
@@ -249,8 +249,8 @@ export default function FlappyHadeda() {
   const TABLEMOUNTAIN_WIDTH = 1040;
   const STAGE_TABLEMOUNTAIN_HEIGHT = Math.floor(TABLEMOUNTAIN_HEIGHT * 1.32);
   const STAGE_TABLEMOUNTAIN_WIDTH = Math.floor(TABLEMOUNTAIN_WIDTH * 1.32);
-  const WATERFRONT_WIDTH = 800;  // Waterfront width
-  const WATERFRONT_HEIGHT = Math.floor(800 * (400 / 1024)); // Preserve aspect ratio ~312px
+  const WATERFRONT_WIDTH = 1000;  // Waterfront width
+  const WATERFRONT_HEIGHT = Math.floor(1000 * (400 / 1024)); // Preserve aspect ratio ~390px
   const WATERFRONT_Y_OFFSET = 0.10; // Slight offset down
   const BAG_SIZE = 48;
   const DONUT_SIZE = 20;  // 50% smaller
@@ -486,7 +486,7 @@ export default function FlappyHadeda() {
     floatingBouldersRef.current = [];
     penguinsRef.current = [];
     starsRef.current = [];
-    waterfrontRef.current = null;
+    waterfrontsRef.current = [];
     flyingBagsRef.current = [];
     lastBagSpawnRef.current = 0;
     flyingDonutsRef.current = [];
@@ -676,7 +676,7 @@ export default function FlappyHadeda() {
       floatingBouldersRef.current = [];
       penguinsRef.current = [];
       starsRef.current = [];
-      waterfrontRef.current = null;
+      waterfrontsRef.current = [];
       flyingBagsRef.current = [];
       lastBagSpawnRef.current = 0;
       flyingDonutsRef.current = [];
@@ -783,13 +783,18 @@ export default function FlappyHadeda() {
   }, []);
 
   const spawnWaterfront = useCallback(() => {
-    if (waterfrontRef.current) return; // Only one waterfront at a time
-    waterfrontRef.current = {
-      x: CANVAS_WIDTH,
-      width: WATERFRONT_WIDTH,
-      height: WATERFRONT_HEIGHT,
-      scored: false,
-    };
+    const waterfronts = waterfrontsRef.current;
+    // Find the rightmost waterfront
+    const lastX = waterfronts.length > 0 ? Math.max(...waterfronts.map(w => w.x + w.width)) : 0;
+    // Spawn back to back - new one starts where last one ends
+    if (lastX < CANVAS_WIDTH + WATERFRONT_WIDTH) {
+      waterfronts.push({
+        x: lastX > 0 ? lastX : CANVAS_WIDTH,
+        width: WATERFRONT_WIDTH,
+        height: WATERFRONT_HEIGHT,
+        scored: false,
+      });
+    }
   }, []);
 
   const spawnFlyingBag = useCallback(() => {
@@ -1034,12 +1039,12 @@ export default function FlappyHadeda() {
               scored: false,
             };
           } else if (currentStage.obstacleType === 'waterfront') {
-            waterfrontRef.current = {
+            waterfrontsRef.current = [{
               x: CANVAS_WIDTH,
               width: WATERFRONT_WIDTH,
               height: WATERFRONT_HEIGHT,
               scored: false,
-            };
+            }];
             flyingBagsRef.current = [];
             lastBagSpawnRef.current = Date.now();
             flyingDonutsRef.current = [];
@@ -1113,10 +1118,8 @@ export default function FlappyHadeda() {
             }
           }
         } else if (currentStage.obstacleType === 'waterfront') {
-          // Respawn waterfront if needed
-          if (!waterfrontRef.current) {
-            spawnWaterfront();
-          }
+          // Spawn waterfronts back to back
+          spawnWaterfront();
           // Spawn flying bags periodically
           if (Date.now() - lastBagSpawnRef.current > 800 + Math.random() * 600) {
             spawnFlyingBag();
@@ -1229,25 +1232,30 @@ export default function FlappyHadeda() {
         }
       }
       
-      // Update waterfront
-      if (waterfrontRef.current && !inTransitionRef.current) {
-        waterfrontRef.current.x -= currentSpeed;
-        if (!waterfrontRef.current.scored && waterfrontRef.current.x + waterfrontRef.current.width < bird.x) {
-          waterfrontRef.current.scored = true;
-          const pointsEarned = currentStage.pointsPerObstacle;
-          scoreRef.current += pointsEarned;
-          setScore(scoreRef.current);
-          playHadedaSound(800, 0.5);
-          
-          if (checkStageProgress(pointsEarned)) {
-            advanceToNextStage();
-            waterfrontRef.current = null;
-            flyingBagsRef.current = [];
-            flyingDonutsRef.current = [];
+      // Update waterfronts (back to back)
+      if (!inTransitionRef.current) {
+        const waterfronts = waterfrontsRef.current;
+        for (let i = waterfronts.length - 1; i >= 0; i--) {
+          const wf = waterfronts[i];
+          wf.x -= currentSpeed;
+          if (!wf.scored && wf.x + wf.width < bird.x) {
+            wf.scored = true;
+            const pointsEarned = currentStage.pointsPerObstacle;
+            scoreRef.current += pointsEarned;
+            setScore(scoreRef.current);
+            playHadedaSound(800, 0.5);
+            
+            if (checkStageProgress(pointsEarned)) {
+              advanceToNextStage();
+              waterfrontsRef.current = [];
+              flyingBagsRef.current = [];
+              flyingDonutsRef.current = [];
+              break;
+            }
           }
-        }
-        if (waterfrontRef.current && waterfrontRef.current.x + waterfrontRef.current.width < 0) {
-          waterfrontRef.current = null;
+          if (wf.x + wf.width < 0) {
+            waterfronts.splice(i, 1);
+          }
         }
       }
       
@@ -1580,31 +1588,32 @@ export default function FlappyHadeda() {
         }
       }
       
-      // Collision detection for waterfront
-      if (waterfrontRef.current && !inTransitionRef.current && hasFlappedRef.current && graceFramesRef.current <= 0) {
-        const wf = waterfrontRef.current;
-        const polygon = getWaterfrontPolygon(wf.x, wf.width, wf.height);
-        const birdPadding = 18;
-        const birdLeft = bird.x + birdPadding;
-        const birdRight = bird.x + bird.width - birdPadding;
-        const birdTop = bird.y + birdPadding;
-        const birdBottom = bird.y + bird.height - birdPadding;
-        const birdCenterX = (birdLeft + birdRight) / 2;
-        const testPoints = [
-          { x: birdLeft, y: birdTop },
-          { x: birdRight, y: birdTop },
-          { x: birdLeft, y: birdBottom },
-          { x: birdRight, y: birdBottom },
-          { x: birdCenterX, y: birdBottom },
-        ];
-        for (const pt of testPoints) {
-          if (pointInPolygon(pt.x, pt.y, polygon)) {
-            console.error(`GAME OVER - WATERFRONT COLLISION`);
-            setDeathReason("Crashed into the Waterfront!");
-            gameOverRef.current = true;
-            setGameOver(true);
-            playHadedaSound(2000, 1.0, true);
-            return;
+      // Collision detection for waterfronts
+      if (!inTransitionRef.current && hasFlappedRef.current && graceFramesRef.current <= 0) {
+        for (const wf of waterfrontsRef.current) {
+          const polygon = getWaterfrontPolygon(wf.x, wf.width, wf.height);
+          const birdPadding = 18;
+          const birdLeft = bird.x + birdPadding;
+          const birdRight = bird.x + bird.width - birdPadding;
+          const birdTop = bird.y + birdPadding;
+          const birdBottom = bird.y + bird.height - birdPadding;
+          const birdCenterX = (birdLeft + birdRight) / 2;
+          const testPoints = [
+            { x: birdLeft, y: birdTop },
+            { x: birdRight, y: birdTop },
+            { x: birdLeft, y: birdBottom },
+            { x: birdRight, y: birdBottom },
+            { x: birdCenterX, y: birdBottom },
+          ];
+          for (const pt of testPoints) {
+            if (pointInPolygon(pt.x, pt.y, polygon)) {
+              console.error(`GAME OVER - WATERFRONT COLLISION`);
+              setDeathReason("Crashed into the Waterfront!");
+              gameOverRef.current = true;
+              setGameOver(true);
+              playHadedaSound(2000, 1.0, true);
+              return;
+            }
           }
         }
       }
@@ -1875,11 +1884,12 @@ export default function FlappyHadeda() {
         ctx.drawImage(tablemountainImgRef.current, sm.x, smY, sm.width, sm.height);
       }
       
-      // Draw waterfront
-      if (waterfrontRef.current && waterfrontImgRef.current && !inTransitionRef.current) {
-        const wf = waterfrontRef.current;
-        const wfY = CANVAS_HEIGHT - 20 - wf.height + (wf.height * WATERFRONT_Y_OFFSET);
-        ctx.drawImage(waterfrontImgRef.current, wf.x, wfY, wf.width, wf.height);
+      // Draw waterfronts (back to back)
+      if (waterfrontImgRef.current && !inTransitionRef.current) {
+        for (const wf of waterfrontsRef.current) {
+          const wfY = CANVAS_HEIGHT - 20 - wf.height + (wf.height * WATERFRONT_Y_OFFSET);
+          ctx.drawImage(waterfrontImgRef.current, wf.x, wfY, wf.width, wf.height);
+        }
       }
       
       // Draw flying bags
