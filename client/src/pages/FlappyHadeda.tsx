@@ -52,20 +52,43 @@ interface Kota {
   height: number;
 }
 
+// Load saved checkpoint from localStorage using lazy initializer
+const getSavedCheckpoint = () => {
+  if (typeof window === 'undefined') {
+    return { level: 1, stageId: GAME_STAGES[0].id, highScore: 0 };
+  }
+  try {
+    const saved = localStorage.getItem('flappy-hadeda-checkpoint');
+    if (saved) {
+      const data = JSON.parse(saved);
+      return {
+        level: data.level || 1,
+        stageId: data.stageId || GAME_STAGES[0].id,
+        highScore: data.highScore || 0,
+      };
+    }
+  } catch (e) {
+    console.error('Failed to load checkpoint:', e);
+  }
+  return { level: 1, stageId: GAME_STAGES[0].id, highScore: 0 };
+};
+
 export default function FlappyHadeda() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [loading, setLoading] = useState(true);
+  const [showOpeningScreen, setShowOpeningScreen] = useState(true);
   const [gameStarted, setGameStarted] = useState(false);
-  const [showModeSelect, setShowModeSelect] = useState(false);
   const [gameMode, setGameMode] = useState<GameMode>(null);
   const [cruiseSpeed, setCruiseSpeed] = useState<CruiseSpeed>('medium');
+  const [useCheckpointStart, setUseCheckpointStart] = useState(true);
   const [score, setScore] = useState(0);
   const [gameOver, setGameOver] = useState(false);
   const [level, setLevel] = useState(1);
   const [showLevelUp, setShowLevelUp] = useState(false);
   const [currentStage, setCurrentStage] = useState<GameStage>(GAME_STAGES[0]);
-  const [checkpointLevel, setCheckpointLevel] = useState(1);
-  const [checkpointStageId, setCheckpointStageId] = useState(GAME_STAGES[0].id);
+  const [checkpointLevel, setCheckpointLevel] = useState(() => getSavedCheckpoint().level);
+  const [checkpointStageId, setCheckpointStageId] = useState(() => getSavedCheckpoint().stageId);
+  const [checkpointHighScore, setCheckpointHighScore] = useState(() => getSavedCheckpoint().highScore);
   const [stageScore, setStageScore] = useState(0);
   const [deathReason, setDeathReason] = useState("");
   const [playerName, setPlayerName] = useState("");
@@ -418,7 +441,6 @@ export default function FlappyHadeda() {
     setPlayerName("");
     gameOverRef.current = false;
     setGameOver(false);
-    setGameStarted(true);
   }, [checkpointLevel]);
 
   // Update checkpoint when entering a new level
@@ -427,8 +449,20 @@ export default function FlappyHadeda() {
       // First scene of a new level = checkpoint
       setCheckpointLevel(stage.level);
       setCheckpointStageId(stage.id);
+      // Save to localStorage for persistence between sessions
+      const currentHighScore = Math.max(scoreRef.current, checkpointHighScore);
+      setCheckpointHighScore(currentHighScore);
+      try {
+        localStorage.setItem('flappy-hadeda-checkpoint', JSON.stringify({
+          level: stage.level,
+          stageId: stage.id,
+          highScore: currentHighScore,
+        }));
+      } catch (e) {
+        console.error('Failed to save checkpoint:', e);
+      }
     }
-  }, []);
+  }, [checkpointHighScore]);
 
   // Handle stage progression
   const advanceToNextStage = useCallback(() => {
@@ -512,16 +546,21 @@ export default function FlappyHadeda() {
     }, duration);
   }, []);
 
+  // Start game from opening screen
+  const startGame = useCallback(() => {
+    if (!gameMode) return;
+    
+    // Reset the game with selected options
+    resetGame(useCheckpointStart && checkpointLevel > 1);
+    setShowOpeningScreen(false);
+    setGameStarted(true);
+  }, [gameMode, useCheckpointStart, checkpointLevel, resetGame]);
+
   const jump = useCallback(() => {
+    if (showOpeningScreen) {
+      return;
+    }
     if (gameOver) {
-      return;
-    }
-    if (showModeSelect) {
-      return;
-    }
-    if (!gameStarted && !gameMode) {
-      // First time: show mode selection
-      setShowModeSelect(true);
       return;
     }
     if (!gameStarted) {
@@ -537,7 +576,7 @@ export default function FlappyHadeda() {
     flapTimeoutRef.current = window.setTimeout(() => {
       isFlappingRef.current = false;
     }, 150);
-  }, [gameOver, gameStarted, gameMode, showModeSelect]);
+  }, [gameOver, gameStarted, showOpeningScreen]);
 
   const spawnWall = useCallback(() => {
     const gapHeight = GAP_MIN + Math.random() * (GAP_MAX - GAP_MIN);
@@ -1567,84 +1606,123 @@ export default function FlappyHadeda() {
             </div>
           )}
           
-          {showModeSelect && (
-            <div className="absolute inset-0 bg-gradient-to-b from-sky-600 to-sky-800 flex flex-col items-center justify-center z-40" style={{ width: CANVAS_WIDTH, height: CANVAS_HEIGHT }}>
-              <h2 className="text-2xl font-bold text-white mb-6">Choose Your Mode</h2>
-              
-              <div className="space-y-4 w-full max-w-xs px-4">
-                <Button
-                  onClick={() => {
-                    setGameMode('cruise');
-                    gameModeRef.current = 'cruise';
-                    setShowModeSelect(false);
-                    resetGame(false);
-                  }}
-                  className="w-full bg-green-500 hover:bg-green-600 h-16 text-lg flex flex-col"
-                  data-testid="button-mode-cruise"
-                >
-                  <div className="flex items-center gap-2">
-                    <Ship className="w-5 h-5" />
-                    <span>Cruise Mode</span>
-                  </div>
-                  <span className="text-xs opacity-75">Fixed speed - Enjoy the scenery</span>
-                </Button>
-                
-                {gameMode === 'cruise' && (
-                  <div className="flex gap-2">
-                    <Button
-                      onClick={() => { setCruiseSpeed('slow'); cruiseSpeedRef.current = 'slow'; }}
-                      variant={cruiseSpeed === 'slow' ? 'default' : 'outline'}
-                      className="flex-1"
-                      data-testid="button-speed-slow"
-                    >
-                      Slow
-                    </Button>
-                    <Button
-                      onClick={() => { setCruiseSpeed('medium'); cruiseSpeedRef.current = 'medium'; }}
-                      variant={cruiseSpeed === 'medium' ? 'default' : 'outline'}
-                      className="flex-1"
-                      data-testid="button-speed-medium"
-                    >
-                      Medium
-                    </Button>
+          {showOpeningScreen && !loading && (
+            <div className="absolute inset-0 bg-gradient-to-b from-sky-600 via-sky-700 to-sky-900 flex flex-col items-center justify-start z-40 overflow-y-auto" style={{ width: CANVAS_WIDTH, height: CANVAS_HEIGHT }}>
+              <div className="w-full max-w-sm px-4 py-6 space-y-4">
+                {checkpointLevel > 1 && (
+                  <div className="bg-white/10 backdrop-blur rounded-xl p-4 border border-white/20" data-testid="checkpoint-display">
+                    <h3 className="text-lg font-bold text-yellow-300 mb-2 flex items-center gap-2">
+                      <Trophy className="w-5 h-5" />
+                      Last Checkpoint
+                    </h3>
+                    <div className="text-white space-y-1">
+                      <p className="text-xl font-bold">Level {checkpointLevel} - {getLevelDisplayName(checkpointLevel)}</p>
+                      <p className="text-white/70">High Score: <span className="text-yellow-400 font-bold">{checkpointHighScore}</span></p>
+                    </div>
                   </div>
                 )}
                 
-                <Button
-                  onClick={() => {
-                    setGameMode('challenge');
-                    gameModeRef.current = 'challenge';
-                    setShowModeSelect(false);
-                    resetGame(false);
-                  }}
-                  className="w-full bg-orange-500 hover:bg-orange-600 h-16 text-lg flex flex-col"
-                  data-testid="button-mode-challenge"
-                >
-                  <div className="flex items-center gap-2">
-                    <Zap className="w-5 h-5" />
-                    <span>Challenge Mode</span>
+                <div className="bg-white/10 backdrop-blur rounded-xl p-4 border border-white/20">
+                  <h3 className="text-lg font-bold text-white mb-3">Start From</h3>
+                  <div className="flex gap-2">
+                    {checkpointLevel > 1 && (
+                      <Button
+                        onClick={() => setUseCheckpointStart(true)}
+                        variant={useCheckpointStart ? 'default' : 'outline'}
+                        className={`flex-1 h-12 ${useCheckpointStart ? 'bg-yellow-500 hover:bg-yellow-600' : 'border-white/30 text-white'}`}
+                        data-testid="button-start-checkpoint"
+                      >
+                        <div className="text-center">
+                          <div className="font-bold">Level {checkpointLevel}</div>
+                          <div className="text-xs opacity-75">{getLevelDisplayName(checkpointLevel)}</div>
+                        </div>
+                      </Button>
+                    )}
+                    <Button
+                      onClick={() => setUseCheckpointStart(false)}
+                      variant={!useCheckpointStart || checkpointLevel === 1 ? 'default' : 'outline'}
+                      className={`flex-1 h-12 ${!useCheckpointStart || checkpointLevel === 1 ? 'bg-green-500 hover:bg-green-600' : 'border-white/30 text-white'}`}
+                      data-testid="button-start-fresh"
+                    >
+                      <div className="text-center">
+                        <div className="font-bold">Level 1</div>
+                        <div className="text-xs opacity-75">Fresh Start</div>
+                      </div>
+                    </Button>
                   </div>
-                  <span className="text-xs opacity-75">Speed increases - Test your skills!</span>
+                </div>
+                
+                <div className="bg-white/10 backdrop-blur rounded-xl p-4 border border-white/20">
+                  <h3 className="text-lg font-bold text-white mb-3">Game Mode</h3>
+                  <div className="space-y-3">
+                    <Button
+                      onClick={() => {
+                        setGameMode('cruise');
+                        gameModeRef.current = 'cruise';
+                      }}
+                      variant={gameMode === 'cruise' ? 'default' : 'outline'}
+                      className={`w-full h-14 flex flex-col ${gameMode === 'cruise' ? 'bg-green-500 hover:bg-green-600' : 'border-white/30 text-white'}`}
+                      data-testid="button-mode-cruise"
+                    >
+                      <div className="flex items-center gap-2">
+                        <Ship className="w-4 h-4" />
+                        <span className="font-bold">Cruise Mode</span>
+                      </div>
+                      <span className="text-xs opacity-75">Fixed speed - Enjoy the scenery</span>
+                    </Button>
+                    
+                    {gameMode === 'cruise' && (
+                      <div className="flex gap-2 pl-4">
+                        <Button
+                          onClick={() => { setCruiseSpeed('slow'); cruiseSpeedRef.current = 'slow'; }}
+                          variant={cruiseSpeed === 'slow' ? 'default' : 'outline'}
+                          className={`flex-1 ${cruiseSpeed === 'slow' ? 'bg-blue-500' : 'border-white/30 text-white'}`}
+                          data-testid="button-speed-slow"
+                        >
+                          Slow
+                        </Button>
+                        <Button
+                          onClick={() => { setCruiseSpeed('medium'); cruiseSpeedRef.current = 'medium'; }}
+                          variant={cruiseSpeed === 'medium' ? 'default' : 'outline'}
+                          className={`flex-1 ${cruiseSpeed === 'medium' ? 'bg-blue-500' : 'border-white/30 text-white'}`}
+                          data-testid="button-speed-medium"
+                        >
+                          Medium
+                        </Button>
+                      </div>
+                    )}
+                    
+                    <Button
+                      onClick={() => {
+                        setGameMode('challenge');
+                        gameModeRef.current = 'challenge';
+                      }}
+                      variant={gameMode === 'challenge' ? 'default' : 'outline'}
+                      className={`w-full h-14 flex flex-col ${gameMode === 'challenge' ? 'bg-orange-500 hover:bg-orange-600' : 'border-white/30 text-white'}`}
+                      data-testid="button-mode-challenge"
+                    >
+                      <div className="flex items-center gap-2">
+                        <Zap className="w-4 h-4" />
+                        <span className="font-bold">Challenge Mode</span>
+                      </div>
+                      <span className="text-xs opacity-75">Speed increases 5% every 5 points!</span>
+                    </Button>
+                  </div>
+                </div>
+                
+                <Button
+                  onClick={startGame}
+                  disabled={!gameMode}
+                  className={`w-full h-16 text-2xl font-bold ${gameMode ? 'bg-gradient-to-r from-yellow-400 to-yellow-500 hover:from-yellow-500 hover:to-yellow-600 text-black' : 'bg-gray-500 text-gray-300'}`}
+                  data-testid="button-go"
+                >
+                  GO!
                 </Button>
               </div>
-              
-              <Button
-                onClick={() => setShowModeSelect(false)}
-                variant="ghost"
-                className="mt-6 text-white/60"
-                data-testid="button-cancel-mode"
-              >
-                Cancel
-              </Button>
             </div>
           )}
           
-          {gameOver && deathReason && (
-            <div className="absolute bottom-4 left-4 right-4 bg-black/80 text-red-400 text-xs font-mono p-2 rounded z-20" data-testid="death-reason">
-              DEBUG: {deathReason}
-            </div>
-          )}
-          <canvas
+                    <canvas
             ref={canvasRef}
             width={CANVAS_WIDTH}
             height={CANVAS_HEIGHT}
@@ -1657,7 +1735,8 @@ export default function FlappyHadeda() {
             <div className="absolute inset-0 flex items-center justify-center bg-black/60 z-30">
               <div className="bg-gray-900 rounded-lg p-6 max-w-sm w-full mx-4">
                 <h2 className="text-2xl font-bold text-white text-center mb-2">Game Over!</h2>
-                <p className="text-xl text-yellow-400 text-center mb-4">Score: {score} | Level: {level}</p>
+                <p className="text-xl text-yellow-400 text-center mb-2">Score: {score}</p>
+                <p className="text-lg text-white/70 text-center mb-4">Level {level} - {getLevelDisplayName(level)}</p>
                 
                 {!scoreSubmitted ? (
                   <div className="space-y-3">
@@ -1684,31 +1763,32 @@ export default function FlappyHadeda() {
                       {submitScoreMutation.isPending ? "Saving..." : "Save Score"}
                     </Button>
                     <Button
-                      onClick={() => resetGame(true)}
-                      variant="ghost"
-                      className="w-full text-gray-400 hover:text-white"
-                      data-testid="button-skip"
+                      onClick={() => {
+                        setGameOver(false);
+                        gameOverRef.current = false;
+                        setGameStarted(false);
+                        setShowOpeningScreen(true);
+                      }}
+                      className="w-full bg-green-500 hover:bg-green-600"
+                      data-testid="button-play-again"
                     >
-                      Skip & Continue
-                    </Button>
-                    <Button
-                      onClick={() => resetGame(false)}
-                      variant="ghost"
-                      className="w-full text-gray-500 hover:text-white text-xs"
-                      data-testid="button-restart-level1"
-                    >
-                      Restart from Level 1
+                      Play Again
                     </Button>
                   </div>
                 ) : (
                   <div className="space-y-3">
                     <p className="text-green-400 text-center">Score saved!</p>
                     <Button
-                      onClick={() => resetGame(true)}
+                      onClick={() => {
+                        setGameOver(false);
+                        gameOverRef.current = false;
+                        setGameStarted(false);
+                        setShowOpeningScreen(true);
+                      }}
                       className="w-full bg-green-500"
                       data-testid="button-play-again-saved"
                     >
-                      Continue
+                      Play Again
                     </Button>
                   </div>
                 )}
