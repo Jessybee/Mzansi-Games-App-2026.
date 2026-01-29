@@ -550,57 +550,59 @@ export function GaljeoPuzzle({ onBack, onComplete }: GaljeoPuzzleProps) {
               </div>
             </Card>
 
-            <Card className="mt-4 p-4 bg-white/80 backdrop-blur shadow-xl">
-              <h3 className="font-bold text-gray-700 mb-3">
+            <Card className="mt-3 p-3 bg-white/80 backdrop-blur shadow-xl overflow-hidden">
+              <h3 className="font-bold text-gray-700 mb-2 text-sm">
                 Inventory 
-                <span className="text-sm font-normal text-gray-500 ml-2">
-                  (tap to select, then tap cell to place)
+                <span className="text-xs font-normal text-gray-500 ml-1">
+                  (tap to select)
                 </span>
               </h3>
               
-              {CATEGORIES.map(({ key: category, label }) => {
-                const items = getItemsByCategory(category);
-                if (items.length === 0) return null;
-                
-                return (
-                  <div key={category} className="mb-3">
-                    <div className="text-xs font-semibold text-gray-500 mb-1">{label}</div>
-                    <div className="flex flex-wrap gap-2">
-                      {items.map(item => {
-                        const isSelected = isItemSelected(item, "inventory");
-                        return (
-                          <div
-                            key={item.id}
-                            draggable
-                            onClick={() => handleSelectItem(item, "inventory")}
-                            onDragStart={() => handleDragStart(item, "inventory")}
-                            onDragEnd={handleDragEnd}
-                            className={`
-                              flex flex-col items-center p-2 rounded-lg border-2 cursor-pointer
-                              transition-all duration-200 hover:shadow-md select-none
-                              ${isSelected 
-                                ? 'bg-amber-100 border-amber-500 ring-2 ring-amber-400 scale-105' 
-                                : 'bg-white hover:bg-amber-50 border-gray-200 hover:border-amber-400'
-                              }
-                              ${draggedItem?.id === item.id ? 'opacity-50' : ''}
-                            `}
-                            data-testid={`inventory-${item.id}`}
-                          >
-                            <span className="text-xl">{item.emoji}</span>
-                            <span className="text-[10px] text-gray-600 text-center leading-tight mt-1">
-                              {item.label}
-                            </span>
-                          </div>
-                        );
-                      })}
+              <div className="space-y-2 max-w-full overflow-x-hidden">
+                {CATEGORIES.map(({ key: category, label }) => {
+                  const items = getItemsByCategory(category);
+                  if (items.length === 0) return null;
+                  
+                  return (
+                    <div key={category}>
+                      <div className="text-[10px] font-semibold text-gray-500 mb-1">{label}</div>
+                      <div className="flex flex-wrap gap-1">
+                        {items.map(item => {
+                          const isSelected = isItemSelected(item, "inventory");
+                          return (
+                            <div
+                              key={item.id}
+                              draggable
+                              onClick={() => handleSelectItem(item, "inventory")}
+                              onDragStart={() => handleDragStart(item, "inventory")}
+                              onDragEnd={handleDragEnd}
+                              className={`
+                                flex flex-col items-center p-1 rounded border cursor-pointer
+                                transition-all duration-150 select-none min-w-0
+                                ${isSelected 
+                                  ? 'bg-amber-100 border-amber-500 ring-1 ring-amber-400' 
+                                  : 'bg-white hover:bg-amber-50 border-gray-200'
+                                }
+                                ${draggedItem?.id === item.id ? 'opacity-50' : ''}
+                              `}
+                              data-testid={`inventory-${item.id}`}
+                            >
+                              <span className="text-base leading-none">{item.emoji}</span>
+                              <span className="text-[8px] text-gray-600 text-center leading-tight truncate max-w-[40px]">
+                                {item.label}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
               
               {inventory.length === 0 && (
-                <div className="text-center text-gray-400 py-4">
-                  All items placed on the board!
+                <div className="text-center text-gray-400 py-2 text-sm">
+                  All items placed!
                 </div>
               )}
             </Card>
