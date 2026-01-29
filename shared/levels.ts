@@ -49,7 +49,7 @@ export const GAME_STAGES: GameStage[] = [
     sceneIndex: 0,
     type: 'points',
     threshold: 30,
-    bgAsset: null,
+    bgAsset: '/images/backgrounds/bg-waterfront.png',
     bgColor: '#0055A4',
     obstacleType: 'waterfront',
     pointsPerObstacle: 5,
