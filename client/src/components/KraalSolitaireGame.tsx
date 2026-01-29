@@ -4,8 +4,30 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowLeft, RotateCcw, HelpCircle, CheckCircle, Trophy, XCircle } from "lucide-react";
 
+const STORAGE_KEY = "kraal_solitaire_progress";
+
 type CellState = 1 | 0 | null;
 type Board = CellState[][];
+
+interface SavedProgress {
+  board: Board;
+  cowCount: number;
+  moves: number;
+}
+
+const loadProgress = (): SavedProgress | null => {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (!saved) return null;
+    return JSON.parse(saved);
+  } catch {
+    return null;
+  }
+};
+
+const saveProgress = (board: Board, cowCount: number, moves: number) => {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ board, cowCount, moves }));
+};
 
 const createInitialBoard = (): Board => [
   [null, null, 1, 1, 1, null, null],
@@ -28,13 +50,21 @@ interface KraalSolitaireGameProps {
 }
 
 export default function KraalSolitaireGame({ onBack, onComplete }: KraalSolitaireGameProps) {
-  const [board, setBoard] = useState<Board>(createInitialBoard);
+  const savedProgress = loadProgress();
+  
+  const [board, setBoard] = useState<Board>(savedProgress?.board || createInitialBoard);
   const [selectedCow, setSelectedCow] = useState<Position | null>(null);
-  const [cowCount, setCowCount] = useState(32);
-  const [moves, setMoves] = useState(0);
+  const [cowCount, setCowCount] = useState(savedProgress?.cowCount || 32);
+  const [moves, setMoves] = useState(savedProgress?.moves || 0);
   const [showInstructions, setShowInstructions] = useState(false);
   const [gameState, setGameState] = useState<'playing' | 'won' | 'lost'>('playing');
   const [validMoves, setValidMoves] = useState<Position[]>([]);
+
+  useEffect(() => {
+    if (gameState === 'playing') {
+      saveProgress(board, cowCount, moves);
+    }
+  }, [board, cowCount, moves, gameState]);
 
   const getValidMovesForCow = useCallback((row: number, col: number, currentBoard: Board): Position[] => {
     const moves: Position[] = [];
@@ -137,6 +167,7 @@ export default function KraalSolitaireGame({ onBack, onComplete }: KraalSolitair
     setMoves(0);
     setGameState('playing');
     setValidMoves([]);
+    localStorage.removeItem(STORAGE_KEY);
   };
 
   useEffect(() => {

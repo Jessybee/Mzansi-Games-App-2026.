@@ -1,8 +1,10 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowLeft, RotateCcw, HelpCircle, CheckCircle, Trophy } from "lucide-react";
+
+const STORAGE_KEY = "kota_builder_progress";
 
 interface Ingredient {
   id: string;
@@ -28,16 +30,38 @@ interface KotaBuilderGameProps {
   onComplete?: (moves: number) => void;
 }
 
+const loadProgress = (): { pegs: Record<PegId, string[]>; moves: number } | null => {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (!saved) return null;
+    return JSON.parse(saved);
+  } catch {
+    return null;
+  }
+};
+
+const saveProgress = (pegs: Record<PegId, string[]>, moves: number) => {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ pegs, moves }));
+};
+
 export default function KotaBuilderGame({ onBack, onComplete }: KotaBuilderGameProps) {
-  const [pegs, setPegs] = useState<Record<PegId, string[]>>({
+  const savedProgress = loadProgress();
+  
+  const [pegs, setPegs] = useState<Record<PegId, string[]>>(savedProgress?.pegs || {
     ingredients: INGREDIENTS.slice().reverse().map(i => i.id),
     prep: [],
     kota: [],
   });
-  const [moves, setMoves] = useState(0);
+  const [moves, setMoves] = useState(savedProgress?.moves || 0);
   const [selectedPeg, setSelectedPeg] = useState<PegId | null>(null);
   const [showInstructions, setShowInstructions] = useState(false);
   const [gameWon, setGameWon] = useState(false);
+
+  useEffect(() => {
+    if (!gameWon) {
+      saveProgress(pegs, moves);
+    }
+  }, [pegs, moves, gameWon]);
 
   const getIngredient = (id: string): Ingredient | undefined => {
     return INGREDIENTS.find(i => i.id === id);
@@ -108,6 +132,7 @@ export default function KotaBuilderGame({ onBack, onComplete }: KotaBuilderGameP
     setMoves(0);
     setSelectedPeg(null);
     setGameWon(false);
+    localStorage.removeItem(STORAGE_KEY);
   };
 
   const minMoves = Math.pow(2, INGREDIENTS.length) - 1;

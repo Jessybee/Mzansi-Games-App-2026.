@@ -1,8 +1,10 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowLeft, RotateCcw, MapPin, Package, Truck, ChevronRight, HelpCircle, Trophy, Award, Medal, ArrowDown, ArrowUp, Minus, Plus } from "lucide-react";
+
+const STORAGE_KEY = "great_trek_progress";
 
 interface Camp {
   id: number;
@@ -79,15 +81,43 @@ const initialCamps: Camp[] = [
   }
 ];
 
+interface SavedProgress {
+  camps: Camp[];
+  wagon: Wagon;
+  moveCount: number;
+}
+
+const loadProgress = (): SavedProgress | null => {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (!saved) return null;
+    return JSON.parse(saved);
+  } catch {
+    return null;
+  }
+};
+
+const saveProgress = (camps: Camp[], wagon: Wagon, moveCount: number) => {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ camps, wagon, moveCount }));
+};
+
 export default function GreatTrekGame({ onBack, onComplete }: GreatTrekGameProps) {
-  const [camps, setCamps] = useState<Camp[]>(initialCamps);
-  const [wagon, setWagon] = useState<Wagon>({ locationId: 0, cargo: 0, maxCapacity: 1000 });
+  const savedProgress = loadProgress();
+  
+  const [camps, setCamps] = useState<Camp[]>(savedProgress?.camps || initialCamps);
+  const [wagon, setWagon] = useState<Wagon>(savedProgress?.wagon || { locationId: 0, cargo: 0, maxCapacity: 1000 });
   const [feedback, setFeedback] = useState("Welcome to the Great Trek! Load your wagon and begin.");
   const [gameOver, setGameOver] = useState(false);
-  const [showInstructions, setShowInstructions] = useState(true);
+  const [showInstructions, setShowInstructions] = useState(!savedProgress);
   const [loadAmount, setLoadAmount] = useState(100);
   const [isAnimating, setIsAnimating] = useState(false);
-  const [moveCount, setMoveCount] = useState(0);
+  const [moveCount, setMoveCount] = useState(savedProgress?.moveCount || 0);
+
+  useEffect(() => {
+    if (!gameOver) {
+      saveProgress(camps, wagon, moveCount);
+    }
+  }, [camps, wagon, moveCount, gameOver]);
 
   const currentCamp = camps.find(c => c.id === wagon.locationId)!;
   const isVictory = wagon.locationId === 6;
@@ -157,6 +187,8 @@ export default function GreatTrekGame({ onBack, onComplete }: GreatTrekGameProps
     setGameOver(false);
     setLoadAmount(100);
     setMoveCount(0);
+    setShowInstructions(true);
+    localStorage.removeItem(STORAGE_KEY);
   }, []);
 
   const getAdjacentCamps = useCallback(() => {

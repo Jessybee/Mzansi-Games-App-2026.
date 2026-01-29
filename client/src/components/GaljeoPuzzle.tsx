@@ -1,7 +1,9 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ArrowLeft, RotateCcw, CheckCircle, HelpCircle, X } from "lucide-react";
+import { ArrowLeft, RotateCcw, CheckCircle, HelpCircle, X, Check } from "lucide-react";
+
+const STORAGE_KEY = "galjeon_puzzle_progress";
 
 type Category = "color" | "resident" | "drink" | "snack" | "pet";
 type HouseIndex = 0 | 1 | 2 | 3 | 4;
@@ -107,20 +109,101 @@ interface GaljeoPuzzleProps {
   onComplete?: (moves: number, time: number) => void;
 }
 
+interface SavedProgress {
+  grid: Record<Category, { itemId: string | null; isCorrect: boolean | null }[]>;
+  inventoryIds: string[];
+  moves: number;
+  doneClues: number[];
+  startTime: number;
+}
+
+const loadProgress = (): { grid: Grid; inventory: Item[]; moves: number; doneClues: Set<number>; startTime: number } | null => {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (!saved) return null;
+    
+    const data: SavedProgress = JSON.parse(saved);
+    
+    const grid: Grid = {
+      color: data.grid.color.map(c => ({ 
+        item: c.itemId ? ITEMS.find(i => i.id === c.itemId) || null : null, 
+        isCorrect: c.isCorrect 
+      })),
+      resident: data.grid.resident.map(c => ({ 
+        item: c.itemId ? ITEMS.find(i => i.id === c.itemId) || null : null, 
+        isCorrect: c.isCorrect 
+      })),
+      drink: data.grid.drink.map(c => ({ 
+        item: c.itemId ? ITEMS.find(i => i.id === c.itemId) || null : null, 
+        isCorrect: c.isCorrect 
+      })),
+      snack: data.grid.snack.map(c => ({ 
+        item: c.itemId ? ITEMS.find(i => i.id === c.itemId) || null : null, 
+        isCorrect: c.isCorrect 
+      })),
+      pet: data.grid.pet.map(c => ({ 
+        item: c.itemId ? ITEMS.find(i => i.id === c.itemId) || null : null, 
+        isCorrect: c.isCorrect 
+      })),
+    };
+    
+    const inventory = data.inventoryIds
+      .map(id => ITEMS.find(i => i.id === id))
+      .filter((i): i is Item => i !== undefined);
+    
+    return { 
+      grid, 
+      inventory, 
+      moves: data.moves, 
+      doneClues: new Set(data.doneClues),
+      startTime: data.startTime
+    };
+  } catch {
+    return null;
+  }
+};
+
+const saveProgress = (grid: Grid, inventory: Item[], moves: number, doneClues: Set<number>, startTime: number) => {
+  const data: SavedProgress = {
+    grid: {
+      color: grid.color.map(c => ({ itemId: c.item?.id || null, isCorrect: c.isCorrect })),
+      resident: grid.resident.map(c => ({ itemId: c.item?.id || null, isCorrect: c.isCorrect })),
+      drink: grid.drink.map(c => ({ itemId: c.item?.id || null, isCorrect: c.isCorrect })),
+      snack: grid.snack.map(c => ({ itemId: c.item?.id || null, isCorrect: c.isCorrect })),
+      pet: grid.pet.map(c => ({ itemId: c.item?.id || null, isCorrect: c.isCorrect })),
+    },
+    inventoryIds: inventory.map(i => i.id),
+    moves,
+    doneClues: Array.from(doneClues),
+    startTime,
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+};
+
 export function GaljeoPuzzle({ onBack, onComplete }: GaljeoPuzzleProps) {
-  const [grid, setGrid] = useState<Grid>(createEmptyGrid);
-  const [inventory, setInventory] = useState<Item[]>([...ITEMS]);
-  const [moves, setMoves] = useState(0);
-  const [startTime] = useState(Date.now());
+  const savedProgress = loadProgress();
+  
+  const [grid, setGrid] = useState<Grid>(savedProgress?.grid || createEmptyGrid());
+  const [inventory, setInventory] = useState<Item[]>(savedProgress?.inventory || [...ITEMS]);
+  const [moves, setMoves] = useState(savedProgress?.moves || 0);
+  const [startTime] = useState(savedProgress?.startTime || Date.now());
   const [isComplete, setIsComplete] = useState(false);
   const [showClues, setShowClues] = useState(true);
   const [shakeCell, setShakeCell] = useState<string | null>(null);
+  const [doneClues, setDoneClues] = useState<Set<number>>(savedProgress?.doneClues || new Set());
+  const [draggedClue, setDraggedClue] = useState<number | null>(null);
   
   const [selectedItem, setSelectedItem] = useState<Item | null>(null);
   const [selectedSource, setSelectedSource] = useState<{ category: Category; houseIndex: number } | "inventory" | null>(null);
   
   const [draggedItem, setDraggedItem] = useState<Item | null>(null);
   const [dragSource, setDragSource] = useState<{ category: Category; houseIndex: number } | "inventory" | null>(null);
+
+  useEffect(() => {
+    if (!isComplete) {
+      saveProgress(grid, inventory, moves, doneClues, startTime);
+    }
+  }, [grid, inventory, moves, doneClues, startTime, isComplete]);
 
   const handleSelectItem = useCallback((item: Item, source: { category: Category; houseIndex: number } | "inventory") => {
     if (selectedItem?.id === item.id && selectedSource === source) {
@@ -251,7 +334,40 @@ export function GaljeoPuzzle({ onBack, onComplete }: GaljeoPuzzleProps) {
     setIsComplete(false);
     setSelectedItem(null);
     setSelectedSource(null);
+    setDoneClues(new Set());
+    localStorage.removeItem(STORAGE_KEY);
   }, []);
+
+  const toggleClueDone = useCallback((index: number) => {
+    setDoneClues(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(index)) {
+        newSet.delete(index);
+      } else {
+        newSet.add(index);
+      }
+      return newSet;
+    });
+  }, []);
+
+  const handleClueDragStart = useCallback((index: number) => {
+    setDraggedClue(index);
+  }, []);
+
+  const handleClueDragEnd = useCallback(() => {
+    setDraggedClue(null);
+  }, []);
+
+  const handleDropOnDoneZone = useCallback(() => {
+    if (draggedClue !== null) {
+      setDoneClues(prev => {
+        const newSet = new Set(prev);
+        newSet.add(draggedClue);
+        return newSet;
+      });
+      setDraggedClue(null);
+    }
+  }, [draggedClue]);
 
   const getItemsByCategory = (category: Category) => 
     inventory.filter(item => item.category === category);
@@ -495,17 +611,84 @@ export function GaljeoPuzzle({ onBack, onComplete }: GaljeoPuzzleProps) {
               <h3 className="font-bold text-amber-800 mb-3 flex items-center gap-2">
                 <HelpCircle className="w-5 h-5" />
                 Clues
+                <span className="text-xs font-normal text-amber-600 ml-auto">
+                  {doneClues.size}/{CLUES.length} done
+                </span>
               </h3>
-              <div className="max-h-[60vh] overflow-y-auto pr-2 space-y-2">
-                {CLUES.map((clue, index) => (
-                  <div 
-                    key={index}
-                    className="text-sm text-gray-700 p-2 bg-white/60 rounded border-l-4 border-amber-400"
-                  >
-                    {clue}
-                  </div>
-                ))}
+              
+              <div 
+                className={`mb-3 p-3 border-2 border-dashed rounded-lg transition-all ${
+                  draggedClue !== null 
+                    ? 'border-green-500 bg-green-50' 
+                    : 'border-gray-300 bg-gray-50'
+                }`}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  e.currentTarget.classList.add('border-green-500', 'bg-green-100');
+                }}
+                onDragLeave={(e) => {
+                  e.currentTarget.classList.remove('border-green-500', 'bg-green-100');
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  e.currentTarget.classList.remove('border-green-500', 'bg-green-100');
+                  handleDropOnDoneZone();
+                }}
+                data-testid="done-zone"
+              >
+                <div className="flex items-center gap-2 text-sm text-gray-500">
+                  <Check className="w-4 h-4" />
+                  <span>Drop clues here when done</span>
+                </div>
               </div>
+
+              <div className="max-h-[40vh] overflow-y-auto pr-2 space-y-2">
+                {CLUES.map((clue, index) => {
+                  const isDone = doneClues.has(index);
+                  if (isDone) return null;
+                  
+                  return (
+                    <div 
+                      key={index}
+                      draggable
+                      onDragStart={() => handleClueDragStart(index)}
+                      onDragEnd={handleClueDragEnd}
+                      onClick={() => toggleClueDone(index)}
+                      className={`text-sm text-gray-700 p-2 bg-white/60 rounded border-l-4 border-amber-400 cursor-pointer hover:bg-amber-50 transition-all ${
+                        draggedClue === index ? 'opacity-50' : ''
+                      }`}
+                      data-testid={`clue-${index}`}
+                    >
+                      {clue}
+                    </div>
+                  );
+                })}
+              </div>
+              
+              {doneClues.size > 0 && (
+                <div className="mt-3 pt-3 border-t border-amber-200">
+                  <div className="text-xs font-semibold text-green-700 mb-2 flex items-center gap-1">
+                    <Check className="w-3 h-3" />
+                    Completed Clues
+                  </div>
+                  <div className="max-h-[20vh] overflow-y-auto pr-2 space-y-1">
+                    {CLUES.map((clue, index) => {
+                      if (!doneClues.has(index)) return null;
+                      
+                      return (
+                        <div 
+                          key={index}
+                          onClick={() => toggleClueDone(index)}
+                          className="text-xs text-gray-500 p-2 bg-green-50 rounded border-l-4 border-green-400 cursor-pointer hover:bg-green-100 line-through"
+                          data-testid={`clue-done-${index}`}
+                        >
+                          {clue}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </Card>
           </div>
         </div>
