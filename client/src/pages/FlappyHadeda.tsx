@@ -85,27 +85,24 @@ interface FlyingDonut {
 // Waterfront polygon hitbox (traced skyline - coordinates relative to obstacle, normalized 0-1)
 const WATERFRONT_POLYGON = [
   { x: 0, y: 1 },       // bottom left
-  { x: 0, y: 0.40 },    // left edge buildings
-  { x: 0.04, y: 0.28 }, // first grey building peak (left dormer)
-  { x: 0.07, y: 0.35 },
-  { x: 0.10, y: 0.25 }, // second grey building peak (right dormer)
-  { x: 0.14, y: 0.35 },
-  { x: 0.18, y: 0.38 }, // between grey buildings and tower
-  { x: 0.24, y: 0.42 }, // lower cream building
-  { x: 0.30, y: 0.35 }, // approaching clock tower
-  { x: 0.34, y: 0.25 }, // clock tower base
-  { x: 0.37, y: 0.08 }, // clock tower spire (tallest point)
-  { x: 0.40, y: 0.25 }, // clock tower right
-  { x: 0.45, y: 0.42 }, // cream buildings
-  { x: 0.52, y: 0.45 }, // before ferris wheel
-  { x: 0.58, y: 0.18 }, // ferris wheel top left
-  { x: 0.65, y: 0.15 }, // ferris wheel apex
-  { x: 0.72, y: 0.18 }, // ferris wheel top right
-  { x: 0.78, y: 0.35 }, // ferris wheel side descending
-  { x: 0.82, y: 0.38 }, // warehouse building
-  { x: 0.88, y: 0.42 }, // sailboat area
-  { x: 0.94, y: 0.45 }, // right warehouses
-  { x: 1.0, y: 0.50 },  // right edge
+  { x: 0, y: 0.50 },    // left edge buildings
+  { x: 0.04, y: 0.45 }, // first grey building peak (left dormer) - lowered
+  { x: 0.07, y: 0.50 },
+  { x: 0.10, y: 0.42 }, // second grey building peak (right dormer) - lowered
+  { x: 0.14, y: 0.50 },
+  { x: 0.18, y: 0.48 }, // between grey buildings and tower
+  { x: 0.24, y: 0.45 }, // lower cream building
+  { x: 0.32, y: 0.40 }, // approaching clock tower
+  { x: 0.38, y: 0.25 }, // clock tower base left - narrower
+  { x: 0.42, y: 0.05 }, // clock tower spire (tallest point) - shifted right
+  { x: 0.46, y: 0.25 }, // clock tower base right - narrower
+  { x: 0.52, y: 0.42 }, // cream buildings after tower
+  { x: 0.58, y: 0.45 }, // before ferris wheel area
+  { x: 0.65, y: 0.48 }, // low rooftops (no ferris wheel visible in this frame)
+  { x: 0.75, y: 0.50 }, // continuing rooftops
+  { x: 0.85, y: 0.48 }, // right side buildings
+  { x: 0.92, y: 0.50 }, // right warehouses
+  { x: 1.0, y: 0.52 },  // right edge
   { x: 1.0, y: 1 },     // bottom right
 ];
 
