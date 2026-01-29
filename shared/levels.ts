@@ -12,6 +12,8 @@ export interface GameStage {
   bgColor: string;
   obstacleType: ObstacleType;
   pointsPerObstacle: number;
+  welcomeTitle?: string;
+  welcomeInstructions?: string;
 }
 
 export const GAME_STAGES: GameStage[] = [
@@ -27,6 +29,8 @@ export const GAME_STAGES: GameStage[] = [
     bgColor: '#7EC8E3',
     obstacleType: 'walls',
     pointsPerObstacle: 1,
+    welcomeTitle: 'Welcome to Flappy Hadeda!',
+    welcomeInstructions: 'Tap or press Space to flap! Avoid the walls!',
   },
   {
     id: 'l1-walls',
@@ -39,6 +43,8 @@ export const GAME_STAGES: GameStage[] = [
     bgColor: '#87CEEB',
     obstacleType: 'walls',
     pointsPerObstacle: 1,
+    welcomeTitle: 'Getting Harder!',
+    welcomeInstructions: 'More walls incoming! Keep flapping!',
   },
 
   // Level 2: Cape Town (4 scenes, 30 points each = 120 points)
@@ -53,6 +59,8 @@ export const GAME_STAGES: GameStage[] = [
     bgColor: '#0055A4',
     obstacleType: 'waterfront',
     pointsPerObstacle: 5,
+    welcomeTitle: 'Welcome to Cape Town!!! Level 2!',
+    welcomeInstructions: 'V&A Waterfront! Eat the donuts! Avoid the shopping bags!',
   },
   {
     id: 'l2-tablemountain',
@@ -65,6 +73,8 @@ export const GAME_STAGES: GameStage[] = [
     bgColor: '#5BA3C6',
     obstacleType: 'tablemountain',
     pointsPerObstacle: 5,
+    welcomeTitle: 'Table Mountain!',
+    welcomeInstructions: 'Fly over the iconic flat-topped mountain!',
   },
   {
     id: 'l2-township',
@@ -77,6 +87,8 @@ export const GAME_STAGES: GameStage[] = [
     bgColor: '#F4A460',
     obstacleType: 'spaza',
     pointsPerObstacle: 1,
+    welcomeTitle: 'Township Time!',
+    welcomeInstructions: 'Navigate through the spaza shops! Watch your height!',
   },
   {
     id: 'l2-boulders',
@@ -89,6 +101,8 @@ export const GAME_STAGES: GameStage[] = [
     bgColor: '#4A90A4',
     obstacleType: 'boulders',  // Changed to boulders type
     pointsPerObstacle: 1,
+    welcomeTitle: 'Boulders Beach!',
+    welcomeInstructions: 'Catch the fish! Avoid the boulders and penguins!',
   },
 
   // Level 3: Garden Route (placeholder scenes)
@@ -103,6 +117,8 @@ export const GAME_STAGES: GameStage[] = [
     bgColor: '#228B22',
     obstacleType: 'walls',
     pointsPerObstacle: 1,
+    welcomeTitle: 'Welcome to the Garden Route! Level 3!',
+    welcomeInstructions: 'Knysna Lagoon! Glide through the forests!',
   },
   {
     id: 'l3-tsitsikamma',
@@ -115,6 +131,8 @@ export const GAME_STAGES: GameStage[] = [
     bgColor: '#2E8B57',
     obstacleType: 'walls',
     pointsPerObstacle: 1,
+    welcomeTitle: 'Tsitsikamma Forest!',
+    welcomeInstructions: 'Ancient forests ahead! Stay alert!',
   },
   {
     id: 'l3-stormsriver',
@@ -127,6 +145,8 @@ export const GAME_STAGES: GameStage[] = [
     bgColor: '#3CB371',
     obstacleType: 'boulders',
     pointsPerObstacle: 1,
+    welcomeTitle: 'Storms River Mouth!',
+    welcomeInstructions: 'Rocky coastline! Avoid the boulders!',
   },
 
   // Level 4: Wild Coast
@@ -141,6 +161,8 @@ export const GAME_STAGES: GameStage[] = [
     bgColor: '#20B2AA',
     obstacleType: 'walls',
     pointsPerObstacle: 1,
+    welcomeTitle: 'Welcome to the Wild Coast! Level 4!',
+    welcomeInstructions: 'Coffee Bay! Ride the waves!',
   },
   {
     id: 'l4-holeinwall',
@@ -153,6 +175,8 @@ export const GAME_STAGES: GameStage[] = [
     bgColor: '#008B8B',
     obstacleType: 'boulders',
     pointsPerObstacle: 1,
+    welcomeTitle: 'Hole in the Wall!',
+    welcomeInstructions: 'Navigate through the famous rock arch!',
   },
 
   // Level 5: Drakensberg
@@ -167,6 +191,8 @@ export const GAME_STAGES: GameStage[] = [
     bgColor: '#4682B4',
     obstacleType: 'walls',
     pointsPerObstacle: 1,
+    welcomeTitle: 'Welcome to the Drakensberg! Level 5!',
+    welcomeInstructions: 'Dragon Mountains! High altitude flying!',
   },
   {
     id: 'l5-sanipass',
@@ -179,6 +205,8 @@ export const GAME_STAGES: GameStage[] = [
     bgColor: '#5F9EA0',
     obstacleType: 'boulders',
     pointsPerObstacle: 1,
+    welcomeTitle: 'Sani Pass!',
+    welcomeInstructions: 'Steep mountain pass! Dodge the rocks!',
   },
 
   // Level 6: Soweto
@@ -193,6 +221,8 @@ export const GAME_STAGES: GameStage[] = [
     bgColor: '#CD853F',
     obstacleType: 'spaza',
     pointsPerObstacle: 1,
+    welcomeTitle: 'Welcome to Soweto! Level 6!',
+    welcomeInstructions: 'Township vibes! Watch for spaza shops!',
   },
   {
     id: 'l6-orlando',
@@ -205,6 +235,8 @@ export const GAME_STAGES: GameStage[] = [
     bgColor: '#DAA520',
     obstacleType: 'walls',
     pointsPerObstacle: 1,
+    welcomeTitle: 'Orlando Towers!',
+    welcomeInstructions: 'Fly past the iconic power station!',
   },
 
   // Level 7: Kruger
@@ -219,6 +251,8 @@ export const GAME_STAGES: GameStage[] = [
     bgColor: '#8B4513',
     obstacleType: 'walls',
     pointsPerObstacle: 1,
+    welcomeTitle: 'Welcome to Kruger! Level 7!',
+    welcomeInstructions: 'Safari time! Watch for wildlife!',
   },
   {
     id: 'l7-bigfive',
@@ -231,6 +265,8 @@ export const GAME_STAGES: GameStage[] = [
     bgColor: '#A0522D',
     obstacleType: 'boulders',
     pointsPerObstacle: 1,
+    welcomeTitle: 'Big Five Territory!',
+    welcomeInstructions: 'Lions, elephants, rhinos! Stay sharp!',
   },
 ];
 

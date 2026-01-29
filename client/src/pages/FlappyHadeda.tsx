@@ -149,6 +149,8 @@ export default function FlappyHadeda() {
   const [debugPaused, setDebugPaused] = useState(false);  // DEBUG: Pause with 'S' key
   const [level, setLevel] = useState(1);
   const [showLevelUp, setShowLevelUp] = useState(false);
+  const [showStageWelcome, setShowStageWelcome] = useState(true);  // Show on game start
+  const stageWelcomeBlinkRef = useRef(0);  // For blinking effect
   const [currentStage, setCurrentStage] = useState<GameStage>(GAME_STAGES[0]);
   const [checkpointLevel, setCheckpointLevel] = useState(() => getSavedCheckpoint().level);
   const [checkpointStageId, setCheckpointStageId] = useState(() => getSavedCheckpoint().stageId);
@@ -584,6 +586,11 @@ export default function FlappyHadeda() {
       setStageScore(0);
       stageObstacleCountRef.current = 0;
       
+      // Show stage welcome message
+      setShowStageWelcome(true);
+      stageWelcomeBlinkRef.current = 0;
+      setTimeout(() => setShowStageWelcome(false), 3500);
+      
       // Update level if entering new level
       if (nextStage.level !== level) {
         setLevel(nextStage.level);
@@ -721,6 +728,8 @@ export default function FlappyHadeda() {
     }
     if (!gameStarted) {
       setGameStarted(true);
+      // Dismiss initial welcome after a short delay once game starts
+      setTimeout(() => setShowStageWelcome(false), 2000);
     }
     hasFlappedRef.current = true;
     birdRef.current.velocity = JUMP_FORCE;
@@ -2024,6 +2033,60 @@ export default function FlappyHadeda() {
         ctx.font = "bold 20px sans-serif";
         ctx.fillText(`Level ${levelRef.current}!`, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 20);
       }
+      
+      // Draw stage welcome message with blinking effect
+      if (showStageWelcome && currentStage.welcomeTitle) {
+        stageWelcomeBlinkRef.current += 1;
+        const blinkOn = Math.floor(stageWelcomeBlinkRef.current / 8) % 2 === 0;
+        
+        // Background box with blinking border
+        const boxWidth = 340;
+        const boxHeight = 100;
+        const boxX = CANVAS_WIDTH / 2 - boxWidth / 2;
+        const boxY = CANVAS_HEIGHT / 2 - boxHeight / 2 - 40;
+        
+        // Draw box background
+        ctx.fillStyle = "rgba(0, 0, 0, 0.85)";
+        ctx.fillRect(boxX, boxY, boxWidth, boxHeight);
+        
+        // Blinking border
+        if (blinkOn) {
+          ctx.strokeStyle = "#FFD700";
+          ctx.lineWidth = 4;
+          ctx.strokeRect(boxX, boxY, boxWidth, boxHeight);
+        } else {
+          ctx.strokeStyle = "#FF6B35";
+          ctx.lineWidth = 4;
+          ctx.strokeRect(boxX, boxY, boxWidth, boxHeight);
+        }
+        
+        // Welcome title (blinking color)
+        ctx.fillStyle = blinkOn ? "#FFD700" : "#FF6B35";
+        ctx.font = "bold 22px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(currentStage.welcomeTitle, CANVAS_WIDTH / 2, boxY + 35);
+        
+        // Instructions
+        if (currentStage.welcomeInstructions) {
+          ctx.fillStyle = "white";
+          ctx.font = "16px sans-serif";
+          // Word wrap instructions if too long
+          const words = currentStage.welcomeInstructions.split(' ');
+          let line = '';
+          let lineY = boxY + 60;
+          for (const word of words) {
+            const testLine = line + word + ' ';
+            if (ctx.measureText(testLine).width > boxWidth - 30) {
+              ctx.fillText(line.trim(), CANVAS_WIDTH / 2, lineY);
+              line = word + ' ';
+              lineY += 20;
+            } else {
+              line = testLine;
+            }
+          }
+          ctx.fillText(line.trim(), CANVAS_WIDTH / 2, lineY);
+        }
+      }
 
       animationRef.current = requestAnimationFrame(gameLoop);
     };
@@ -2033,7 +2096,7 @@ export default function FlappyHadeda() {
     return () => {
       cancelAnimationFrame(animationRef.current);
     };
-  }, [loading, gameStarted, gameOver, showLevelUp, spawnWall, spawnObstacle, checkCollision, drawScrollingGround, getSpeed, level, advanceToNextStage, debugPaused]);
+  }, [loading, gameStarted, gameOver, showLevelUp, showStageWelcome, currentStage, spawnWall, spawnObstacle, checkCollision, drawScrollingGround, getSpeed, level, advanceToNextStage, debugPaused]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
