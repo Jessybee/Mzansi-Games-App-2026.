@@ -1646,18 +1646,8 @@ export default function FlappyHadeda() {
     ctx.imageSmoothingQuality = 'medium';
 
     let lastTime = 0;
-    let lastFrameTime = 0;
-    const TARGET_FPS = 60;
-    const FRAME_TIME = 1000 / TARGET_FPS;
 
     const gameLoop = (timestamp: number) => {
-      // Frame rate limiter for consistent performance on mobile
-      const elapsed = timestamp - lastFrameTime;
-      if (elapsed < FRAME_TIME * 0.9) {
-        animationRef.current = requestAnimationFrame(gameLoop);
-        return;
-      }
-      lastFrameTime = timestamp;
       if (!gameStarted) {
         ctx.fillStyle = "#87CEEB";
         ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
