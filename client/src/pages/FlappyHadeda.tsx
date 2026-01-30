@@ -391,6 +391,7 @@ export default function FlappyHadeda() {
   const looseRockImgRef = useRef<HTMLImageElement | null>(null);
   const victoryImgRef = useRef<HTMLImageElement | null>(null);
   const victoryAudioRef = useRef<HTMLAudioElement | null>(null);
+  const bgMusicRef = useRef<HTMLAudioElement | null>(null);
   
   const currentStageIndexRef = useRef(0);
   const stageObstacleCountRef = useRef(0);
@@ -408,32 +409,32 @@ export default function FlappyHadeda() {
   const SCENE_INSTRUCTIONS: Record<string, string> = {
     'practice': 'Tap or click to flap! Stay in the air!',
     'walls': 'Fly through the gaps! Collect butterflies!',
-    'spaza': 'Collect kotas, eat beetles!',
-    'waterfront': 'Eat donuts, avoid shopping bags!',
-    'tablemountain': 'Fly over Table Mountain!',
-    'boulders': 'Penguins jump! Collect fish!',
-    'knysna': 'Avoid sailboats and clouds! Eat fish!',
-    'tsitsikamma': 'Avoid monkeys! Collect butterflies!',
-    'stormsriver': 'Navigate the rock walls!',
-    'karoo': 'Avoid windmills and eggs! Eat lambchops!',
+    'spaza': 'Collect kotas and beetles! Avoid power lines!',
+    'waterfront': 'Eat donuts! Avoid shopping bags!',
+    'tablemountain': 'Fly over Table Mountain for 5 bonus points!',
+    'boulders': 'Collect fish! Avoid penguins and boulders!',
+    'knysna': 'Eat fish! Avoid sailboats and rainclouds!',
+    'tsitsikamma': 'Collect butterflies! Avoid vervet monkeys!',
+    'stormsriver': 'Navigate the rock walls! Collect butterflies!',
+    'karoo': 'Eat lambchops! Avoid windmills, ostriches and eggs!',
     'drakensberg': 'Dodge rocks, eagles and klipspringers!',
-    'goldengate': 'Dodge the red rocks! Catch giant lizards!',
+    'goldengate': 'Catch giant lizards (10pts)! Dodge rocks and flying boulders!',
   };
   
-  // Obstacle warning messages
+  // Obstacle warning messages (shown once per type)
   const OBSTACLE_WARNINGS: Record<string, string> = {
     'practice': 'Avoid the ground!',
     'walls': 'Avoid the walls!',
-    'spaza': 'Avoid the spaza shops!',
+    'spaza': 'Avoid spaza shops and power lines!',
     'waterfront': 'Avoid the shopping bags!',
     'tablemountain': 'Avoid Table Mountain!',
-    'boulders': 'Avoid the penguins!',
+    'boulders': 'Avoid penguins and floating boulders!',
     'knysna': 'Avoid sailboats and rainclouds!',
     'tsitsikamma': 'Avoid the vervet monkeys!',
     'stormsriver': 'Avoid the rock walls!',
-    'karoo': 'Avoid windmills, ostriches and eggs!',
-    'drakensberg': 'Avoid the rocks, eagles and klipspringers!',
-    'goldengate': 'Avoid the red rocks!',
+    'karoo': 'Avoid windmills, ostriches and flying eggs!',
+    'drakensberg': 'Avoid rocks, eagles and klipspringers!',
+    'goldengate': 'Avoid red rocks and flying boulders!',
   };
   const stageMountainRef = useRef<{ x: number; width: number; height: number; scored: boolean } | null>(null);
 
@@ -587,6 +588,10 @@ export default function FlappyHadeda() {
       const victoryAudio = new Audio("/games/flappy-hadeda/amapiano-victory.mp3");
       victoryAudio.loop = true;
       victoryAudioRef.current = victoryAudio;
+      const bgMusic = new Audio("/games/flappy-hadeda/background-music.mp3");
+      bgMusic.loop = true;
+      bgMusic.volume = 0.15;  // Soft background music
+      bgMusicRef.current = bgMusic;
       
       await Promise.all([
         new Promise((resolve) => {
@@ -872,6 +877,27 @@ export default function FlappyHadeda() {
     
     loadAssets();
   }, []);
+
+  // Handle background music when game state changes
+  useEffect(() => {
+    if (gameOver) {
+      // Stop background music when game ends
+      if (bgMusicRef.current) {
+        bgMusicRef.current.pause();
+      }
+    }
+  }, [gameOver]);
+
+  // Handle sound toggle for background music
+  useEffect(() => {
+    if (bgMusicRef.current) {
+      if (!soundEnabled) {
+        bgMusicRef.current.pause();
+      } else if (gameStarted && !gameOver) {
+        bgMusicRef.current.play().catch(() => {});
+      }
+    }
+  }, [soundEnabled, gameStarted, gameOver]);
 
   const resetGame = useCallback((useCheckpoint: boolean = true) => {
     birdRef.current = { x: 80, y: 320, velocity: 0, width: 64, height: 45 };
@@ -1283,7 +1309,12 @@ export default function FlappyHadeda() {
     }
     setShowOpeningScreen(false);
     setGameStarted(true);
-  }, [gameMode, useCheckpointStart, checkpointLevel, cheatLevel, cheatSceneId, resetGame]);
+    // Start background music softly
+    if (bgMusicRef.current && soundEnabled) {
+      bgMusicRef.current.currentTime = 0;
+      bgMusicRef.current.play().catch(() => {});
+    }
+  }, [gameMode, useCheckpointStart, checkpointLevel, cheatLevel, cheatSceneId, resetGame, soundEnabled]);
 
   const jump = useCallback((e?: React.MouseEvent<HTMLCanvasElement>) => {
     if (showOpeningScreen) {
