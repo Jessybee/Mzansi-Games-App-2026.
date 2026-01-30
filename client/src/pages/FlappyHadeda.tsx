@@ -454,7 +454,7 @@ export default function FlappyHadeda() {
   const getSpeed = useCallback(() => {
     // Cruise mode: fixed speed based on user selection
     if (gameModeRef.current === 'cruise') {
-      const cruiseMultiplier = cruiseSpeedRef.current === 'slow' ? 0.7 : 1.0;
+      const cruiseMultiplier = cruiseSpeedRef.current === 'slow' ? 0.7 : 1.6;
       return BASE_SPEED * cruiseMultiplier;
     }
     // Challenge mode: speed increases by 5% every 5 points
