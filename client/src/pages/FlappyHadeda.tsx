@@ -385,6 +385,7 @@ export default function FlappyHadeda() {
   const sceneIntroRef = useRef<{ name: string; instructions: string; startTime: number } | null>(null);
   const obstacleWarningRef = useRef<{ text: string; startTime: number } | null>(null);
   const shownObstacleWarningsRef = useRef<Set<string>>(new Set());
+  const shownInstructionsRef = useRef<Set<string>>(new Set());
   
   // Scene instructions map
   const SCENE_INSTRUCTIONS: Record<string, string> = {
@@ -879,6 +880,7 @@ export default function FlappyHadeda() {
     sceneIntroRef.current = null;
     obstacleWarningRef.current = null;
     shownObstacleWarningsRef.current = new Set();
+    shownInstructionsRef.current = new Set();
     if (flapTimeoutRef.current) {
       clearTimeout(flapTimeoutRef.current);
       flapTimeoutRef.current = null;
@@ -956,12 +958,17 @@ export default function FlappyHadeda() {
       
       // Show scene intro with transparent background - Hadeda keeps flying
       const obstacleType = nextStage.obstacleType;
-      const instructions = SCENE_INSTRUCTIONS[obstacleType] || 'Keep flying!';
-      sceneIntroRef.current = {
-        name: nextStage.displayName,
-        instructions: instructions,
-        startTime: Date.now(),
-      };
+      
+      // Only show instructions if not shown before for this obstacle type
+      if (!shownInstructionsRef.current.has(obstacleType)) {
+        const instructions = SCENE_INSTRUCTIONS[obstacleType] || 'Keep flying!';
+        sceneIntroRef.current = {
+          name: nextStage.displayName,
+          instructions: instructions,
+          startTime: Date.now(),
+        };
+        shownInstructionsRef.current.add(obstacleType);
+      }
       
       // Show obstacle warning for this scene type if not shown before
       const warning = OBSTACLE_WARNINGS[obstacleType];
@@ -979,6 +986,9 @@ export default function FlappyHadeda() {
         levelRef.current = nextStage.level;
         setShowLevelUp(true);
         // Wait for user to click 'Proceed' - no auto-dismiss
+        
+        // Clear level 1 butterflies when entering level 2+
+        butterfliesRef.current = [];
       }
       
       // Update checkpoint
@@ -1122,8 +1132,9 @@ export default function FlappyHadeda() {
       sceneIntroRef.current = null;
       obstacleWarningRef.current = null;
       shownObstacleWarningsRef.current = new Set();
+      shownInstructionsRef.current = new Set();
       
-      // Trigger scene intro for starting scene
+      // Trigger scene intro for starting scene (and mark as shown)
       const startingStage = cheatStage;
       const obstacleType = startingStage.obstacleType;
       const instructions = SCENE_INSTRUCTIONS[obstacleType] || 'Keep flying!';
@@ -1132,6 +1143,7 @@ export default function FlappyHadeda() {
         instructions: instructions,
         startTime: Date.now(),
       };
+      shownInstructionsRef.current.add(obstacleType);
       const warning = OBSTACLE_WARNINGS[obstacleType];
       if (warning) {
         obstacleWarningRef.current = {
@@ -1144,7 +1156,7 @@ export default function FlappyHadeda() {
       // Normal flow - use checkpoint or fresh start
       resetGame(useCheckpointStart && checkpointLevel > 1);
       
-      // Trigger scene intro for starting scene
+      // Trigger scene intro for starting scene (and mark as shown)
       const startingStage = currentStageRef.current;
       const obstacleType = startingStage.obstacleType;
       const instructions = SCENE_INSTRUCTIONS[obstacleType] || 'Keep flying!';
@@ -1153,6 +1165,7 @@ export default function FlappyHadeda() {
         instructions: instructions,
         startTime: Date.now(),
       };
+      shownInstructionsRef.current.add(obstacleType);
       const warning = OBSTACLE_WARNINGS[obstacleType];
       if (warning) {
         obstacleWarningRef.current = {
@@ -1188,7 +1201,6 @@ export default function FlappyHadeda() {
         if (clickX >= btn.x && clickX <= btn.x + btn.width &&
             clickY >= btn.y && clickY <= btn.y + btn.height) {
           setShowLevelUp(false);
-          setShowStageWelcome(true);  // Show welcome for new level
           return;
         }
       }
@@ -3944,7 +3956,6 @@ export default function FlappyHadeda() {
         // If level up screen is showing, space/enter dismisses it
         if (showLevelUp) {
           setShowLevelUp(false);
-          setShowStageWelcome(true);  // Show welcome for new level
           return;
         }
         jump();
@@ -3952,7 +3963,6 @@ export default function FlappyHadeda() {
       if (e.code === "Enter" && showLevelUp) {
         e.preventDefault();
         setShowLevelUp(false);
-        setShowStageWelcome(true);  // Show welcome for new level
         return;
       }
       // DEBUG: Press 'S' to pause/unpause for boundary inspection

@@ -297,7 +297,7 @@ export function getLevelDisplayName(level: number): string {
     1: 'Tutorial',
     2: 'Cape Town',
     3: 'Coast',
-    4: 'Wild Coast',
+    4: 'Overland',
     5: 'Drakensberg',
     6: 'Soweto',
     7: 'Kruger',
