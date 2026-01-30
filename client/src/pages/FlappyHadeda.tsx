@@ -1729,21 +1729,19 @@ export default function FlappyHadeda() {
             spawnWall();
           }
           
-          // Spawn butterflies in Storms River too
-          if (currentStage.obstacleType === 'stormsriver') {
-            const butterflies = butterfliesRef.current;
-            if (Date.now() - lastButterflySpawnRef.current > 1200 + Math.random() * 800 && butterflies.length < 5) {
-              const butterflySize = 50;
-              butterflies.push({
-                x: CANVAS_WIDTH + butterflySize,
-                y: 100 + Math.random() * (CANVAS_HEIGHT - 200),
-                vx: -getSpeed() * 1.2,
-                vy: (Math.random() - 0.5) * 2,
-                width: butterflySize,
-                height: butterflySize * 0.8,
-              });
-              lastButterflySpawnRef.current = Date.now();
-            }
+          // Spawn butterflies in Level 1 (walls) and Storms River
+          const butterflies = butterfliesRef.current;
+          if (Date.now() - lastButterflySpawnRef.current > 1200 + Math.random() * 800 && butterflies.length < 5) {
+            const butterflySize = 50;
+            butterflies.push({
+              x: CANVAS_WIDTH + butterflySize,
+              y: 100 + Math.random() * (CANVAS_HEIGHT - 200),
+              vx: -getSpeed() * 1.2,
+              vy: (Math.random() - 0.5) * 2,
+              width: butterflySize,
+              height: butterflySize * 0.8,
+            });
+            lastButterflySpawnRef.current = Date.now();
           }
         } else if (currentStage.obstacleType === 'spaza') {
           const lastObstacleX = obstacles.length > 0 ? Math.max(...obstacles.map(o => o.x + o.width)) : -999;
