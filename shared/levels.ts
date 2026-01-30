@@ -112,7 +112,7 @@ export const GAME_STAGES: GameStage[] = [
     level: 3,
     sceneIndex: 0,
     type: 'distance',
-    threshold: 3600,  // 3600 pixels to advance
+    threshold: 5760,  // 60% longer (was 3600)
     bgAsset: '/images/backgrounds/bg-knysna.png',
     bgColor: '#1E6B8A',
     obstacleType: 'knysna',

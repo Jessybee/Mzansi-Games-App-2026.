@@ -1466,9 +1466,9 @@ export default function FlappyHadeda() {
         if (Date.now() - lastSailboatSpawnRef.current > 2000 + Math.random() * 2000 && sailboats.length < 4) {
           const sailboatWidth = 204;  // 70% bigger than 120
           const sailboatHeight = 255; // 70% bigger than 150
-          // Spawn between 25% and 50% height from bottom (moved up 20%)
-          const minY = CANVAS_HEIGHT * 0.50 - sailboatHeight;  // 50% from bottom
-          const maxY = CANVAS_HEIGHT * 0.75 - sailboatHeight;  // 25% from bottom
+          // Spawn between bottom 10% and 25% height from bottom
+          const minY = CANVAS_HEIGHT * 0.75 - sailboatHeight;  // 25% from bottom
+          const maxY = CANVAS_HEIGHT * 0.90 - sailboatHeight;  // 10% from bottom
           const yPosition = minY + Math.random() * (maxY - minY);
           // Random speed between -0.7 and +0.7 times base speed
           const speedMultiplier = (Math.random() * 1.4 - 0.7);  // -0.7 to +0.7
