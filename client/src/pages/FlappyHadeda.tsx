@@ -363,6 +363,18 @@ export default function FlappyHadeda() {
   const lambchopsRef = useRef<FlyingDonut[]>([]);
   const lastLambchopSpawnRef = useRef(0);
   
+  // Drakensberg elements
+  const drakensbergBgImgRef = useRef<HTMLImageElement | null>(null);
+  const drakensbergRockImgRef = useRef<HTMLImageElement | null>(null);
+  const eagleImgRef = useRef<HTMLImageElement | null>(null);
+  const klipspringerImgRef = useRef<HTMLImageElement | null>(null);
+  const drakensbergRocksRef = useRef<{ x: number; y: number; width: number; height: number; scored: boolean }[]>([]);
+  const eaglesRef = useRef<{ x: number; y: number; width: number; height: number }[]>([]);
+  const klipspringersRef = useRef<{ x: number; y: number; width: number; height: number; startX: number; startY: number; angle: number; direction: number }[]>([]);
+  const lastRockSpawnRef = useRef(0);
+  const lastEagleSpawnRef = useRef(0);
+  const lastKlipspringerSpawnRef = useRef(0);
+  
   const currentStageIndexRef = useRef(0);
   const stageObstacleCountRef = useRef(0);
   const inTransitionRef = useRef(false);
@@ -386,6 +398,7 @@ export default function FlappyHadeda() {
     'tsitsikamma': 'Avoid monkeys! Collect butterflies!',
     'stormsriver': 'Navigate the rock walls!',
     'karoo': 'Avoid windmills and eggs! Eat lambchops!',
+    'drakensberg': 'Dodge rocks, eagles and klipspringers!',
   };
   
   // Obstacle warning messages
@@ -400,6 +413,7 @@ export default function FlappyHadeda() {
     'tsitsikamma': 'Avoid the vervet monkeys!',
     'stormsriver': 'Avoid the rock walls!',
     'karoo': 'Avoid windmills, ostriches and eggs!',
+    'drakensberg': 'Avoid the rocks, eagles and klipspringers!',
   };
   const stageMountainRef = useRef<{ x: number; width: number; height: number; scored: boolean } | null>(null);
 
@@ -523,6 +537,16 @@ export default function FlappyHadeda() {
       
       const lambchopsImg = new Image();
       lambchopsImg.src = "/games/flappy-hadeda/lambchops.png";
+      
+      // Drakensberg images
+      const drakensbergBgImg = new Image();
+      drakensbergBgImg.src = "/games/flappy-hadeda/drakensberg-bg.png";
+      const drakensbergRockImg = new Image();
+      drakensbergRockImg.src = "/games/flappy-hadeda/drakensberg-rock.png";
+      const eagleImg = new Image();
+      eagleImg.src = "/games/flappy-hadeda/eagle.png";
+      const klipspringerImg = new Image();
+      klipspringerImg.src = "/games/flappy-hadeda/klipspringer.png";
       
       await Promise.all([
         new Promise((resolve) => {
@@ -743,6 +767,18 @@ export default function FlappyHadeda() {
       if (lambchopsImg.complete && lambchopsImg.naturalWidth > 0) {
         lambchopsImgRef.current = lambchopsImg;
       }
+      if (drakensbergBgImg.complete && drakensbergBgImg.naturalWidth > 0) {
+        drakensbergBgImgRef.current = drakensbergBgImg;
+      }
+      if (drakensbergRockImg.complete && drakensbergRockImg.naturalWidth > 0) {
+        drakensbergRockImgRef.current = drakensbergRockImg;
+      }
+      if (eagleImg.complete && eagleImg.naturalWidth > 0) {
+        eagleImgRef.current = eagleImg;
+      }
+      if (klipspringerImg.complete && klipspringerImg.naturalWidth > 0) {
+        klipspringerImgRef.current = klipspringerImg;
+      }
       
       // Load stage background images
       const stageBgAssets = GAME_STAGES
@@ -816,6 +852,12 @@ export default function FlappyHadeda() {
     lastOstrichSpawnRef.current = 0;
     lastEggSpawnRef.current = 0;
     lastLambchopSpawnRef.current = 0;
+    drakensbergRocksRef.current = [];
+    eaglesRef.current = [];
+    klipspringersRef.current = [];
+    lastRockSpawnRef.current = 0;
+    lastEagleSpawnRef.current = 0;
+    lastKlipspringerSpawnRef.current = 0;
     butterfliesRef.current = [];
     lastButterflySpawnRef.current = 0;
     tutorialBgHueRef.current = 0;  // Reset tutorial background color
@@ -1887,6 +1929,58 @@ export default function FlappyHadeda() {
         }
       }
       
+      // === DRAKENSBERG STAGE SPAWNING ===
+      if (currentStage.obstacleType === 'drakensberg' && !inTransitionRef.current) {
+        // Spawn high rocks (triangular obstacles)
+        const rocks = drakensbergRocksRef.current;
+        if (Date.now() - lastRockSpawnRef.current > 2000 + Math.random() * 1500 && rocks.length < 4) {
+          const rockHeight = 180 + Math.random() * 120;  // High rocks
+          const rockWidth = rockHeight * 0.8;  // Roughly triangular proportions
+          rocks.push({
+            x: CANVAS_WIDTH + rockWidth,
+            y: CANVAS_HEIGHT - 80 - rockHeight,  // Base at floor level
+            width: rockWidth,
+            height: rockHeight,
+            scored: false,
+          });
+          lastRockSpawnRef.current = Date.now();
+        }
+        
+        // Spawn eagles (soaring slowly right to left)
+        const eagles = eaglesRef.current;
+        if (Date.now() - lastEagleSpawnRef.current > 3500 + Math.random() * 2000 && eagles.length < 2) {
+          const eagleHeight = 60 + Math.random() * 20;
+          const eagleWidth = eagleHeight * 2;  // Eagles have wide wingspan
+          eagles.push({
+            x: CANVAS_WIDTH + eagleWidth,
+            y: 100 + Math.random() * (CANVAS_HEIGHT * 0.4),  // Upper portion of screen
+            width: eagleWidth,
+            height: eagleHeight,
+          });
+          lastEagleSpawnRef.current = Date.now();
+        }
+        
+        // Spawn klipspringers (jumping in arches left to right)
+        const klipspringers = klipspringersRef.current;
+        if (Date.now() - lastKlipspringerSpawnRef.current > 2500 + Math.random() * 1500 && klipspringers.length < 3) {
+          const klipHeight = 70 + Math.random() * 20;
+          const klipWidth = klipHeight * 0.5;
+          const startX = -klipWidth;  // Start from left side
+          const startY = CANVAS_HEIGHT - 80 - klipHeight;  // Start at ground level
+          klipspringers.push({
+            x: startX,
+            y: startY,
+            width: klipWidth,
+            height: klipHeight,
+            startX: startX,
+            startY: startY,
+            angle: 0,  // Starting angle for arc motion
+            direction: 1,  // Moving left to right
+          });
+          lastKlipspringerSpawnRef.current = Date.now();
+        }
+      }
+      
       // Track distance for distance-based stages
       if (currentStage.type === 'distance') {
         stageDistanceRef.current += currentSpeed;
@@ -1906,6 +2000,9 @@ export default function FlappyHadeda() {
           ostrichesRef.current = [];
           ostrichEggsRef.current = [];
           lambchopsRef.current = [];
+          drakensbergRocksRef.current = [];
+          eaglesRef.current = [];
+          klipspringersRef.current = [];
         }
       }
       
@@ -2678,6 +2775,118 @@ export default function FlappyHadeda() {
         }
       }
       
+      // === DRAKENSBERG MOVEMENT AND COLLISION ===
+      if (currentStage.obstacleType === 'drakensberg' && !inTransitionRef.current) {
+        // Move rocks
+        const rocks = drakensbergRocksRef.current;
+        for (let i = rocks.length - 1; i >= 0; i--) {
+          const rock = rocks[i];
+          rock.x -= currentSpeed;
+          
+          if (rock.x + rock.width < 0) {
+            rocks.splice(i, 1);
+            // Score point for passing rock
+            if (!rock.scored) {
+              rock.scored = true;
+              scoreRef.current += 1;
+              setScore(scoreRef.current);
+              stageDistanceRef.current += 50;  // Bonus distance for passing rocks
+            }
+            continue;
+          }
+          
+          // Triangular collision detection for rock
+          // The rock is roughly triangular - wider at base, narrower at top
+          const rockBaseY = CANVAS_HEIGHT - 80;
+          const rockTopY = rock.y;
+          const birdPadding = 8;
+          
+          // Check if bird is in the X range of the rock
+          if (bird.x + bird.width - birdPadding > rock.x &&
+              bird.x + birdPadding < rock.x + rock.width) {
+            // Calculate the width of the rock at the bird's Y position (triangular shape)
+            const birdCenterY = bird.y + bird.height / 2;
+            if (birdCenterY > rockTopY && birdCenterY < rockBaseY) {
+              // Linear interpolation for triangular shape
+              const progressFromTop = (birdCenterY - rockTopY) / (rockBaseY - rockTopY);
+              const rockWidthAtBirdY = rock.width * progressFromTop;
+              const rockLeftAtBirdY = rock.x + (rock.width - rockWidthAtBirdY) / 2;
+              const rockRightAtBirdY = rockLeftAtBirdY + rockWidthAtBirdY;
+              
+              if (bird.x + bird.width - birdPadding > rockLeftAtBirdY &&
+                  bird.x + birdPadding < rockRightAtBirdY) {
+                console.error('GAME OVER - ROCK COLLISION');
+                setDeathReason("Crashed into a rock!");
+                gameOverRef.current = true;
+                setGameOver(true);
+                playHadedaSound(2000, 1.0, true);
+                return;
+              }
+            }
+          }
+        }
+        
+        // Move eagles (slow soaring)
+        const eagles = eaglesRef.current;
+        for (let i = eagles.length - 1; i >= 0; i--) {
+          const eagle = eagles[i];
+          eagle.x -= currentSpeed * 0.4;  // Eagles move slower than game speed
+          
+          if (eagle.x + eagle.width < 0) {
+            eagles.splice(i, 1);
+            continue;
+          }
+          
+          // Collision detection
+          const birdPadding = 10;
+          if (bird.x + bird.width - birdPadding > eagle.x + 10 &&
+              bird.x + birdPadding < eagle.x + eagle.width - 10 &&
+              bird.y + bird.height - birdPadding > eagle.y + 5 &&
+              bird.y + birdPadding < eagle.y + eagle.height - 5) {
+            console.error('GAME OVER - EAGLE COLLISION');
+            setDeathReason("Attacked by an eagle!");
+            gameOverRef.current = true;
+            setGameOver(true);
+            playHadedaSound(2000, 1.0, true);
+            return;
+          }
+        }
+        
+        // Move klipspringers (jumping in arches left to right)
+        const klipspringers = klipspringersRef.current;
+        for (let i = klipspringers.length - 1; i >= 0; i--) {
+          const klip = klipspringers[i];
+          
+          // Move in arching pattern
+          klip.angle += 0.04;  // Speed of arc
+          const arcRadius = 120;  // Height of jump arc
+          const horizontalSpeed = 2.5;  // Movement speed left to right
+          
+          klip.x = klip.startX + (klip.angle * horizontalSpeed * 30);
+          klip.y = klip.startY - Math.sin(klip.angle) * arcRadius;
+          
+          // Remove if off screen (right side for left-to-right movement)
+          if (klip.x > CANVAS_WIDTH + klip.width) {
+            klipspringers.splice(i, 1);
+            continue;
+          }
+          
+          // Collision detection
+          const birdPadding = 8;
+          if (bird.x + bird.width - birdPadding > klip.x + 5 &&
+              bird.x + birdPadding < klip.x + klip.width - 5 &&
+              bird.y + bird.height - birdPadding > klip.y + 5 &&
+              bird.y + birdPadding < klip.y + klip.height - 5) {
+            console.error('GAME OVER - KLIPSPRINGER COLLISION');
+            setDeathReason("Hit by a klipspringer!");
+            gameOverRef.current = true;
+            setGameOver(true);
+            playHadedaSound(2000, 1.0, true);
+            return;
+          }
+        }
+      }
+      
       if (currentStage.obstacleType === 'boulders' && !inTransitionRef.current) {
         const boulderHeight = 180;
         const boulderTop = CANVAS_HEIGHT - 20 - boulderHeight;
@@ -3344,8 +3553,77 @@ export default function FlappyHadeda() {
         }
       }
 
-      // Draw ground bars (skip for Knysna and Stormsriver - custom floors)
-      if (currentStage.obstacleType !== 'knysna' && currentStage.obstacleType !== 'stormsriver') {
+      // Draw Drakensberg rocks (triangular)
+      for (const rock of drakensbergRocksRef.current) {
+        if (drakensbergRockImgRef.current) {
+          ctx.drawImage(drakensbergRockImgRef.current, rock.x, rock.y, rock.width, rock.height);
+        } else {
+          // Fallback: triangular rock shape
+          ctx.fillStyle = "#5D4E37";
+          ctx.beginPath();
+          ctx.moveTo(rock.x + rock.width / 2, rock.y);  // Top point
+          ctx.lineTo(rock.x + rock.width, rock.y + rock.height);  // Bottom right
+          ctx.lineTo(rock.x, rock.y + rock.height);  // Bottom left
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "#3D2E17";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+      }
+      
+      // Draw eagles (Drakensberg)
+      for (const eagle of eaglesRef.current) {
+        if (eagleImgRef.current) {
+          ctx.drawImage(eagleImgRef.current, eagle.x, eagle.y, eagle.width, eagle.height);
+        } else {
+          // Fallback: simple eagle shape
+          ctx.fillStyle = "#4A3B2A";
+          ctx.beginPath();
+          // Body
+          ctx.ellipse(eagle.x + eagle.width / 2, eagle.y + eagle.height / 2, eagle.width * 0.2, eagle.height * 0.3, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // Wings
+          ctx.fillStyle = "#3A2B1A";
+          ctx.beginPath();
+          ctx.moveTo(eagle.x + eagle.width / 2, eagle.y + eagle.height / 2);
+          ctx.lineTo(eagle.x, eagle.y);
+          ctx.lineTo(eagle.x + eagle.width * 0.2, eagle.y + eagle.height / 2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(eagle.x + eagle.width / 2, eagle.y + eagle.height / 2);
+          ctx.lineTo(eagle.x + eagle.width, eagle.y);
+          ctx.lineTo(eagle.x + eagle.width * 0.8, eagle.y + eagle.height / 2);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+      
+      // Draw klipspringers (Drakensberg)
+      for (const klip of klipspringersRef.current) {
+        if (klipspringerImgRef.current) {
+          ctx.drawImage(klipspringerImgRef.current, klip.x, klip.y, klip.width, klip.height);
+        } else {
+          // Fallback: simple antelope shape
+          ctx.fillStyle = "#8B7355";
+          // Body
+          ctx.beginPath();
+          ctx.ellipse(klip.x + klip.width / 2, klip.y + klip.height * 0.6, klip.width * 0.4, klip.height * 0.25, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // Head
+          ctx.beginPath();
+          ctx.ellipse(klip.x + klip.width * 0.7, klip.y + klip.height * 0.3, klip.width * 0.2, klip.height * 0.15, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // Legs
+          ctx.fillStyle = "#7A6345";
+          ctx.fillRect(klip.x + klip.width * 0.2, klip.y + klip.height * 0.7, klip.width * 0.1, klip.height * 0.3);
+          ctx.fillRect(klip.x + klip.width * 0.6, klip.y + klip.height * 0.7, klip.width * 0.1, klip.height * 0.3);
+        }
+      }
+
+      // Draw ground bars (skip for Knysna, Stormsriver, and Drakensberg - custom floors)
+      if (currentStage.obstacleType !== 'knysna' && currentStage.obstacleType !== 'stormsriver' && currentStage.obstacleType !== 'drakensberg') {
         ctx.fillStyle = "#646464";
         ctx.fillRect(0, 0, CANVAS_WIDTH, 20);
         ctx.fillRect(0, CANVAS_HEIGHT - 10, CANVAS_WIDTH, 10);  // Thin bar at very bottom
@@ -3366,6 +3644,24 @@ export default function FlappyHadeda() {
         }
         // Top bar only
         ctx.fillStyle = "#3A5F3A";
+        ctx.fillRect(0, 0, CANVAS_WIDTH, 20);
+      }
+      
+      // Drakensberg custom rocky floor (same as Stormsriver)
+      if (currentStage.obstacleType === 'drakensberg') {
+        const floorHeight = 80;
+        if (stormsriverFloorImgRef.current) {
+          stormsriverFloorOffsetRef.current = (stormsriverFloorOffsetRef.current + currentSpeed) % stormsriverFloorImgRef.current.width;
+          const floorImg = stormsriverFloorImgRef.current;
+          for (let x = -stormsriverFloorOffsetRef.current; x < CANVAS_WIDTH; x += floorImg.width) {
+            ctx.drawImage(floorImg, x, CANVAS_HEIGHT - floorHeight, floorImg.width, floorHeight);
+          }
+        } else {
+          ctx.fillStyle = "#6B5B4A";  // Slightly different rocky color for Drakensberg
+          ctx.fillRect(0, CANVAS_HEIGHT - floorHeight, CANVAS_WIDTH, floorHeight);
+        }
+        // Top bar only
+        ctx.fillStyle = "#5A4B3A";
         ctx.fillRect(0, 0, CANVAS_WIDTH, 20);
       }
       

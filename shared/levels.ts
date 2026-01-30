@@ -1,5 +1,5 @@
 export type StageType = 'count' | 'points' | 'distance';
-export type ObstacleType = 'walls' | 'spaza' | 'tablemountain' | 'penguin' | 'boulders' | 'waterfront' | 'knysna' | 'tsitsikamma' | 'stormsriver' | 'karoo';
+export type ObstacleType = 'walls' | 'spaza' | 'tablemountain' | 'penguin' | 'boulders' | 'waterfront' | 'knysna' | 'tsitsikamma' | 'stormsriver' | 'karoo' | 'drakensberg';
 
 export interface GameStage {
   id: string;
@@ -164,8 +164,22 @@ export const GAME_STAGES: GameStage[] = [
     welcomeTitle: 'Welcome to the Overland! Level 4!',
     welcomeInstructions: 'The Karoo! Avoid the windmills and ostriches! Watch out for flying eggs!',
   },
+  {
+    id: 'l4-drakensberg',
+    displayName: 'Drakensberg',
+    level: 4,
+    sceneIndex: 1,
+    type: 'distance',
+    threshold: 6000,
+    bgAsset: '/games/flappy-hadeda/drakensberg-bg.png',
+    bgColor: '#4A6B3C',
+    obstacleType: 'drakensberg',
+    pointsPerObstacle: 1,
+    welcomeTitle: 'The Dragon Mountains!',
+    welcomeInstructions: 'Dodge the rocks! Avoid the eagles and klipspringers!',
+  },
 
-  // Level 5: Drakensberg
+  // Level 5: Drakensberg (old - now updated)
   {
     id: 'l5-drakensberg',
     displayName: 'Drakensberg',

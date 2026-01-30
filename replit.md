@@ -33,6 +33,11 @@ A South African-themed gaming platform featuring multiple games that celebrate S
      - Ostriches (ground runners, smaller obstacles)
      - Ostrich Eggs (flying in HUGE slow arcs with random horizontal drift)
      - Lambchops (collectibles floating through the air, worth 2 points each)
+   - **Drakensberg Stage** (distance-based, 6000px): Mountain scenery
+     - Triangular rocks (ground obstacles with triangular collision detection)
+     - Eagles soaring slowly right-to-left at 0.4x speed (air obstacles)
+     - Klipspringers jumping in arches left-to-right (ground obstacles)
+     - Uses Stormsriver-style 80px rocky floor
    
    **Seamless Scene Transitions**: The Hadeda keeps flying between scenes - no pause! Scene intros appear at the top with transparent background showing:
    - Scene name in large text
