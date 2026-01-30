@@ -980,15 +980,15 @@ export default function FlappyHadeda() {
         shownObstacleWarningsRef.current.add(obstacleType);
       }
       
+      // Clear butterflies on ANY scene change (not just level change)
+      butterfliesRef.current = [];
+      
       // Update level if entering new level
       if (nextStage.level !== level) {
         setLevel(nextStage.level);
         levelRef.current = nextStage.level;
         setShowLevelUp(true);
         // Wait for user to click 'Proceed' - no auto-dismiss
-        
-        // Clear level 1 butterflies when entering level 2+
-        butterfliesRef.current = [];
       }
       
       // Update checkpoint
@@ -3184,13 +3184,13 @@ export default function FlappyHadeda() {
       ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
       
       if (bgImage) {
-        // Draw background image, cover the canvas
+        // Draw background image, cover the canvas fully with 10% overscan to prevent grey borders
         const imgRatio = bgImage.width / bgImage.height;
         const canvasRatio = CANVAS_WIDTH / CANVAS_HEIGHT;
         let drawWidth, drawHeight, drawX, drawY;
         
-        // For Knysna and Tsitsikamma, enlarge 10% to hide borders and fill screen
-        const scaleFactor = (currentStage.obstacleType === 'knysna' || currentStage.obstacleType === 'tsitsikamma') ? 1.10 : 1.0;
+        // Apply 10% overscan to ALL background images to prevent grey borders
+        const scaleFactor = 1.10;
         
         if (imgRatio > canvasRatio) {
           drawHeight = CANVAS_HEIGHT * scaleFactor;
