@@ -311,6 +311,7 @@ export default function FlappyHadeda() {
   const stageDistanceRef = useRef(0);  // Track distance for distance-based stages
   const boulderFloorImgRef = useRef<HTMLImageElement | null>(null);
   const boulderObstacleImgRef = useRef<HTMLImageElement | null>(null);
+  const beachFloorImgRef = useRef<HTMLImageElement | null>(null);
   const penguinImgRef = useRef<HTMLImageElement | null>(null);
   const bouldersRef = useRef<Array<{ x: number; width: number; height: number }>>([]);
   const floatingBouldersRef = useRef<Array<{ x: number; y: number; count: number; width: number; height: number }>>([]);
@@ -485,6 +486,9 @@ export default function FlappyHadeda() {
       
       const boulderFloorImg = new Image();
       boulderFloorImg.src = "/games/flappy-hadeda/boulder-floor.png";
+      
+      const beachFloorImg = new Image();
+      beachFloorImg.src = "/games/flappy-hadeda/beach-floor.png";
       
       const boulderObstacleImg = new Image();
       boulderObstacleImg.src = "/games/flappy-hadeda/boulders.png";
@@ -714,6 +718,9 @@ export default function FlappyHadeda() {
       }
       if (boulderFloorImg.complete && boulderFloorImg.naturalWidth > 0) {
         boulderFloorImgRef.current = boulderFloorImg;
+      }
+      if (beachFloorImg.complete && beachFloorImg.naturalWidth > 0) {
+        beachFloorImgRef.current = beachFloorImg;
       }
       if (boulderObstacleImg.complete && boulderObstacleImg.naturalWidth > 0) {
         boulderObstacleImgRef.current = boulderObstacleImg;
@@ -1022,7 +1029,25 @@ export default function FlappyHadeda() {
     return false;
   }, []);
 
-  const drawScrollingGround = useCallback((ctx: CanvasRenderingContext2D, speed: number) => {
+  const drawScrollingGround = useCallback((ctx: CanvasRenderingContext2D, speed: number, obstacleType?: string) => {
+    // Use beach floor for Boulders Beach
+    if (obstacleType === 'boulders') {
+      const beachImg = beachFloorImgRef.current;
+      if (!beachImg) return;
+      
+      const beachHeight = 64;
+      const beachWidth = 256;  // Wider tile for beach
+      const groundY = CANVAS_HEIGHT - beachHeight;
+      
+      groundOffsetRef.current = (groundOffsetRef.current + speed) % beachWidth;
+      
+      for (let x = -groundOffsetRef.current; x < CANVAS_WIDTH + beachWidth; x += beachWidth) {
+        ctx.drawImage(beachImg, x, groundY, beachWidth, beachHeight);
+      }
+      return;
+    }
+    
+    // Default grassland floor
     const grasslandImg = grasslandImgRef.current;
     if (!grasslandImg) return;
     
@@ -3319,11 +3344,11 @@ export default function FlappyHadeda() {
 
       // Skip grassland floor for Knysna stage (water scene)
       if (currentStage.obstacleType !== 'knysna') {
-        drawScrollingGround(ctx, currentSpeed);
+        drawScrollingGround(ctx, currentSpeed, currentStage.obstacleType);
       }
       
-      // Skip floor decorations for Knysna stage (water scene)
-      if (currentStage.obstacleType !== 'knysna') {
+      // Skip floor decorations for Knysna and Boulders Beach (water/beach scenes)
+      if (currentStage.obstacleType !== 'knysna' && currentStage.obstacleType !== 'boulders') {
         for (const decor of floorDecorRef.current) {
           const decorY = CANVAS_HEIGHT - 20 - decor.height;
           if (decor.type === 'fynbos' && fynbosImgRef.current) {
