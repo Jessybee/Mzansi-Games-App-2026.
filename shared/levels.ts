@@ -1,5 +1,5 @@
 export type StageType = 'count' | 'points' | 'distance';
-export type ObstacleType = 'walls' | 'spaza' | 'tablemountain' | 'penguin' | 'boulders' | 'waterfront' | 'knysna' | 'tsitsikamma';
+export type ObstacleType = 'walls' | 'spaza' | 'tablemountain' | 'penguin' | 'boulders' | 'waterfront' | 'knysna' | 'tsitsikamma' | 'stormsriver';
 
 export interface GameStage {
   id: string;
@@ -139,14 +139,14 @@ export const GAME_STAGES: GameStage[] = [
     displayName: 'Storms River',
     level: 3,
     sceneIndex: 2,
-    type: 'points',
-    threshold: 35,
-    bgAsset: null,
-    bgColor: '#3CB371',
-    obstacleType: 'boulders',
+    type: 'count',
+    threshold: 12,
+    bgAsset: '/images/backgrounds/bg-stormsriver.png',
+    bgColor: '#1E7B6A',
+    obstacleType: 'stormsriver',
     pointsPerObstacle: 1,
     welcomeTitle: 'Storms River Mouth!',
-    welcomeInstructions: 'Rocky coastline! Avoid the boulders!',
+    welcomeInstructions: 'Navigate the rocky cliffs! Catch the butterflies for points!',
   },
 
   // Level 4: Wild Coast

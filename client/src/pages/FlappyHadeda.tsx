@@ -300,6 +300,9 @@ export default function FlappyHadeda() {
   // Tsitsikamma level refs
   const tsitsikammaTreeImgRef = useRef<HTMLImageElement | null>(null);
   const vervetMonkeyImgRef = useRef<HTMLImageElement | null>(null);
+  const stormsriverRockImgRef = useRef<HTMLImageElement | null>(null);
+  const stormsriverFloorImgRef = useRef<HTMLImageElement | null>(null);
+  const stormsriverFloorOffsetRef = useRef<number>(0);
   // Knysna ocean floor
   const oceanWavesImgRef = useRef<HTMLImageElement | null>(null);
   const oceanFloorOffsetRef = useRef(0);
@@ -428,6 +431,12 @@ export default function FlappyHadeda() {
       const butterflyImg = new Image();
       butterflyImg.src = "/games/flappy-hadeda/butterfly.png";
       
+      const stormsriverRockImg = new Image();
+      stormsriverRockImg.src = "/games/flappy-hadeda/stormsriver-rocks.png";
+      
+      const stormsriverFloorImg = new Image();
+      stormsriverFloorImg.src = "/games/flappy-hadeda/stormsriver-floor.jpg";
+      
       await Promise.all([
         new Promise((resolve) => {
           hadedaImg.onload = resolve;
@@ -525,6 +534,14 @@ export default function FlappyHadeda() {
           butterflyImg.onload = resolve;
           butterflyImg.onerror = resolve;
         }),
+        new Promise((resolve) => {
+          stormsriverRockImg.onload = resolve;
+          stormsriverRockImg.onerror = resolve;
+        }),
+        new Promise((resolve) => {
+          stormsriverFloorImg.onload = resolve;
+          stormsriverFloorImg.onerror = resolve;
+        }),
       ]);
       
       if (hadedaImg.complete && hadedaImg.naturalWidth > 0) {
@@ -600,6 +617,12 @@ export default function FlappyHadeda() {
       if (butterflyImg.complete && butterflyImg.naturalWidth > 0) {
         butterflyImgRef.current = butterflyImg;
       }
+      if (stormsriverRockImg.complete && stormsriverRockImg.naturalWidth > 0) {
+        stormsriverRockImgRef.current = stormsriverRockImg;
+      }
+      if (stormsriverFloorImg.complete && stormsriverFloorImg.naturalWidth > 0) {
+        stormsriverFloorImgRef.current = stormsriverFloorImg;
+      }
       
       // Load stage background images
       const stageBgAssets = GAME_STAGES
@@ -664,6 +687,7 @@ export default function FlappyHadeda() {
     lastTreeSpawnRef.current = 0;
     lastMonkeySpawnRef.current = 0;
     oceanFloorOffsetRef.current = 0;
+    stormsriverFloorOffsetRef.current = 0;
     butterfliesRef.current = [];
     lastButterflySpawnRef.current = 0;
     lastBagSpawnRef.current = 0;
@@ -1368,12 +1392,29 @@ export default function FlappyHadeda() {
       }
       
       if (!inTransitionRef.current) {
-        if (currentStage.obstacleType === 'walls') {
+        if (currentStage.obstacleType === 'walls' || currentStage.obstacleType === 'stormsriver') {
           const lastWallX = walls.length > 0 ? Math.max(...walls.map(w => w.x + w.width)) : -999;
           const canSpawn = lastWallX < CANVAS_WIDTH - MIN_WALL_SPACING;
           
           if (canSpawn) {
             spawnWall();
+          }
+          
+          // Spawn butterflies in Storms River too
+          if (currentStage.obstacleType === 'stormsriver') {
+            const butterflies = butterfliesRef.current;
+            if (Date.now() - lastButterflySpawnRef.current > 1200 + Math.random() * 800 && butterflies.length < 5) {
+              const butterflySize = 50;
+              butterflies.push({
+                x: CANVAS_WIDTH + butterflySize,
+                y: 100 + Math.random() * (CANVAS_HEIGHT - 200),
+                vx: -getSpeed() * 1.2,
+                vy: (Math.random() - 0.5) * 2,
+                width: butterflySize,
+                height: butterflySize * 0.8,
+              });
+              lastButterflySpawnRef.current = Date.now();
+            }
           }
         } else if (currentStage.obstacleType === 'spaza') {
           const lastObstacleX = obstacles.length > 0 ? Math.max(...obstacles.map(o => o.x + o.width)) : -999;
@@ -2257,6 +2298,39 @@ export default function FlappyHadeda() {
         }
       }
       
+      // === STORMSRIVER BUTTERFLY MOVEMENT ===
+      if (currentStage.obstacleType === 'stormsriver' && !inTransitionRef.current) {
+        const butterflies = butterfliesRef.current;
+        for (let i = butterflies.length - 1; i >= 0; i--) {
+          const butterfly = butterflies[i];
+          butterfly.x += butterfly.vx;
+          butterfly.vy += (Math.random() - 0.5) * 0.3;  // Random wobble
+          butterfly.vy = Math.max(-2, Math.min(2, butterfly.vy));  // Clamp
+          butterfly.y += butterfly.vy;
+          // Keep in bounds
+          butterfly.y = Math.max(50, Math.min(CANVAS_HEIGHT - 100, butterfly.y));
+          
+          // Remove if off screen
+          if (butterfly.x + butterfly.width < 0) {
+            butterflies.splice(i, 1);
+            continue;
+          }
+          
+          // Collection detection with bird
+          if (bird.x + bird.width > butterfly.x + 5 &&
+              bird.x < butterfly.x + butterfly.width - 5 &&
+              bird.y + bird.height > butterfly.y + 5 &&
+              bird.y < butterfly.y + butterfly.height - 5) {
+            butterflies.splice(i, 1);
+            scoreRef.current += 1;
+            setScore(scoreRef.current);
+            stageScoreRef.current += 1;
+            setStageScore(stageScoreRef.current);
+            playHadedaSound(600, 0.3);  // Happy sound for collection
+          }
+        }
+      }
+      
       if (currentStage.obstacleType === 'boulders' && !inTransitionRef.current) {
         const boulderHeight = 180;
         const boulderTop = CANVAS_HEIGHT - 20 - boulderHeight;
@@ -2783,9 +2857,21 @@ export default function FlappyHadeda() {
 
       // Draw ground bars (skip for Knysna - water scene only)
       if (currentStage.obstacleType !== 'knysna') {
-        ctx.fillStyle = "#646464";
-        ctx.fillRect(0, 0, CANVAS_WIDTH, 20);
-        ctx.fillRect(0, CANVAS_HEIGHT - 20, CANVAS_WIDTH, 20);
+        // Stormsriver has custom floor
+        if (currentStage.obstacleType === 'stormsriver' && stormsriverFloorImgRef.current) {
+          stormsriverFloorOffsetRef.current = (stormsriverFloorOffsetRef.current + currentSpeed) % stormsriverFloorImgRef.current.width;
+          const floorImg = stormsriverFloorImgRef.current;
+          const floorHeight = 40;  // Taller rocky floor
+          for (let x = -stormsriverFloorOffsetRef.current; x < CANVAS_WIDTH; x += floorImg.width) {
+            ctx.drawImage(floorImg, x, CANVAS_HEIGHT - floorHeight, floorImg.width, floorHeight);
+          }
+          ctx.fillStyle = "#3A5F3A";
+          ctx.fillRect(0, 0, CANVAS_WIDTH, 20);
+        } else {
+          ctx.fillStyle = "#646464";
+          ctx.fillRect(0, 0, CANVAS_WIDTH, 20);
+          ctx.fillRect(0, CANVAS_HEIGHT - 20, CANVAS_WIDTH, 20);
+        }
       }
       
       for (const boulder of bouldersRef.current) {
@@ -2821,11 +2907,15 @@ export default function FlappyHadeda() {
       }
 
       for (const wall of walls) {
-        if (wallImgRef.current) {
-          ctx.drawImage(wallImgRef.current, wall.x, 20, wall.width, wall.gapY - 20);
-          ctx.drawImage(wallImgRef.current, wall.x, wall.gapY + wall.gapHeight, wall.width, CANVAS_HEIGHT - wall.gapY - wall.gapHeight - 20);
+        // Use stormsriver rocks if in that stage
+        const wallImg = currentStage.obstacleType === 'stormsriver' && stormsriverRockImgRef.current 
+          ? stormsriverRockImgRef.current 
+          : wallImgRef.current;
+        if (wallImg) {
+          ctx.drawImage(wallImg, wall.x, 20, wall.width, wall.gapY - 20);
+          ctx.drawImage(wallImg, wall.x, wall.gapY + wall.gapHeight, wall.width, CANVAS_HEIGHT - wall.gapY - wall.gapHeight - 20);
         } else {
-          ctx.fillStyle = "#808080";
+          ctx.fillStyle = currentStage.obstacleType === 'stormsriver' ? "#3A5F3A" : "#808080";
           ctx.fillRect(wall.x, 20, wall.width, wall.gapY - 20);
           ctx.fillRect(wall.x, wall.gapY + wall.gapHeight, wall.width, CANVAS_HEIGHT - wall.gapY - wall.gapHeight - 20);
         }
