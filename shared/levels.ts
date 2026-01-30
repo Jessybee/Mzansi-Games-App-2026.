@@ -1,5 +1,5 @@
 export type StageType = 'count' | 'points' | 'distance';
-export type ObstacleType = 'walls' | 'spaza' | 'tablemountain' | 'penguin' | 'boulders' | 'waterfront' | 'knysna' | 'tsitsikamma' | 'stormsriver';
+export type ObstacleType = 'walls' | 'spaza' | 'tablemountain' | 'penguin' | 'boulders' | 'waterfront' | 'knysna' | 'tsitsikamma' | 'stormsriver' | 'karoo';
 
 export interface GameStage {
   id: string;
@@ -149,34 +149,20 @@ export const GAME_STAGES: GameStage[] = [
     welcomeInstructions: 'Navigate the rocky cliffs! Catch the butterflies for points!',
   },
 
-  // Level 4: Wild Coast
+  // Level 4: Overland
   {
-    id: 'l4-coffebay',
-    displayName: 'Coffee Bay',
+    id: 'l4-karoo',
+    displayName: 'Karoo',
     level: 4,
     sceneIndex: 0,
-    type: 'points',
-    threshold: 40,
-    bgAsset: null,
-    bgColor: '#20B2AA',
-    obstacleType: 'walls',
+    type: 'distance',
+    threshold: 5000,
+    bgAsset: '/images/backgrounds/bg-karoo.png',
+    bgColor: '#E8A87C',
+    obstacleType: 'karoo',
     pointsPerObstacle: 1,
-    welcomeTitle: 'Welcome to the Wild Coast! Level 4!',
-    welcomeInstructions: 'Coffee Bay! Ride the waves!',
-  },
-  {
-    id: 'l4-holeinwall',
-    displayName: 'Hole in the Wall',
-    level: 4,
-    sceneIndex: 1,
-    type: 'points',
-    threshold: 40,
-    bgAsset: null,
-    bgColor: '#008B8B',
-    obstacleType: 'boulders',
-    pointsPerObstacle: 1,
-    welcomeTitle: 'Hole in the Wall!',
-    welcomeInstructions: 'Navigate through the famous rock arch!',
+    welcomeTitle: 'Welcome to the Overland! Level 4!',
+    welcomeInstructions: 'The Karoo! Avoid the windmills and ostriches! Watch out for flying eggs!',
   },
 
   // Level 5: Drakensberg

@@ -53,6 +53,29 @@ interface Butterfly {
   height: number;
 }
 
+interface Windmill {
+  x: number;
+  width: number;
+  height: number;
+}
+
+interface Ostrich {
+  x: number;
+  width: number;
+  height: number;
+}
+
+interface OstrichEgg {
+  x: number;
+  y: number;
+  vx: number;
+  baseY: number;
+  archPhase: number;
+  archAmplitude: number;
+  width: number;
+  height: number;
+}
+
 interface Kota {
   x: number;
   y: number;
@@ -303,6 +326,16 @@ export default function FlappyHadeda() {
   const stormsriverRockImgRef = useRef<HTMLImageElement | null>(null);
   const stormsriverFloorImgRef = useRef<HTMLImageElement | null>(null);
   const stormsriverFloorOffsetRef = useRef<number>(0);
+  // Karoo level refs
+  const windmillImgRef = useRef<HTMLImageElement | null>(null);
+  const ostrichImgRef = useRef<HTMLImageElement | null>(null);
+  const ostrichEggImgRef = useRef<HTMLImageElement | null>(null);
+  const windmillsRef = useRef<Windmill[]>([]);
+  const ostrichesRef = useRef<Ostrich[]>([]);
+  const ostrichEggsRef = useRef<OstrichEgg[]>([]);
+  const lastWindmillSpawnRef = useRef(0);
+  const lastOstrichSpawnRef = useRef(0);
+  const lastEggSpawnRef = useRef(0);
   // Knysna ocean floor
   const oceanWavesImgRef = useRef<HTMLImageElement | null>(null);
   const oceanFloorOffsetRef = useRef(0);
@@ -437,6 +470,15 @@ export default function FlappyHadeda() {
       const stormsriverFloorImg = new Image();
       stormsriverFloorImg.src = "/games/flappy-hadeda/stormsriver-floor.jpg";
       
+      const windmillImg = new Image();
+      windmillImg.src = "/games/flappy-hadeda/windmill.png";
+      
+      const ostrichImg = new Image();
+      ostrichImg.src = "/games/flappy-hadeda/ostrich.png";
+      
+      const ostrichEggImg = new Image();
+      ostrichEggImg.src = "/games/flappy-hadeda/ostrich-egg.png";
+      
       await Promise.all([
         new Promise((resolve) => {
           hadedaImg.onload = resolve;
@@ -542,6 +584,18 @@ export default function FlappyHadeda() {
           stormsriverFloorImg.onload = resolve;
           stormsriverFloorImg.onerror = resolve;
         }),
+        new Promise((resolve) => {
+          windmillImg.onload = resolve;
+          windmillImg.onerror = resolve;
+        }),
+        new Promise((resolve) => {
+          ostrichImg.onload = resolve;
+          ostrichImg.onerror = resolve;
+        }),
+        new Promise((resolve) => {
+          ostrichEggImg.onload = resolve;
+          ostrichEggImg.onerror = resolve;
+        }),
       ]);
       
       if (hadedaImg.complete && hadedaImg.naturalWidth > 0) {
@@ -623,6 +677,15 @@ export default function FlappyHadeda() {
       if (stormsriverFloorImg.complete && stormsriverFloorImg.naturalWidth > 0) {
         stormsriverFloorImgRef.current = stormsriverFloorImg;
       }
+      if (windmillImg.complete && windmillImg.naturalWidth > 0) {
+        windmillImgRef.current = windmillImg;
+      }
+      if (ostrichImg.complete && ostrichImg.naturalWidth > 0) {
+        ostrichImgRef.current = ostrichImg;
+      }
+      if (ostrichEggImg.complete && ostrichEggImg.naturalWidth > 0) {
+        ostrichEggImgRef.current = ostrichEggImg;
+      }
       
       // Load stage background images
       const stageBgAssets = GAME_STAGES
@@ -688,6 +751,12 @@ export default function FlappyHadeda() {
     lastMonkeySpawnRef.current = 0;
     oceanFloorOffsetRef.current = 0;
     stormsriverFloorOffsetRef.current = 0;
+    windmillsRef.current = [];
+    ostrichesRef.current = [];
+    ostrichEggsRef.current = [];
+    lastWindmillSpawnRef.current = 0;
+    lastOstrichSpawnRef.current = 0;
+    lastEggSpawnRef.current = 0;
     butterfliesRef.current = [];
     lastButterflySpawnRef.current = 0;
     lastBagSpawnRef.current = 0;
@@ -1695,6 +1764,53 @@ export default function FlappyHadeda() {
         }
       }
       
+      // === KAROO STAGE SPAWNING ===
+      if (currentStage.obstacleType === 'karoo' && !inTransitionRef.current) {
+        // Spawn windmills (static ground obstacles - tall)
+        const windmills = windmillsRef.current;
+        if (Date.now() - lastWindmillSpawnRef.current > 2500 + Math.random() * 1500 && windmills.length < 3) {
+          const windmillHeight = 250 + Math.random() * 100;  // Tall windmills
+          const windmillWidth = windmillHeight * 0.4;
+          windmills.push({
+            x: CANVAS_WIDTH + windmillWidth,
+            width: windmillWidth,
+            height: windmillHeight,
+          });
+          lastWindmillSpawnRef.current = Date.now();
+        }
+        
+        // Spawn ostriches (ground obstacles - smaller than windmills)
+        const ostriches = ostrichesRef.current;
+        if (Date.now() - lastOstrichSpawnRef.current > 1500 + Math.random() * 1000 && ostriches.length < 4) {
+          const ostrichHeight = 100 + Math.random() * 40;
+          const ostrichWidth = ostrichHeight * 0.8;
+          ostriches.push({
+            x: CANVAS_WIDTH + ostrichWidth,
+            width: ostrichWidth,
+            height: ostrichHeight,
+          });
+          lastOstrichSpawnRef.current = Date.now();
+        }
+        
+        // Spawn ostrich eggs (flying in arcs like vervet monkeys)
+        const eggs = ostrichEggsRef.current;
+        if (Date.now() - lastEggSpawnRef.current > 2000 + Math.random() * 1500 && eggs.length < 3) {
+          const eggSize = 40;
+          const baseY = CANVAS_HEIGHT * 0.25 + Math.random() * (CANVAS_HEIGHT * 0.4);
+          eggs.push({
+            x: CANVAS_WIDTH + eggSize,
+            y: baseY,
+            vx: -getSpeed() * 1.4,  // Fast arcing flight
+            baseY: baseY,
+            archPhase: 0,
+            archAmplitude: 60 + Math.random() * 40,  // 60-100px arc
+            width: eggSize,
+            height: eggSize * 1.2,  // Slightly oval
+          });
+          lastEggSpawnRef.current = Date.now();
+        }
+      }
+      
       // Track distance for distance-based stages
       if (currentStage.type === 'distance') {
         stageDistanceRef.current += currentSpeed;
@@ -1710,6 +1826,9 @@ export default function FlappyHadeda() {
           forestTreesRef.current = [];
           vervetMonkeysRef.current = [];
           butterfliesRef.current = [];
+          windmillsRef.current = [];
+          ostrichesRef.current = [];
+          ostrichEggsRef.current = [];
         }
       }
       
@@ -2331,6 +2450,89 @@ export default function FlappyHadeda() {
         }
       }
       
+      // === KAROO MOVEMENT AND COLLISION ===
+      if (currentStage.obstacleType === 'karoo' && !inTransitionRef.current) {
+        // Move windmills
+        const windmills = windmillsRef.current;
+        for (let i = windmills.length - 1; i >= 0; i--) {
+          const windmill = windmills[i];
+          windmill.x -= currentSpeed;
+          
+          if (windmill.x + windmill.width < 0) {
+            windmills.splice(i, 1);
+            continue;
+          }
+          
+          // Collision detection (windmill is ground-based)
+          const windmillY = CANVAS_HEIGHT - 20 - windmill.height;
+          const birdPadding = 10;
+          if (bird.x + bird.width - birdPadding > windmill.x + windmill.width * 0.3 &&
+              bird.x + birdPadding < windmill.x + windmill.width * 0.7 &&
+              bird.y + bird.height - birdPadding > windmillY + 20) {
+            console.error('GAME OVER - WINDMILL COLLISION');
+            setDeathReason("Crashed into a windmill!");
+            gameOverRef.current = true;
+            setGameOver(true);
+            playHadedaSound(2000, 1.0, true);
+            return;
+          }
+        }
+        
+        // Move ostriches
+        const ostriches = ostrichesRef.current;
+        for (let i = ostriches.length - 1; i >= 0; i--) {
+          const ostrich = ostriches[i];
+          ostrich.x -= currentSpeed;
+          
+          if (ostrich.x + ostrich.width < 0) {
+            ostriches.splice(i, 1);
+            continue;
+          }
+          
+          // Collision detection (ostrich is ground-based)
+          const ostrichY = CANVAS_HEIGHT - 20 - ostrich.height;
+          const birdPadding = 8;
+          if (bird.x + bird.width - birdPadding > ostrich.x + 10 &&
+              bird.x + birdPadding < ostrich.x + ostrich.width - 10 &&
+              bird.y + bird.height - birdPadding > ostrichY + 15) {
+            console.error('GAME OVER - OSTRICH COLLISION');
+            setDeathReason("Got kicked by an ostrich!");
+            gameOverRef.current = true;
+            setGameOver(true);
+            playHadedaSound(2000, 1.0, true);
+            return;
+          }
+        }
+        
+        // Move ostrich eggs (arcing flight)
+        const eggs = ostrichEggsRef.current;
+        for (let i = eggs.length - 1; i >= 0; i--) {
+          const egg = eggs[i];
+          egg.x += egg.vx;
+          egg.archPhase += 0.05;  // Speed of arc
+          egg.y = egg.baseY - Math.sin(egg.archPhase) * egg.archAmplitude;
+          
+          if (egg.x + egg.width < 0) {
+            eggs.splice(i, 1);
+            continue;
+          }
+          
+          // Collision detection
+          const birdPadding = 8;
+          if (bird.x + bird.width - birdPadding > egg.x + 5 &&
+              bird.x + birdPadding < egg.x + egg.width - 5 &&
+              bird.y + bird.height - birdPadding > egg.y + 5 &&
+              bird.y + birdPadding < egg.y + egg.height - 5) {
+            console.error('GAME OVER - OSTRICH EGG COLLISION');
+            setDeathReason("Hit by a flying ostrich egg!");
+            gameOverRef.current = true;
+            setGameOver(true);
+            playHadedaSound(2000, 1.0, true);
+            return;
+          }
+        }
+      }
+      
       if (currentStage.obstacleType === 'boulders' && !inTransitionRef.current) {
         const boulderHeight = 180;
         const boulderTop = CANVAS_HEIGHT - 20 - boulderHeight;
@@ -2836,6 +3038,54 @@ export default function FlappyHadeda() {
           ctx.beginPath();
           ctx.ellipse(monkey.x + monkey.width / 2, monkey.y + monkey.height * 0.4, monkey.width / 4, monkey.height / 4, 0, 0, Math.PI * 2);
           ctx.fill();
+        }
+      }
+
+      // Draw windmills (Karoo)
+      for (const windmill of windmillsRef.current) {
+        const windmillY = CANVAS_HEIGHT - 20 - windmill.height;
+        if (windmillImgRef.current) {
+          ctx.drawImage(windmillImgRef.current, windmill.x, windmillY, windmill.width, windmill.height);
+        } else {
+          // Fallback: simple windmill shape
+          ctx.fillStyle = "#8B4513";
+          ctx.fillRect(windmill.x + windmill.width * 0.4, windmillY + windmill.height * 0.3, windmill.width * 0.2, windmill.height * 0.7);
+          ctx.fillStyle = "#A0522D";
+          ctx.beginPath();
+          ctx.arc(windmill.x + windmill.width / 2, windmillY + windmill.height * 0.2, windmill.width * 0.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      
+      // Draw ostriches (Karoo)
+      for (const ostrich of ostrichesRef.current) {
+        const ostrichY = CANVAS_HEIGHT - 20 - ostrich.height;
+        if (ostrichImgRef.current) {
+          ctx.drawImage(ostrichImgRef.current, ostrich.x, ostrichY, ostrich.width, ostrich.height);
+        } else {
+          // Fallback: simple ostrich shape
+          ctx.fillStyle = "#2F2F2F";
+          ctx.beginPath();
+          ctx.ellipse(ostrich.x + ostrich.width / 2, ostrichY + ostrich.height * 0.5, ostrich.width * 0.4, ostrich.height * 0.3, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#DEB887";
+          ctx.fillRect(ostrich.x + ostrich.width * 0.6, ostrichY, ostrich.width * 0.15, ostrich.height * 0.5);
+        }
+      }
+      
+      // Draw ostrich eggs (Karoo - flying in arcs)
+      for (const egg of ostrichEggsRef.current) {
+        if (ostrichEggImgRef.current) {
+          ctx.drawImage(ostrichEggImgRef.current, egg.x, egg.y, egg.width, egg.height);
+        } else {
+          // Fallback: simple egg shape
+          ctx.fillStyle = "#F5DEB3";
+          ctx.beginPath();
+          ctx.ellipse(egg.x + egg.width / 2, egg.y + egg.height / 2, egg.width / 2, egg.height / 2, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#D2B48C";
+          ctx.lineWidth = 2;
+          ctx.stroke();
         }
       }
 
