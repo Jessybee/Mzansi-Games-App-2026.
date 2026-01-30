@@ -1461,19 +1461,24 @@ export default function FlappyHadeda() {
           lastFishSpawnRef.current = Date.now();
         }
         
-        // Spawn sailboats (bottom 20% of screen)
+        // Spawn sailboats (bottom 20% of screen, random directions and speeds)
         const sailboats = sailboatsRef.current;
-        if (Date.now() - lastSailboatSpawnRef.current > 2500 + Math.random() * 1500 && sailboats.length < 3) {
-          const sailboatWidth = 80;
-          const sailboatHeight = 100;
-          // Bottom 20% means the sailboat base is in the lower portion
-          const minY = CANVAS_HEIGHT - sailboatHeight - 80;  // Leave room for ground bars
-          const maxY = CANVAS_HEIGHT - sailboatHeight - 30;
-          const yPosition = minY + Math.random() * (maxY - minY);
+        if (Date.now() - lastSailboatSpawnRef.current > 2000 + Math.random() * 2000 && sailboats.length < 4) {
+          const sailboatWidth = 120;  // 50% bigger (was 80)
+          const sailboatHeight = 150; // 50% bigger (was 100)
+          // Bottom 20% of screen (Y: 512-620 for 640px canvas)
+          const minY = CANVAS_HEIGHT * 0.80;
+          const maxY = CANVAS_HEIGHT - sailboatHeight - 25;
+          const yPosition = minY + Math.random() * Math.max(10, maxY - minY);
+          // Random speed between -0.7 and +0.7 times base speed
+          const speedMultiplier = (Math.random() * 1.4 - 0.7);  // -0.7 to +0.7
+          const vx = getSpeed() * speedMultiplier;
+          // Spawn from left or right depending on direction
+          const startX = vx >= 0 ? -sailboatWidth : CANVAS_WIDTH + sailboatWidth;
           sailboats.push({
-            x: CANVAS_WIDTH + sailboatWidth,
+            x: startX,
             y: yPosition,
-            vx: -getSpeed() * 0.6,  // Slow horizontal movement
+            vx: vx,
             width: sailboatWidth,
             height: sailboatHeight,
           });
@@ -1921,8 +1926,8 @@ export default function FlappyHadeda() {
           const sailboat = sailboats[i];
           sailboat.x += sailboat.vx;
           
-          // Remove if off screen
-          if (sailboat.x + sailboat.width < 0) {
+          // Remove if off screen (either side, depending on direction)
+          if (sailboat.x + sailboat.width < -50 || sailboat.x > CANVAS_WIDTH + 50) {
             sailboats.splice(i, 1);
             continue;
           }
@@ -2275,7 +2280,10 @@ export default function FlappyHadeda() {
         ctx.fillText("Eat the kotas!", CANVAS_WIDTH / 2, 110);
       }
 
-      drawScrollingGround(ctx, currentSpeed);
+      // Skip grassland floor for Knysna stage (water scene)
+      if (currentStage.obstacleType !== 'knysna') {
+        drawScrollingGround(ctx, currentSpeed);
+      }
       
       // Skip floor decorations for Knysna stage (water scene)
       if (currentStage.obstacleType !== 'knysna') {
@@ -2369,22 +2377,29 @@ export default function FlappyHadeda() {
         ctx.restore();
       }
       
-      // Draw sailboats (Knysna)
+      // Draw sailboats (Knysna) - flip based on direction
       for (const sailboat of sailboatsRef.current) {
-        if (sailboatImgRef.current) {
-          ctx.drawImage(sailboatImgRef.current, sailboat.x, sailboat.y, sailboat.width, sailboat.height);
+        ctx.save();
+        if (sailboat.vx > 0) {
+          // Moving right - flip horizontally
+          ctx.translate(sailboat.x + sailboat.width, sailboat.y);
+          ctx.scale(-1, 1);
+          if (sailboatImgRef.current) {
+            ctx.drawImage(sailboatImgRef.current, 0, 0, sailboat.width, sailboat.height);
+          } else {
+            ctx.fillStyle = "#8B4513";
+            ctx.fillRect(0, sailboat.height * 0.7, sailboat.width, sailboat.height * 0.3);
+          }
         } else {
-          // Fallback: draw a simple sailboat shape
-          ctx.fillStyle = "#8B4513";
-          ctx.fillRect(sailboat.x, sailboat.y + sailboat.height * 0.7, sailboat.width, sailboat.height * 0.3);
-          ctx.fillStyle = "#FFFFFF";
-          ctx.beginPath();
-          ctx.moveTo(sailboat.x + sailboat.width * 0.5, sailboat.y);
-          ctx.lineTo(sailboat.x + sailboat.width * 0.5, sailboat.y + sailboat.height * 0.7);
-          ctx.lineTo(sailboat.x + sailboat.width * 0.1, sailboat.y + sailboat.height * 0.6);
-          ctx.closePath();
-          ctx.fill();
+          // Moving left - normal orientation
+          if (sailboatImgRef.current) {
+            ctx.drawImage(sailboatImgRef.current, sailboat.x, sailboat.y, sailboat.width, sailboat.height);
+          } else {
+            ctx.fillStyle = "#8B4513";
+            ctx.fillRect(sailboat.x, sailboat.y + sailboat.height * 0.7, sailboat.width, sailboat.height * 0.3);
+          }
         }
+        ctx.restore();
       }
       
       // Draw rainclouds (Knysna)
