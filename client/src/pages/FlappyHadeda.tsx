@@ -284,6 +284,7 @@ export default function FlappyHadeda() {
   const spazaImgRef = useRef<HTMLImageElement | null>(null);
   const sowetoImgRef = useRef<HTMLImageElement | null>(null);
   const tablemountainImgRef = useRef<HTMLImageElement | null>(null);
+  const mountainBackdropImgRef = useRef<HTMLImageElement | null>(null);
   const screamAudioRef = useRef<HTMLAudioElement | null>(null);
   const collectSoundRef = useRef<HTMLAudioElement | null>(null);
   const tutorialBgHueRef = useRef(0);  // Tutorial background color hue
@@ -483,6 +484,9 @@ export default function FlappyHadeda() {
       spazaImg.src = "/games/flappy-hadeda/Spaza.png";
       sowetoImg.src = "/games/flappy-hadeda/sowetotowers.png";
       tablemountainImg.src = "/games/flappy-hadeda/tablemountain.png";
+      
+      const mountainBackdropImg = new Image();
+      mountainBackdropImg.src = "/games/flappy-hadeda/mountain-backdrop.png";
       
       const beetleImg = new Image();
       beetleImg.src = "/games/flappy-hadeda/beetle.png";
@@ -749,6 +753,9 @@ export default function FlappyHadeda() {
       }
       if (tablemountainImg.complete && tablemountainImg.naturalWidth > 0) {
         tablemountainImgRef.current = tablemountainImg;
+      }
+      if (mountainBackdropImg.complete && mountainBackdropImg.naturalWidth > 0) {
+        mountainBackdropImgRef.current = mountainBackdropImg;
       }
       screamAudioRef.current = screamAudio;
       collectSoundRef.current = collectSound;
@@ -3502,6 +3509,31 @@ export default function FlappyHadeda() {
         ctx.fillStyle = currentStage.bgColor;
       }
       ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+      
+      // Draw mountain backdrop for Cape Town level (Level 2)
+      if (currentStage.level === 2 && mountainBackdropImgRef.current) {
+        const backdropImg = mountainBackdropImgRef.current;
+        const imgRatio = backdropImg.width / backdropImg.height;
+        const canvasRatio = CANVAS_WIDTH / CANVAS_HEIGHT;
+        let drawWidth, drawHeight, drawX, drawY;
+        
+        // Cover the canvas with the backdrop
+        if (imgRatio > canvasRatio) {
+          drawHeight = CANVAS_HEIGHT;
+          drawWidth = drawHeight * imgRatio;
+          drawX = (CANVAS_WIDTH - drawWidth) / 2;
+          drawY = 0;
+        } else {
+          drawWidth = CANVAS_WIDTH;
+          drawHeight = drawWidth / imgRatio;
+          drawX = 0;
+          drawY = (CANVAS_HEIGHT - drawHeight) / 2;
+        }
+        
+        ctx.globalAlpha = 0.6; // Semi-transparent to blend with sky
+        ctx.drawImage(backdropImg, drawX, drawY, drawWidth, drawHeight);
+        ctx.globalAlpha = 1.0;
+      }
       
       if (bgImage) {
         // Draw background image, cover the canvas fully with 10% overscan to prevent grey borders
