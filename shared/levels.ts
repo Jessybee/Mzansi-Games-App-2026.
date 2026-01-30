@@ -1,4 +1,4 @@
-export type StageType = 'count' | 'points' | 'distance';
+export type StageType = 'count' | 'points' | 'distance' | 'lizards';
 export type ObstacleType = 'walls' | 'spaza' | 'tablemountain' | 'penguin' | 'boulders' | 'waterfront' | 'knysna' | 'tsitsikamma' | 'stormsriver' | 'karoo' | 'drakensberg' | 'goldengate';
 
 export interface GameStage {
@@ -183,14 +183,14 @@ export const GAME_STAGES: GameStage[] = [
     displayName: 'Golden Gate',
     level: 4,
     sceneIndex: 2,
-    type: 'distance',
-    threshold: 5000,
+    type: 'lizards',
+    threshold: 6,
     bgAsset: '/games/flappy-hadeda/orangecliffs-bg.jpg',
     bgColor: '#C87A4A',
     obstacleType: 'goldengate',
     pointsPerObstacle: 1,
     welcomeTitle: 'Golden Gate Highlands!',
-    welcomeInstructions: 'Dodge the red rocks! Catch the giant lizards for 10 points!',
+    welcomeInstructions: 'Collect 6 golden lizards to reach the City of Gold!',
   },
 
   // Golden Gate is the FINAL stage - you win the game after completing it!

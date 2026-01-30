@@ -385,6 +385,7 @@ export default function FlappyHadeda() {
   const redRocksFloorImgRef = useRef<HTMLImageElement | null>(null);
   const giantLizardImgRef = useRef<HTMLImageElement | null>(null);
   const goldenGateRocksRef = useRef<{ x: number; y: number; width: number; height: number; hasLizard: boolean; lizardCollected: boolean }[]>([]);
+  const lizardsCollectedRef = useRef(0);
   const lastGoldenGateRockSpawnRef = useRef(0);
   const redRocksFloorOffsetRef = useRef(0);
   const flyingRocksRef = useRef<{ x: number; y: number; vx: number; vy: number; rotation: number; rotationSpeed: number; width: number; height: number }[]>([]);
@@ -955,6 +956,7 @@ export default function FlappyHadeda() {
     lastEagleSpawnRef.current = 0;
     lastKlipspringerSpawnRef.current = 0;
     goldenGateRocksRef.current = [];
+    lizardsCollectedRef.current = 0;
     lastGoldenGateRockSpawnRef.current = 0;
     redRocksFloorOffsetRef.current = 0;
     flyingRocksRef.current = [];
@@ -1096,6 +1098,7 @@ export default function FlappyHadeda() {
       eaglesRef.current = [];
       klipspringersRef.current = [];
       goldenGateRocksRef.current = [];
+      lizardsCollectedRef.current = 0;
       flyingRocksRef.current = [];
       fishRef.current = [];
       sailboatsRef.current = [];
@@ -3143,6 +3146,7 @@ export default function FlappyHadeda() {
                 bird.y + birdPadding < lizardY + lizardHeight) {
               // Collect the lizard - 10 points with special effect!
               rock.lizardCollected = true;
+              lizardsCollectedRef.current += 1;
               scoreRef.current += 10;
               setScore(scoreRef.current);
               
@@ -3152,6 +3156,16 @@ export default function FlappyHadeda() {
               setTimeout(() => playHadedaSound(1200, 0.15), 50);
               setTimeout(() => playHadedaSound(1500, 0.15), 100);
               setTimeout(() => playHadedaSound(1800, 0.2), 150);
+              
+              // Check if collected enough lizards to complete the stage
+              if (currentStage.type === 'lizards' && lizardsCollectedRef.current >= currentStage.threshold) {
+                // Golden Gate complete - trigger victory!
+                setGameWon(true);
+                setGameOver(true);
+                if (bgMusicRef.current) {
+                  bgMusicRef.current.pause();
+                }
+              }
             }
           }
           
@@ -4307,6 +4321,21 @@ export default function FlappyHadeda() {
       ctx.lineWidth = 3;
       ctx.strokeText(scoreRef.current.toString(), CANVAS_WIDTH / 2, 60);
       ctx.fillText(scoreRef.current.toString(), CANVAS_WIDTH / 2, 60);
+
+      // Draw lizard countdown for Golden Gate level
+      if (currentStage.type === 'lizards' && !gameOver) {
+        const lizardsNeeded = Math.max(0, currentStage.threshold - lizardsCollectedRef.current);
+        const countdownText = lizardsNeeded > 0 
+          ? `${lizardsNeeded} more lizard${lizardsNeeded !== 1 ? 's' : ''} needed!`
+          : 'City of Gold reached!';
+        
+        ctx.font = "bold 20px Fredoka";
+        ctx.fillStyle = "#FFD700"; // Gold color
+        ctx.strokeStyle = "rgba(0, 0, 0, 0.8)";
+        ctx.lineWidth = 3;
+        ctx.strokeText(countdownText, CANVAS_WIDTH / 2, 95);
+        ctx.fillText(countdownText, CANVAS_WIDTH / 2, 95);
+      }
 
       if (showLevelUp) {
         // Draw semi-transparent overlay
