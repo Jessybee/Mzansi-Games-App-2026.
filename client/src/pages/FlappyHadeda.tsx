@@ -590,7 +590,7 @@ export default function FlappyHadeda() {
       victoryAudioRef.current = victoryAudio;
       const bgMusic = new Audio("/games/flappy-hadeda/background-music.mp3");
       bgMusic.loop = true;
-      bgMusic.volume = 0.15;  // Soft background music
+      bgMusic.volume = 0.075;  // Very soft background music (50% softer)
       bgMusicRef.current = bgMusic;
       
       await Promise.all([
@@ -878,26 +878,16 @@ export default function FlappyHadeda() {
     loadAssets();
   }, []);
 
-  // Handle background music when game state changes
-  useEffect(() => {
-    if (gameOver) {
-      // Stop background music when game ends
-      if (bgMusicRef.current) {
-        bgMusicRef.current.pause();
-      }
-    }
-  }, [gameOver]);
-
-  // Handle sound toggle for background music
+  // Handle background music when game state changes (stop on game over or pause)
   useEffect(() => {
     if (bgMusicRef.current) {
-      if (!soundEnabled) {
+      if (gameOver || debugPaused || !soundEnabled) {
         bgMusicRef.current.pause();
-      } else if (gameStarted && !gameOver) {
+      } else if (gameStarted && soundEnabled && !debugPaused) {
         bgMusicRef.current.play().catch(() => {});
       }
     }
-  }, [soundEnabled, gameStarted, gameOver]);
+  }, [gameOver, debugPaused, soundEnabled, gameStarted]);
 
   const resetGame = useCallback((useCheckpoint: boolean = true) => {
     birdRef.current = { x: 80, y: 320, velocity: 0, width: 64, height: 45 };
