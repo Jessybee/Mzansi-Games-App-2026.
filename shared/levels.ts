@@ -111,8 +111,8 @@ export const GAME_STAGES: GameStage[] = [
     displayName: 'Knysna',
     level: 3,
     sceneIndex: 0,
-    type: 'points',
-    threshold: 20,  // Collect 20 fish to advance
+    type: 'distance',
+    threshold: 3600,  // 3600 pixels to advance
     bgAsset: '/images/backgrounds/bg-knysna.png',
     bgColor: '#1E6B8A',
     obstacleType: 'knysna',

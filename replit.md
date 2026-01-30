@@ -19,7 +19,7 @@ A South African-themed gaming platform featuring multiple games that celebrate S
    - **Boulders Beach Stage** (distance-based, 3000px): Penguins jump 2x higher (300px) and 2x slower; fish worth 3 points
    
    **Level 3: Garden Route - Knysna**
-   - **Knysna Stage** (20 fish points): Beautiful lagoon backdrop
+   - **Knysna Stage** (distance-based, 3600px): Beautiful lagoon backdrop
      - Sailboats sail slowly in the bottom 20% of screen (obstacles)
      - Rainclouds float gently up and down in the top 20% (obstacles)
      - Fish swim in the middle zone (collectibles worth 1 point each)

@@ -1465,10 +1465,10 @@ export default function FlappyHadeda() {
         const sailboats = sailboatsRef.current;
         if (Date.now() - lastSailboatSpawnRef.current > 2500 + Math.random() * 1500 && sailboats.length < 3) {
           const sailboatWidth = 80;
-          const sailboatHeight = 120;
-          // Bottom 20% means y position between CANVAS_HEIGHT * 0.80 and CANVAS_HEIGHT - sailboatHeight
-          const minY = CANVAS_HEIGHT * 0.80;
-          const maxY = CANVAS_HEIGHT - sailboatHeight - 20;  // Leave some ground margin
+          const sailboatHeight = 100;
+          // Bottom 20% means the sailboat base is in the lower portion
+          const minY = CANVAS_HEIGHT - sailboatHeight - 80;  // Leave room for ground bars
+          const maxY = CANVAS_HEIGHT - sailboatHeight - 30;
           const yPosition = minY + Math.random() * (maxY - minY);
           sailboats.push({
             x: CANVAS_WIDTH + sailboatWidth,
@@ -1485,10 +1485,10 @@ export default function FlappyHadeda() {
         if (Date.now() - lastRaincloudSpawnRef.current > 3000 + Math.random() * 2000 && rainclouds.length < 3) {
           const cloudWidth = 100;
           const cloudHeight = 80;
-          // Top 20% means y position between 30 and CANVAS_HEIGHT * 0.20
+          // Top portion of screen
           const minY = 30;
-          const maxY = CANVAS_HEIGHT * 0.20 - cloudHeight;
-          const yPosition = minY + Math.random() * Math.max(50, maxY - minY);
+          const maxY = 120;  // Stay in top area
+          const yPosition = minY + Math.random() * (maxY - minY);
           rainclouds.push({
             x: CANVAS_WIDTH + cloudWidth,
             y: yPosition,
@@ -1513,6 +1513,8 @@ export default function FlappyHadeda() {
           floatingBouldersRef.current = [];
           penguinsRef.current = [];
           fishRef.current = [];
+          sailboatsRef.current = [];
+          raincloudsRef.current = [];
         }
       }
       
@@ -2275,14 +2277,17 @@ export default function FlappyHadeda() {
 
       drawScrollingGround(ctx, currentSpeed);
       
-      for (const decor of floorDecorRef.current) {
-        const decorY = CANVAS_HEIGHT - 20 - decor.height;
-        if (decor.type === 'fynbos' && fynbosImgRef.current) {
-          ctx.drawImage(fynbosImgRef.current, decor.x, decorY, decor.width, decor.height);
-        } else if (decor.type === 'spaza' && spazaImgRef.current) {
-          ctx.drawImage(spazaImgRef.current, decor.x, decorY, decor.width, decor.height);
-        } else if (decor.type === 'kota' && kotaShopImgRef.current) {
-          ctx.drawImage(kotaShopImgRef.current, decor.x, decorY, decor.width, decor.height);
+      // Skip floor decorations for Knysna stage (water scene)
+      if (currentStage.obstacleType !== 'knysna') {
+        for (const decor of floorDecorRef.current) {
+          const decorY = CANVAS_HEIGHT - 20 - decor.height;
+          if (decor.type === 'fynbos' && fynbosImgRef.current) {
+            ctx.drawImage(fynbosImgRef.current, decor.x, decorY, decor.width, decor.height);
+          } else if (decor.type === 'spaza' && spazaImgRef.current) {
+            ctx.drawImage(spazaImgRef.current, decor.x, decorY, decor.width, decor.height);
+          } else if (decor.type === 'kota' && kotaShopImgRef.current) {
+            ctx.drawImage(kotaShopImgRef.current, decor.x, decorY, decor.width, decor.height);
+          }
         }
       }
       
