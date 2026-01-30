@@ -4381,50 +4381,36 @@ export default function FlappyHadeda() {
   return (
     <div className="min-h-screen w-full bg-gradient-to-br from-sky-400 via-sky-500 to-sky-600 flex flex-col items-center justify-center p-2 sm:p-4 box-border">
       <div className="w-full max-w-[480px] flex flex-col items-center px-2">
-        <div className="w-full flex items-center justify-between mb-4 gap-2">
+        <div className="w-full flex items-center justify-between mb-1 gap-2">
           <Button
             variant="ghost"
             size="sm"
-            className="text-white/80 gap-2"
+            className="text-white/80 gap-1 h-8 px-2"
             data-testid="button-back-lobby"
             asChild
           >
             <Link href="/">
               <ArrowLeft className="w-4 h-4" />
-              Back to Games
+              <span className="hidden sm:inline">Back</span>
             </Link>
           </Button>
+          
+          <h1 className="text-lg sm:text-xl font-display font-black text-white tracking-tight drop-shadow-lg">
+            Flappy Hadeda
+          </h1>
           
           <Button
             variant="ghost"
             size="icon"
-            className="text-white/80"
+            className="text-white/80 h-8 w-8"
             data-testid="button-sound-toggle-header"
             onClick={() => {
               setSoundEnabled(!soundEnabled);
               soundEnabledRef.current = !soundEnabled;
             }}
           >
-            {soundEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
+            {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
           </Button>
-        </div>
-
-        <h1 className="text-3xl sm:text-4xl md:text-5xl font-display font-black text-white tracking-tight drop-shadow-lg mb-2 text-center w-full">
-          Flappy Hadeda
-        </h1>
-        <p className="text-white/80 font-medium mb-2 drop-shadow text-center w-full text-sm sm:text-base">
-          Tap or press Space to flap! Avoid the walls!
-        </p>
-        
-        <div className="bg-black/30 rounded-lg p-2 mb-4 text-xs font-mono text-white/90 w-full" data-testid="metrics-display">
-          <div className="grid grid-cols-2 gap-x-4">
-            <span>Level: {level} ({getLevelDisplayName(level)})</span>
-            <span>Speed: {getSpeed().toFixed(2)} px/frame</span>
-            <span>Stage: {currentStage.displayName}</span>
-            <span>Mode: {gameMode || 'N/A'}</span>
-            <span>Speed %: {Math.round((getSpeed() / BASE_SPEED) * 100)}%</span>
-            <span>Gap: {GAP_MIN}-{GAP_MAX}px</span>
-          </div>
         </div>
 
         <div className="rounded-2xl overflow-hidden shadow-2xl border-4 border-white/20 relative w-full" style={{ maxWidth: CANVAS_WIDTH, aspectRatio: `${CANVAS_WIDTH} / ${CANVAS_HEIGHT}` }}>
