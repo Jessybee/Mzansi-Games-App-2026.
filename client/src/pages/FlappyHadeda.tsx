@@ -224,6 +224,7 @@ export default function FlappyHadeda() {
   const [cruiseSpeed, setCruiseSpeed] = useState<CruiseSpeed>('medium');
   const [useCheckpointStart, setUseCheckpointStart] = useState(true);
   const [cheatLevel, setCheatLevel] = useState<number | null>(null);
+  const [cheatSceneId, setCheatSceneId] = useState<string | null>(null);
   const [score, setScore] = useState(0);
   const [gameOver, setGameOver] = useState(false);
   const [debugPaused, setDebugPaused] = useState(false);  // DEBUG: Pause with 'S' key
@@ -1070,15 +1071,18 @@ export default function FlappyHadeda() {
   const startGame = useCallback(() => {
     if (!gameMode) return;
     
-    // If cheat level is selected, start at that level
-    if (cheatLevel !== null) {
-      const cheatStage = getFirstStageOfLevel(cheatLevel) || GAME_STAGES[0];
+    // If cheat scene or level is selected, start at that scene/level
+    if (cheatSceneId !== null || cheatLevel !== null) {
+      // Prioritize specific scene, otherwise use first stage of cheat level
+      const cheatStage = cheatSceneId 
+        ? (GAME_STAGES.find(s => s.id === cheatSceneId) || GAME_STAGES[0])
+        : (getFirstStageOfLevel(cheatLevel!) || GAME_STAGES[0]);
       const stageIndex = GAME_STAGES.findIndex(s => s.id === cheatStage.id);
       currentStageIndexRef.current = stageIndex >= 0 ? stageIndex : 0;
       currentStageRef.current = cheatStage;
       setCurrentStage(cheatStage);
-      setLevel(cheatLevel);
-      levelRef.current = cheatLevel;
+      setLevel(cheatStage.level);
+      levelRef.current = cheatStage.level;
       scoreRef.current = 0;
       setScore(0);
       stageScoreRef.current = 0;
@@ -1177,7 +1181,7 @@ export default function FlappyHadeda() {
     }
     setShowOpeningScreen(false);
     setGameStarted(true);
-  }, [gameMode, useCheckpointStart, checkpointLevel, cheatLevel, resetGame]);
+  }, [gameMode, useCheckpointStart, checkpointLevel, cheatLevel, cheatSceneId, resetGame]);
 
   const jump = useCallback((e?: React.MouseEvent<HTMLCanvasElement>) => {
     if (showOpeningScreen) {
@@ -4159,29 +4163,54 @@ export default function FlappyHadeda() {
                 <div className="bg-purple-500/20 backdrop-blur rounded-xl p-4 border border-purple-400/30">
                   <h3 className="text-lg font-bold text-purple-300 mb-3 flex items-center gap-2">
                     <Zap className="w-4 h-4" />
-                    Level Select (Dev Mode)
+                    Scene Select (Dev Mode)
                   </h3>
-                  <div className="grid grid-cols-4 gap-2">
+                  <div className="grid grid-cols-4 gap-2 mb-3">
                     {Array.from({ length: getTotalLevels() }, (_, i) => i + 1).map((lvl) => (
                       <Button
                         key={lvl}
                         onClick={() => {
-                          setCheatLevel(cheatLevel === lvl ? null : lvl);
+                          if (cheatLevel === lvl) {
+                            setCheatLevel(null);
+                            setCheatSceneId(null);
+                          } else {
+                            setCheatLevel(lvl);
+                            setCheatSceneId(null);  // Reset scene when level changes
+                          }
                           setUseCheckpointStart(false);
                         }}
                         variant={cheatLevel === lvl ? 'default' : 'outline'}
                         className={`h-12 flex flex-col ${cheatLevel === lvl ? 'bg-purple-500 hover:bg-purple-600' : 'border-purple-400/50 text-purple-200'}`}
                         data-testid={`button-cheat-level-${lvl}`}
                       >
-                        <span className="text-lg font-bold">{lvl}</span>
+                        <span className="text-lg font-bold">L{lvl}</span>
                         <span className="text-[10px] opacity-75 truncate">{getLevelDisplayName(lvl).substring(0, 8)}</span>
                       </Button>
                     ))}
                   </div>
                   {cheatLevel !== null && (
-                    <p className="text-xs text-purple-300 mt-2 text-center">
-                      Will start at Level {cheatLevel}: {getLevelDisplayName(cheatLevel)}
-                    </p>
+                    <div className="space-y-2">
+                      <p className="text-xs text-purple-300 text-center">Select scene:</p>
+                      <div className="grid grid-cols-2 gap-1 max-h-32 overflow-y-auto">
+                        {GAME_STAGES.filter(s => s.level === cheatLevel).map((stage) => (
+                          <Button
+                            key={stage.id}
+                            onClick={() => setCheatSceneId(cheatSceneId === stage.id ? null : stage.id)}
+                            variant={cheatSceneId === stage.id ? 'default' : 'outline'}
+                            size="sm"
+                            className={`text-xs py-1 h-auto ${cheatSceneId === stage.id ? 'bg-pink-500 hover:bg-pink-600' : 'border-pink-400/50 text-pink-200'}`}
+                            data-testid={`button-cheat-scene-${stage.id}`}
+                          >
+                            {stage.displayName}
+                          </Button>
+                        ))}
+                      </div>
+                      <p className="text-xs text-purple-300 text-center">
+                        {cheatSceneId 
+                          ? `Starting: ${GAME_STAGES.find(s => s.id === cheatSceneId)?.displayName}`
+                          : `Starting: ${getLevelDisplayName(cheatLevel)} (first scene)`}
+                      </p>
+                    </div>
                   )}
                 </div>
                 
