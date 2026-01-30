@@ -1294,6 +1294,34 @@ export default function FlappyHadeda() {
         startTime: Date.now(),
       };
       shownInstructionsRef.current.add(obstacleType);
+      
+      // Initialize stage-specific obstacles when starting directly at a stage
+      if (startingStage.obstacleType === 'tablemountain') {
+        stageMountainRef.current = {
+          x: CANVAS_WIDTH,
+          width: STAGE_TABLEMOUNTAIN_WIDTH,
+          height: STAGE_TABLEMOUNTAIN_HEIGHT,
+          scored: false,
+        };
+      } else if (startingStage.obstacleType === 'waterfront') {
+        waterfrontsRef.current = [{
+          x: CANVAS_WIDTH,
+          width: WATERFRONT_WIDTH,
+          height: WATERFRONT_HEIGHT,
+          scored: false,
+        }];
+      } else if (startingStage.obstacleType === 'boulders') {
+        const boulderWidth = 480;
+        const boulderHeight = 140;
+        for (let i = 0; i < 10; i++) {
+          bouldersRef.current.push({
+            x: CANVAS_WIDTH + i * boulderWidth,
+            width: boulderWidth,
+            height: boulderHeight,
+          });
+        }
+        bouldersSpawnedRef.current = 10;
+      }
     } else {
       // Normal flow - use checkpoint or fresh start
       resetGame(useCheckpointStart && checkpointLevel > 1);
