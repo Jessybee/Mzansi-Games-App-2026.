@@ -2705,6 +2705,20 @@ export default function FlappyHadeda() {
         }
       }
       
+      // === GLOBAL BUTTERFLY CLEANUP (for any stray butterflies in non-butterfly scenes) ===
+      // This ensures any butterflies that weren't cleared still move off screen
+      const butterflyScenes = ['tsitsikamma', 'stormsriver', 'walls', 'drakensberg'];
+      if (!butterflyScenes.includes(currentStage.obstacleType) && currentStage.level > 1) {
+        const butterflies = butterfliesRef.current;
+        for (let i = butterflies.length - 1; i >= 0; i--) {
+          const butterfly = butterflies[i];
+          butterfly.x -= currentSpeed * 1.5;  // Move off screen
+          if (butterfly.x + butterfly.width < 0) {
+            butterflies.splice(i, 1);
+          }
+        }
+      }
+      
       // === KAROO MOVEMENT AND COLLISION ===
       if (currentStage.obstacleType === 'karoo' && !inTransitionRef.current) {
         // Move windmills
@@ -3917,11 +3931,16 @@ export default function FlappyHadeda() {
         ctx.fillStyle = "#FFD700";
         ctx.font = "bold 32px 'Fredoka', sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText("Lekker!", CANVAS_WIDTH / 2, boxY + 45);
+        ctx.fillText("Lekker!", CANVAS_WIDTH / 2, boxY + 40);
         
         ctx.fillStyle = "white";
         ctx.font = "bold 22px 'Nunito', sans-serif";
-        ctx.fillText(`Level ${levelRef.current}!`, CANVAS_WIDTH / 2, boxY + 80);
+        ctx.fillText(`Level ${levelRef.current}!`, CANVAS_WIDTH / 2, boxY + 70);
+        
+        // Show score persisting through level transition
+        ctx.fillStyle = "#90EE90";
+        ctx.font = "16px 'Nunito', sans-serif";
+        ctx.fillText(`Score: ${scoreRef.current}`, CANVAS_WIDTH / 2, boxY + 95);
         
         // Draw Proceed button
         const btnWidth = 140;
