@@ -4379,9 +4379,9 @@ export default function FlappyHadeda() {
   }, [jump, showLevelUp]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sky-400 via-sky-500 to-sky-600 flex flex-col items-center justify-center p-2 sm:p-4 overflow-x-hidden">
-      <div className="w-full max-w-lg flex flex-col items-center">
-        <div className="w-full flex items-center justify-between mb-4 px-2">
+    <div className="min-h-screen w-full bg-gradient-to-br from-sky-400 via-sky-500 to-sky-600 flex flex-col items-center justify-center p-2 sm:p-4 box-border">
+      <div className="w-full max-w-[480px] flex flex-col items-center px-2">
+        <div className="w-full flex items-center justify-between mb-4 gap-2">
           <Button
             variant="ghost"
             size="sm"
@@ -4409,14 +4409,14 @@ export default function FlappyHadeda() {
           </Button>
         </div>
 
-        <h1 className="text-4xl md:text-5xl font-display font-black text-white tracking-tight drop-shadow-lg mb-2 text-center">
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-display font-black text-white tracking-tight drop-shadow-lg mb-2 text-center w-full">
           Flappy Hadeda
         </h1>
-        <p className="text-white/80 font-medium mb-2 drop-shadow text-center px-2">
+        <p className="text-white/80 font-medium mb-2 drop-shadow text-center w-full text-sm sm:text-base">
           Tap or press Space to flap! Avoid the walls!
         </p>
         
-        <div className="bg-black/30 rounded-lg p-2 mb-4 text-xs font-mono text-white/90 mx-2" data-testid="metrics-display">
+        <div className="bg-black/30 rounded-lg p-2 mb-4 text-xs font-mono text-white/90 w-full" data-testid="metrics-display">
           <div className="grid grid-cols-2 gap-x-4">
             <span>Level: {level} ({getLevelDisplayName(level)})</span>
             <span>Speed: {getSpeed().toFixed(2)} px/frame</span>
@@ -4427,15 +4427,15 @@ export default function FlappyHadeda() {
           </div>
         </div>
 
-        <div className="rounded-2xl overflow-hidden shadow-2xl border-4 border-white/20 relative max-w-full" style={{ width: CANVAS_WIDTH, maxWidth: '100%' }}>
+        <div className="rounded-2xl overflow-hidden shadow-2xl border-4 border-white/20 relative w-full" style={{ maxWidth: CANVAS_WIDTH, aspectRatio: `${CANVAS_WIDTH} / ${CANVAS_HEIGHT}` }}>
           {loading && (
-            <div className="absolute inset-0 bg-sky-500 flex items-center justify-center z-10" style={{ width: CANVAS_WIDTH, height: CANVAS_HEIGHT }}>
+            <div className="absolute inset-0 bg-sky-500 flex items-center justify-center z-10">
               <Loader2 className="w-12 h-12 text-white animate-spin" />
             </div>
           )}
           
           {showOpeningScreen && !loading && (
-            <div className="absolute inset-0 bg-gradient-to-b from-sky-600 via-sky-700 to-sky-900 flex flex-col items-center justify-start z-40 overflow-y-auto" style={{ width: CANVAS_WIDTH, height: CANVAS_HEIGHT }}>
+            <div className="absolute inset-0 bg-gradient-to-b from-sky-600 via-sky-700 to-sky-900 flex flex-col items-center justify-start z-40 overflow-y-auto">
               <div className="w-full max-w-sm px-4 py-6 space-y-4">
                 {checkpointLevel > 1 && (
                   <div className="bg-white/10 backdrop-blur rounded-xl p-4 border border-white/20" data-testid="checkpoint-display">
@@ -4630,7 +4630,7 @@ export default function FlappyHadeda() {
             height={CANVAS_HEIGHT}
             onClick={jump}
             data-testid="canvas-game"
-            className="block cursor-pointer"
+            className="block cursor-pointer w-full h-auto"
           />
           
           {gameOver && gameWon && (
