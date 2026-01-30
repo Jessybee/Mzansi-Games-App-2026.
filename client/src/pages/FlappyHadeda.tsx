@@ -1466,9 +1466,11 @@ export default function FlappyHadeda() {
         if (Date.now() - lastSailboatSpawnRef.current > 2000 + Math.random() * 2000 && sailboats.length < 4) {
           const sailboatWidth = 204;  // 70% bigger than 120
           const sailboatHeight = 255; // 70% bigger than 150
-          // Position boats in lower portion (only the boat hull visible at bottom)
-          const minY = CANVAS_HEIGHT - sailboatHeight + 20;  // Most of boat visible
-          const maxY = CANVAS_HEIGHT - sailboatHeight + 80;  // Partial boat visible
+          // Spawn between 5% and 30% height from bottom
+          // 5% from bottom = Y at 95% of canvas height
+          // 30% from bottom = Y at 70% of canvas height
+          const minY = CANVAS_HEIGHT * 0.70 - sailboatHeight;  // 30% from bottom
+          const maxY = CANVAS_HEIGHT * 0.95 - sailboatHeight;  // 5% from bottom
           const yPosition = minY + Math.random() * (maxY - minY);
           // Random speed between -0.7 and +0.7 times base speed
           const speedMultiplier = (Math.random() * 1.4 - 0.7);  // -0.7 to +0.7
@@ -2213,16 +2215,19 @@ export default function FlappyHadeda() {
         const canvasRatio = CANVAS_WIDTH / CANVAS_HEIGHT;
         let drawWidth, drawHeight, drawX, drawY;
         
+        // For Knysna, enlarge 10% to hide borders and crop out bottom text
+        const scaleFactor = currentStage.obstacleType === 'knysna' ? 1.10 : 1.0;
+        
         if (imgRatio > canvasRatio) {
-          drawHeight = CANVAS_HEIGHT;
+          drawHeight = CANVAS_HEIGHT * scaleFactor;
           drawWidth = drawHeight * imgRatio;
           drawX = (CANVAS_WIDTH - drawWidth) / 2;
-          drawY = 0;
+          drawY = (CANVAS_HEIGHT - drawHeight) / 2;  // Center vertically
         } else {
-          drawWidth = CANVAS_WIDTH;
+          drawWidth = CANVAS_WIDTH * scaleFactor;
           drawHeight = drawWidth / imgRatio;
-          drawX = 0;
-          drawY = (CANVAS_HEIGHT - drawHeight) / 2;
+          drawX = (CANVAS_WIDTH - drawWidth) / 2;  // Center horizontally
+          drawY = (CANVAS_HEIGHT - drawHeight) / 2;  // Center vertically
         }
         
         ctx.drawImage(bgImage, drawX, drawY, drawWidth, drawHeight);
