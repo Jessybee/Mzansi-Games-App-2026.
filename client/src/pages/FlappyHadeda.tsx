@@ -74,6 +74,7 @@ interface OstrichEgg {
   archAmplitude: number;
   width: number;
   height: number;
+  horizontalDrift: number;  // Random horizontal drift factor
 }
 
 interface Kota {
@@ -356,6 +357,11 @@ export default function FlappyHadeda() {
   const flyingDonutsRef = useRef<FlyingDonut[]>([]);
   const lastDonutSpawnRef = useRef(0);
   
+  // Karoo lambchops (collectibles)
+  const lambchopsImgRef = useRef<HTMLImageElement | null>(null);
+  const lambchopsRef = useRef<FlyingDonut[]>([]);
+  const lastLambchopSpawnRef = useRef(0);
+  
   const currentStageIndexRef = useRef(0);
   const stageObstacleCountRef = useRef(0);
   const inTransitionRef = useRef(false);
@@ -479,6 +485,9 @@ export default function FlappyHadeda() {
       const ostrichEggImg = new Image();
       ostrichEggImg.src = "/games/flappy-hadeda/ostrich-egg.png";
       
+      const lambchopsImg = new Image();
+      lambchopsImg.src = "/games/flappy-hadeda/lambchops.png";
+      
       await Promise.all([
         new Promise((resolve) => {
           hadedaImg.onload = resolve;
@@ -596,6 +605,10 @@ export default function FlappyHadeda() {
           ostrichEggImg.onload = resolve;
           ostrichEggImg.onerror = resolve;
         }),
+        new Promise((resolve) => {
+          lambchopsImg.onload = resolve;
+          lambchopsImg.onerror = resolve;
+        }),
       ]);
       
       if (hadedaImg.complete && hadedaImg.naturalWidth > 0) {
@@ -686,6 +699,9 @@ export default function FlappyHadeda() {
       if (ostrichEggImg.complete && ostrichEggImg.naturalWidth > 0) {
         ostrichEggImgRef.current = ostrichEggImg;
       }
+      if (lambchopsImg.complete && lambchopsImg.naturalWidth > 0) {
+        lambchopsImgRef.current = lambchopsImg;
+      }
       
       // Load stage background images
       const stageBgAssets = GAME_STAGES
@@ -754,9 +770,11 @@ export default function FlappyHadeda() {
     windmillsRef.current = [];
     ostrichesRef.current = [];
     ostrichEggsRef.current = [];
+    lambchopsRef.current = [];
     lastWindmillSpawnRef.current = 0;
     lastOstrichSpawnRef.current = 0;
     lastEggSpawnRef.current = 0;
+    lastLambchopSpawnRef.current = 0;
     butterfliesRef.current = [];
     lastButterflySpawnRef.current = 0;
     lastBagSpawnRef.current = 0;
@@ -1141,6 +1159,26 @@ export default function FlappyHadeda() {
       rotationSpeed: randomRotationSpeed,
       width: DONUT_SIZE,
       height: DONUT_SIZE,
+      collected: false,
+    });
+  }, [getSpeed]);
+
+  const LAMBCHOP_SIZE = 35;  // Lambchop collectible size
+  
+  const spawnLambchop = useCallback(() => {
+    const randomAngle = Math.random() * Math.PI * 2;
+    const randomRotationSpeed = (Math.random() - 0.5) * 0.1;
+    const yPosition = 80 + Math.random() * (CANVAS_HEIGHT - 250);
+    
+    lambchopsRef.current.push({
+      x: CANVAS_WIDTH + LAMBCHOP_SIZE,
+      y: yPosition,
+      vx: -getSpeed() * 1.2,  // Same speed as donuts
+      vy: (Math.random() - 0.5) * 0.8,  // Gentle wobble like donuts
+      rotation: randomAngle,
+      rotationSpeed: randomRotationSpeed,
+      width: LAMBCHOP_SIZE,
+      height: LAMBCHOP_SIZE,
       collected: false,
     });
   }, [getSpeed]);
@@ -1792,22 +1830,29 @@ export default function FlappyHadeda() {
           lastOstrichSpawnRef.current = Date.now();
         }
         
-        // Spawn ostrich eggs (flying in HUGE slow arcs)
+        // Spawn ostrich eggs (flying in HUGE slow arcs with random horizontal drift)
         const eggs = ostrichEggsRef.current;
-        if (Date.now() - lastEggSpawnRef.current > 2500 + Math.random() * 2000 && eggs.length < 3) {
+        if (Date.now() - lastEggSpawnRef.current > 3000 + Math.random() * 2500 && eggs.length < 3) {
           const eggSize = 45;
           const baseY = CANVAS_HEIGHT * 0.4 + Math.random() * (CANVAS_HEIGHT * 0.3);
           eggs.push({
             x: CANVAS_WIDTH + eggSize,
             y: baseY,
-            vx: -getSpeed() * 0.7,  // Much slower horizontal movement
+            vx: -getSpeed() * 0.5,  // Very slow horizontal movement
             baseY: baseY,
-            archPhase: 0,
-            archAmplitude: 150 + Math.random() * 80,  // Huge 150-230px arcs!
+            archPhase: Math.random() * Math.PI,  // Random starting phase
+            archAmplitude: 150 + Math.random() * 100,  // Huge 150-250px arcs!
             width: eggSize,
             height: eggSize * 1.2,  // Slightly oval
+            horizontalDrift: (Math.random() - 0.5) * 0.8,  // Random horizontal drift factor
           });
           lastEggSpawnRef.current = Date.now();
+        }
+        
+        // Spawn flying lambchops (collectibles - same as donuts)
+        if (Date.now() - lastLambchopSpawnRef.current > 800 + Math.random() * 600 && lambchopsRef.current.length < 5) {
+          spawnLambchop();
+          lastLambchopSpawnRef.current = Date.now();
         }
       }
       
@@ -1829,6 +1874,7 @@ export default function FlappyHadeda() {
           windmillsRef.current = [];
           ostrichesRef.current = [];
           ostrichEggsRef.current = [];
+          lambchopsRef.current = [];
         }
       }
       
@@ -1951,6 +1997,24 @@ export default function FlappyHadeda() {
         // Remove if off screen or collected
         if (flyingDonuts[i].x + flyingDonuts[i].width < 0 || flyingDonuts[i].collected) {
           flyingDonuts.splice(i, 1);
+        }
+      }
+
+      // Update lambchops (same movement as donuts)
+      const lambchops = lambchopsRef.current;
+      for (let i = lambchops.length - 1; i >= 0; i--) {
+        lambchops[i].x += lambchops[i].vx;
+        lambchops[i].y += lambchops[i].vy;
+        lambchops[i].rotation += lambchops[i].rotationSpeed;
+        // Gentle random wobble like donuts
+        lambchops[i].vy += (Math.random() - 0.5) * 0.03;
+        lambchops[i].vy = Math.max(-1.2, Math.min(1.2, lambchops[i].vy));
+        // Bounce off top and bottom like donuts
+        if (lambchops[i].y < 50) lambchops[i].vy = Math.abs(lambchops[i].vy);
+        if (lambchops[i].y > CANVAS_HEIGHT - 120) lambchops[i].vy = -Math.abs(lambchops[i].vy);
+        // Remove if off screen or collected
+        if (lambchops[i].x + lambchops[i].width < 0 || lambchops[i].collected) {
+          lambchops.splice(i, 1);
         }
       }
 
@@ -2504,16 +2568,16 @@ export default function FlappyHadeda() {
           }
         }
         
-        // Move ostrich eggs (HUGE slow arcing flight with horizontal wobble)
+        // Move ostrich eggs (HUGE slow arcing flight with random horizontal drift)
         const eggs = ostrichEggsRef.current;
         for (let i = eggs.length - 1; i >= 0; i--) {
           const egg = eggs[i];
           egg.x += egg.vx;
-          egg.archPhase += 0.02;  // Much slower arc movement
-          // Add horizontal wobble based on cosine (perpendicular to vertical arc)
-          const horizontalWobble = Math.cos(egg.archPhase * 2) * 30;  // 30px horizontal sway
+          egg.archPhase += 0.015;  // Very slow arc movement
+          // Random horizontal drift based on egg's unique drift factor
+          const horizontalWobble = Math.sin(egg.archPhase * 1.5) * 40 * egg.horizontalDrift;
           egg.y = egg.baseY - Math.sin(egg.archPhase) * egg.archAmplitude;
-          egg.x += horizontalWobble * 0.02;  // Small horizontal drift per frame
+          egg.x += horizontalWobble * 0.03;  // More noticeable horizontal drift
           
           if (egg.x + egg.width < 0) {
             eggs.splice(i, 1);
@@ -2737,6 +2801,52 @@ export default function FlappyHadeda() {
                 life: 20,
                 size: 4 + Math.random() * 4,
                 color: '#FF69B4', // Pink for donuts
+              });
+            }
+          }
+        }
+        
+        // Collision detection for lambchops (bonus points in Karoo!)
+        const lambchops = lambchopsRef.current;
+        for (const chop of lambchops) {
+          if (chop.collected) continue;
+          
+          const birdLeft = bird.x + birdPadding;
+          const birdRight = bird.x + bird.width - birdPadding;
+          const birdTop = bird.y + birdPadding;
+          const birdBottom = bird.y + bird.height - birdPadding;
+          
+          const chopCenterX = chop.x + chop.width / 2;
+          const chopCenterY = chop.y + chop.height / 2;
+          const chopRadius = chop.width / 2;
+          
+          // Circle-rectangle collision
+          const closestX = Math.max(birdLeft, Math.min(chopCenterX, birdRight));
+          const closestY = Math.max(birdTop, Math.min(chopCenterY, birdBottom));
+          const distX = chopCenterX - closestX;
+          const distY = chopCenterY - closestY;
+          const distSq = distX * distX + distY * distY;
+          
+          if (distSq < chopRadius * chopRadius) {
+            // Collect the lambchop - bonus points!
+            chop.collected = true;
+            const bonusPoints = 2;
+            scoreRef.current += bonusPoints;
+            stageScoreRef.current += bonusPoints;
+            setScore(scoreRef.current);
+            setStageScore(stageScoreRef.current);
+            playHadedaSound(600, 0.4);
+            
+            // Spawn star effects (brown/red for meat)
+            for (let s = 0; s < 4; s++) {
+              starsRef.current.push({
+                x: chopCenterX,
+                y: chopCenterY,
+                vx: (Math.random() - 0.5) * 4,
+                vy: (Math.random() - 0.5) * 4,
+                life: 20,
+                size: 4 + Math.random() * 4,
+                color: '#8B4513', // Brown for lambchops
               });
             }
           }
@@ -3251,6 +3361,27 @@ export default function FlappyHadeda() {
           ctx.arc(0, 0, donut.width / 2.5, Math.PI, 0);
           ctx.fillStyle = "#FF69B4";
           ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Draw flying lambchops
+      for (const chop of lambchopsRef.current) {
+        if (chop.collected) continue;
+        ctx.save();
+        ctx.translate(chop.x + chop.width / 2, chop.y + chop.height / 2);
+        ctx.rotate(chop.rotation);
+        if (lambchopsImgRef.current) {
+          ctx.drawImage(lambchopsImgRef.current, -chop.width / 2, -chop.height / 2, chop.width, chop.height);
+        } else {
+          // Fallback: draw a simple lambchop shape
+          ctx.fillStyle = "#8B4513";  // Brown
+          ctx.beginPath();
+          ctx.ellipse(0, 0, chop.width / 2, chop.height / 3, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // Bone
+          ctx.fillStyle = "#F5DEB3";  // Wheat color
+          ctx.fillRect(-3, -chop.height / 2, 6, chop.height / 3);
         }
         ctx.restore();
       }
