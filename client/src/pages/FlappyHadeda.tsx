@@ -291,6 +291,9 @@ export default function FlappyHadeda() {
   // Tsitsikamma level refs
   const tsitsikammaTreeImgRef = useRef<HTMLImageElement | null>(null);
   const vervetMonkeyImgRef = useRef<HTMLImageElement | null>(null);
+  // Knysna ocean floor
+  const oceanWavesImgRef = useRef<HTMLImageElement | null>(null);
+  const oceanFloorOffsetRef = useRef(0);
   const forestTreesRef = useRef<ForestTree[]>([]);
   const vervetMonkeysRef = useRef<VervetMonkey[]>([]);
   const lastTreeSpawnRef = useRef(0);
@@ -406,6 +409,9 @@ export default function FlappyHadeda() {
       const vervetMonkeyImg = new Image();
       vervetMonkeyImg.src = "/games/flappy-hadeda/vervet-monkey.png";
       
+      const oceanWavesImg = new Image();
+      oceanWavesImg.src = "/games/flappy-hadeda/ocean-waves.png";
+      
       await Promise.all([
         new Promise((resolve) => {
           hadedaImg.onload = resolve;
@@ -495,6 +501,10 @@ export default function FlappyHadeda() {
           vervetMonkeyImg.onload = resolve;
           vervetMonkeyImg.onerror = resolve;
         }),
+        new Promise((resolve) => {
+          oceanWavesImg.onload = resolve;
+          oceanWavesImg.onerror = resolve;
+        }),
       ]);
       
       if (hadedaImg.complete && hadedaImg.naturalWidth > 0) {
@@ -564,6 +574,9 @@ export default function FlappyHadeda() {
       if (vervetMonkeyImg.complete && vervetMonkeyImg.naturalWidth > 0) {
         vervetMonkeyImgRef.current = vervetMonkeyImg;
       }
+      if (oceanWavesImg.complete && oceanWavesImg.naturalWidth > 0) {
+        oceanWavesImgRef.current = oceanWavesImg;
+      }
       
       // Load stage background images
       const stageBgAssets = GAME_STAGES
@@ -627,6 +640,7 @@ export default function FlappyHadeda() {
     vervetMonkeysRef.current = [];
     lastTreeSpawnRef.current = 0;
     lastMonkeySpawnRef.current = 0;
+    oceanFloorOffsetRef.current = 0;
     lastBagSpawnRef.current = 0;
     flyingDonutsRef.current = [];
     lastDonutSpawnRef.current = 0;
@@ -2016,6 +2030,21 @@ export default function FlappyHadeda() {
       
       // === KNYSNA SAILBOAT AND RAINCLOUD MOVEMENT ===
       if (currentStage.obstacleType === 'knysna' && !inTransitionRef.current) {
+        // Update ocean floor scroll
+        oceanFloorOffsetRef.current += currentSpeed;
+        
+        // Check collision with ocean floor
+        const oceanHeight = 80;
+        const oceanY = CANVAS_HEIGHT - oceanHeight;
+        if (bird.y + bird.height > oceanY + 10) {  // Small buffer for visual overlap
+          console.error('GAME OVER - OCEAN COLLISION');
+          setDeathReason("Splashed into the ocean!");
+          gameOverRef.current = true;
+          setGameOver(true);
+          playHadedaSound(2000, 1.0, true);
+          return;
+        }
+        
         // Update sailboats
         const sailboats = sailboatsRef.current;
         for (let i = sailboats.length - 1; i >= 0; i--) {
@@ -2559,6 +2588,27 @@ export default function FlappyHadeda() {
         ctx.restore();
       }
       
+      // Draw ocean floor (Knysna) - continuous scrolling waves at bottom
+      if (currentStage.obstacleType === 'knysna') {
+        const oceanHeight = 80;  // Height of the ocean floor
+        const oceanY = CANVAS_HEIGHT - oceanHeight;
+        
+        if (oceanWavesImgRef.current) {
+          const img = oceanWavesImgRef.current;
+          const imgWidth = img.width;
+          
+          // Draw multiple tiles to cover the width and loop
+          const offset = oceanFloorOffsetRef.current % imgWidth;
+          for (let x = -offset; x < CANVAS_WIDTH + imgWidth; x += imgWidth) {
+            ctx.drawImage(img, x, oceanY, imgWidth, oceanHeight);
+          }
+        } else {
+          // Fallback: simple blue wave
+          ctx.fillStyle = "#006994";
+          ctx.fillRect(0, oceanY, CANVAS_WIDTH, oceanHeight);
+        }
+      }
+      
       // Draw sailboats (Knysna) - flip based on direction
       for (const sailboat of sailboatsRef.current) {
         ctx.save();
@@ -2582,19 +2632,6 @@ export default function FlappyHadeda() {
           }
         }
         ctx.restore();
-        
-        // DEBUG: Draw triangular hitbox in red
-        const triTop = { x: sailboat.x + sailboat.width / 2, y: sailboat.y + 20 };
-        const triBottomLeft = { x: sailboat.x + 20, y: sailboat.y + sailboat.height - 10 };
-        const triBottomRight = { x: sailboat.x + sailboat.width - 20, y: sailboat.y + sailboat.height - 10 };
-        ctx.beginPath();
-        ctx.moveTo(triTop.x, triTop.y);
-        ctx.lineTo(triBottomLeft.x, triBottomLeft.y);
-        ctx.lineTo(triBottomRight.x, triBottomRight.y);
-        ctx.closePath();
-        ctx.strokeStyle = "red";
-        ctx.lineWidth = 2;
-        ctx.stroke();
       }
       
       // Draw rainclouds (Knysna)
