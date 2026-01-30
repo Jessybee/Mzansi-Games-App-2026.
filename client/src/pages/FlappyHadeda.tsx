@@ -1638,12 +1638,26 @@ export default function FlappyHadeda() {
     const canvas = canvasRef.current;
     if (!canvas || loading) return;
 
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { alpha: false });
     if (!ctx) return;
+    
+    // Enable image smoothing optimization for mobile
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'medium';
 
     let lastTime = 0;
+    let lastFrameTime = 0;
+    const TARGET_FPS = 60;
+    const FRAME_TIME = 1000 / TARGET_FPS;
 
     const gameLoop = (timestamp: number) => {
+      // Frame rate limiter for consistent performance on mobile
+      const elapsed = timestamp - lastFrameTime;
+      if (elapsed < FRAME_TIME * 0.9) {
+        animationRef.current = requestAnimationFrame(gameLoop);
+        return;
+      }
+      lastFrameTime = timestamp;
       if (!gameStarted) {
         ctx.fillStyle = "#87CEEB";
         ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
@@ -4710,6 +4724,7 @@ export default function FlappyHadeda() {
             onClick={jump}
             data-testid="canvas-game"
             className="block cursor-pointer w-full h-auto"
+            style={{ willChange: 'contents', transform: 'translateZ(0)' }}
           />
           
           {gameOver && gameWon && (
