@@ -4656,52 +4656,46 @@ export default function FlappyHadeda() {
           />
           
           {gameOver && gameWon && (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/80 z-30">
-              <div className="bg-gradient-to-b from-orange-900 to-yellow-900 rounded-lg p-6 max-w-md w-full mx-4 border-4 border-yellow-500">
-                {victoryImgRef.current ? (
-                  <img 
-                    src="/games/flappy-hadeda/egoli-victory.png" 
-                    alt="Victory - Hadeda in Johannesburg" 
-                    className="w-full rounded-lg mb-4"
-                  />
-                ) : (
-                  <div className="w-full h-48 bg-gradient-to-b from-orange-500 to-yellow-600 rounded-lg mb-4 flex items-center justify-center">
-                    <span className="text-6xl">🏆</span>
-                  </div>
-                )}
-                <h2 className="text-3xl font-bold text-yellow-400 text-center mb-3 drop-shadow-lg">YOU WON!</h2>
-                <p className="text-lg text-white text-center mb-4 leading-relaxed">
-                  Congrats! The Hadeda has reached <span className="text-yellow-400 font-bold">Johannesburg</span> - <span className="text-orange-400 font-bold">Egoli</span> - the City Of Gold!!
-                </p>
-                <p className="text-2xl text-yellow-300 text-center mb-6 font-bold">
-                  You have won <span className="text-3xl text-green-400">{score}</span> points!
-                </p>
-                
-                {!scoreSubmitted ? (
-                  <div className="space-y-3">
-                    <Input
-                      type="text"
-                      placeholder="Enter your name for the leaderboard"
-                      value={playerName}
-                      onChange={(e) => setPlayerName(e.target.value)}
-                      className="bg-yellow-900/50 border-yellow-600 text-white placeholder:text-yellow-200/50"
-                      data-testid="input-player-name-victory"
-                    />
-                    <Button
-                      onClick={() => {
-                        submitScoreMutation.mutate({ 
-                          playerName: playerName.trim() || "Champion", 
-                          score, 
-                          level 
-                        });
-                      }}
-                      disabled={submitScoreMutation.isPending}
-                      className="w-full bg-yellow-500 hover:bg-yellow-400 text-black font-bold"
-                      data-testid="button-submit-score-victory"
-                    >
-                      {submitScoreMutation.isPending ? "Saving..." : "Save Score to Leaderboard"}
-                    </Button>
-                    <div className="flex gap-3">
+            <div className="absolute inset-0 z-30">
+              <img 
+                src="/games/flappy-hadeda/egoli-victory.png" 
+                alt="Victory - Hadeda in Johannesburg" 
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 flex flex-col items-center justify-start pt-8 px-4">
+                <div className="text-center bg-black/50 rounded-xl p-4 backdrop-blur-sm max-w-md">
+                  <h2 className="text-4xl font-bold text-yellow-400 drop-shadow-lg mb-2">YOU WON!</h2>
+                  <p className="text-lg text-white leading-relaxed mb-2">
+                    Congrats! The Hadeda has reached <span className="text-yellow-400 font-bold">Johannesburg</span> - <span className="text-orange-400 font-bold">Egoli</span> - the City Of Gold!!
+                  </p>
+                  <p className="text-2xl text-yellow-300 font-bold mb-4">
+                    You scored <span className="text-3xl text-green-400">{score}</span> points!
+                  </p>
+                  
+                  {!scoreSubmitted ? (
+                    <div className="space-y-3">
+                      <Input
+                        type="text"
+                        placeholder="Enter your name for the leaderboard"
+                        value={playerName}
+                        onChange={(e) => setPlayerName(e.target.value)}
+                        className="bg-black/50 border-yellow-600 text-white placeholder:text-yellow-200/50"
+                        data-testid="input-player-name-victory"
+                      />
+                      <Button
+                        onClick={() => {
+                          submitScoreMutation.mutate({ 
+                            playerName: playerName.trim() || "Champion", 
+                            score, 
+                            level 
+                          });
+                        }}
+                        disabled={submitScoreMutation.isPending}
+                        className="w-full bg-yellow-500 hover:bg-yellow-400 text-black font-bold"
+                        data-testid="button-submit-score-victory"
+                      >
+                        {submitScoreMutation.isPending ? "Saving..." : "Save Score"}
+                      </Button>
                       <Button
                         onClick={() => {
                           if (victoryAudioRef.current) {
@@ -4715,24 +4709,15 @@ export default function FlappyHadeda() {
                           setShowOpeningScreen(true);
                           setCheatLevel(null);
                         }}
-                        className="flex-1 bg-green-600 hover:bg-green-500 font-bold"
+                        className="w-full bg-green-600 hover:bg-green-500 font-bold text-xl py-3"
                         data-testid="button-yebo-victory"
                       >
                         Yebo!
                       </Button>
-                      <Button
-                        onClick={() => setShowLeaderboard(true)}
-                        className="flex-1 bg-purple-600 hover:bg-purple-500 font-bold"
-                        data-testid="button-leaderboard-victory"
-                      >
-                        Leaderboard
-                      </Button>
                     </div>
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    <p className="text-green-400 text-center font-bold">Score saved! You're a champion!</p>
-                    <div className="flex gap-3">
+                  ) : (
+                    <div className="space-y-3">
+                      <p className="text-green-400 font-bold">Score saved! You're a champion!</p>
                       <Button
                         onClick={() => {
                           if (victoryAudioRef.current) {
@@ -4746,21 +4731,14 @@ export default function FlappyHadeda() {
                           setShowOpeningScreen(true);
                           setCheatLevel(null);
                         }}
-                        className="flex-1 bg-green-600 hover:bg-green-500 font-bold"
+                        className="w-full bg-green-600 hover:bg-green-500 font-bold text-xl py-3"
                         data-testid="button-yebo-victory-saved"
                       >
                         Yebo!
                       </Button>
-                      <Button
-                        onClick={() => setShowLeaderboard(true)}
-                        className="flex-1 bg-purple-600 hover:bg-purple-500 font-bold"
-                        data-testid="button-leaderboard-victory-saved"
-                      >
-                        Leaderboard
-                      </Button>
                     </div>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
             </div>
           )}
