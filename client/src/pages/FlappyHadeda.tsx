@@ -3516,17 +3516,18 @@ export default function FlappyHadeda() {
         const imgRatio = backdropImg.width / backdropImg.height;
         const canvasRatio = CANVAS_WIDTH / CANVAS_HEIGHT;
         let drawWidth, drawHeight, drawX, drawY;
+        const backdropScale = 1.20; // 20% overscan
         
         // Cover the canvas with the backdrop
         if (imgRatio > canvasRatio) {
-          drawHeight = CANVAS_HEIGHT;
+          drawHeight = CANVAS_HEIGHT * backdropScale;
           drawWidth = drawHeight * imgRatio;
           drawX = (CANVAS_WIDTH - drawWidth) / 2;
-          drawY = 0;
+          drawY = (CANVAS_HEIGHT - drawHeight) / 2;
         } else {
-          drawWidth = CANVAS_WIDTH;
+          drawWidth = CANVAS_WIDTH * backdropScale;
           drawHeight = drawWidth / imgRatio;
-          drawX = 0;
+          drawX = (CANVAS_WIDTH - drawWidth) / 2;
           drawY = (CANVAS_HEIGHT - drawHeight) / 2;
         }
         
@@ -3536,13 +3537,13 @@ export default function FlappyHadeda() {
       }
       
       if (bgImage) {
-        // Draw background image, cover the canvas fully with 10% overscan to prevent grey borders
+        // Draw background image, cover the canvas fully with 20% overscan to prevent grey borders
         const imgRatio = bgImage.width / bgImage.height;
         const canvasRatio = CANVAS_WIDTH / CANVAS_HEIGHT;
         let drawWidth, drawHeight, drawX, drawY;
         
-        // Apply 10% overscan to ALL background images to prevent grey borders
-        const scaleFactor = 1.10;
+        // Apply 20% overscan to ALL background images to prevent grey borders
+        const scaleFactor = 1.20;
         
         if (imgRatio > canvasRatio) {
           drawHeight = CANVAS_HEIGHT * scaleFactor;

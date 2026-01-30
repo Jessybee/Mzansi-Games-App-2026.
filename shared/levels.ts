@@ -69,7 +69,7 @@ export const GAME_STAGES: GameStage[] = [
     sceneIndex: 1,
     type: 'points',
     threshold: 5,  // Clear once to advance
-    bgAsset: '/games/flappy-hadeda/tablemountain-bg.png',
+    bgAsset: null,  // Uses mountain backdrop instead
     bgColor: '#5BA3C6',
     obstacleType: 'tablemountain',
     pointsPerObstacle: 5,
