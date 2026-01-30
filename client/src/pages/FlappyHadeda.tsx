@@ -377,6 +377,15 @@ export default function FlappyHadeda() {
   const lastEagleSpawnRef = useRef(0);
   const lastKlipspringerSpawnRef = useRef(0);
   
+  // Golden Gate elements
+  const orangeCliffsBgImgRef = useRef<HTMLImageElement | null>(null);
+  const redRocksImgRef = useRef<HTMLImageElement | null>(null);
+  const redRocksFloorImgRef = useRef<HTMLImageElement | null>(null);
+  const giantLizardImgRef = useRef<HTMLImageElement | null>(null);
+  const goldenGateRocksRef = useRef<{ x: number; y: number; width: number; height: number; hasLizard: boolean; lizardCollected: boolean }[]>([]);
+  const lastGoldenGateRockSpawnRef = useRef(0);
+  const redRocksFloorOffsetRef = useRef(0);
+  
   const currentStageIndexRef = useRef(0);
   const stageObstacleCountRef = useRef(0);
   const inTransitionRef = useRef(false);
@@ -402,6 +411,7 @@ export default function FlappyHadeda() {
     'stormsriver': 'Navigate the rock walls!',
     'karoo': 'Avoid windmills and eggs! Eat lambchops!',
     'drakensberg': 'Dodge rocks, eagles and klipspringers!',
+    'goldengate': 'Dodge the red rocks! Catch giant lizards!',
   };
   
   // Obstacle warning messages
@@ -417,6 +427,7 @@ export default function FlappyHadeda() {
     'stormsriver': 'Avoid the rock walls!',
     'karoo': 'Avoid windmills, ostriches and eggs!',
     'drakensberg': 'Avoid the rocks, eagles and klipspringers!',
+    'goldengate': 'Avoid the red rocks!',
   };
   const stageMountainRef = useRef<{ x: number; width: number; height: number; scored: boolean } | null>(null);
 
@@ -553,6 +564,16 @@ export default function FlappyHadeda() {
       eagleImg.src = "/games/flappy-hadeda/eagle.png";
       const klipspringerImg = new Image();
       klipspringerImg.src = "/games/flappy-hadeda/klipspringer.png";
+      
+      // Golden Gate images
+      const orangeCliffsBgImg = new Image();
+      orangeCliffsBgImg.src = "/games/flappy-hadeda/orangecliffs-bg.jpg";
+      const redRocksImg = new Image();
+      redRocksImg.src = "/games/flappy-hadeda/redrocks.png";
+      const redRocksFloorImg = new Image();
+      redRocksFloorImg.src = "/games/flappy-hadeda/redrocksfloor.png";
+      const giantLizardImg = new Image();
+      giantLizardImg.src = "/games/flappy-hadeda/giant-lizard.png";
       
       await Promise.all([
         new Promise((resolve) => {
@@ -789,6 +810,20 @@ export default function FlappyHadeda() {
         klipspringerImgRef.current = klipspringerImg;
       }
       
+      // Golden Gate image refs
+      if (orangeCliffsBgImg.complete && orangeCliffsBgImg.naturalWidth > 0) {
+        orangeCliffsBgImgRef.current = orangeCliffsBgImg;
+      }
+      if (redRocksImg.complete && redRocksImg.naturalWidth > 0) {
+        redRocksImgRef.current = redRocksImg;
+      }
+      if (redRocksFloorImg.complete && redRocksFloorImg.naturalWidth > 0) {
+        redRocksFloorImgRef.current = redRocksFloorImg;
+      }
+      if (giantLizardImg.complete && giantLizardImg.naturalWidth > 0) {
+        giantLizardImgRef.current = giantLizardImg;
+      }
+      
       // Load stage background images
       const stageBgAssets = GAME_STAGES
         .filter(s => s.bgAsset)
@@ -867,6 +902,9 @@ export default function FlappyHadeda() {
     lastRockSpawnRef.current = 0;
     lastEagleSpawnRef.current = 0;
     lastKlipspringerSpawnRef.current = 0;
+    goldenGateRocksRef.current = [];
+    lastGoldenGateRockSpawnRef.current = 0;
+    redRocksFloorOffsetRef.current = 0;
     butterfliesRef.current = [];
     lastButterflySpawnRef.current = 0;
     tutorialBgHueRef.current = 0;  // Reset tutorial background color
@@ -2025,6 +2063,26 @@ export default function FlappyHadeda() {
         }
       }
       
+      // === GOLDEN GATE STAGE SPAWNING ===
+      if (currentStage.obstacleType === 'goldengate' && !inTransitionRef.current) {
+        const rocks = goldenGateRocksRef.current;
+        // Spawn red rock obstacles with giant lizards on top
+        if (Date.now() - lastGoldenGateRockSpawnRef.current > 2200 + Math.random() * 1200 && rocks.length < 4) {
+          const rockHeight = 160 + Math.random() * 100;  // Tall red rocks
+          const rockWidth = rockHeight * 0.75;  // Slightly narrower than height
+          const hasLizard = Math.random() < 0.7;  // 70% chance to have a lizard on top
+          rocks.push({
+            x: CANVAS_WIDTH + rockWidth,
+            y: CANVAS_HEIGHT - 100 - rockHeight,  // Base at floor level (100px floor)
+            width: rockWidth,
+            height: rockHeight,
+            hasLizard: hasLizard,
+            lizardCollected: false,
+          });
+          lastGoldenGateRockSpawnRef.current = Date.now();
+        }
+      }
+      
       // Track distance for distance-based stages
       if (currentStage.type === 'distance') {
         stageDistanceRef.current += currentSpeed;
@@ -2047,6 +2105,7 @@ export default function FlappyHadeda() {
           drakensbergRocksRef.current = [];
           eaglesRef.current = [];
           klipspringersRef.current = [];
+          goldenGateRocksRef.current = [];
         }
       }
       
@@ -2945,6 +3004,101 @@ export default function FlappyHadeda() {
         }
       }
       
+      // === GOLDEN GATE MOVEMENT, COLLISION, AND COLLECTION ===
+      if (currentStage.obstacleType === 'goldengate') {
+        const rocks = goldenGateRocksRef.current;
+        for (let i = rocks.length - 1; i >= 0; i--) {
+          const rock = rocks[i];
+          rock.x -= currentSpeed;
+          
+          // Remove if off screen
+          if (rock.x + rock.width < 0) {
+            rocks.splice(i, 1);
+            continue;
+          }
+          
+          // Lizard collection detection (on top of rock)
+          if (rock.hasLizard && !rock.lizardCollected) {
+            const lizardWidth = 60;
+            const lizardHeight = 45;
+            const lizardX = rock.x + (rock.width - lizardWidth) / 2;
+            const lizardY = rock.y - lizardHeight + 10;  // Sitting on top of rock
+            
+            const birdPadding = 5;
+            if (bird.x + bird.width - birdPadding > lizardX &&
+                bird.x + birdPadding < lizardX + lizardWidth &&
+                bird.y + bird.height - birdPadding > lizardY &&
+                bird.y + birdPadding < lizardY + lizardHeight) {
+              // Collect the lizard - 10 points with special effect!
+              rock.lizardCollected = true;
+              scoreRef.current += 10;
+              setScore(scoreRef.current);
+              
+              // Special collect sound - triumphant tone
+              playCollectSound();
+              // Extra celebratory sound - higher pitched beep sequence
+              setTimeout(() => playHadedaSound(1200, 0.15), 50);
+              setTimeout(() => playHadedaSound(1500, 0.15), 100);
+              setTimeout(() => playHadedaSound(1800, 0.2), 150);
+            }
+          }
+          
+          // Triangular collision detection for red rock
+          const birdPadding = 8;
+          const birdCenterX = bird.x + bird.width / 2;
+          const birdCenterY = bird.y + bird.height / 2;
+          
+          // Triangle vertices: base at bottom, point at top
+          const rockBaseY = rock.y + rock.height;  // Bottom of rock
+          const rockTopY = rock.y;  // Top point of rock
+          const rockLeftX = rock.x;
+          const rockRightX = rock.x + rock.width;
+          const rockCenterX = rock.x + rock.width / 2;
+          
+          // Check if bird is within the triangular boundary
+          // Point-in-triangle test using barycentric coordinates
+          const inTriangle = (px: number, py: number) => {
+            const v0x = rockCenterX - rockLeftX;
+            const v0y = rockTopY - rockBaseY;
+            const v1x = rockRightX - rockLeftX;
+            const v1y = 0;
+            const v2x = px - rockLeftX;
+            const v2y = py - rockBaseY;
+            
+            const dot00 = v0x * v0x + v0y * v0y;
+            const dot01 = v0x * v1x + v0y * v1y;
+            const dot02 = v0x * v2x + v0y * v2y;
+            const dot11 = v1x * v1x + v1y * v1y;
+            const dot12 = v1x * v2x + v1y * v2y;
+            
+            const invDenom = 1 / (dot00 * dot11 - dot01 * dot01);
+            const u = (dot11 * dot02 - dot01 * dot12) * invDenom;
+            const v = (dot00 * dot12 - dot01 * dot02) * invDenom;
+            
+            return (u >= 0) && (v >= 0) && (u + v < 1);
+          };
+          
+          // Check bird corners for collision with triangle
+          const corners = [
+            { x: bird.x + birdPadding, y: bird.y + birdPadding },
+            { x: bird.x + bird.width - birdPadding, y: bird.y + birdPadding },
+            { x: bird.x + birdPadding, y: bird.y + bird.height - birdPadding },
+            { x: bird.x + bird.width - birdPadding, y: bird.y + bird.height - birdPadding },
+          ];
+          
+          for (const corner of corners) {
+            if (inTriangle(corner.x, corner.y)) {
+              console.error('GAME OVER - GOLDEN GATE RED ROCK COLLISION');
+              setDeathReason("Crashed into the red rocks!");
+              gameOverRef.current = true;
+              setGameOver(true);
+              playHadedaSound(2000, 1.0, true);
+              return;
+            }
+          }
+        }
+      }
+      
       if (currentStage.obstacleType === 'boulders' && !inTransitionRef.current) {
         const boulderHeight = 180;
         const boulderTop = CANVAS_HEIGHT - 20 - boulderHeight;
@@ -3001,7 +3155,9 @@ export default function FlappyHadeda() {
         bird.velocity = 0;
       }
       // Ground collision - bird dies when hitting the ground
-      if (bird.y + bird.height > CANVAS_HEIGHT - 25) {
+      // Different floor heights for different scenes
+      const floorHeight = (currentStage.obstacleType === 'stormsriver' || currentStage.obstacleType === 'drakensberg' || currentStage.obstacleType === 'goldengate') ? 100 : 25;
+      if (bird.y + bird.height > CANVAS_HEIGHT - floorHeight) {
         if (hasFlappedRef.current && graceFramesRef.current <= 0) {
           console.error(`GAME OVER - HIT GROUND`);
           setDeathReason("Crashed into the ground!");
@@ -3010,7 +3166,7 @@ export default function FlappyHadeda() {
           playHadedaSound(2000, 1.0, true);
           return;
         }
-        bird.y = CANVAS_HEIGHT - 25 - bird.height;
+        bird.y = CANVAS_HEIGHT - floorHeight - bird.height;
       }
       
       if (stageMountainRef.current && !inTransitionRef.current && hasFlappedRef.current && graceFramesRef.current <= 0) {
@@ -3680,8 +3836,68 @@ export default function FlappyHadeda() {
         }
       }
 
-      // Draw ground bars (skip for Knysna, Stormsriver, and Drakensberg - custom floors)
-      if (currentStage.obstacleType !== 'knysna' && currentStage.obstacleType !== 'stormsriver' && currentStage.obstacleType !== 'drakensberg') {
+      // Draw Golden Gate red rocks with giant lizards on top
+      for (const rock of goldenGateRocksRef.current) {
+        // Draw the red rock (triangular)
+        if (redRocksImgRef.current) {
+          ctx.drawImage(redRocksImgRef.current, rock.x, rock.y, rock.width, rock.height);
+        } else {
+          // Fallback: triangular red rock shape
+          ctx.fillStyle = "#A65C3A";
+          ctx.beginPath();
+          ctx.moveTo(rock.x + rock.width / 2, rock.y);  // Top point
+          ctx.lineTo(rock.x + rock.width, rock.y + rock.height);  // Bottom right
+          ctx.lineTo(rock.x, rock.y + rock.height);  // Bottom left
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "#8B4A2E";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+        
+        // Draw giant lizard on top if present and not collected
+        if (rock.hasLizard && !rock.lizardCollected) {
+          const lizardWidth = 60;
+          const lizardHeight = 45;
+          const lizardX = rock.x + (rock.width - lizardWidth) / 2;
+          const lizardY = rock.y - lizardHeight + 10;  // Sitting on top of rock
+          
+          if (giantLizardImgRef.current) {
+            // Add glow effect for visibility
+            ctx.save();
+            ctx.shadowColor = "#FFD700";
+            ctx.shadowBlur = 15;
+            ctx.drawImage(giantLizardImgRef.current, lizardX, lizardY, lizardWidth, lizardHeight);
+            ctx.restore();
+          } else {
+            // Fallback: simple lizard shape
+            ctx.fillStyle = "#CD853F";
+            ctx.beginPath();
+            // Body
+            ctx.ellipse(lizardX + lizardWidth / 2, lizardY + lizardHeight / 2, lizardWidth * 0.35, lizardHeight * 0.3, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // Head
+            ctx.beginPath();
+            ctx.ellipse(lizardX + lizardWidth * 0.75, lizardY + lizardHeight * 0.4, lizardWidth * 0.15, lizardHeight * 0.2, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // Tail
+            ctx.strokeStyle = "#CD853F";
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(lizardX + lizardWidth * 0.15, lizardY + lizardHeight / 2);
+            ctx.quadraticCurveTo(lizardX - 10, lizardY + lizardHeight * 0.3, lizardX - 20, lizardY + lizardHeight * 0.6);
+            ctx.stroke();
+            // Eye
+            ctx.fillStyle = "#00FF00";
+            ctx.beginPath();
+            ctx.arc(lizardX + lizardWidth * 0.8, lizardY + lizardHeight * 0.35, 3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      // Draw ground bars (skip for Knysna, Stormsriver, Drakensberg, and Golden Gate - custom floors)
+      if (currentStage.obstacleType !== 'knysna' && currentStage.obstacleType !== 'stormsriver' && currentStage.obstacleType !== 'drakensberg' && currentStage.obstacleType !== 'goldengate') {
         ctx.fillStyle = "#646464";
         ctx.fillRect(0, 0, CANVAS_WIDTH, 20);
         ctx.fillRect(0, CANVAS_HEIGHT - 10, CANVAS_WIDTH, 10);  // Thin bar at very bottom
@@ -3714,6 +3930,25 @@ export default function FlappyHadeda() {
         }
         // Top bar only
         ctx.fillStyle = "#5A4B3A";
+        ctx.fillRect(0, 0, CANVAS_WIDTH, 20);
+      }
+      
+      // Golden Gate custom red rocks floor
+      if (currentStage.obstacleType === 'goldengate') {
+        const floorHeight = 100;  // Red rocks floor at very bottom
+        if (redRocksFloorImgRef.current) {
+          redRocksFloorOffsetRef.current = (redRocksFloorOffsetRef.current + currentSpeed) % redRocksFloorImgRef.current.width;
+          const floorImg = redRocksFloorImgRef.current;
+          for (let x = -redRocksFloorOffsetRef.current; x < CANVAS_WIDTH; x += floorImg.width) {
+            ctx.drawImage(floorImg, x, CANVAS_HEIGHT - floorHeight, floorImg.width, floorHeight);
+          }
+        } else {
+          // Fallback: solid red-brown floor
+          ctx.fillStyle = "#A65C3A";
+          ctx.fillRect(0, CANVAS_HEIGHT - floorHeight, CANVAS_WIDTH, floorHeight);
+        }
+        // Top bar - matching orange cliffs color
+        ctx.fillStyle = "#8B5A3A";
         ctx.fillRect(0, 0, CANVAS_WIDTH, 20);
       }
       

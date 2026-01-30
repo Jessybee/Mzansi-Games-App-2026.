@@ -1,5 +1,5 @@
 export type StageType = 'count' | 'points' | 'distance';
-export type ObstacleType = 'walls' | 'spaza' | 'tablemountain' | 'penguin' | 'boulders' | 'waterfront' | 'knysna' | 'tsitsikamma' | 'stormsriver' | 'karoo' | 'drakensberg';
+export type ObstacleType = 'walls' | 'spaza' | 'tablemountain' | 'penguin' | 'boulders' | 'waterfront' | 'knysna' | 'tsitsikamma' | 'stormsriver' | 'karoo' | 'drakensberg' | 'goldengate';
 
 export interface GameStage {
   id: string;
@@ -177,6 +177,20 @@ export const GAME_STAGES: GameStage[] = [
     pointsPerObstacle: 1,
     welcomeTitle: 'The Dragon Mountains!',
     welcomeInstructions: 'Dodge the rocks! Avoid the eagles and klipspringers!',
+  },
+  {
+    id: 'l4-goldengate',
+    displayName: 'Golden Gate',
+    level: 4,
+    sceneIndex: 2,
+    type: 'distance',
+    threshold: 5000,
+    bgAsset: '/games/flappy-hadeda/orangecliffs-bg.jpg',
+    bgColor: '#C87A4A',
+    obstacleType: 'goldengate',
+    pointsPerObstacle: 1,
+    welcomeTitle: 'Golden Gate Highlands!',
+    welcomeInstructions: 'Dodge the red rocks! Catch the giant lizards for 10 points!',
   },
 
   // Level 5: Drakensberg (old - now updated)
