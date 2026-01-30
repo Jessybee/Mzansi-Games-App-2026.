@@ -2855,23 +2855,29 @@ export default function FlappyHadeda() {
         }
       }
 
-      // Draw ground bars (skip for Knysna - water scene only)
-      if (currentStage.obstacleType !== 'knysna') {
-        // Stormsriver has custom floor
-        if (currentStage.obstacleType === 'stormsriver' && stormsriverFloorImgRef.current) {
+      // Draw ground bars (skip for Knysna and Stormsriver - custom floors)
+      if (currentStage.obstacleType !== 'knysna' && currentStage.obstacleType !== 'stormsriver') {
+        ctx.fillStyle = "#646464";
+        ctx.fillRect(0, 0, CANVAS_WIDTH, 20);
+        ctx.fillRect(0, CANVAS_HEIGHT - 20, CANVAS_WIDTH, 20);
+      }
+      
+      // Stormsriver custom rocky floor (no grass)
+      if (currentStage.obstacleType === 'stormsriver') {
+        const floorHeight = 80;  // 2x taller rocky floor
+        if (stormsriverFloorImgRef.current) {
           stormsriverFloorOffsetRef.current = (stormsriverFloorOffsetRef.current + currentSpeed) % stormsriverFloorImgRef.current.width;
           const floorImg = stormsriverFloorImgRef.current;
-          const floorHeight = 40;  // Taller rocky floor
           for (let x = -stormsriverFloorOffsetRef.current; x < CANVAS_WIDTH; x += floorImg.width) {
             ctx.drawImage(floorImg, x, CANVAS_HEIGHT - floorHeight, floorImg.width, floorHeight);
           }
-          ctx.fillStyle = "#3A5F3A";
-          ctx.fillRect(0, 0, CANVAS_WIDTH, 20);
         } else {
-          ctx.fillStyle = "#646464";
-          ctx.fillRect(0, 0, CANVAS_WIDTH, 20);
-          ctx.fillRect(0, CANVAS_HEIGHT - 20, CANVAS_WIDTH, 20);
+          ctx.fillStyle = "#4A6B4A";
+          ctx.fillRect(0, CANVAS_HEIGHT - floorHeight, CANVAS_WIDTH, floorHeight);
         }
+        // Top bar only
+        ctx.fillStyle = "#3A5F3A";
+        ctx.fillRect(0, 0, CANVAS_WIDTH, 20);
       }
       
       for (const boulder of bouldersRef.current) {
