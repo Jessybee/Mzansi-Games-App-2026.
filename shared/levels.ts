@@ -1,5 +1,5 @@
 export type StageType = 'count' | 'points' | 'distance';
-export type ObstacleType = 'walls' | 'spaza' | 'tablemountain' | 'penguin' | 'boulders' | 'waterfront';
+export type ObstacleType = 'walls' | 'spaza' | 'tablemountain' | 'penguin' | 'boulders' | 'waterfront' | 'knysna';
 
 export interface GameStage {
   id: string;
@@ -105,20 +105,20 @@ export const GAME_STAGES: GameStage[] = [
     welcomeInstructions: 'Catch the fish! Avoid the boulders and penguins!',
   },
 
-  // Level 3: Garden Route (placeholder scenes)
+  // Level 3: Garden Route
   {
     id: 'l3-knysna',
     displayName: 'Knysna',
     level: 3,
     sceneIndex: 0,
     type: 'points',
-    threshold: 35,
-    bgAsset: null,
-    bgColor: '#228B22',
-    obstacleType: 'walls',
+    threshold: 20,  // Collect 20 fish to advance
+    bgAsset: '/images/backgrounds/bg-knysna.png',
+    bgColor: '#1E6B8A',
+    obstacleType: 'knysna',
     pointsPerObstacle: 1,
     welcomeTitle: 'Welcome to the Garden Route! Level 3!',
-    welcomeInstructions: 'Knysna Lagoon! Glide through the forests!',
+    welcomeInstructions: 'Knysna Lagoon! Catch the fish! Avoid the sailboats and rainclouds!',
   },
   {
     id: 'l3-tsitsikamma',

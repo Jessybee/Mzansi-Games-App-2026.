@@ -92,6 +92,25 @@ interface FlyingDonut {
   collected: boolean;
 }
 
+interface Sailboat {
+  x: number;
+  y: number;
+  vx: number;
+  width: number;
+  height: number;
+}
+
+interface Raincloud {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  baseY: number;  // For floating effect
+  floatPhase: number;
+  width: number;
+  height: number;
+}
+
 // Waterfront polygon hitbox (traced skyline - coordinates relative to obstacle, normalized 0-1)
 const WATERFRONT_POLYGON = [
   { x: 0, y: 1 },       // bottom left
@@ -244,6 +263,13 @@ export default function FlappyHadeda() {
   const floatingBouldersRef = useRef<Array<{ x: number; y: number; count: number; width: number; height: number }>>([]);
   const penguinsRef = useRef<Array<{ baseX: number; baseY: number; offsetY: number; jumpPhase: number; width: number; height: number }>>([]);
   const starsRef = useRef<Array<{ x: number; y: number; vx: number; vy: number; life: number; size: number; color?: string }>>([]);
+  // Knysna level refs
+  const sailboatImgRef = useRef<HTMLImageElement | null>(null);
+  const raincloudImgRef = useRef<HTMLImageElement | null>(null);
+  const sailboatsRef = useRef<Sailboat[]>([]);
+  const raincloudsRef = useRef<Raincloud[]>([]);
+  const lastSailboatSpawnRef = useRef(0);
+  const lastRaincloudSpawnRef = useRef(0);
   const waterfrontImgRef = useRef<HTMLImageElement | null>(null);
   const wbagImgRef = useRef<HTMLImageElement | null>(null);
   const waterfrontsRef = useRef<WaterfrontObstacle[]>([]);
@@ -343,6 +369,12 @@ export default function FlappyHadeda() {
       const donutImg = new Image();
       donutImg.src = "/images/obstacles/donut.png";
       
+      const sailboatImg = new Image();
+      sailboatImg.src = "/games/flappy-hadeda/sailboat.png";
+      
+      const raincloudImg = new Image();
+      raincloudImg.src = "/games/flappy-hadeda/raincloud.png";
+      
       await Promise.all([
         new Promise((resolve) => {
           hadedaImg.onload = resolve;
@@ -416,6 +448,14 @@ export default function FlappyHadeda() {
           wbagImg.onload = resolve;
           wbagImg.onerror = resolve;
         }),
+        new Promise((resolve) => {
+          sailboatImg.onload = resolve;
+          sailboatImg.onerror = resolve;
+        }),
+        new Promise((resolve) => {
+          raincloudImg.onload = resolve;
+          raincloudImg.onerror = resolve;
+        }),
       ]);
       
       if (hadedaImg.complete && hadedaImg.naturalWidth > 0) {
@@ -473,6 +513,12 @@ export default function FlappyHadeda() {
       if (donutImg.complete && donutImg.naturalWidth > 0) {
         donutImgRef.current = donutImg;
       }
+      if (sailboatImg.complete && sailboatImg.naturalWidth > 0) {
+        sailboatImgRef.current = sailboatImg;
+      }
+      if (raincloudImg.complete && raincloudImg.naturalWidth > 0) {
+        raincloudImgRef.current = raincloudImg;
+      }
       
       // Load stage background images
       const stageBgAssets = GAME_STAGES
@@ -528,6 +574,10 @@ export default function FlappyHadeda() {
     starsRef.current = [];
     waterfrontsRef.current = [];
     flyingBagsRef.current = [];
+    sailboatsRef.current = [];
+    raincloudsRef.current = [];
+    lastSailboatSpawnRef.current = 0;
+    lastRaincloudSpawnRef.current = 0;
     lastBagSpawnRef.current = 0;
     flyingDonutsRef.current = [];
     lastDonutSpawnRef.current = 0;
@@ -728,6 +778,10 @@ export default function FlappyHadeda() {
       flyingBagsRef.current = [];
       lastBagSpawnRef.current = 0;
       flyingDonutsRef.current = [];
+      sailboatsRef.current = [];
+      raincloudsRef.current = [];
+      lastSailboatSpawnRef.current = 0;
+      lastRaincloudSpawnRef.current = 0;
       lastDonutSpawnRef.current = 0;
       groundOffsetRef.current = 0;
       wallCountRef.current = 0;
@@ -1388,6 +1442,67 @@ export default function FlappyHadeda() {
         }
       }
       
+      // === KNYSNA STAGE SPAWNING ===
+      if (currentStage.obstacleType === 'knysna' && !inTransitionRef.current) {
+        // Spawn fish for points (middle of screen)
+        const fishes = fishRef.current;
+        if (Date.now() - lastFishSpawnRef.current > 1500 + Math.random() * 1000 && fishes.length < 4) {
+          const fishSize = 30;
+          // Spawn fish in the middle 60% of screen (avoiding sailboat and raincloud zones)
+          const yPosition = CANVAS_HEIGHT * 0.25 + Math.random() * (CANVAS_HEIGHT * 0.50);
+          fishes.push({
+            x: CANVAS_WIDTH + fishSize,
+            y: yPosition,
+            vx: -getSpeed() * 1.2,
+            vy: (Math.random() - 0.5) * 0.8,
+            width: fishSize,
+            height: fishSize * 0.7,
+          });
+          lastFishSpawnRef.current = Date.now();
+        }
+        
+        // Spawn sailboats (bottom 20% of screen)
+        const sailboats = sailboatsRef.current;
+        if (Date.now() - lastSailboatSpawnRef.current > 2500 + Math.random() * 1500 && sailboats.length < 3) {
+          const sailboatWidth = 80;
+          const sailboatHeight = 120;
+          // Bottom 20% means y position between CANVAS_HEIGHT * 0.80 and CANVAS_HEIGHT - sailboatHeight
+          const minY = CANVAS_HEIGHT * 0.80;
+          const maxY = CANVAS_HEIGHT - sailboatHeight - 20;  // Leave some ground margin
+          const yPosition = minY + Math.random() * (maxY - minY);
+          sailboats.push({
+            x: CANVAS_WIDTH + sailboatWidth,
+            y: yPosition,
+            vx: -getSpeed() * 0.6,  // Slow horizontal movement
+            width: sailboatWidth,
+            height: sailboatHeight,
+          });
+          lastSailboatSpawnRef.current = Date.now();
+        }
+        
+        // Spawn rainclouds (top 20% of screen with floating motion)
+        const rainclouds = raincloudsRef.current;
+        if (Date.now() - lastRaincloudSpawnRef.current > 3000 + Math.random() * 2000 && rainclouds.length < 3) {
+          const cloudWidth = 100;
+          const cloudHeight = 80;
+          // Top 20% means y position between 30 and CANVAS_HEIGHT * 0.20
+          const minY = 30;
+          const maxY = CANVAS_HEIGHT * 0.20 - cloudHeight;
+          const yPosition = minY + Math.random() * Math.max(50, maxY - minY);
+          rainclouds.push({
+            x: CANVAS_WIDTH + cloudWidth,
+            y: yPosition,
+            vx: -getSpeed() * 0.5,  // Slow horizontal
+            vy: 0,
+            baseY: yPosition,
+            floatPhase: Math.random() * Math.PI * 2,  // Random starting phase
+            width: cloudWidth,
+            height: cloudHeight,
+          });
+          lastRaincloudSpawnRef.current = Date.now();
+        }
+      }
+      
       // Track distance for distance-based stages
       if (currentStage.type === 'distance') {
         stageDistanceRef.current += currentSpeed;
@@ -1759,9 +1874,25 @@ export default function FlappyHadeda() {
         
         if (dist < (bird.width + fish.width) / 2.5) {
           fishes.splice(i, 1);
-          scoreRef.current += 3;  // Fish worth 3 points
-          setScore(scoreRef.current);
-          playHadedaSound(450, 0.4);
+          // For Knysna, fish are worth pointsPerObstacle and trigger stage progress
+          if (currentStage.obstacleType === 'knysna') {
+            const pointsEarned = currentStage.pointsPerObstacle;
+            scoreRef.current += pointsEarned;
+            setScore(scoreRef.current);
+            stageScoreRef.current += pointsEarned;
+            setStageScore(stageScoreRef.current);
+            playHadedaSound(450, 0.4);
+            if (checkStageProgress(pointsEarned)) {
+              advanceToNextStage();
+              fishRef.current = [];
+              sailboatsRef.current = [];
+              raincloudsRef.current = [];
+            }
+          } else {
+            scoreRef.current += 3;  // Fish worth 3 points at Boulders Beach
+            setScore(scoreRef.current);
+            playHadedaSound(450, 0.4);
+          }
           
           // Sparkle effect
           for (let j = 0; j < 10; j++) {
@@ -1776,6 +1907,65 @@ export default function FlappyHadeda() {
               size: 3 + Math.random() * 3,
               color: ['#00CED1', '#40E0D0', '#48D1CC', '#7FFFD4'][Math.floor(Math.random() * 4)],
             });
+          }
+        }
+      }
+      
+      // === KNYSNA SAILBOAT AND RAINCLOUD MOVEMENT ===
+      if (currentStage.obstacleType === 'knysna' && !inTransitionRef.current) {
+        // Update sailboats
+        const sailboats = sailboatsRef.current;
+        for (let i = sailboats.length - 1; i >= 0; i--) {
+          const sailboat = sailboats[i];
+          sailboat.x += sailboat.vx;
+          
+          // Remove if off screen
+          if (sailboat.x + sailboat.width < 0) {
+            sailboats.splice(i, 1);
+            continue;
+          }
+          
+          // Collision detection with bird
+          const birdPadding = 10;
+          if (bird.x + bird.width - birdPadding > sailboat.x + 10 &&
+              bird.x + birdPadding < sailboat.x + sailboat.width - 10 &&
+              bird.y + bird.height - birdPadding > sailboat.y + 20 &&
+              bird.y + birdPadding < sailboat.y + sailboat.height) {
+            console.error('GAME OVER - SAILBOAT COLLISION');
+            setDeathReason("Crashed into a sailboat!");
+            gameOverRef.current = true;
+            setGameOver(true);
+            playHadedaSound(2000, 1.0, true);
+            return;
+          }
+        }
+        
+        // Update rainclouds with floating motion
+        const rainclouds = raincloudsRef.current;
+        for (let i = rainclouds.length - 1; i >= 0; i--) {
+          const cloud = rainclouds[i];
+          cloud.x += cloud.vx;
+          cloud.floatPhase += 0.02;  // Slow floating
+          cloud.y = cloud.baseY + Math.sin(cloud.floatPhase) * 15;  // Float up/down 15px
+          
+          // Remove if off screen
+          if (cloud.x + cloud.width < 0) {
+            rainclouds.splice(i, 1);
+            continue;
+          }
+          
+          // Collision detection with bird
+          const birdPadding = 8;
+          if (bird.x + bird.width - birdPadding > cloud.x + 15 &&
+              bird.x + birdPadding < cloud.x + cloud.width - 15 &&
+              bird.y + bird.height - birdPadding > cloud.y + 5 &&
+              bird.y + birdPadding < cloud.y + cloud.height - 30) {  // Exclude rain part
+            console.error('GAME OVER - RAINCLOUD COLLISION');
+            setDeathReason("Got caught in the rain!");
+            gameOverRef.current = true;
+            setGameOver(true);
+            playHadedaSound(2000, 1.0, true);
+            return;
           }
         }
       }
@@ -2172,6 +2362,49 @@ export default function FlappyHadeda() {
           }
         }
         ctx.restore();
+      }
+      
+      // Draw sailboats (Knysna)
+      for (const sailboat of sailboatsRef.current) {
+        if (sailboatImgRef.current) {
+          ctx.drawImage(sailboatImgRef.current, sailboat.x, sailboat.y, sailboat.width, sailboat.height);
+        } else {
+          // Fallback: draw a simple sailboat shape
+          ctx.fillStyle = "#8B4513";
+          ctx.fillRect(sailboat.x, sailboat.y + sailboat.height * 0.7, sailboat.width, sailboat.height * 0.3);
+          ctx.fillStyle = "#FFFFFF";
+          ctx.beginPath();
+          ctx.moveTo(sailboat.x + sailboat.width * 0.5, sailboat.y);
+          ctx.lineTo(sailboat.x + sailboat.width * 0.5, sailboat.y + sailboat.height * 0.7);
+          ctx.lineTo(sailboat.x + sailboat.width * 0.1, sailboat.y + sailboat.height * 0.6);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+      
+      // Draw rainclouds (Knysna)
+      for (const cloud of raincloudsRef.current) {
+        if (raincloudImgRef.current) {
+          ctx.drawImage(raincloudImgRef.current, cloud.x, cloud.y, cloud.width, cloud.height);
+        } else {
+          // Fallback: draw a simple cloud shape
+          ctx.fillStyle = "#7B8B8B";
+          ctx.beginPath();
+          ctx.ellipse(cloud.x + cloud.width * 0.3, cloud.y + 25, 25, 20, 0, 0, Math.PI * 2);
+          ctx.ellipse(cloud.x + cloud.width * 0.5, cloud.y + 20, 30, 25, 0, 0, Math.PI * 2);
+          ctx.ellipse(cloud.x + cloud.width * 0.7, cloud.y + 25, 25, 20, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // Rain lines
+          ctx.strokeStyle = "#4682B4";
+          ctx.lineWidth = 2;
+          for (let i = 0; i < 5; i++) {
+            const rx = cloud.x + cloud.width * (0.2 + i * 0.15);
+            ctx.beginPath();
+            ctx.moveTo(rx, cloud.y + 45);
+            ctx.lineTo(rx - 5, cloud.y + cloud.height);
+            ctx.stroke();
+          }
+        }
       }
 
       ctx.fillStyle = "#646464";
