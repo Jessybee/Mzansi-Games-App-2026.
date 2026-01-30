@@ -530,7 +530,7 @@ export default function FlappyHadeda() {
       stormsriverRockImg.src = "/games/flappy-hadeda/stormsriver-rocks.png";
       
       const stormsriverFloorImg = new Image();
-      stormsriverFloorImg.src = "/games/flappy-hadeda/stormsriver-floor.jpg";
+      stormsriverFloorImg.src = "/games/flappy-hadeda/stormsriver-floor.png";
       
       const windmillImg = new Image();
       windmillImg.src = "/games/flappy-hadeda/windmill.png";
@@ -3684,9 +3684,17 @@ export default function FlappyHadeda() {
         ctx.fillRect(0, CANVAS_HEIGHT - 10, CANVAS_WIDTH, 10);  // Thin bar at very bottom
       }
       
-      // Stormsriver - no floor for now (disabled)
+      // Stormsriver custom rocky floor
       if (currentStage.obstacleType === 'stormsriver') {
-        // Floor disabled - just top bar
+        const floorHeight = 80;  // Rocky floor at very bottom
+        if (stormsriverFloorImgRef.current) {
+          stormsriverFloorOffsetRef.current = (stormsriverFloorOffsetRef.current + currentSpeed) % stormsriverFloorImgRef.current.width;
+          const floorImg = stormsriverFloorImgRef.current;
+          for (let x = -stormsriverFloorOffsetRef.current; x < CANVAS_WIDTH; x += floorImg.width) {
+            ctx.drawImage(floorImg, x, CANVAS_HEIGHT - floorHeight, floorImg.width, floorHeight);
+          }
+        }
+        // Top bar only
         ctx.fillStyle = "#3A5F3A";
         ctx.fillRect(0, 0, CANVAS_WIDTH, 20);
       }
