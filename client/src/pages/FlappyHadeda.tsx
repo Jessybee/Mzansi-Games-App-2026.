@@ -1466,11 +1466,9 @@ export default function FlappyHadeda() {
         if (Date.now() - lastSailboatSpawnRef.current > 2000 + Math.random() * 2000 && sailboats.length < 4) {
           const sailboatWidth = 204;  // 70% bigger than 120
           const sailboatHeight = 255; // 70% bigger than 150
-          // Spawn between 5% and 30% height from bottom
-          // 5% from bottom = Y at 95% of canvas height
-          // 30% from bottom = Y at 70% of canvas height
-          const minY = CANVAS_HEIGHT * 0.70 - sailboatHeight;  // 30% from bottom
-          const maxY = CANVAS_HEIGHT * 0.95 - sailboatHeight;  // 5% from bottom
+          // Spawn between 25% and 50% height from bottom (moved up 20%)
+          const minY = CANVAS_HEIGHT * 0.50 - sailboatHeight;  // 50% from bottom
+          const maxY = CANVAS_HEIGHT * 0.75 - sailboatHeight;  // 25% from bottom
           const yPosition = minY + Math.random() * (maxY - minY);
           // Random speed between -0.7 and +0.7 times base speed
           const speedMultiplier = (Math.random() * 1.4 - 0.7);  // -0.7 to +0.7
@@ -1934,12 +1932,30 @@ export default function FlappyHadeda() {
             continue;
           }
           
-          // Collision detection with bird
-          const birdPadding = 10;
-          if (bird.x + bird.width - birdPadding > sailboat.x + 10 &&
-              bird.x + birdPadding < sailboat.x + sailboat.width - 10 &&
-              bird.y + bird.height - birdPadding > sailboat.y + 20 &&
-              bird.y + birdPadding < sailboat.y + sailboat.height) {
+          // Triangular collision detection with bird
+          // Triangle points: top-center (mast), bottom-left, bottom-right
+          const triTop = { x: sailboat.x + sailboat.width / 2, y: sailboat.y + 20 };
+          const triBottomLeft = { x: sailboat.x + 20, y: sailboat.y + sailboat.height - 10 };
+          const triBottomRight = { x: sailboat.x + sailboat.width - 20, y: sailboat.y + sailboat.height - 10 };
+          
+          // Check if bird center is inside the triangle
+          const birdCenterX = bird.x + bird.width / 2;
+          const birdCenterY = bird.y + bird.height / 2;
+          
+          // Point-in-triangle test using barycentric coordinates
+          const sign = (p1x: number, p1y: number, p2x: number, p2y: number, p3x: number, p3y: number) => {
+            return (p1x - p3x) * (p2y - p3y) - (p2x - p3x) * (p1y - p3y);
+          };
+          
+          const d1 = sign(birdCenterX, birdCenterY, triTop.x, triTop.y, triBottomLeft.x, triBottomLeft.y);
+          const d2 = sign(birdCenterX, birdCenterY, triBottomLeft.x, triBottomLeft.y, triBottomRight.x, triBottomRight.y);
+          const d3 = sign(birdCenterX, birdCenterY, triBottomRight.x, triBottomRight.y, triTop.x, triTop.y);
+          
+          const hasNeg = (d1 < 0) || (d2 < 0) || (d3 < 0);
+          const hasPos = (d1 > 0) || (d2 > 0) || (d3 > 0);
+          const isInsideTriangle = !(hasNeg && hasPos);
+          
+          if (isInsideTriangle) {
             console.error('GAME OVER - SAILBOAT COLLISION');
             setDeathReason("Crashed into a sailboat!");
             gameOverRef.current = true;
@@ -2405,6 +2421,19 @@ export default function FlappyHadeda() {
           }
         }
         ctx.restore();
+        
+        // DEBUG: Draw triangular hitbox in red
+        const triTop = { x: sailboat.x + sailboat.width / 2, y: sailboat.y + 20 };
+        const triBottomLeft = { x: sailboat.x + 20, y: sailboat.y + sailboat.height - 10 };
+        const triBottomRight = { x: sailboat.x + sailboat.width - 20, y: sailboat.y + sailboat.height - 10 };
+        ctx.beginPath();
+        ctx.moveTo(triTop.x, triTop.y);
+        ctx.lineTo(triBottomLeft.x, triBottomLeft.y);
+        ctx.lineTo(triBottomRight.x, triBottomRight.y);
+        ctx.closePath();
+        ctx.strokeStyle = "red";
+        ctx.lineWidth = 2;
+        ctx.stroke();
       }
       
       // Draw rainclouds (Knysna)
