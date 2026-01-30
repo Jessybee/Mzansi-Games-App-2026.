@@ -2066,14 +2066,16 @@ export default function FlappyHadeda() {
       // === GOLDEN GATE STAGE SPAWNING ===
       if (currentStage.obstacleType === 'goldengate' && !inTransitionRef.current) {
         const rocks = goldenGateRocksRef.current;
-        // Spawn red rock obstacles with giant lizards on top
-        if (Date.now() - lastGoldenGateRockSpawnRef.current > 2200 + Math.random() * 1200 && rocks.length < 4) {
-          const rockHeight = 160 + Math.random() * 100;  // Tall red rocks
-          const rockWidth = rockHeight * 0.75;  // Slightly narrower than height
-          const hasLizard = Math.random() < 0.7;  // 70% chance to have a lizard on top
+        // Spawn red rock obstacles 3x more frequently with varied sizes
+        // Only ~25% carry lizards
+        if (Date.now() - lastGoldenGateRockSpawnRef.current > 700 + Math.random() * 400 && rocks.length < 12) {
+          // Much more varied rock sizes: 80px to 280px tall
+          const rockHeight = 80 + Math.random() * 200;
+          const rockWidth = rockHeight * (0.6 + Math.random() * 0.3);  // Width varies 60-90% of height
+          const hasLizard = Math.random() < 0.25;  // Only 25% chance to have a lizard on top
           rocks.push({
             x: CANVAS_WIDTH + rockWidth,
-            y: CANVAS_HEIGHT - 100 - rockHeight,  // Base at floor level (100px floor)
+            y: CANVAS_HEIGHT - 100 - rockHeight,  // Base ON the floor (100px floor)
             width: rockWidth,
             height: rockHeight,
             hasLizard: hasLizard,
