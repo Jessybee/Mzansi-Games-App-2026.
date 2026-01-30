@@ -88,7 +88,7 @@ function saveProgress(progress: LogicPuzzleProgress) {
   }
 }
 
-type GameState = "menu" | "river-menu" | "scale-menu" | "liquid-menu" | "mazes-menu" | "scale-playing" | "spaza-playing" | "potjie-playing" | "liquid-playing" | "kota-playing" | "kraal-playing" | "trek-playing" | "springbok-playing" | "pangolin-playing" | "braai-playing" | "commission-playing" | "koesister-playing" | "galjoen-playing" | "playing" | "failed" | "victory" | "leaderboard";
+type GameState = "menu" | "river-menu" | "scale-menu" | "liquid-menu" | "mazes-menu" | "scale-playing" | "spaza-playing" | "potjie-playing" | "liquid-playing" | "kota-playing" | "kraal-playing" | "trek-playing" | "springbok-playing" | "pangolin-playing" | "commission-playing" | "koesister-playing" | "galjoen-playing" | "playing" | "failed" | "victory" | "leaderboard";
 
 interface GameData {
   leftBank: string[];
@@ -488,7 +488,7 @@ export default function LogicPuzzles() {
     const kotaProgress = getProgressCount("kotaBuilder", 1);
     const kraalProgress = getProgressCount("theKraal", 1);
     const trekProgress = getProgressCount("greatTrek", 1);
-    const mazesProgress = getProgressCount("mazes", 3);
+    const mazesProgress = getProgressCount("mazes", 2);
     const commissionProgress = getProgressCount("commissionOfInquiry", commissionPuzzles.length);
     const koesisterProgress = getProgressCount("koesisterMystery", 1);
     const galjeoPuzzleProgress = getProgressCount("galjeoPuzzle", 1);
@@ -610,7 +610,7 @@ export default function LogicPuzzles() {
                     <span className={`text-xs px-2 py-1 rounded-full font-medium mt-2 inline-block ${
                       mazesProgress.solved > 0 ? 'bg-green-100 text-green-700' : 'bg-green-100 text-green-700'
                     }`}>
-                      {mazesProgress.solved > 0 ? `${mazesProgress.solved}/3 solved` : '3 puzzles'}
+                      {mazesProgress.solved > 0 ? `${mazesProgress.solved}/2 solved` : '2 puzzles'}
                     </span>
                   </div>
                   <ArrowLeft className="w-6 h-6 rotate-180 text-green-500" />

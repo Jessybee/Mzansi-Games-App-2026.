@@ -30,111 +30,73 @@ interface SpringbokStrategyGameProps {
   onComplete: (moves: number) => void;
 }
 
-// Harder puzzle with 24 nodes and diagonal connections
-// Solution: 0→1(K)→7(P)→8(K)→14(P)→15(K)→21(P)→22(K)→23(P)
 const puzzleData: PuzzleData = {
   nodes: [
-    // Row 1 (bottom) - y=550
     { id: 0, x: 60, y: 550, label: "KICK OFF" },
     { id: 1, x: 140, y: 550 },
     { id: 2, x: 220, y: 550 },
     { id: 3, x: 300, y: 550 },
     { id: 4, x: 380, y: 550 },
     { id: 5, x: 460, y: 550 },
-    // Row 2 - y=440
     { id: 6, x: 60, y: 440 },
     { id: 7, x: 140, y: 440 },
     { id: 8, x: 220, y: 440 },
     { id: 9, x: 300, y: 440 },
     { id: 10, x: 380, y: 440 },
     { id: 11, x: 460, y: 440 },
-    // Row 3 - y=330
     { id: 12, x: 60, y: 330 },
     { id: 13, x: 140, y: 330 },
     { id: 14, x: 220, y: 330 },
     { id: 15, x: 300, y: 330 },
     { id: 16, x: 380, y: 330 },
     { id: 17, x: 460, y: 330 },
-    // Row 4 - y=220
     { id: 18, x: 100, y: 220 },
     { id: 19, x: 180, y: 220 },
     { id: 20, x: 260, y: 220 },
     { id: 21, x: 340, y: 220 },
     { id: 22, x: 420, y: 220 },
-    // Row 5 (top) - y=110
     { id: 23, x: 260, y: 110, label: "TRY LINE" },
   ],
   edges: [
-    // Row 1 horizontal connections
-    { from: 0, to: 1, type: 0 },  // K - SOLUTION PATH
-    { from: 1, to: 2, type: 0 },  // K - dead end (can't use after 0→1)
-    { from: 2, to: 3, type: 1 },  // P
-    { from: 3, to: 4, type: 0 },  // K
-    { from: 4, to: 5, type: 1 },  // P
-    
-    // Row 1 to Row 2 vertical
-    { from: 0, to: 6, type: 1 },  // P - trap (leads to dead end)
-    { from: 1, to: 7, type: 1 },  // P - SOLUTION PATH
-    { from: 2, to: 8, type: 0 },  // K
-    { from: 3, to: 9, type: 1 },  // P
-    { from: 4, to: 10, type: 0 }, // K
-    { from: 5, to: 11, type: 0 }, // K
-    
-    // Row 1 to Row 2 diagonals
-    { from: 0, to: 7, type: 0 },  // K - trap
-    { from: 2, to: 9, type: 1 },  // P diagonal
-    { from: 4, to: 11, type: 1 }, // P diagonal
-    
-    // Row 2 horizontal connections
-    { from: 6, to: 7, type: 0 },  // K
-    { from: 7, to: 8, type: 0 },  // K - SOLUTION PATH
-    { from: 8, to: 9, type: 1 },  // P
-    { from: 9, to: 10, type: 0 }, // K
-    { from: 10, to: 11, type: 1 },// P
-    
-    // Row 2 to Row 3 vertical
-    { from: 6, to: 12, type: 1 }, // P
-    { from: 7, to: 13, type: 0 }, // K - trap
-    { from: 8, to: 14, type: 1 }, // P - SOLUTION PATH
-    { from: 9, to: 15, type: 0 }, // K
-    { from: 10, to: 16, type: 1 },// P
-    { from: 11, to: 17, type: 0 },// K
-    
-    // Row 2 to Row 3 diagonals
-    { from: 7, to: 14, type: 1 }, // P - trap (same as solution edge type)
-    { from: 9, to: 16, type: 1 }, // P diagonal
-    { from: 10, to: 17, type: 0 },// K diagonal
-    
-    // Row 3 horizontal connections
-    { from: 12, to: 13, type: 0 },// K
-    { from: 13, to: 14, type: 1 },// P
-    { from: 14, to: 15, type: 0 },// K - SOLUTION PATH
-    { from: 15, to: 16, type: 1 },// P
-    { from: 16, to: 17, type: 0 },// K
-    
-    // Row 3 to Row 4 vertical
-    { from: 12, to: 18, type: 0 },// K
-    { from: 13, to: 19, type: 1 },// P
-    { from: 14, to: 20, type: 0 },// K - trap
-    { from: 15, to: 21, type: 1 },// P - SOLUTION PATH
-    { from: 16, to: 22, type: 0 },// K
-    
-    // Row 3 to Row 4 diagonals
-    { from: 12, to: 19, type: 1 },// P diagonal
-    { from: 14, to: 21, type: 1 },// P diagonal - trap
-    { from: 16, to: 21, type: 1 },// P diagonal
-    
-    // Row 4 horizontal connections
-    { from: 18, to: 19, type: 1 },// P
-    { from: 19, to: 20, type: 0 },// K
-    { from: 20, to: 21, type: 1 },// P
-    { from: 21, to: 22, type: 0 },// K - SOLUTION PATH
-    
-    // Row 4 to Row 5 (goal)
-    { from: 19, to: 23, type: 0 },// K - trap (need P to finish)
-    { from: 20, to: 23, type: 1 },// P - trap
-    { from: 21, to: 23, type: 0 },// K - trap (came from P, need K but wrong position)
-    { from: 22, to: 23, type: 1 },// P - SOLUTION PATH (came from K)
+    { from: 0, to: 7, type: 0 },
+    { from: 7, to: 1, type: 1 },
+    { from: 1, to: 2, type: 0 },
+    { from: 2, to: 9, type: 1 },
+    { from: 9, to: 10, type: 0 },
+    { from: 10, to: 11, type: 1 },
+    { from: 11, to: 4, type: 0 },
+    { from: 4, to: 3, type: 1 },
+    { from: 4, to: 5, type: 1 },
+    { from: 11, to: 17, type: 0 },
+    { from: 17, to: 22, type: 1 },
+    { from: 22, to: 16, type: 0 },
+    { from: 16, to: 15, type: 1 },
+    { from: 15, to: 14, type: 0 },
+    { from: 14, to: 13, type: 1 },
+    { from: 13, to: 6, type: 0 },
+    { from: 6, to: 12, type: 1 },
+    { from: 12, to: 18, type: 0 },
+    { from: 18, to: 19, type: 1 },
+    { from: 19, to: 20, type: 0 },
+    { from: 20, to: 23, type: 1 },
+    { from: 23, to: 21, type: 1 },
+    { from: 14, to: 8, type: 0 },
+    { from: 5, to: 11, type: 0 },
+    { from: 6, to: 0, type: 1 },
+    { from: 16, to: 21, type: 0 },
+    { from: 0, to: 6, type: 1 },
+    { from: 0, to: 1, type: 0 },
+    { from: 23, to: 22, type: 1 },
+    { from: 10, to: 16, type: 0 },
+    { from: 16, to: 10, type: 0 },
+    { from: 13, to: 12, type: 0 },
+    { from: 19, to: 12, type: 0 },
+    { from: 11, to: 5, type: 0 },
+    { from: 8, to: 7, type: 0 },
+    { from: 8, to: 1, type: 0 },
+    { from: 22, to: 23, type: 1 },
+    { from: 17, to: 16, type: 0 },
+    { from: 15, to: 20, type: 1 },
   ],
   startNodeId: 0,
   endNodeId: 23
