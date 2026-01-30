@@ -1464,12 +1464,12 @@ export default function FlappyHadeda() {
         // Spawn sailboats (bottom 20% of screen, random directions and speeds)
         const sailboats = sailboatsRef.current;
         if (Date.now() - lastSailboatSpawnRef.current > 2000 + Math.random() * 2000 && sailboats.length < 4) {
-          const sailboatWidth = 120;  // 50% bigger (was 80)
-          const sailboatHeight = 150; // 50% bigger (was 100)
-          // Bottom 20% of screen (Y: 512-620 for 640px canvas)
-          const minY = CANVAS_HEIGHT * 0.80;
-          const maxY = CANVAS_HEIGHT - sailboatHeight - 25;
-          const yPosition = minY + Math.random() * Math.max(10, maxY - minY);
+          const sailboatWidth = 204;  // 70% bigger than 120
+          const sailboatHeight = 255; // 70% bigger than 150
+          // Position boats in lower portion (only the boat hull visible at bottom)
+          const minY = CANVAS_HEIGHT - sailboatHeight + 20;  // Most of boat visible
+          const maxY = CANVAS_HEIGHT - sailboatHeight + 80;  // Partial boat visible
+          const yPosition = minY + Math.random() * (maxY - minY);
           // Random speed between -0.7 and +0.7 times base speed
           const speedMultiplier = (Math.random() * 1.4 - 0.7);  // -0.7 to +0.7
           const vx = getSpeed() * speedMultiplier;
@@ -2427,9 +2427,12 @@ export default function FlappyHadeda() {
         }
       }
 
-      ctx.fillStyle = "#646464";
-      ctx.fillRect(0, 0, CANVAS_WIDTH, 20);
-      ctx.fillRect(0, CANVAS_HEIGHT - 20, CANVAS_WIDTH, 20);
+      // Draw ground bars (skip for Knysna - water scene)
+      if (currentStage.obstacleType !== 'knysna') {
+        ctx.fillStyle = "#646464";
+        ctx.fillRect(0, 0, CANVAS_WIDTH, 20);
+        ctx.fillRect(0, CANVAS_HEIGHT - 20, CANVAS_WIDTH, 20);
+      }
       
       for (const boulder of bouldersRef.current) {
         const boulderY = CANVAS_HEIGHT - 20 - boulder.height;
