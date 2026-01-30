@@ -1972,14 +1972,17 @@ export default function FlappyHadeda() {
       
       // === DRAKENSBERG STAGE SPAWNING ===
       if (currentStage.obstacleType === 'drakensberg' && !inTransitionRef.current) {
+        // Delay obstacle spawning for first 3 seconds (give player time to adjust)
+        const drakensbergGracePeriod = stageDistanceRef.current < 600;  // ~3 seconds at normal speed
+        
         // Spawn high rocks (triangular obstacles)
         const rocks = drakensbergRocksRef.current;
-        if (Date.now() - lastRockSpawnRef.current > 2000 + Math.random() * 1500 && rocks.length < 4) {
+        if (!drakensbergGracePeriod && Date.now() - lastRockSpawnRef.current > 2000 + Math.random() * 1500 && rocks.length < 4) {
           const rockHeight = 180 + Math.random() * 120;  // High rocks
           const rockWidth = rockHeight * 0.8;  // Roughly triangular proportions
           rocks.push({
             x: CANVAS_WIDTH + rockWidth,
-            y: CANVAS_HEIGHT - 80 - rockHeight,  // Base at floor level
+            y: CANVAS_HEIGHT - 100 - rockHeight,  // Base at floor level (100px floor)
             width: rockWidth,
             height: rockHeight,
             scored: false,
@@ -1989,7 +1992,7 @@ export default function FlappyHadeda() {
         
         // Spawn eagles (soaring slowly right to left)
         const eagles = eaglesRef.current;
-        if (Date.now() - lastEagleSpawnRef.current > 3500 + Math.random() * 2000 && eagles.length < 2) {
+        if (!drakensbergGracePeriod && Date.now() - lastEagleSpawnRef.current > 3500 + Math.random() * 2000 && eagles.length < 2) {
           const eagleHeight = 60 + Math.random() * 20;
           const eagleWidth = eagleHeight * 2;  // Eagles have wide wingspan
           eagles.push({
@@ -2003,11 +2006,11 @@ export default function FlappyHadeda() {
         
         // Spawn klipspringers (jumping in arches left to right)
         const klipspringers = klipspringersRef.current;
-        if (Date.now() - lastKlipspringerSpawnRef.current > 2500 + Math.random() * 1500 && klipspringers.length < 3) {
-          const klipHeight = 70 + Math.random() * 20;
-          const klipWidth = klipHeight * 0.5;
+        if (!drakensbergGracePeriod && Date.now() - lastKlipspringerSpawnRef.current > 2500 + Math.random() * 1500 && klipspringers.length < 3) {
+          const klipHeight = 110 + Math.random() * 30;  // Bigger klipspringers
+          const klipWidth = klipHeight * 0.6;  // Slightly wider ratio
           const startX = -klipWidth;  // Start from left side
-          const startY = CANVAS_HEIGHT - 80 - klipHeight;  // Start at ground level
+          const startY = CANVAS_HEIGHT - 100 - klipHeight;  // Start at ground level (100px floor)
           klipspringers.push({
             x: startX,
             y: startY,
@@ -2912,10 +2915,10 @@ export default function FlappyHadeda() {
         for (let i = klipspringers.length - 1; i >= 0; i--) {
           const klip = klipspringers[i];
           
-          // Move in arching pattern
-          klip.angle += 0.04;  // Speed of arc
-          const arcRadius = 120;  // Height of jump arc
-          const horizontalSpeed = 2.5;  // Movement speed left to right
+          // Move in arching pattern - much slower
+          klip.angle += 0.015;  // Slower arc speed
+          const arcRadius = 140;  // Height of jump arc
+          const horizontalSpeed = 1.0;  // Much slower movement left to right
           
           klip.x = klip.startX + (klip.angle * horizontalSpeed * 30);
           klip.y = klip.startY - Math.sin(klip.angle) * arcRadius;
@@ -3686,7 +3689,7 @@ export default function FlappyHadeda() {
       
       // Stormsriver custom rocky floor
       if (currentStage.obstacleType === 'stormsriver') {
-        const floorHeight = 80;  // Rocky floor at very bottom
+        const floorHeight = 100;  // Rocky floor at very bottom
         if (stormsriverFloorImgRef.current) {
           stormsriverFloorOffsetRef.current = (stormsriverFloorOffsetRef.current + currentSpeed) % stormsriverFloorImgRef.current.width;
           const floorImg = stormsriverFloorImgRef.current;
@@ -3701,7 +3704,7 @@ export default function FlappyHadeda() {
       
       // Drakensberg custom rocky floor (same as Stormsriver)
       if (currentStage.obstacleType === 'drakensberg') {
-        const floorHeight = 80;  // Rocky floor at very bottom
+        const floorHeight = 100;  // Rocky floor at very bottom
         if (stormsriverFloorImgRef.current) {
           stormsriverFloorOffsetRef.current = (stormsriverFloorOffsetRef.current + currentSpeed) % stormsriverFloorImgRef.current.width;
           const floorImg = stormsriverFloorImgRef.current;
