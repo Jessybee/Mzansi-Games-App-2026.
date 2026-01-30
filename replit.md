@@ -11,6 +11,7 @@ A South African-themed gaming platform featuring multiple games that celebrate S
    **Level 1: Tutorial**
    - **Practice Stage** (8 obstacles): Learn the basics
    - **Walls Stage** (8 obstacles): Walls with varied heights, grass and fynbos decorations
+   - Every 8 obstacles: Background color shifts + butterflies spawn (collectible for points)
    
    **Level 2: Cape Town**
    - **Waterfront Stage** (15 points): V&A Waterfront with donuts to collect and shopping bags to avoid
@@ -18,13 +19,24 @@ A South African-themed gaming platform featuring multiple games that celebrate S
    - **Township Stage** (8 obstacles): Spazas with kota shops side-by-side, plus electric power lines at the top that electrocute on contact!
    - **Boulders Beach Stage** (distance-based, 3000px): Penguins jump 2x higher (300px) and 2x slower; fish worth 3 points
    
-   **Level 3: Garden Route - Knysna**
+   **Level 3: Coast**
    - **Knysna Stage** (distance-based, 3600px): Beautiful lagoon backdrop
      - Sailboats sail slowly in the bottom 20% of screen (obstacles)
      - Rainclouds float gently up and down in the top 20% (obstacles)
      - Fish swim in the middle zone (collectibles worth 1 point each)
+   - **Tsitsikamma Stage** (distance-based): Forest canopy with vervet monkeys as obstacles, butterflies for points
+   - **Storms River Stage** (distance-based): Classic rock walls, 80px tall rocky floor, 2x longer, butterflies for points
+   
+   **Level 4: Overland**
+   - **Karoo Stage** (distance-based, 5000px): Arid semi-desert landscape
+     - Windmills (250-350px tall static ground obstacles)
+     - Ostriches (ground runners, smaller obstacles)
+     - Ostrich Eggs (flying in HUGE slow arcs with random horizontal drift)
+     - Lambchops (collectibles floating through the air, worth 2 points each)
    
    Each stage has a 2-second transition gap between themes.
+   
+   **Collect Sound**: 8-bit video game sound plays whenever the Hadeda eats anything (donuts, fish, lambchops, butterflies, beetles, kotas).
 
 3. **Eish-Kom!** - A load shedding themed hangman game. Guess SA-related words before Eskom cuts the power! Features 100+ South African words with meanings.
 

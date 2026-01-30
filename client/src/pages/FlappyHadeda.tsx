@@ -284,6 +284,8 @@ export default function FlappyHadeda() {
   const sowetoImgRef = useRef<HTMLImageElement | null>(null);
   const tablemountainImgRef = useRef<HTMLImageElement | null>(null);
   const screamAudioRef = useRef<HTMLAudioElement | null>(null);
+  const collectSoundRef = useRef<HTMLAudioElement | null>(null);
+  const tutorialBgHueRef = useRef(0);  // Tutorial background color hue
   const groundOffsetRef = useRef(0);
   const wallCountRef = useRef(0);
   const wallsNeededRef = useRef(3);
@@ -412,6 +414,8 @@ export default function FlappyHadeda() {
       const sowetoImg = new Image();
       const tablemountainImg = new Image();
       const screamAudio = new Audio("/games/flappy-hadeda/scream.mp3");
+      const collectSound = new Audio("/games/flappy-hadeda/collect-sound.mp3");
+      collectSound.volume = 0.4;
       
       hadedaImg.src = "/games/flappy-hadeda/hadeda.png";
       hadedaFlapImg.src = "/games/flappy-hadeda/hadedaflap.png";
@@ -526,6 +530,10 @@ export default function FlappyHadeda() {
           screamAudio.onerror = resolve;
         }),
         new Promise((resolve) => {
+          collectSound.oncanplaythrough = resolve;
+          collectSound.onerror = resolve;
+        }),
+        new Promise((resolve) => {
           beetleImg.onload = resolve;
           beetleImg.onerror = resolve;
         }),
@@ -636,6 +644,7 @@ export default function FlappyHadeda() {
         tablemountainImgRef.current = tablemountainImg;
       }
       screamAudioRef.current = screamAudio;
+      collectSoundRef.current = collectSound;
       if (beetleImg.complete && beetleImg.naturalWidth > 0) {
         beetleImgRef.current = beetleImg;
       }
@@ -777,6 +786,7 @@ export default function FlappyHadeda() {
     lastLambchopSpawnRef.current = 0;
     butterfliesRef.current = [];
     lastButterflySpawnRef.current = 0;
+    tutorialBgHueRef.current = 0;  // Reset tutorial background color
     lastBagSpawnRef.current = 0;
     flyingDonutsRef.current = [];
     lastDonutSpawnRef.current = 0;
@@ -940,6 +950,19 @@ export default function FlappyHadeda() {
       soundClone.pause();
       soundClone.currentTime = 0;
     }, duration);
+  }, []);
+
+  // Play collect sound when eating anything
+  const playCollectSound = useCallback(() => {
+    if (!soundEnabledRef.current) return;
+    if (gameOverRef.current) return;
+    
+    const audio = collectSoundRef.current;
+    if (!audio) return;
+    
+    const soundClone = audio.cloneNode() as HTMLAudioElement;
+    soundClone.volume = 0.35;
+    soundClone.play().catch(() => {});
   }, []);
 
   // Start game from opening screen
@@ -2028,6 +2051,24 @@ export default function FlappyHadeda() {
           setScore(scoreRef.current);
           playHadedaSound(500, 0.3);
           
+          // Tutorial level: every 8 obstacles change bg color and spawn butterflies
+          if (currentStage.level === 1 && scoreRef.current % 8 === 0) {
+            // Shift background hue slightly
+            tutorialBgHueRef.current = (tutorialBgHueRef.current + 15) % 360;
+            
+            // Spawn butterflies for collection
+            for (let b = 0; b < 3; b++) {
+              butterfliesRef.current.push({
+                x: CANVAS_WIDTH + (b * 80),
+                y: 100 + Math.random() * (CANVAS_HEIGHT - 250),
+                vx: -getSpeed() * 0.8,
+                vy: (Math.random() - 0.5) * 2,
+                width: 30,
+                height: 25,
+              });
+            }
+          }
+          
           if (checkStageProgress(pointsEarned)) {
             advanceToNextStage();
             wallsRef.current = [];
@@ -2146,7 +2187,7 @@ export default function FlappyHadeda() {
           beetles.splice(i, 1);
           scoreRef.current += 1;
           setScore(scoreRef.current);
-          playHadedaSound(300, 0.4);
+          playCollectSound(); // 8-bit collect sound
           
           for (let s = 0; s < 8; s++) {
             const angle = (s / 8) * Math.PI * 2;
@@ -2196,7 +2237,7 @@ export default function FlappyHadeda() {
           kotas.splice(i, 1);
           scoreRef.current += 2;
           setScore(scoreRef.current);
-          playHadedaSound(350, 0.4);
+          playCollectSound(); // 8-bit collect sound
           
           for (let j = 0; j < 12; j++) {
             const angle = (j / 12) * Math.PI * 2;
@@ -2261,7 +2302,7 @@ export default function FlappyHadeda() {
             setScore(scoreRef.current);
             stageScoreRef.current += pointsEarned;
             setStageScore(stageScoreRef.current);
-            playHadedaSound(450, 0.4);
+            playCollectSound(); // 8-bit collect sound
             if (checkStageProgress(pointsEarned)) {
               advanceToNextStage();
               fishRef.current = [];
@@ -2273,7 +2314,7 @@ export default function FlappyHadeda() {
           } else {
             scoreRef.current += 3;  // Fish worth 3 points at Boulders Beach
             setScore(scoreRef.current);
-            playHadedaSound(450, 0.4);
+            playCollectSound(); // 8-bit collect sound
           }
           
           // Sparkle effect
@@ -2476,7 +2517,7 @@ export default function FlappyHadeda() {
             setScore(scoreRef.current);
             stageScoreRef.current += 1;
             setStageScore(stageScoreRef.current);
-            playHadedaSound(600, 0.3);  // Happy sound for collection
+            playCollectSound(); // 8-bit collect sound
           }
         }
       }
@@ -2509,7 +2550,36 @@ export default function FlappyHadeda() {
             setScore(scoreRef.current);
             stageScoreRef.current += 1;
             setStageScore(stageScoreRef.current);
-            playHadedaSound(600, 0.3);  // Happy sound for collection
+            playCollectSound(); // 8-bit collect sound
+          }
+        }
+      }
+      
+      // === TUTORIAL BUTTERFLY MOVEMENT ===
+      if (currentStage.level === 1 && !inTransitionRef.current) {
+        const butterflies = butterfliesRef.current;
+        for (let i = butterflies.length - 1; i >= 0; i--) {
+          const butterfly = butterflies[i];
+          butterfly.x += butterfly.vx;
+          butterfly.vy += (Math.random() - 0.5) * 0.3;
+          butterfly.vy = Math.max(-2, Math.min(2, butterfly.vy));
+          butterfly.y += butterfly.vy;
+          butterfly.y = Math.max(50, Math.min(CANVAS_HEIGHT - 100, butterfly.y));
+          
+          if (butterfly.x + butterfly.width < 0) {
+            butterflies.splice(i, 1);
+            continue;
+          }
+          
+          // Collection detection
+          if (bird.x + bird.width > butterfly.x + 5 &&
+              bird.x < butterfly.x + butterfly.width - 5 &&
+              bird.y + bird.height > butterfly.y + 5 &&
+              bird.y < butterfly.y + butterfly.height - 5) {
+            butterflies.splice(i, 1);
+            scoreRef.current += 1;
+            setScore(scoreRef.current);
+            playCollectSound();
           }
         }
       }
@@ -2789,7 +2859,7 @@ export default function FlappyHadeda() {
             stageScoreRef.current += bonusPoints;
             setScore(scoreRef.current);
             setStageScore(stageScoreRef.current);
-            playHadedaSound(600, 0.4); // Happy sound for collecting
+            playCollectSound(); // 8-bit collect sound
             
             // Spawn a quick star effect
             for (let s = 0; s < 4; s++) {
@@ -2835,7 +2905,7 @@ export default function FlappyHadeda() {
             stageScoreRef.current += bonusPoints;
             setScore(scoreRef.current);
             setStageScore(stageScoreRef.current);
-            playHadedaSound(600, 0.4);
+            playCollectSound(); // 8-bit collect sound
             
             // Spawn star effects (brown/red for meat)
             for (let s = 0; s < 4; s++) {
@@ -2873,7 +2943,15 @@ export default function FlappyHadeda() {
       const bgAsset = currentStage.bgAsset;
       const bgImage = bgAsset ? bgImagesRef.current[bgAsset] : null;
       
-      ctx.fillStyle = currentStage.bgColor;
+      // Apply tutorial background hue shift
+      if (currentStage.level === 1 && tutorialBgHueRef.current > 0) {
+        // Convert base color to HSL and shift hue
+        const baseHue = 197;  // Base sky blue hue
+        const shiftedHue = (baseHue + tutorialBgHueRef.current) % 360;
+        ctx.fillStyle = `hsl(${shiftedHue}, 70%, 72%)`;
+      } else {
+        ctx.fillStyle = currentStage.bgColor;
+      }
       ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
       
       if (bgImage) {
