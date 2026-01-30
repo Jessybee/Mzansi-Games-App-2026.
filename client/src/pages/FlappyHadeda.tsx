@@ -898,7 +898,7 @@ export default function FlappyHadeda() {
     
     const grassHeight = 64;
     const grassWidth = 128;
-    const groundY = CANVAS_HEIGHT - 20 - grassHeight;
+    const groundY = CANVAS_HEIGHT - grassHeight;  // Grass at very bottom
     
     groundOffsetRef.current = (groundOffsetRef.current + speed) % grassWidth;
     
@@ -1792,18 +1792,18 @@ export default function FlappyHadeda() {
           lastOstrichSpawnRef.current = Date.now();
         }
         
-        // Spawn ostrich eggs (flying in arcs like vervet monkeys)
+        // Spawn ostrich eggs (flying in HUGE slow arcs)
         const eggs = ostrichEggsRef.current;
-        if (Date.now() - lastEggSpawnRef.current > 2000 + Math.random() * 1500 && eggs.length < 3) {
-          const eggSize = 40;
-          const baseY = CANVAS_HEIGHT * 0.25 + Math.random() * (CANVAS_HEIGHT * 0.4);
+        if (Date.now() - lastEggSpawnRef.current > 2500 + Math.random() * 2000 && eggs.length < 3) {
+          const eggSize = 45;
+          const baseY = CANVAS_HEIGHT * 0.4 + Math.random() * (CANVAS_HEIGHT * 0.3);
           eggs.push({
             x: CANVAS_WIDTH + eggSize,
             y: baseY,
-            vx: -getSpeed() * 1.4,  // Fast arcing flight
+            vx: -getSpeed() * 0.7,  // Much slower horizontal movement
             baseY: baseY,
             archPhase: 0,
-            archAmplitude: 60 + Math.random() * 40,  // 60-100px arc
+            archAmplitude: 150 + Math.random() * 80,  // Huge 150-230px arcs!
             width: eggSize,
             height: eggSize * 1.2,  // Slightly oval
           });
@@ -2504,12 +2504,12 @@ export default function FlappyHadeda() {
           }
         }
         
-        // Move ostrich eggs (arcing flight)
+        // Move ostrich eggs (HUGE slow arcing flight)
         const eggs = ostrichEggsRef.current;
         for (let i = eggs.length - 1; i >= 0; i--) {
           const egg = eggs[i];
           egg.x += egg.vx;
-          egg.archPhase += 0.05;  // Speed of arc
+          egg.archPhase += 0.02;  // Much slower arc movement
           egg.y = egg.baseY - Math.sin(egg.archPhase) * egg.archAmplitude;
           
           if (egg.x + egg.width < 0) {
@@ -3109,12 +3109,12 @@ export default function FlappyHadeda() {
       if (currentStage.obstacleType !== 'knysna' && currentStage.obstacleType !== 'stormsriver') {
         ctx.fillStyle = "#646464";
         ctx.fillRect(0, 0, CANVAS_WIDTH, 20);
-        ctx.fillRect(0, CANVAS_HEIGHT - 20, CANVAS_WIDTH, 20);
+        ctx.fillRect(0, CANVAS_HEIGHT - 10, CANVAS_WIDTH, 10);  // Thin bar at very bottom
       }
       
       // Stormsriver custom rocky floor (no grass)
       if (currentStage.obstacleType === 'stormsriver') {
-        const floorHeight = 80;  // 2x taller rocky floor
+        const floorHeight = 80;  // 2x taller rocky floor at very bottom
         if (stormsriverFloorImgRef.current) {
           stormsriverFloorOffsetRef.current = (stormsriverFloorOffsetRef.current + currentSpeed) % stormsriverFloorImgRef.current.width;
           const floorImg = stormsriverFloorImgRef.current;
