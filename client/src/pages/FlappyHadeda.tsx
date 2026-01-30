@@ -227,6 +227,7 @@ export default function FlappyHadeda() {
   const [cheatSceneId, setCheatSceneId] = useState<string | null>(null);
   const [score, setScore] = useState(0);
   const [gameOver, setGameOver] = useState(false);
+  const [gameWon, setGameWon] = useState(false);
   const [debugPaused, setDebugPaused] = useState(false);  // DEBUG: Pause with 'S' key
   const [level, setLevel] = useState(1);
   const [showLevelUp, setShowLevelUp] = useState(false);
@@ -388,6 +389,8 @@ export default function FlappyHadeda() {
   const flyingRocksRef = useRef<{ x: number; y: number; vx: number; vy: number; rotation: number; rotationSpeed: number; width: number; height: number }[]>([]);
   const lastFlyingRockSpawnRef = useRef(0);
   const looseRockImgRef = useRef<HTMLImageElement | null>(null);
+  const victoryImgRef = useRef<HTMLImageElement | null>(null);
+  const victoryAudioRef = useRef<HTMLAudioElement | null>(null);
   
   const currentStageIndexRef = useRef(0);
   const stageObstacleCountRef = useRef(0);
@@ -579,6 +582,11 @@ export default function FlappyHadeda() {
       giantLizardImg.src = "/games/flappy-hadeda/giant-lizard.png";
       const looseRockImg = new Image();
       looseRockImg.src = "/games/flappy-hadeda/looserock.png";
+      const victoryImg = new Image();
+      victoryImg.src = "/games/flappy-hadeda/egoli-victory.png";
+      const victoryAudio = new Audio("/games/flappy-hadeda/amapiano-victory.mp3");
+      victoryAudio.loop = true;
+      victoryAudioRef.current = victoryAudio;
       
       await Promise.all([
         new Promise((resolve) => {
@@ -831,6 +839,9 @@ export default function FlappyHadeda() {
       if (looseRockImg.complete && looseRockImg.naturalWidth > 0) {
         looseRockImgRef.current = looseRockImg;
       }
+      if (victoryImg.complete && victoryImg.naturalWidth > 0) {
+        victoryImgRef.current = victoryImg;
+      }
       
       // Load stage background images
       const stageBgAssets = GAME_STAGES
@@ -977,6 +988,12 @@ export default function FlappyHadeda() {
     setPlayerName("");
     gameOverRef.current = false;
     setGameOver(false);
+    setGameWon(false);
+    // Stop victory music if playing
+    if (victoryAudioRef.current) {
+      victoryAudioRef.current.pause();
+      victoryAudioRef.current.currentTime = 0;
+    }
   }, [checkpointLevel]);
 
   // Update checkpoint when entering a new level
@@ -1003,6 +1020,18 @@ export default function FlappyHadeda() {
   // Handle stage progression
   const advanceToNextStage = useCallback(() => {
     const nextStage = getNextStage(currentStageRef.current.id);
+    if (!nextStage) {
+      // No more stages - player has WON THE GAME!
+      gameOverRef.current = true;
+      setGameWon(true);
+      setGameOver(true);
+      // Play victory music
+      if (victoryAudioRef.current) {
+        victoryAudioRef.current.currentTime = 0;
+        victoryAudioRef.current.play().catch(() => {});
+      }
+      return;
+    }
     if (nextStage) {
       const newIndex = GAME_STAGES.findIndex(s => s.id === nextStage.id);
       currentStageIndexRef.current = newIndex;
@@ -4607,7 +4636,117 @@ export default function FlappyHadeda() {
             className="block cursor-pointer"
           />
           
-          {gameOver && (
+          {gameOver && gameWon && (
+            <div className="absolute inset-0 flex items-center justify-center bg-black/80 z-30">
+              <div className="bg-gradient-to-b from-orange-900 to-yellow-900 rounded-lg p-6 max-w-md w-full mx-4 border-4 border-yellow-500">
+                {victoryImgRef.current ? (
+                  <img 
+                    src="/games/flappy-hadeda/egoli-victory.png" 
+                    alt="Victory - Hadeda in Johannesburg" 
+                    className="w-full rounded-lg mb-4"
+                  />
+                ) : (
+                  <div className="w-full h-48 bg-gradient-to-b from-orange-500 to-yellow-600 rounded-lg mb-4 flex items-center justify-center">
+                    <span className="text-6xl">🏆</span>
+                  </div>
+                )}
+                <h2 className="text-3xl font-bold text-yellow-400 text-center mb-3 drop-shadow-lg">YOU WON!</h2>
+                <p className="text-lg text-white text-center mb-4 leading-relaxed">
+                  Congrats! The Hadeda has reached <span className="text-yellow-400 font-bold">Johannesburg</span> - <span className="text-orange-400 font-bold">Egoli</span> - the City Of Gold!!
+                </p>
+                <p className="text-2xl text-yellow-300 text-center mb-6 font-bold">
+                  You have won <span className="text-3xl text-green-400">{score}</span> points!
+                </p>
+                
+                {!scoreSubmitted ? (
+                  <div className="space-y-3">
+                    <Input
+                      type="text"
+                      placeholder="Enter your name for the leaderboard"
+                      value={playerName}
+                      onChange={(e) => setPlayerName(e.target.value)}
+                      className="bg-yellow-900/50 border-yellow-600 text-white placeholder:text-yellow-200/50"
+                      data-testid="input-player-name-victory"
+                    />
+                    <Button
+                      onClick={() => {
+                        submitScoreMutation.mutate({ 
+                          playerName: playerName.trim() || "Champion", 
+                          score, 
+                          level 
+                        });
+                      }}
+                      disabled={submitScoreMutation.isPending}
+                      className="w-full bg-yellow-500 hover:bg-yellow-400 text-black font-bold"
+                      data-testid="button-submit-score-victory"
+                    >
+                      {submitScoreMutation.isPending ? "Saving..." : "Save Score to Leaderboard"}
+                    </Button>
+                    <div className="flex gap-3">
+                      <Button
+                        onClick={() => {
+                          if (victoryAudioRef.current) {
+                            victoryAudioRef.current.pause();
+                            victoryAudioRef.current.currentTime = 0;
+                          }
+                          setGameOver(false);
+                          setGameWon(false);
+                          gameOverRef.current = false;
+                          setGameStarted(false);
+                          setShowOpeningScreen(true);
+                          setCheatLevel(null);
+                        }}
+                        className="flex-1 bg-green-600 hover:bg-green-500 font-bold"
+                        data-testid="button-yebo-victory"
+                      >
+                        Yebo!
+                      </Button>
+                      <Button
+                        onClick={() => setShowLeaderboard(true)}
+                        className="flex-1 bg-purple-600 hover:bg-purple-500 font-bold"
+                        data-testid="button-leaderboard-victory"
+                      >
+                        Leaderboard
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    <p className="text-green-400 text-center font-bold">Score saved! You're a champion!</p>
+                    <div className="flex gap-3">
+                      <Button
+                        onClick={() => {
+                          if (victoryAudioRef.current) {
+                            victoryAudioRef.current.pause();
+                            victoryAudioRef.current.currentTime = 0;
+                          }
+                          setGameOver(false);
+                          setGameWon(false);
+                          gameOverRef.current = false;
+                          setGameStarted(false);
+                          setShowOpeningScreen(true);
+                          setCheatLevel(null);
+                        }}
+                        className="flex-1 bg-green-600 hover:bg-green-500 font-bold"
+                        data-testid="button-yebo-victory-saved"
+                      >
+                        Yebo!
+                      </Button>
+                      <Button
+                        onClick={() => setShowLeaderboard(true)}
+                        className="flex-1 bg-purple-600 hover:bg-purple-500 font-bold"
+                        data-testid="button-leaderboard-victory-saved"
+                      >
+                        Leaderboard
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+          
+          {gameOver && !gameWon && (
             <div className="absolute inset-0 flex items-center justify-center bg-black/60 z-30">
               <div className="bg-gray-900 rounded-lg p-6 max-w-sm w-full mx-4">
                 <h2 className="text-2xl font-bold text-white text-center mb-2">Game Over!</h2>
