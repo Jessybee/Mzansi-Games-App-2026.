@@ -44,6 +44,15 @@ interface Beetle {
   height: number;
 }
 
+interface Butterfly {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  width: number;
+  height: number;
+}
+
 interface Kota {
   x: number;
   y: number;
@@ -294,6 +303,10 @@ export default function FlappyHadeda() {
   // Knysna ocean floor
   const oceanWavesImgRef = useRef<HTMLImageElement | null>(null);
   const oceanFloorOffsetRef = useRef(0);
+  // Tsitsikamma butterflies
+  const butterflyImgRef = useRef<HTMLImageElement | null>(null);
+  const butterfliesRef = useRef<Butterfly[]>([]);
+  const lastButterflySpawnRef = useRef(0);
   const forestTreesRef = useRef<ForestTree[]>([]);
   const vervetMonkeysRef = useRef<VervetMonkey[]>([]);
   const lastTreeSpawnRef = useRef(0);
@@ -412,6 +425,9 @@ export default function FlappyHadeda() {
       const oceanWavesImg = new Image();
       oceanWavesImg.src = "/games/flappy-hadeda/ocean-waves.png";
       
+      const butterflyImg = new Image();
+      butterflyImg.src = "/games/flappy-hadeda/butterfly.png";
+      
       await Promise.all([
         new Promise((resolve) => {
           hadedaImg.onload = resolve;
@@ -505,6 +521,10 @@ export default function FlappyHadeda() {
           oceanWavesImg.onload = resolve;
           oceanWavesImg.onerror = resolve;
         }),
+        new Promise((resolve) => {
+          butterflyImg.onload = resolve;
+          butterflyImg.onerror = resolve;
+        }),
       ]);
       
       if (hadedaImg.complete && hadedaImg.naturalWidth > 0) {
@@ -577,6 +597,9 @@ export default function FlappyHadeda() {
       if (oceanWavesImg.complete && oceanWavesImg.naturalWidth > 0) {
         oceanWavesImgRef.current = oceanWavesImg;
       }
+      if (butterflyImg.complete && butterflyImg.naturalWidth > 0) {
+        butterflyImgRef.current = butterflyImg;
+      }
       
       // Load stage background images
       const stageBgAssets = GAME_STAGES
@@ -641,6 +664,8 @@ export default function FlappyHadeda() {
     lastTreeSpawnRef.current = 0;
     lastMonkeySpawnRef.current = 0;
     oceanFloorOffsetRef.current = 0;
+    butterfliesRef.current = [];
+    lastButterflySpawnRef.current = 0;
     lastBagSpawnRef.current = 0;
     flyingDonutsRef.current = [];
     lastDonutSpawnRef.current = 0;
@@ -1612,6 +1637,21 @@ export default function FlappyHadeda() {
           });
           lastMonkeySpawnRef.current = Date.now();
         }
+        
+        // Spawn butterflies for points (like beetles, but 2x size)
+        const butterflies = butterfliesRef.current;
+        if (Date.now() - lastButterflySpawnRef.current > 1200 + Math.random() * 800 && butterflies.length < 5) {
+          const butterflySize = 50;  // 2x beetle size (beetles are ~25)
+          butterflies.push({
+            x: CANVAS_WIDTH + butterflySize,
+            y: 100 + Math.random() * (CANVAS_HEIGHT - 200),  // Avoid top/bottom
+            vx: -getSpeed() * 1.2,
+            vy: (Math.random() - 0.5) * 2,  // Random vertical wobble
+            width: butterflySize,
+            height: butterflySize * 0.8,
+          });
+          lastButterflySpawnRef.current = Date.now();
+        }
       }
       
       // Track distance for distance-based stages
@@ -1628,6 +1668,7 @@ export default function FlappyHadeda() {
           raincloudsRef.current = [];
           forestTreesRef.current = [];
           vervetMonkeysRef.current = [];
+          butterfliesRef.current = [];
         }
       }
       
@@ -2183,6 +2224,37 @@ export default function FlappyHadeda() {
             return;
           }
         }
+        
+        // Update butterflies (like beetles) and check collection
+        const butterflies = butterfliesRef.current;
+        for (let i = butterflies.length - 1; i >= 0; i--) {
+          const butterfly = butterflies[i];
+          butterfly.x += butterfly.vx;
+          butterfly.vy += (Math.random() - 0.5) * 0.3;  // Random wobble
+          butterfly.vy = Math.max(-2, Math.min(2, butterfly.vy));  // Clamp
+          butterfly.y += butterfly.vy;
+          // Keep in bounds
+          butterfly.y = Math.max(50, Math.min(CANVAS_HEIGHT - 100, butterfly.y));
+          
+          // Remove if off screen
+          if (butterfly.x + butterfly.width < 0) {
+            butterflies.splice(i, 1);
+            continue;
+          }
+          
+          // Collection detection with bird
+          if (bird.x + bird.width > butterfly.x + 5 &&
+              bird.x < butterfly.x + butterfly.width - 5 &&
+              bird.y + bird.height > butterfly.y + 5 &&
+              bird.y < butterfly.y + butterfly.height - 5) {
+            butterflies.splice(i, 1);
+            scoreRef.current += 1;
+            setScore(scoreRef.current);
+            stageScoreRef.current += 1;
+            setStageScore(stageScoreRef.current);
+            playHadedaSound(600, 0.3);  // Happy sound for collection
+          }
+        }
       }
       
       if (currentStage.obstacleType === 'boulders' && !inTransitionRef.current) {
@@ -2693,8 +2765,24 @@ export default function FlappyHadeda() {
         }
       }
 
-      // Draw ground bars (skip for Knysna and Tsitsikamma - water/forest scenes)
-      if (currentStage.obstacleType !== 'knysna' && currentStage.obstacleType !== 'tsitsikamma') {
+      // Draw butterflies (Tsitsikamma)
+      for (const butterfly of butterfliesRef.current) {
+        if (butterflyImgRef.current) {
+          ctx.drawImage(butterflyImgRef.current, butterfly.x, butterfly.y, butterfly.width, butterfly.height);
+        } else {
+          // Fallback: simple butterfly shape
+          ctx.fillStyle = "#FFD700";
+          ctx.beginPath();
+          ctx.ellipse(butterfly.x + butterfly.width * 0.3, butterfly.y + butterfly.height / 2, butterfly.width * 0.25, butterfly.height * 0.4, 0, 0, Math.PI * 2);
+          ctx.ellipse(butterfly.x + butterfly.width * 0.7, butterfly.y + butterfly.height / 2, butterfly.width * 0.25, butterfly.height * 0.4, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#333";
+          ctx.fillRect(butterfly.x + butterfly.width / 2 - 2, butterfly.y + butterfly.height * 0.3, 4, butterfly.height * 0.4);
+        }
+      }
+
+      // Draw ground bars (skip for Knysna - water scene only)
+      if (currentStage.obstacleType !== 'knysna') {
         ctx.fillStyle = "#646464";
         ctx.fillRect(0, 0, CANVAS_WIDTH, 20);
         ctx.fillRect(0, CANVAS_HEIGHT - 20, CANVAS_WIDTH, 20);
