@@ -392,6 +392,14 @@ export default function FlappyHadeda() {
   const victoryImgRef = useRef<HTMLImageElement | null>(null);
   const victoryAudioRef = useRef<HTMLAudioElement | null>(null);
   const bgMusicRef = useRef<HTMLAudioElement | null>(null);
+  const bgMusicTracksRef = useRef<string[]>([
+    "/games/flappy-hadeda/background-music.mp3",
+    "/games/flappy-hadeda/bg-music-2.mp3",
+    "/games/flappy-hadeda/bg-music-3.mp3",
+    "/games/flappy-hadeda/bg-music-4.mp3",
+    "/games/flappy-hadeda/bg-music-5.mp3",
+  ]);
+  const currentBgMusicIndexRef = useRef(0);
   
   const currentStageIndexRef = useRef(0);
   const stageObstacleCountRef = useRef(0);
@@ -399,10 +407,8 @@ export default function FlappyHadeda() {
   const transitionStartTimeRef = useRef(0);
   const TRANSITION_DURATION = 2000;
   
-  // Scene intro and warning messages
+  // Scene intro messages
   const sceneIntroRef = useRef<{ name: string; instructions: string; startTime: number } | null>(null);
-  const obstacleWarningRef = useRef<{ text: string; startTime: number } | null>(null);
-  const shownObstacleWarningsRef = useRef<Set<string>>(new Set());
   const shownInstructionsRef = useRef<Set<string>>(new Set());
   
   // Scene instructions map
@@ -421,22 +427,7 @@ export default function FlappyHadeda() {
     'goldengate': 'Catch giant lizards (10pts)! Dodge rocks and flying boulders!',
   };
   
-  // Obstacle warning messages (shown once per type)
-  const OBSTACLE_WARNINGS: Record<string, string> = {
-    'practice': 'Avoid the ground!',
-    'walls': 'Avoid the walls!',
-    'spaza': 'Avoid spaza shops and power lines!',
-    'waterfront': 'Avoid the shopping bags!',
-    'tablemountain': 'Avoid Table Mountain!',
-    'boulders': 'Avoid penguins and floating boulders!',
-    'knysna': 'Avoid sailboats and rainclouds!',
-    'tsitsikamma': 'Avoid the vervet monkeys!',
-    'stormsriver': 'Avoid the rock walls!',
-    'karoo': 'Avoid windmills, ostriches and flying eggs!',
-    'drakensberg': 'Avoid rocks, eagles and klipspringers!',
-    'goldengate': 'Avoid red rocks and flying boulders!',
-  };
-  const stageMountainRef = useRef<{ x: number; width: number; height: number; scored: boolean } | null>(null);
+    const stageMountainRef = useRef<{ x: number; width: number; height: number; scored: boolean } | null>(null);
 
   const GRAVITY = 0.015;
   const JUMP_FORCE = -1.0;
@@ -588,9 +579,24 @@ export default function FlappyHadeda() {
       const victoryAudio = new Audio("/games/flappy-hadeda/amapiano-victory.mp3");
       victoryAudio.loop = true;
       victoryAudioRef.current = victoryAudio;
-      const bgMusic = new Audio("/games/flappy-hadeda/background-music.mp3");
-      bgMusic.loop = true;
+      // Select a random initial background music track
+      const randomIndex = Math.floor(Math.random() * bgMusicTracksRef.current.length);
+      currentBgMusicIndexRef.current = randomIndex;
+      const bgMusic = new Audio(bgMusicTracksRef.current[randomIndex]);
       bgMusic.volume = 0.075;  // Very soft background music (50% softer)
+      // When song ends, play a different random track
+      bgMusic.onended = () => {
+        if (bgMusicRef.current && !gameOverRef.current) {
+          // Select a different random track
+          let newIndex;
+          do {
+            newIndex = Math.floor(Math.random() * bgMusicTracksRef.current.length);
+          } while (newIndex === currentBgMusicIndexRef.current && bgMusicTracksRef.current.length > 1);
+          currentBgMusicIndexRef.current = newIndex;
+          bgMusicRef.current.src = bgMusicTracksRef.current[newIndex];
+          bgMusicRef.current.play().catch(() => {});
+        }
+      };
       bgMusicRef.current = bgMusic;
       
       await Promise.all([
@@ -961,8 +967,6 @@ export default function FlappyHadeda() {
     transitionStartTimeRef.current = 0;
     stageMountainRef.current = null;
     sceneIntroRef.current = null;
-    obstacleWarningRef.current = null;
-    shownObstacleWarningsRef.current = new Set();
     shownInstructionsRef.current = new Set();
     if (flapTimeoutRef.current) {
       clearTimeout(flapTimeoutRef.current);
@@ -1071,18 +1075,30 @@ export default function FlappyHadeda() {
         shownInstructionsRef.current.add(obstacleType);
       }
       
-      // Show obstacle warning for this scene type if not shown before
-      const warning = OBSTACLE_WARNINGS[obstacleType];
-      if (warning && !shownObstacleWarningsRef.current.has(obstacleType)) {
-        obstacleWarningRef.current = {
-          text: warning,
-          startTime: Date.now(),
-        };
-        shownObstacleWarningsRef.current.add(obstacleType);
-      }
-      
-      // Clear butterflies on ANY scene change (not just level change)
+      // Clear ALL scene-specific assets on ANY scene change
       butterfliesRef.current = [];
+      windmillsRef.current = [];
+      ostrichesRef.current = [];
+      ostrichEggsRef.current = [];
+      lambchopsRef.current = [];
+      drakensbergRocksRef.current = [];
+      eaglesRef.current = [];
+      klipspringersRef.current = [];
+      goldenGateRocksRef.current = [];
+      flyingRocksRef.current = [];
+      fishRef.current = [];
+      sailboatsRef.current = [];
+      raincloudsRef.current = [];
+      forestTreesRef.current = [];
+      vervetMonkeysRef.current = [];
+      bouldersRef.current = [];
+      floatingBouldersRef.current = [];
+      penguinsRef.current = [];
+      flyingBagsRef.current = [];
+      flyingDonutsRef.current = [];
+      waterfrontsRef.current = [];
+      wallsRef.current = [];
+      obstaclesRef.current = [];
       
       // Update level if entering new level
       if (nextStage.level !== level) {
@@ -1250,10 +1266,8 @@ export default function FlappyHadeda() {
       gameOverRef.current = false;
       setGameOver(false);
       
-      // Reset scene intro and warning refs for clean start
+      // Reset scene intro ref for clean start
       sceneIntroRef.current = null;
-      obstacleWarningRef.current = null;
-      shownObstacleWarningsRef.current = new Set();
       shownInstructionsRef.current = new Set();
       
       // Trigger scene intro for starting scene (and mark as shown)
@@ -1266,14 +1280,6 @@ export default function FlappyHadeda() {
         startTime: Date.now(),
       };
       shownInstructionsRef.current.add(obstacleType);
-      const warning = OBSTACLE_WARNINGS[obstacleType];
-      if (warning) {
-        obstacleWarningRef.current = {
-          text: warning,
-          startTime: Date.now(),
-        };
-        shownObstacleWarningsRef.current.add(obstacleType);
-      }
     } else {
       // Normal flow - use checkpoint or fresh start
       resetGame(useCheckpointStart && checkpointLevel > 1);
@@ -1288,19 +1294,15 @@ export default function FlappyHadeda() {
         startTime: Date.now(),
       };
       shownInstructionsRef.current.add(obstacleType);
-      const warning = OBSTACLE_WARNINGS[obstacleType];
-      if (warning) {
-        obstacleWarningRef.current = {
-          text: warning,
-          startTime: Date.now(),
-        };
-        shownObstacleWarningsRef.current.add(obstacleType);
-      }
     }
     setShowOpeningScreen(false);
     setGameStarted(true);
-    // Start background music softly
+    // Start background music with a new random track
     if (bgMusicRef.current && soundEnabled) {
+      // Select a new random track each time game starts
+      const newIndex = Math.floor(Math.random() * bgMusicTracksRef.current.length);
+      currentBgMusicIndexRef.current = newIndex;
+      bgMusicRef.current.src = bgMusicTracksRef.current[newIndex];
       bgMusicRef.current.currentTime = 0;
       bgMusicRef.current.play().catch(() => {});
     }
@@ -3533,7 +3535,6 @@ export default function FlappyHadeda() {
       
       // Draw scene intro at the top (transparent background, Hadeda keeps flying)
       const SCENE_INTRO_DURATION = 4000;
-      const WARNING_DURATION = 3000;
       
       if (sceneIntroRef.current) {
         const elapsed = Date.now() - sceneIntroRef.current.startTime;
@@ -3571,29 +3572,6 @@ export default function FlappyHadeda() {
           ctx.fillText(sceneIntroRef.current.instructions, CANVAS_WIDTH / 2, 148);
         } else {
           sceneIntroRef.current = null;
-        }
-      }
-      
-      // Draw obstacle warning (flashing)
-      if (obstacleWarningRef.current) {
-        const elapsed = Date.now() - obstacleWarningRef.current.startTime;
-        if (elapsed < WARNING_DURATION) {
-          const flash = Math.sin(elapsed / 150) > 0;
-          if (flash) {
-            const fadeProgress = elapsed < 300 ? elapsed / 300 : 
-                                 elapsed > WARNING_DURATION - 300 ? (WARNING_DURATION - elapsed) / 300 : 1;
-            const alpha = fadeProgress;
-            
-            ctx.font = "bold 24px Fredoka";
-            ctx.fillStyle = `rgba(255, 100, 100, ${alpha})`;
-            ctx.textAlign = "center";
-            ctx.strokeStyle = `rgba(0, 0, 0, ${alpha})`;
-            ctx.lineWidth = 3;
-            ctx.strokeText(obstacleWarningRef.current.text, CANVAS_WIDTH / 2, 200);
-            ctx.fillText(obstacleWarningRef.current.text, CANVAS_WIDTH / 2, 200);
-          }
-        } else {
-          obstacleWarningRef.current = null;
         }
       }
       
