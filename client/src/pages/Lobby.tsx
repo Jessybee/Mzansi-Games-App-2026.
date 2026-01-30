@@ -34,7 +34,7 @@ const games: GameCard[] = [
   {
     id: "flappy-hadeda",
     title: "Flappy Hadeda",
-    description: "Guide the famous Hadeda ibis through obstacles. Can you handle its iconic screech?",
+    description: "Guide the famous Hadeda ibis through obstacles on its journey from Cape Town to Johannesburg. Can you handle its famous screech?",
     icon: <Bird className="w-12 h-12" />,
     path: "/flappy-hadeda",
     available: true,
