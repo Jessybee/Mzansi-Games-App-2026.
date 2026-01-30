@@ -210,6 +210,13 @@ export default function SpringbokStrategyGame({ onBack, onComplete }: SpringbokS
         ctx.moveTo(node.x, node.y - 6);
         ctx.lineTo(node.x, node.y + 6);
         ctx.stroke();
+      } else {
+        // Show node ID number when not current
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 12px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(node.id.toString(), node.x, node.y);
       }
 
       // Labels for start/end
