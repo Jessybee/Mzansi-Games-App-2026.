@@ -230,8 +230,7 @@ export default function FlappyHadeda() {
   const [level, setLevel] = useState(1);
   const [showLevelUp, setShowLevelUp] = useState(false);
   const levelUpBtnRef = useRef<{ x: number; y: number; width: number; height: number } | null>(null);
-  const [showStageWelcome, setShowStageWelcome] = useState(true);  // Show on game start
-  const stageWelcomeBlinkRef = useRef(0);  // For blinking effect
+  // Scene intro system now handles welcome messages without pausing the game
   const [currentStage, setCurrentStage] = useState<GameStage>(GAME_STAGES[0]);
   const [checkpointLevel, setCheckpointLevel] = useState(() => getSavedCheckpoint().level);
   const [checkpointStageId, setCheckpointStageId] = useState(() => getSavedCheckpoint().stageId);
@@ -369,6 +368,39 @@ export default function FlappyHadeda() {
   const inTransitionRef = useRef(false);
   const transitionStartTimeRef = useRef(0);
   const TRANSITION_DURATION = 2000;
+  
+  // Scene intro and warning messages
+  const sceneIntroRef = useRef<{ name: string; instructions: string; startTime: number } | null>(null);
+  const obstacleWarningRef = useRef<{ text: string; startTime: number } | null>(null);
+  const shownObstacleWarningsRef = useRef<Set<string>>(new Set());
+  
+  // Scene instructions map
+  const SCENE_INSTRUCTIONS: Record<string, string> = {
+    'practice': 'Tap or click to flap! Stay in the air!',
+    'walls': 'Fly through the gaps! Collect butterflies!',
+    'spaza': 'Collect kotas, eat beetles!',
+    'waterfront': 'Eat donuts, avoid shopping bags!',
+    'tablemountain': 'Fly over Table Mountain!',
+    'boulders': 'Penguins jump! Collect fish!',
+    'knysna': 'Avoid sailboats and clouds! Eat fish!',
+    'tsitsikamma': 'Avoid monkeys! Collect butterflies!',
+    'stormsriver': 'Navigate the rock walls!',
+    'karoo': 'Avoid windmills and eggs! Eat lambchops!',
+  };
+  
+  // Obstacle warning messages
+  const OBSTACLE_WARNINGS: Record<string, string> = {
+    'practice': 'Avoid the ground!',
+    'walls': 'Avoid the walls!',
+    'spaza': 'Avoid the spaza shops!',
+    'waterfront': 'Avoid the shopping bags!',
+    'tablemountain': 'Avoid Table Mountain!',
+    'boulders': 'Avoid the penguins!',
+    'knysna': 'Avoid sailboats and rainclouds!',
+    'tsitsikamma': 'Avoid the vervet monkeys!',
+    'stormsriver': 'Avoid the rock walls!',
+    'karoo': 'Avoid windmills, ostriches and eggs!',
+  };
   const stageMountainRef = useRef<{ x: number; width: number; height: number; scored: boolean } | null>(null);
 
   const GRAVITY = 0.015;
@@ -802,6 +834,9 @@ export default function FlappyHadeda() {
     inTransitionRef.current = false;
     transitionStartTimeRef.current = 0;
     stageMountainRef.current = null;
+    sceneIntroRef.current = null;
+    obstacleWarningRef.current = null;
+    shownObstacleWarningsRef.current = new Set();
     if (flapTimeoutRef.current) {
       clearTimeout(flapTimeoutRef.current);
       flapTimeoutRef.current = null;
@@ -877,10 +912,24 @@ export default function FlappyHadeda() {
       setStageScore(0);
       stageObstacleCountRef.current = 0;
       
-      // Show stage welcome message
-      setShowStageWelcome(true);
-      stageWelcomeBlinkRef.current = 0;
-      setTimeout(() => setShowStageWelcome(false), 3500);
+      // Show scene intro with transparent background - Hadeda keeps flying
+      const obstacleType = nextStage.obstacleType;
+      const instructions = SCENE_INSTRUCTIONS[obstacleType] || 'Keep flying!';
+      sceneIntroRef.current = {
+        name: nextStage.displayName,
+        instructions: instructions,
+        startTime: Date.now(),
+      };
+      
+      // Show obstacle warning for this scene type if not shown before
+      const warning = OBSTACLE_WARNINGS[obstacleType];
+      if (warning && !shownObstacleWarningsRef.current.has(obstacleType)) {
+        obstacleWarningRef.current = {
+          text: warning,
+          startTime: Date.now(),
+        };
+        shownObstacleWarningsRef.current.add(obstacleType);
+      }
       
       // Update level if entering new level
       if (nextStage.level !== level) {
@@ -893,7 +942,7 @@ export default function FlappyHadeda() {
       // Update checkpoint
       updateCheckpoint(nextStage);
       
-      // Start transition
+      // Start transition (but Hadeda keeps flying)
       inTransitionRef.current = true;
       transitionStartTimeRef.current = Date.now();
     }
@@ -1026,9 +1075,50 @@ export default function FlappyHadeda() {
       setPlayerName("");
       gameOverRef.current = false;
       setGameOver(false);
+      
+      // Reset scene intro and warning refs for clean start
+      sceneIntroRef.current = null;
+      obstacleWarningRef.current = null;
+      shownObstacleWarningsRef.current = new Set();
+      
+      // Trigger scene intro for starting scene
+      const startingStage = cheatStage;
+      const obstacleType = startingStage.obstacleType;
+      const instructions = SCENE_INSTRUCTIONS[obstacleType] || 'Keep flying!';
+      sceneIntroRef.current = {
+        name: startingStage.displayName,
+        instructions: instructions,
+        startTime: Date.now(),
+      };
+      const warning = OBSTACLE_WARNINGS[obstacleType];
+      if (warning) {
+        obstacleWarningRef.current = {
+          text: warning,
+          startTime: Date.now(),
+        };
+        shownObstacleWarningsRef.current.add(obstacleType);
+      }
     } else {
       // Normal flow - use checkpoint or fresh start
       resetGame(useCheckpointStart && checkpointLevel > 1);
+      
+      // Trigger scene intro for starting scene
+      const startingStage = currentStageRef.current;
+      const obstacleType = startingStage.obstacleType;
+      const instructions = SCENE_INSTRUCTIONS[obstacleType] || 'Keep flying!';
+      sceneIntroRef.current = {
+        name: startingStage.displayName,
+        instructions: instructions,
+        startTime: Date.now(),
+      };
+      const warning = OBSTACLE_WARNINGS[obstacleType];
+      if (warning) {
+        obstacleWarningRef.current = {
+          text: warning,
+          startTime: Date.now(),
+        };
+        shownObstacleWarningsRef.current.add(obstacleType);
+      }
     }
     setShowOpeningScreen(false);
     setGameStarted(true);
@@ -1066,10 +1156,6 @@ export default function FlappyHadeda() {
     if (!gameStarted) {
       setGameStarted(true);
     }
-    // Dismiss welcome message immediately when player interacts
-    if (showStageWelcome) {
-      setShowStageWelcome(false);
-    }
     hasFlappedRef.current = true;
     birdRef.current.velocity = JUMP_FORCE;
     
@@ -1080,7 +1166,7 @@ export default function FlappyHadeda() {
     flapTimeoutRef.current = window.setTimeout(() => {
       isFlappingRef.current = false;
     }, 150);
-  }, [gameOver, gameStarted, showOpeningScreen, showStageWelcome, showLevelUp]);
+  }, [gameOver, gameStarted, showOpeningScreen, showLevelUp]);
 
   const spawnWall = useCallback(() => {
     const gapHeight = GAP_MIN + Math.random() * (GAP_MAX - GAP_MIN);
@@ -1378,85 +1464,7 @@ export default function FlappyHadeda() {
         return;
       }
       
-      // Pause game during stage welcome message
-      if (showStageWelcome && currentStageRef.current.welcomeTitle) {
-        // Draw background and bird at rest position
-        drawScrollingGround(ctx, 0);
-        
-        // Draw bird hovering in place
-        const bird = birdRef.current;
-        ctx.save();
-        ctx.translate(bird.x, bird.y);
-        ctx.rotate(0); // Keep level
-        if (hadedaImgRef.current) {
-          const spriteWidth = 64;
-          const spriteHeight = 64;
-          const frameX = 0;
-          ctx.drawImage(
-            hadedaImgRef.current,
-            frameX, 0, spriteWidth, spriteHeight,
-            -bird.width / 2, -bird.height / 2, bird.width, bird.height
-          );
-        }
-        ctx.restore();
-        
-        // Draw welcome box at top
-        const stage = currentStageRef.current;
-        const boxWidth = 320;
-        const boxHeight = 90;
-        const boxX = CANVAS_WIDTH / 2 - boxWidth / 2;
-        const boxY = 60;
-        
-        const radius = 12;
-        ctx.beginPath();
-        ctx.moveTo(boxX + radius, boxY);
-        ctx.lineTo(boxX + boxWidth - radius, boxY);
-        ctx.quadraticCurveTo(boxX + boxWidth, boxY, boxX + boxWidth, boxY + radius);
-        ctx.lineTo(boxX + boxWidth, boxY + boxHeight - radius);
-        ctx.quadraticCurveTo(boxX + boxWidth, boxY + boxHeight, boxX + boxWidth - radius, boxY + boxHeight);
-        ctx.lineTo(boxX + radius, boxY + boxHeight);
-        ctx.quadraticCurveTo(boxX, boxY + boxHeight, boxX, boxY + boxHeight - radius);
-        ctx.lineTo(boxX, boxY + radius);
-        ctx.quadraticCurveTo(boxX, boxY, boxX + radius, boxY);
-        ctx.closePath();
-        
-        const gradient = ctx.createLinearGradient(boxX, boxY, boxX, boxY + boxHeight);
-        gradient.addColorStop(0, "rgba(30, 60, 40, 0.95)");
-        gradient.addColorStop(1, "rgba(20, 40, 30, 0.95)");
-        ctx.fillStyle = gradient;
-        ctx.fill();
-        
-        ctx.strokeStyle = "#C9A227";
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        
-        ctx.fillStyle = "#FFD700";
-        ctx.font = "bold 20px 'Fredoka', sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(stage.welcomeTitle || '', CANVAS_WIDTH / 2, boxY + 32);
-        
-        if (stage.welcomeInstructions) {
-          ctx.fillStyle = "#FFFFFF";
-          ctx.font = "15px 'Nunito', sans-serif";
-          const words = stage.welcomeInstructions.split(' ');
-          let line = '';
-          let lineY = boxY + 58;
-          for (const word of words) {
-            const testLine = line + word + ' ';
-            if (ctx.measureText(testLine).width > boxWidth - 40) {
-              ctx.fillText(line.trim(), CANVAS_WIDTH / 2, lineY);
-              line = word + ' ';
-              lineY += 20;
-            } else {
-              line = testLine;
-            }
-          }
-          ctx.fillText(line.trim(), CANVAS_WIDTH / 2, lineY);
-        }
-        
-        animationRef.current = requestAnimationFrame(gameLoop);
-        return;
-      }
+      // Scene intro system handles welcome messages while game continues
 
       const deltaTime = timestamp - lastTime;
       lastTime = timestamp;
@@ -2984,29 +2992,69 @@ export default function FlappyHadeda() {
         ctx.fillText(`${currentStage.displayName} Incoming...`, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 - 60);
       }
       
-      if (inTransitionRef.current) {
-        ctx.fillStyle = "rgba(0, 0, 0, 0.4)";
-        ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-        ctx.font = "bold 28px Fredoka";
-        ctx.fillStyle = "white";
-        ctx.textAlign = "center";
-        ctx.strokeStyle = "#000";
-        ctx.lineWidth = 3;
-        ctx.strokeText(`${currentStageRef.current.displayName}`, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 - 20);
-        ctx.fillText(`${currentStageRef.current.displayName}`, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 - 20);
-        ctx.font = "18px Nunito";
-        const stageHint = currentStageRef.current.obstacleType === 'waterfront' ? "Eat the donuts. Avoid the shopping bags!" : 
-                          currentStageRef.current.obstacleType === 'penguin' ? "Avoid the penguins!" : 
-                          currentStageRef.current.obstacleType === 'spaza' ? "Avoid spazas & power lines!" :
-                          currentStageRef.current.obstacleType === 'tablemountain' ? "Table Mountain ahead!" : "Get Ready...";
-        ctx.strokeText(stageHint, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 15);
-        ctx.fillText(stageHint, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 15);
-        
-        // Show level name if entering new level
-        if (currentStageRef.current.sceneIndex === 0) {
-          ctx.font = "16px Nunito";
-          ctx.fillStyle = "#FFD700";
-          ctx.fillText(`Level ${currentStageRef.current.level}: ${getLevelDisplayName(currentStageRef.current.level)}`, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 45);
+      // Draw scene intro at the top (transparent background, Hadeda keeps flying)
+      const SCENE_INTRO_DURATION = 4000;
+      const WARNING_DURATION = 3000;
+      
+      if (sceneIntroRef.current) {
+        const elapsed = Date.now() - sceneIntroRef.current.startTime;
+        if (elapsed < SCENE_INTRO_DURATION) {
+          const fadeProgress = elapsed < 500 ? elapsed / 500 : 
+                               elapsed > SCENE_INTRO_DURATION - 500 ? (SCENE_INTRO_DURATION - elapsed) / 500 : 1;
+          const alpha = fadeProgress * 0.85;
+          
+          // Semi-transparent banner at top
+          ctx.fillStyle = `rgba(0, 0, 0, ${alpha * 0.6})`;
+          ctx.fillRect(0, 60, CANVAS_WIDTH, 100);
+          
+          // Scene name
+          ctx.font = "bold 32px Fredoka";
+          ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+          ctx.textAlign = "center";
+          ctx.strokeStyle = `rgba(0, 0, 0, ${alpha})`;
+          ctx.lineWidth = 3;
+          ctx.strokeText(sceneIntroRef.current.name, CANVAS_WIDTH / 2, 100);
+          ctx.fillText(sceneIntroRef.current.name, CANVAS_WIDTH / 2, 100);
+          
+          // Level name if new level
+          if (currentStageRef.current.sceneIndex === 0) {
+            ctx.font = "16px Nunito";
+            ctx.fillStyle = `rgba(255, 215, 0, ${alpha})`;
+            ctx.fillText(`Level ${currentStageRef.current.level}: ${getLevelDisplayName(currentStageRef.current.level)}`, CANVAS_WIDTH / 2, 125);
+          }
+          
+          // Instructions
+          ctx.font = "18px Nunito";
+          ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+          ctx.strokeStyle = `rgba(0, 0, 0, ${alpha})`;
+          ctx.lineWidth = 2;
+          ctx.strokeText(sceneIntroRef.current.instructions, CANVAS_WIDTH / 2, 148);
+          ctx.fillText(sceneIntroRef.current.instructions, CANVAS_WIDTH / 2, 148);
+        } else {
+          sceneIntroRef.current = null;
+        }
+      }
+      
+      // Draw obstacle warning (flashing)
+      if (obstacleWarningRef.current) {
+        const elapsed = Date.now() - obstacleWarningRef.current.startTime;
+        if (elapsed < WARNING_DURATION) {
+          const flash = Math.sin(elapsed / 150) > 0;
+          if (flash) {
+            const fadeProgress = elapsed < 300 ? elapsed / 300 : 
+                                 elapsed > WARNING_DURATION - 300 ? (WARNING_DURATION - elapsed) / 300 : 1;
+            const alpha = fadeProgress;
+            
+            ctx.font = "bold 24px Fredoka";
+            ctx.fillStyle = `rgba(255, 100, 100, ${alpha})`;
+            ctx.textAlign = "center";
+            ctx.strokeStyle = `rgba(0, 0, 0, ${alpha})`;
+            ctx.lineWidth = 3;
+            ctx.strokeText(obstacleWarningRef.current.text, CANVAS_WIDTH / 2, 200);
+            ctx.fillText(obstacleWarningRef.current.text, CANVAS_WIDTH / 2, 200);
+          }
+        } else {
+          obstacleWarningRef.current = null;
         }
       }
       
@@ -3591,7 +3639,7 @@ export default function FlappyHadeda() {
     return () => {
       cancelAnimationFrame(animationRef.current);
     };
-  }, [loading, gameStarted, gameOver, showLevelUp, showStageWelcome, currentStage, spawnWall, spawnObstacle, checkCollision, drawScrollingGround, getSpeed, level, advanceToNextStage, debugPaused]);
+  }, [loading, gameStarted, gameOver, showLevelUp, currentStage, spawnWall, spawnObstacle, checkCollision, drawScrollingGround, getSpeed, level, advanceToNextStage, debugPaused]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {

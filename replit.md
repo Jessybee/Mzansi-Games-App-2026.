@@ -34,7 +34,11 @@ A South African-themed gaming platform featuring multiple games that celebrate S
      - Ostrich Eggs (flying in HUGE slow arcs with random horizontal drift)
      - Lambchops (collectibles floating through the air, worth 2 points each)
    
-   Each stage has a 2-second transition gap between themes.
+   **Seamless Scene Transitions**: The Hadeda keeps flying between scenes - no pause! Scene intros appear at the top with transparent background showing:
+   - Scene name in large text
+   - Instructions for the scene (e.g., "Fly through the gaps!")
+   - Flashing warning before new obstacles (e.g., "Avoid the walls!")
+   - Auto-fades after 4 seconds
    
    **Collect Sound**: 8-bit video game sound plays whenever the Hadeda eats anything (donuts, fish, lambchops, butterflies, beetles, kotas).
 
