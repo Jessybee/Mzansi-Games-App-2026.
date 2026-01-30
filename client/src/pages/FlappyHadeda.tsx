@@ -3684,38 +3684,16 @@ export default function FlappyHadeda() {
         ctx.fillRect(0, CANVAS_HEIGHT - 10, CANVAS_WIDTH, 10);  // Thin bar at very bottom
       }
       
-      // Stormsriver custom rocky floor (no grass)
+      // Stormsriver - no floor for now (disabled)
       if (currentStage.obstacleType === 'stormsriver') {
-        const floorHeight = 80;  // 2x taller rocky floor at very bottom
-        if (stormsriverFloorImgRef.current) {
-          stormsriverFloorOffsetRef.current = (stormsriverFloorOffsetRef.current + currentSpeed) % stormsriverFloorImgRef.current.width;
-          const floorImg = stormsriverFloorImgRef.current;
-          for (let x = -stormsriverFloorOffsetRef.current; x < CANVAS_WIDTH; x += floorImg.width) {
-            ctx.drawImage(floorImg, x, CANVAS_HEIGHT - floorHeight, floorImg.width, floorHeight);
-          }
-        } else {
-          ctx.fillStyle = "#4A6B4A";
-          ctx.fillRect(0, CANVAS_HEIGHT - floorHeight, CANVAS_WIDTH, floorHeight);
-        }
-        // Top bar only
+        // Floor disabled - just top bar
         ctx.fillStyle = "#3A5F3A";
         ctx.fillRect(0, 0, CANVAS_WIDTH, 20);
       }
       
-      // Drakensberg custom rocky floor (same as Stormsriver)
+      // Drakensberg - no floor for now (disabled)
       if (currentStage.obstacleType === 'drakensberg') {
-        const floorHeight = 80;
-        if (stormsriverFloorImgRef.current) {
-          stormsriverFloorOffsetRef.current = (stormsriverFloorOffsetRef.current + currentSpeed) % stormsriverFloorImgRef.current.width;
-          const floorImg = stormsriverFloorImgRef.current;
-          for (let x = -stormsriverFloorOffsetRef.current; x < CANVAS_WIDTH; x += floorImg.width) {
-            ctx.drawImage(floorImg, x, CANVAS_HEIGHT - floorHeight, floorImg.width, floorHeight);
-          }
-        } else {
-          ctx.fillStyle = "#6B5B4A";  // Slightly different rocky color for Drakensberg
-          ctx.fillRect(0, CANVAS_HEIGHT - floorHeight, CANVAS_WIDTH, floorHeight);
-        }
-        // Top bar only
+        // Floor disabled - just top bar
         ctx.fillStyle = "#5A4B3A";
         ctx.fillRect(0, 0, CANVAS_WIDTH, 20);
       }
