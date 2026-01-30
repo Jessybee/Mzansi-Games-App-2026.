@@ -2504,13 +2504,16 @@ export default function FlappyHadeda() {
           }
         }
         
-        // Move ostrich eggs (HUGE slow arcing flight)
+        // Move ostrich eggs (HUGE slow arcing flight with horizontal wobble)
         const eggs = ostrichEggsRef.current;
         for (let i = eggs.length - 1; i >= 0; i--) {
           const egg = eggs[i];
           egg.x += egg.vx;
           egg.archPhase += 0.02;  // Much slower arc movement
+          // Add horizontal wobble based on cosine (perpendicular to vertical arc)
+          const horizontalWobble = Math.cos(egg.archPhase * 2) * 30;  // 30px horizontal sway
           egg.y = egg.baseY - Math.sin(egg.archPhase) * egg.archAmplitude;
+          egg.x += horizontalWobble * 0.02;  // Small horizontal drift per frame
           
           if (egg.x + egg.width < 0) {
             eggs.splice(i, 1);
