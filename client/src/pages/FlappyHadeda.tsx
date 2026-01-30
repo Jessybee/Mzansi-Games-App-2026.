@@ -111,6 +111,24 @@ interface Raincloud {
   height: number;
 }
 
+interface ForestTree {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+interface VervetMonkey {
+  x: number;
+  y: number;
+  vx: number;
+  baseY: number;  // Center of arching flight
+  archPhase: number;  // For sinusoidal arching pattern
+  archAmplitude: number;  // How high the arch goes
+  width: number;
+  height: number;
+}
+
 // Waterfront polygon hitbox (traced skyline - coordinates relative to obstacle, normalized 0-1)
 const WATERFRONT_POLYGON = [
   { x: 0, y: 1 },       // bottom left
@@ -270,6 +288,13 @@ export default function FlappyHadeda() {
   const raincloudsRef = useRef<Raincloud[]>([]);
   const lastSailboatSpawnRef = useRef(0);
   const lastRaincloudSpawnRef = useRef(0);
+  // Tsitsikamma level refs
+  const tsitsikammaTreeImgRef = useRef<HTMLImageElement | null>(null);
+  const vervetMonkeyImgRef = useRef<HTMLImageElement | null>(null);
+  const forestTreesRef = useRef<ForestTree[]>([]);
+  const vervetMonkeysRef = useRef<VervetMonkey[]>([]);
+  const lastTreeSpawnRef = useRef(0);
+  const lastMonkeySpawnRef = useRef(0);
   const waterfrontImgRef = useRef<HTMLImageElement | null>(null);
   const wbagImgRef = useRef<HTMLImageElement | null>(null);
   const waterfrontsRef = useRef<WaterfrontObstacle[]>([]);
@@ -375,6 +400,12 @@ export default function FlappyHadeda() {
       const raincloudImg = new Image();
       raincloudImg.src = "/games/flappy-hadeda/raincloud.png";
       
+      const tsitsikammaTreeImg = new Image();
+      tsitsikammaTreeImg.src = "/games/flappy-hadeda/tsitsikamma-tree.png";
+      
+      const vervetMonkeyImg = new Image();
+      vervetMonkeyImg.src = "/games/flappy-hadeda/vervet-monkey.png";
+      
       await Promise.all([
         new Promise((resolve) => {
           hadedaImg.onload = resolve;
@@ -456,6 +487,14 @@ export default function FlappyHadeda() {
           raincloudImg.onload = resolve;
           raincloudImg.onerror = resolve;
         }),
+        new Promise((resolve) => {
+          tsitsikammaTreeImg.onload = resolve;
+          tsitsikammaTreeImg.onerror = resolve;
+        }),
+        new Promise((resolve) => {
+          vervetMonkeyImg.onload = resolve;
+          vervetMonkeyImg.onerror = resolve;
+        }),
       ]);
       
       if (hadedaImg.complete && hadedaImg.naturalWidth > 0) {
@@ -519,6 +558,12 @@ export default function FlappyHadeda() {
       if (raincloudImg.complete && raincloudImg.naturalWidth > 0) {
         raincloudImgRef.current = raincloudImg;
       }
+      if (tsitsikammaTreeImg.complete && tsitsikammaTreeImg.naturalWidth > 0) {
+        tsitsikammaTreeImgRef.current = tsitsikammaTreeImg;
+      }
+      if (vervetMonkeyImg.complete && vervetMonkeyImg.naturalWidth > 0) {
+        vervetMonkeyImgRef.current = vervetMonkeyImg;
+      }
       
       // Load stage background images
       const stageBgAssets = GAME_STAGES
@@ -578,6 +623,10 @@ export default function FlappyHadeda() {
     raincloudsRef.current = [];
     lastSailboatSpawnRef.current = 0;
     lastRaincloudSpawnRef.current = 0;
+    forestTreesRef.current = [];
+    vervetMonkeysRef.current = [];
+    lastTreeSpawnRef.current = 0;
+    lastMonkeySpawnRef.current = 0;
     lastBagSpawnRef.current = 0;
     flyingDonutsRef.current = [];
     lastDonutSpawnRef.current = 0;
@@ -782,6 +831,10 @@ export default function FlappyHadeda() {
       raincloudsRef.current = [];
       lastSailboatSpawnRef.current = 0;
       lastRaincloudSpawnRef.current = 0;
+      forestTreesRef.current = [];
+      vervetMonkeysRef.current = [];
+      lastTreeSpawnRef.current = 0;
+      lastMonkeySpawnRef.current = 0;
       lastDonutSpawnRef.current = 0;
       groundOffsetRef.current = 0;
       wallCountRef.current = 0;
@@ -1508,6 +1561,45 @@ export default function FlappyHadeda() {
         }
       }
       
+      // === TSITSIKAMMA STAGE SPAWNING ===
+      if (currentStage.obstacleType === 'tsitsikamma' && !inTransitionRef.current) {
+        // Spawn forest trees (ground-based, 10-60% height)
+        const trees = forestTreesRef.current;
+        if (Date.now() - lastTreeSpawnRef.current > 800 + Math.random() * 600 && trees.length < 6) {
+          // Random height between 10% and 60% of screen
+          const heightPercent = 0.10 + Math.random() * 0.50;
+          const treeHeight = CANVAS_HEIGHT * heightPercent;
+          const treeWidth = treeHeight * 1.2;  // Wider trees based on height
+          trees.push({
+            x: CANVAS_WIDTH + treeWidth,
+            y: CANVAS_HEIGHT - treeHeight,  // Ground-based
+            width: treeWidth,
+            height: treeHeight,
+          });
+          lastTreeSpawnRef.current = Date.now();
+        }
+        
+        // Spawn vervet monkeys (flying in arching patterns)
+        const monkeys = vervetMonkeysRef.current;
+        if (Date.now() - lastMonkeySpawnRef.current > 2000 + Math.random() * 2000 && monkeys.length < 3) {
+          const monkeyWidth = 60;
+          const monkeyHeight = 60;
+          // Start in middle portion of screen
+          const baseY = CANVAS_HEIGHT * 0.3 + Math.random() * (CANVAS_HEIGHT * 0.4);
+          monkeys.push({
+            x: CANVAS_WIDTH + monkeyWidth,
+            y: baseY,
+            vx: -getSpeed() * 1.3,  // Fast moving
+            baseY: baseY,
+            archPhase: 0,  // Start at beginning of arch
+            archAmplitude: 80 + Math.random() * 60,  // 80-140px arch height
+            width: monkeyWidth,
+            height: monkeyHeight,
+          });
+          lastMonkeySpawnRef.current = Date.now();
+        }
+      }
+      
       // Track distance for distance-based stages
       if (currentStage.type === 'distance') {
         stageDistanceRef.current += currentSpeed;
@@ -1520,6 +1612,8 @@ export default function FlappyHadeda() {
           fishRef.current = [];
           sailboatsRef.current = [];
           raincloudsRef.current = [];
+          forestTreesRef.current = [];
+          vervetMonkeysRef.current = [];
         }
       }
       
@@ -1894,6 +1988,8 @@ export default function FlappyHadeda() {
               fishRef.current = [];
               sailboatsRef.current = [];
               raincloudsRef.current = [];
+              forestTreesRef.current = [];
+              vervetMonkeysRef.current = [];
             }
           } else {
             scoreRef.current += 3;  // Fish worth 3 points at Boulders Beach
@@ -1987,6 +2083,71 @@ export default function FlappyHadeda() {
               bird.y + birdPadding < cloud.y + cloud.height - 30) {  // Exclude rain part
             console.error('GAME OVER - RAINCLOUD COLLISION');
             setDeathReason("Got caught in the rain!");
+            gameOverRef.current = true;
+            setGameOver(true);
+            playHadedaSound(2000, 1.0, true);
+            return;
+          }
+        }
+      }
+      
+      // === TSITSIKAMMA TREE AND MONKEY MOVEMENT ===
+      if (currentStage.obstacleType === 'tsitsikamma' && !inTransitionRef.current) {
+        // Update forest trees
+        const trees = forestTreesRef.current;
+        for (let i = trees.length - 1; i >= 0; i--) {
+          const tree = trees[i];
+          tree.x -= currentSpeed;
+          
+          // Remove if off screen
+          if (tree.x + tree.width < 0) {
+            trees.splice(i, 1);
+            continue;
+          }
+          
+          // Rectangular collision with tree (using tree canopy area - top 70%)
+          const birdPadding = 10;
+          const canopyTop = tree.y;
+          const canopyHeight = tree.height * 0.7;
+          const canopyLeft = tree.x + tree.width * 0.1;
+          const canopyRight = tree.x + tree.width * 0.9;
+          
+          if (bird.x + bird.width - birdPadding > canopyLeft &&
+              bird.x + birdPadding < canopyRight &&
+              bird.y + bird.height - birdPadding > canopyTop &&
+              bird.y + birdPadding < canopyTop + canopyHeight) {
+            console.error('GAME OVER - TREE COLLISION');
+            setDeathReason("Crashed into a Tsitsikamma tree!");
+            gameOverRef.current = true;
+            setGameOver(true);
+            playHadedaSound(2000, 1.0, true);
+            return;
+          }
+        }
+        
+        // Update vervet monkeys with arching motion
+        const monkeys = vervetMonkeysRef.current;
+        for (let i = monkeys.length - 1; i >= 0; i--) {
+          const monkey = monkeys[i];
+          monkey.x += monkey.vx;
+          monkey.archPhase += 0.04;  // Speed of arch
+          // Sinusoidal arch: negative sin goes up first, then down
+          monkey.y = monkey.baseY - Math.sin(monkey.archPhase) * monkey.archAmplitude;
+          
+          // Remove if off screen
+          if (monkey.x + monkey.width < 0) {
+            monkeys.splice(i, 1);
+            continue;
+          }
+          
+          // Collision detection with bird
+          const birdPadding = 8;
+          if (bird.x + bird.width - birdPadding > monkey.x + 5 &&
+              bird.x + birdPadding < monkey.x + monkey.width - 5 &&
+              bird.y + bird.height - birdPadding > monkey.y + 5 &&
+              bird.y + birdPadding < monkey.y + monkey.height - 5) {
+            console.error('GAME OVER - MONKEY COLLISION');
+            setDeathReason("Attacked by a vervet monkey!");
             gameOverRef.current = true;
             setGameOver(true);
             playHadedaSound(2000, 1.0, true);
@@ -2231,8 +2392,8 @@ export default function FlappyHadeda() {
         const canvasRatio = CANVAS_WIDTH / CANVAS_HEIGHT;
         let drawWidth, drawHeight, drawX, drawY;
         
-        // For Knysna, enlarge 10% to hide borders and crop out bottom text
-        const scaleFactor = currentStage.obstacleType === 'knysna' ? 1.10 : 1.0;
+        // For Knysna and Tsitsikamma, enlarge 10% to hide borders and fill screen
+        const scaleFactor = (currentStage.obstacleType === 'knysna' || currentStage.obstacleType === 'tsitsikamma') ? 1.10 : 1.0;
         
         if (imgRatio > canvasRatio) {
           drawHeight = CANVAS_HEIGHT * scaleFactor;
@@ -2460,9 +2621,43 @@ export default function FlappyHadeda() {
           }
         }
       }
+      
+      // Draw forest trees (Tsitsikamma)
+      for (const tree of forestTreesRef.current) {
+        if (tsitsikammaTreeImgRef.current) {
+          ctx.drawImage(tsitsikammaTreeImgRef.current, tree.x, tree.y, tree.width, tree.height);
+        } else {
+          // Fallback: simple tree shape
+          ctx.fillStyle = "#5D4037";  // Brown trunk
+          const trunkWidth = tree.width * 0.2;
+          const trunkHeight = tree.height * 0.4;
+          ctx.fillRect(tree.x + tree.width / 2 - trunkWidth / 2, tree.y + tree.height - trunkHeight, trunkWidth, trunkHeight);
+          ctx.fillStyle = "#2E7D32";  // Green canopy
+          ctx.beginPath();
+          ctx.ellipse(tree.x + tree.width / 2, tree.y + tree.height * 0.4, tree.width / 2, tree.height * 0.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      
+      // Draw vervet monkeys (Tsitsikamma)
+      for (const monkey of vervetMonkeysRef.current) {
+        if (vervetMonkeyImgRef.current) {
+          ctx.drawImage(vervetMonkeyImgRef.current, monkey.x, monkey.y, monkey.width, monkey.height);
+        } else {
+          // Fallback: simple monkey shape
+          ctx.fillStyle = "#8B7355";
+          ctx.beginPath();
+          ctx.ellipse(monkey.x + monkey.width / 2, monkey.y + monkey.height / 2, monkey.width / 2, monkey.height / 2, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#D2B48C";
+          ctx.beginPath();
+          ctx.ellipse(monkey.x + monkey.width / 2, monkey.y + monkey.height * 0.4, monkey.width / 4, monkey.height / 4, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
 
-      // Draw ground bars (skip for Knysna - water scene)
-      if (currentStage.obstacleType !== 'knysna') {
+      // Draw ground bars (skip for Knysna and Tsitsikamma - water/forest scenes)
+      if (currentStage.obstacleType !== 'knysna' && currentStage.obstacleType !== 'tsitsikamma') {
         ctx.fillStyle = "#646464";
         ctx.fillRect(0, 0, CANVAS_WIDTH, 20);
         ctx.fillRect(0, CANVAS_HEIGHT - 20, CANVAS_WIDTH, 20);

@@ -1,5 +1,5 @@
 export type StageType = 'count' | 'points' | 'distance';
-export type ObstacleType = 'walls' | 'spaza' | 'tablemountain' | 'penguin' | 'boulders' | 'waterfront' | 'knysna';
+export type ObstacleType = 'walls' | 'spaza' | 'tablemountain' | 'penguin' | 'boulders' | 'waterfront' | 'knysna' | 'tsitsikamma';
 
 export interface GameStage {
   id: string;
@@ -117,7 +117,7 @@ export const GAME_STAGES: GameStage[] = [
     bgColor: '#1E6B8A',
     obstacleType: 'knysna',
     pointsPerObstacle: 1,
-    welcomeTitle: 'Welcome to the Garden Route! Level 3!',
+    welcomeTitle: 'Welcome to the Coast! Level 3!',
     welcomeInstructions: 'Knysna Lagoon! Catch the fish! Avoid the sailboats and rainclouds!',
   },
   {
@@ -125,14 +125,14 @@ export const GAME_STAGES: GameStage[] = [
     displayName: 'Tsitsikamma',
     level: 3,
     sceneIndex: 1,
-    type: 'points',
-    threshold: 35,
-    bgAsset: null,
+    type: 'distance',
+    threshold: 4800,
+    bgAsset: '/images/backgrounds/bg-tsitsikamma.png',
     bgColor: '#2E8B57',
-    obstacleType: 'walls',
+    obstacleType: 'tsitsikamma',
     pointsPerObstacle: 1,
     welcomeTitle: 'Tsitsikamma Forest!',
-    welcomeInstructions: 'Ancient forests ahead! Stay alert!',
+    welcomeInstructions: 'Ancient forests ahead! Dodge the trees and cheeky vervet monkeys!',
   },
   {
     id: 'l3-stormsriver',
@@ -296,7 +296,7 @@ export function getLevelDisplayName(level: number): string {
   const levelNames: Record<number, string> = {
     1: 'Tutorial',
     2: 'Cape Town',
-    3: 'Garden Route',
+    3: 'Coast',
     4: 'Wild Coast',
     5: 'Drakensberg',
     6: 'Soweto',
