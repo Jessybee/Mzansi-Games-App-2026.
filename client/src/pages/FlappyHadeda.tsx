@@ -385,6 +385,9 @@ export default function FlappyHadeda() {
   const goldenGateRocksRef = useRef<{ x: number; y: number; width: number; height: number; hasLizard: boolean; lizardCollected: boolean }[]>([]);
   const lastGoldenGateRockSpawnRef = useRef(0);
   const redRocksFloorOffsetRef = useRef(0);
+  const flyingRocksRef = useRef<{ x: number; y: number; vx: number; vy: number; rotation: number; rotationSpeed: number; width: number; height: number }[]>([]);
+  const lastFlyingRockSpawnRef = useRef(0);
+  const looseRockImgRef = useRef<HTMLImageElement | null>(null);
   
   const currentStageIndexRef = useRef(0);
   const stageObstacleCountRef = useRef(0);
@@ -574,6 +577,8 @@ export default function FlappyHadeda() {
       redRocksFloorImg.src = "/games/flappy-hadeda/redrocksfloor.png";
       const giantLizardImg = new Image();
       giantLizardImg.src = "/games/flappy-hadeda/giant-lizard.png";
+      const looseRockImg = new Image();
+      looseRockImg.src = "/games/flappy-hadeda/looserock.png";
       
       await Promise.all([
         new Promise((resolve) => {
@@ -823,6 +828,9 @@ export default function FlappyHadeda() {
       if (giantLizardImg.complete && giantLizardImg.naturalWidth > 0) {
         giantLizardImgRef.current = giantLizardImg;
       }
+      if (looseRockImg.complete && looseRockImg.naturalWidth > 0) {
+        looseRockImgRef.current = looseRockImg;
+      }
       
       // Load stage background images
       const stageBgAssets = GAME_STAGES
@@ -905,6 +913,8 @@ export default function FlappyHadeda() {
     goldenGateRocksRef.current = [];
     lastGoldenGateRockSpawnRef.current = 0;
     redRocksFloorOffsetRef.current = 0;
+    flyingRocksRef.current = [];
+    lastFlyingRockSpawnRef.current = 0;
     butterfliesRef.current = [];
     lastButterflySpawnRef.current = 0;
     tutorialBgHueRef.current = 0;  // Reset tutorial background color
@@ -2071,17 +2081,36 @@ export default function FlappyHadeda() {
         if (Date.now() - lastGoldenGateRockSpawnRef.current > 700 + Math.random() * 400 && rocks.length < 12) {
           // Much more varied rock sizes: 80px to 280px tall
           const rockHeight = 80 + Math.random() * 200;
-          const rockWidth = rockHeight * (0.6 + Math.random() * 0.3);  // Width varies 60-90% of height
+          // Width varies 100-150% of height (some much wider)
+          const rockWidth = rockHeight * (1.0 + Math.random() * 0.5);
           const hasLizard = Math.random() < 0.25;  // Only 25% chance to have a lizard on top
           rocks.push({
             x: CANVAS_WIDTH + rockWidth,
-            y: CANVAS_HEIGHT - 100 - rockHeight,  // Base ON the floor (100px floor)
+            y: CANVAS_HEIGHT - 10 - rockHeight,  // 90px lower (was -100, now -10)
             width: rockWidth,
             height: rockHeight,
             hasLizard: hasLizard,
             lizardCollected: false,
           });
           lastGoldenGateRockSpawnRef.current = Date.now();
+        }
+        
+        // Spawn flying loose rocks (same path as shopping bags/donuts) - deadly obstacles
+        const flyingRocks = flyingRocksRef.current;
+        if (Date.now() - lastFlyingRockSpawnRef.current > 1800 + Math.random() * 1200 && flyingRocks.length < 5) {
+          const rockSize = 50 + Math.random() * 30;  // 50-80px size
+          const yPosition = 80 + Math.random() * (CANVAS_HEIGHT - 250);
+          flyingRocks.push({
+            x: CANVAS_WIDTH + rockSize,
+            y: yPosition,
+            vx: -currentSpeed * 1.2,  // Same speed as donuts
+            vy: (Math.random() - 0.5) * 0.8,  // Wobble
+            rotation: Math.random() * Math.PI * 2,
+            rotationSpeed: (Math.random() - 0.5) * 0.1,
+            width: rockSize,
+            height: rockSize,
+          });
+          lastFlyingRockSpawnRef.current = Date.now();
         }
       }
       
@@ -2108,6 +2137,7 @@ export default function FlappyHadeda() {
           eaglesRef.current = [];
           klipspringersRef.current = [];
           goldenGateRocksRef.current = [];
+          flyingRocksRef.current = [];
         }
       }
       
@@ -2248,6 +2278,24 @@ export default function FlappyHadeda() {
         // Remove if off screen or collected
         if (lambchops[i].x + lambchops[i].width < 0 || lambchops[i].collected) {
           lambchops.splice(i, 1);
+        }
+      }
+
+      // Update flying rocks (same movement as donuts - deadly obstacles)
+      const flyingRocks = flyingRocksRef.current;
+      for (let i = flyingRocks.length - 1; i >= 0; i--) {
+        flyingRocks[i].x += flyingRocks[i].vx;
+        flyingRocks[i].y += flyingRocks[i].vy;
+        flyingRocks[i].rotation += flyingRocks[i].rotationSpeed;
+        // Gentle random wobble like donuts
+        flyingRocks[i].vy += (Math.random() - 0.5) * 0.03;
+        flyingRocks[i].vy = Math.max(-1.2, Math.min(1.2, flyingRocks[i].vy));
+        // Bounce off top and bottom
+        if (flyingRocks[i].y < 50) flyingRocks[i].vy = Math.abs(flyingRocks[i].vy);
+        if (flyingRocks[i].y > CANVAS_HEIGHT - 150) flyingRocks[i].vy = -Math.abs(flyingRocks[i].vy);
+        // Remove if off screen
+        if (flyingRocks[i].x + flyingRocks[i].width < 0) {
+          flyingRocks.splice(i, 1);
         }
       }
 
@@ -3099,6 +3147,23 @@ export default function FlappyHadeda() {
             }
           }
         }
+        
+        // Flying rocks collision check (deadly obstacles)
+        const flyingRocksCollision = flyingRocksRef.current;
+        const flyingRockPadding = 12;
+        for (const fr of flyingRocksCollision) {
+          if (bird.x + bird.width - flyingRockPadding > fr.x && 
+              bird.x + flyingRockPadding < fr.x + fr.width &&
+              bird.y + bird.height - flyingRockPadding > fr.y && 
+              bird.y + flyingRockPadding < fr.y + fr.height) {
+            console.error('GAME OVER - FLYING ROCK COLLISION');
+            setDeathReason("Hit by a flying rock!");
+            gameOverRef.current = true;
+            setGameOver(true);
+            playHadedaSound(2000, 1.0, true);
+            return;
+          }
+        }
       }
       
       if (currentStage.obstacleType === 'boulders' && !inTransitionRef.current) {
@@ -3896,6 +3961,34 @@ export default function FlappyHadeda() {
             ctx.fill();
           }
         }
+      }
+
+      // Draw flying loose rocks (deadly obstacles in Golden Gate)
+      for (const fr of flyingRocksRef.current) {
+        ctx.save();
+        ctx.translate(fr.x + fr.width / 2, fr.y + fr.height / 2);
+        ctx.rotate(fr.rotation);
+        if (looseRockImgRef.current) {
+          ctx.drawImage(looseRockImgRef.current, -fr.width / 2, -fr.height / 2, fr.width, fr.height);
+        } else {
+          // Fallback: draw a jagged rock shape
+          ctx.fillStyle = "#8B4513";
+          ctx.beginPath();
+          ctx.moveTo(0, -fr.height / 2);
+          ctx.lineTo(fr.width / 3, -fr.height / 4);
+          ctx.lineTo(fr.width / 2, 0);
+          ctx.lineTo(fr.width / 3, fr.height / 3);
+          ctx.lineTo(0, fr.height / 2);
+          ctx.lineTo(-fr.width / 3, fr.height / 4);
+          ctx.lineTo(-fr.width / 2, 0);
+          ctx.lineTo(-fr.width / 4, -fr.height / 3);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "#5D3A1A";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+        ctx.restore();
       }
 
       // Draw ground bars (skip for Knysna, Stormsriver, Drakensberg, and Golden Gate - custom floors)
