@@ -728,6 +728,10 @@ export default function FlappyHadeda() {
           lambchopsImg.onload = resolve;
           lambchopsImg.onerror = resolve;
         }),
+        new Promise((resolve) => {
+          mountainBackdropImg.onload = resolve;
+          mountainBackdropImg.onerror = resolve;
+        }),
       ]);
       
       if (hadedaImg.complete && hadedaImg.naturalWidth > 0) {
@@ -3516,19 +3520,18 @@ export default function FlappyHadeda() {
         const imgRatio = backdropImg.width / backdropImg.height;
         const canvasRatio = CANVAS_WIDTH / CANVAS_HEIGHT;
         let drawWidth, drawHeight, drawX, drawY;
-        const backdropScale = 1.20; // 20% overscan
         
-        // Cover the canvas with the backdrop
+        // Cover the canvas with the backdrop (object-fit: cover)
         if (imgRatio > canvasRatio) {
-          drawHeight = CANVAS_HEIGHT * backdropScale;
+          drawHeight = CANVAS_HEIGHT;
           drawWidth = drawHeight * imgRatio;
           drawX = (CANVAS_WIDTH - drawWidth) / 2;
-          drawY = (CANVAS_HEIGHT - drawHeight) / 2;
+          drawY = 0;
         } else {
-          drawWidth = CANVAS_WIDTH * backdropScale;
+          drawWidth = CANVAS_WIDTH;
           drawHeight = drawWidth / imgRatio;
-          drawX = (CANVAS_WIDTH - drawWidth) / 2;
-          drawY = (CANVAS_HEIGHT - drawHeight) / 2;
+          drawX = 0;
+          drawY = 0;
         }
         
         ctx.globalAlpha = 0.6; // Semi-transparent to blend with sky
@@ -3537,24 +3540,24 @@ export default function FlappyHadeda() {
       }
       
       if (bgImage) {
-        // Draw background image, cover the canvas fully with 20% overscan to prevent grey borders
+        // Draw background image, cover the canvas fully with overscan to prevent grey borders
         const imgRatio = bgImage.width / bgImage.height;
         const canvasRatio = CANVAS_WIDTH / CANVAS_HEIGHT;
         let drawWidth, drawHeight, drawX, drawY;
         
-        // Apply 20% overscan to ALL background images to prevent grey borders
-        const scaleFactor = 1.20;
-        
+        // Scale to cover the entire canvas (object-fit: cover behavior)
         if (imgRatio > canvasRatio) {
-          drawHeight = CANVAS_HEIGHT * scaleFactor;
+          // Image is wider than canvas - fit height, crop sides
+          drawHeight = CANVAS_HEIGHT;
           drawWidth = drawHeight * imgRatio;
-          drawX = (CANVAS_WIDTH - drawWidth) / 2;
-          drawY = (CANVAS_HEIGHT - drawHeight) / 2;  // Center vertically
-        } else {
-          drawWidth = CANVAS_WIDTH * scaleFactor;
-          drawHeight = drawWidth / imgRatio;
           drawX = (CANVAS_WIDTH - drawWidth) / 2;  // Center horizontally
-          drawY = (CANVAS_HEIGHT - drawHeight) / 2;  // Center vertically
+          drawY = 0;  // Align to top
+        } else {
+          // Image is taller than canvas - fit width, crop top/bottom
+          drawWidth = CANVAS_WIDTH;
+          drawHeight = drawWidth / imgRatio;
+          drawX = 0;  // Align to left
+          drawY = 0;  // Align to top (show sky, crop bottom)
         }
         
         ctx.drawImage(bgImage, drawX, drawY, drawWidth, drawHeight);
