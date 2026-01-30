@@ -2096,8 +2096,9 @@ export default function FlappyHadeda() {
         }
         
         // Spawn flying loose rocks (same path as shopping bags/donuts) - deadly obstacles
+        // Grace period: don't spawn until player has traveled 800 distance units (~4 seconds)
         const flyingRocks = flyingRocksRef.current;
-        if (Date.now() - lastFlyingRockSpawnRef.current > 1800 + Math.random() * 1200 && flyingRocks.length < 5) {
+        if (stageDistanceRef.current > 800 && Date.now() - lastFlyingRockSpawnRef.current > 1800 + Math.random() * 1200 && flyingRocks.length < 5) {
           const rockSize = 50 + Math.random() * 30;  // 50-80px size
           const yPosition = 80 + Math.random() * (CANVAS_HEIGHT - 250);
           flyingRocks.push({
