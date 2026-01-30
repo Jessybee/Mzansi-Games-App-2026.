@@ -3699,9 +3699,17 @@ export default function FlappyHadeda() {
         ctx.fillRect(0, 0, CANVAS_WIDTH, 20);
       }
       
-      // Drakensberg - no floor for now (disabled)
+      // Drakensberg custom rocky floor (same as Stormsriver)
       if (currentStage.obstacleType === 'drakensberg') {
-        // Floor disabled - just top bar
+        const floorHeight = 80;  // Rocky floor at very bottom
+        if (stormsriverFloorImgRef.current) {
+          stormsriverFloorOffsetRef.current = (stormsriverFloorOffsetRef.current + currentSpeed) % stormsriverFloorImgRef.current.width;
+          const floorImg = stormsriverFloorImgRef.current;
+          for (let x = -stormsriverFloorOffsetRef.current; x < CANVAS_WIDTH; x += floorImg.width) {
+            ctx.drawImage(floorImg, x, CANVAS_HEIGHT - floorHeight, floorImg.width, floorHeight);
+          }
+        }
+        // Top bar only
         ctx.fillStyle = "#5A4B3A";
         ctx.fillRect(0, 0, CANVAS_WIDTH, 20);
       }
