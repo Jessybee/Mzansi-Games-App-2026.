@@ -140,7 +140,7 @@ export const GAME_STAGES: GameStage[] = [
     level: 3,
     sceneIndex: 2,
     type: 'count',
-    threshold: 12,
+    threshold: 24,
     bgAsset: '/images/backgrounds/bg-stormsriver.png',
     bgColor: '#1E7B6A',
     obstacleType: 'stormsriver',
